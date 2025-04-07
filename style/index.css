@@ -1,0 +1,14 @@
+@import "tailwindcss";
+@import "./theme.css";
+@plugin "tailwindcss-animate";
+
+@layer base {
+  html {
+    @apply antialiased text-foreground bg-background scroll-smooth;
+    @apply font-openSans-regular;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
