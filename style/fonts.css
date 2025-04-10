@@ -1,37 +1,45 @@
 /* Open Sans */
 @font-face {
   font-family: "OpenSans-Bold";
-  src: url("/fonts/OpenSans-Bold.ttf");
+  src: url("/fonts/OpenSans-Bold.ttf") format("truetype");
+  font-display: swap;
 }
 @font-face {
   font-family: "OpenSans-Semibold";
-  src: url("/fonts/OpenSans-Semibold.ttf");
+  src: url("/fonts/OpenSans-Semibold.ttf") format("truetype");
+  font-display: swap;
 }
 @font-face {
   font-family: "OpenSans-Medium";
-  src: url("/fonts/OpenSans-Medium.ttf");
+  src: url("/fonts/OpenSans-Medium.ttf") format("truetype");
+  font-display: swap;
 }
 @font-face {
   font-family: "OpenSans-Regular";
-  src: url("/fonts/OpenSans-Regular.ttf");
+  src: url("/fonts/OpenSans-Regular.ttf") format("truetype");
+  font-display: swap;
 }
 
 /* Poppins */
 @font-face {
   font-family: "Poppins-Bold";
-  src: url("/fonts/Poppins-Bold.ttf");
+  src: url("/fonts/Poppins-Bold.ttf") format("truetype");
+  font-display: swap;
 }
 @font-face {
   font-family: "Poppins-Semibold";
-  src: url("/fonts/Poppins-Semibold.ttf");
+  src: url("/fonts/Poppins-Semibold.ttf") format("truetype");
+  font-display: swap;
 }
 @font-face {
   font-family: "Poppins-Medium";
-  src: url("/fonts/Poppins-Medium.ttf");
+  src: url("/fonts/Poppins-Medium.ttf") format("truetype");
+  font-display: swap;
 }
 @font-face {
   font-family: "Poppins-Regular";
-  src: url("/fonts/Poppins-Regular.ttf");
+  src: url("/fonts/Poppins-Regular.ttf") format("truetype");
+  font-display: swap;
 }
 
 /*# sourceMappingURL=fonts.css.map */
