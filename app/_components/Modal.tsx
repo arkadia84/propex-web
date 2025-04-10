@@ -65,7 +65,7 @@ const Modal:FC<IModalProps> = ({ isOpen, onClose, title, children }) => {
               <button onClick={onClose} className="cursor-pointer">
                 <FiX size={16} />
               </button>
-              <h2 className="text-md font-openSans-semibold text-center flex-grow">{title}</h2>
+              <h2 className="text-md font-openSans font-semibold text-center flex-grow">{title}</h2>
               <div className="w-8"></div> {/* Spacer for centering */}
             </div>
 

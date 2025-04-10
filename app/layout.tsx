@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import "@/style/fonts.scss";
-import "../style/index.scss";
+import "../style/index.css";
 import { Providers } from "./providers";
 import Header from "./_components/Header";
+import { openSans, poppins } from '@/app/_helpers/font';
 
 export const metadata: Metadata = {
   title: "Propex",
@@ -15,7 +15,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${openSans.variable} ${poppins.variable}`}>
       <body suppressHydrationWarning>
         <Header />
         <Providers>{children}</Providers>

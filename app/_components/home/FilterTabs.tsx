@@ -16,12 +16,12 @@ const FilterTabs:FC<IFilterTabsProps> = ({ isMinimized, setIsModalOpen }) => {
       <div className="flex gap-4">
         <button
           onClick={() => setIsModalOpen(true)}
-          className="flex items-center gap-[10px] border border-[#D9DFDF] rounded-xl text-sm py-3 px-[15px] cursor-pointer text-black font-openSans-semibold"
+          className="flex items-center gap-[10px] border border-[#D9DFDF] rounded-xl text-sm py-3 px-[15px] cursor-pointer text-black font-openSans font-semibold"
         >
           <IconFilters />
           Filters
         </button>
-        <div className={`border border-[#D9DFDF] bg-[#F8F8F7] flex gap-3 p-1 rounded-full max-lg:hidden ${isMinimized ? 'hidden' : ''}`}>
+        <div className={`border border-[#D9DFDF] bg-[#F8F8F7] flex gap-3 p-1 rounded-full max-lg:hidden font-openSans font-semibold ${isMinimized ? 'hidden' : ''}`}>
           {locations.map((location) => (
             <button
               onClick={() => setSelectedLocation(location)}
@@ -32,7 +32,7 @@ const FilterTabs:FC<IFilterTabsProps> = ({ isMinimized, setIsModalOpen }) => {
           ))}
         </div>
       </div>
-      <p className={`text-[#222222] text-xs font-openSans-semibold ${isMinimized ? "mr-8" : "mr-4 max-sm:mr-0"}`}>
+      <p className={`text-[#222222] text-xs font-openSans font-semibold ${isMinimized ? "mr-8" : "mr-4 max-sm:mr-0"}`}>
         <span>{isMinimized ? "" : "Showing"}</span>{" "}
         130 Properties
       </p>

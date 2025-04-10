@@ -218,6 +218,7 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
                   onPropertySelect(property.id);
                 }
               }}
+              className='!font-openSans !font-semibold'
             >
               <div className={`cursor-pointer transition-all duration-300 ${selectedProperty?.id === property.id ? 'scale-125' : ''}`}>
                 {/* Koin animasi jika properti sedang dalam pembelian aktif */}
@@ -233,7 +234,7 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
                 {/* Marker properti */}
                 <div className={`flex gap-2 items-center justify-center rounded-full shadow-xl py-1 px-2 ${selectedProperty?.id === property.id ? 'bg-[#00272C] text-white' : 'bg-white text-[#00272C] border border-gray-200'}`}>
                   {typeProperty(property.id, property.type)}
-                  <span className="font-semibold text-sm">${property.value.toLocaleString()}</span>
+                  <span className="text-sm">${property.value.toLocaleString()}</span>
                   {property.status?.icon && (
                     <div className="w-4 h-4">
                       {property.status.icon}

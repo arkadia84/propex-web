@@ -57,7 +57,7 @@ const Header = () => {
               onClick={() => {
                 if (!menu.isDisabled) router.push(menu.href)
               }}
-              className={`py-[10px] px-4 text-sm rounded-lg flex items-center text-gray-700 hover:text-gray-900 cursor-pointer ${pathname === menu.href ? "bg-[#F7F9FB] text-[#00272C] font-openSans-semibold" : ""} ${menu.isDisabled ? "opacity-50 !cursor-not-allowed text-[#999999]" : ""}`}
+              className={`py-[10px] px-4 text-sm rounded-lg flex items-center text-gray-700 hover:text-gray-900 cursor-pointer ${pathname === menu.href ? "bg-[#F7F9FB] text-[#00272C] font-openSans font-semibold" : ""} ${menu.isDisabled ? "opacity-50 !cursor-not-allowed text-[#999999]" : ""}`}
               key={menu.title}
             >
               <div className='w-5 h-5 mr-3'>

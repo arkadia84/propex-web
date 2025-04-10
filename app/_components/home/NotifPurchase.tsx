@@ -32,10 +32,10 @@ const NotifPurchase:FC<INotifPurchaseProps> = ({
       </div>
       <div className="flex-grow">
         <p className="text-sm">
-          <span className="font-openSans-semibold">{notification.buyer}</span> just purchased{' '}
-          <span className="font-openSans-semibold">{notification.tokens} tokens</span> worth{' '}
-          <span className="font-openSans-semibold">{notification.percentage}%</span> ownership of a Villa in{' '}
-          <span className="font-openSans-semibold">{notification.location}</span>
+          <span className="font-openSans font-semibold">{notification.buyer}</span> just purchased{' '}
+          <span className="font-openSans font-semibold">{notification.tokens} tokens</span> worth{' '}
+          <span className="font-openSans font-semibold">{notification.percentage}%</span> ownership of a Villa in{' '}
+          <span className="font-openSans font-semibold">{notification.location}</span>
         </p>
       </div>
       <button 

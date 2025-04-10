@@ -5,7 +5,7 @@
 @layer base {
   html {
     @apply antialiased text-foreground bg-background scroll-smooth;
-    @apply font-openSans-regular;
+    font-family: var(--font-open-sans);
     font-synthesis: none;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
@@ -38,4 +38,8 @@
 
 .mapboxgl-popup-tip {
   border-bottom-color: transparent !important;
+}
+
+.mapboxgl-map {
+  font-family: var(--font-open-sans) !important;
 }

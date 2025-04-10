@@ -41,7 +41,7 @@ const FilterModal:FC<FilterModalProps> = ({ isOpen, onClose }) => {
         {/* Type of Place */}
         <div className="mb-6">
           <div className='bg-[#F8F8F7] py-3 pl-4 pr-2 rounded-xl mb-3'>
-            <h3 className="font-openSans-semibold">Type of Place</h3>
+            <h3 className="font-openSans font-semibold">Type of Place</h3>
           </div>
           <div className="flex gap-2">
             <button className="flex-1 border border-gray-300 rounded-lg py-2 px-4 flex items-center justify-center gap-2 hover:bg-gray-50">
@@ -59,7 +59,7 @@ const FilterModal:FC<FilterModalProps> = ({ isOpen, onClose }) => {
         {/* Price Range */}
         <div className="mb-6">
           <div className='bg-[#F8F8F7] py-3 pl-4 pr-2 rounded-xl mb-3'>
-            <h3 className="font-openSans-semibold">Price Range</h3>
+            <h3 className="font-openSans font-semibold">Price Range</h3>
           </div>
           <div className="space-y-2">
             <label className="flex items-center gap-2">
@@ -122,7 +122,7 @@ const FilterModal:FC<FilterModalProps> = ({ isOpen, onClose }) => {
         <div className="mb-6">
           <div className="flex justify-between items-center mb-3">
             <div className='bg-[#F8F8F7] py-3 pl-4 pr-2 rounded-xl mb-3 w-full'>
-              <h3 className="font-openSans-semibold">Land Area</h3>
+              <h3 className="font-openSans font-semibold">Land Area</h3>
             </div>
             {/* <button className="text-gray-500">
               <FiX size={18} />
@@ -156,7 +156,7 @@ const FilterModal:FC<FilterModalProps> = ({ isOpen, onClose }) => {
         <div className="mb-6">
           <div className="flex justify-between items-center mb-3">
             <div className='bg-[#F8F8F7] py-3 pl-4 pr-2 rounded-xl mb-3 w-full'>
-              <h3 className="font-openSans-semibold">Investors</h3>
+              <h3 className="font-openSans font-semibold">Investors</h3>
             </div>
             {/* <button className="text-gray-500">
               <FiX size={18} />
@@ -246,8 +246,8 @@ const FilterModal:FC<FilterModalProps> = ({ isOpen, onClose }) => {
         style={{ boxShadow: "0px 4px 16px 0px #00000026"}}
         className="flex items-center justify-between py-4 px-5"
       >
-        <button className="text-[#222222] font-openSans-semibold cursor-pointer">Clear all</button>
-        <button className="bg-[#00272C] text-white font-openSans-semibold py-2 px-4 rounded-lg cursor-pointer">
+        <button className="text-[#222222] font-openSans font-semibold cursor-pointer">Clear all</button>
+        <button className="bg-[#00272C] text-white font-openSans font-semibold py-2 px-4 rounded-lg cursor-pointer">
           Show 100+ Properties
         </button>
       </div>
