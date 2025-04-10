@@ -3,16 +3,16 @@ module.exports = {
     extend: {
       fontFamily: {
         openSans: {
-          bold: ['OpenSans-Bold', 'sans-serif'],
-          semibold: ['OpenSans-Semibold', 'sans-serif'],
-          medium: ['OpenSans-Medium', 'sans-serif'],
-          regular: ['OpenSans-Regular', 'sans-serif'],
+          bold: ['OpenSans-Bold'],
+          semibold: ['OpenSans-Semibold'],
+          medium: ['OpenSans-Medium'],
+          regular: ['OpenSans-Regular'],
         },
         poppins: {
-          bold: ['Poppins-Bold', 'sans-serif'],
-          semibold: ['Poppins-Semibold', 'sans-serif'],
-          medium: ['Poppins-Medium', 'sans-serif'],
-          regular: ['Poppins-Regular', 'sans-serif'],
+          bold: ['Poppins-Bold'],
+          semibold: ['Poppins-Semibold'],
+          medium: ['Poppins-Medium'],
+          regular: ['Poppins-Regular'],
         },
       },
     },
