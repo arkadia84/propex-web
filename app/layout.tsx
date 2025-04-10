@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import "@/style/fonts.css";
-import "../style/index.css";
+import "@/style/fonts.scss";
+import "../style/index.scss";
 import { Providers } from "./providers";
 import Header from "./_components/Header";
 
