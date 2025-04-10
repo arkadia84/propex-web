@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "../style/fonts.css";
 import "../style/index.css";
 import { Providers } from "./providers";
+import Header from "./_components/Header";
 
 export const metadata: Metadata = {
   title: "Propex",
@@ -16,6 +17,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body suppressHydrationWarning>
+        <Header />
         <Providers>{children}</Providers>
       </body>
     </html>
