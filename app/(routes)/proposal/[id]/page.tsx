@@ -152,7 +152,7 @@ const PropertyProposal = () => {
                   <div className='w-4 h-4'>
                     <IconCross />
                   </div>
-                  <span className="text-sm">No, I don't support this</span>
+                  <span className="text-sm">No, I don{"'"}t support this</span>
                 </button>
                 
                 <button 
