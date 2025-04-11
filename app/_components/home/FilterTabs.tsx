@@ -16,7 +16,7 @@ const FilterTabs:FC<IFilterTabsProps> = ({ isMinimized, setIsModalOpen }) => {
       <div className="flex gap-4">
         <button
           onClick={() => setIsModalOpen(true)}
-          className="flex items-center gap-[10px] border border-[#D9DFDF] rounded-xl text-sm py-3 px-[15px] cursor-pointer text-black font-openSans font-semibold"
+          className="flex items-center gap-[10px] border border-[#D9DFDF] rounded-xl text-sm py-3 px-[15px] cursor-pointer text-black font-openSans font-semibold bg-white"
         >
           <IconFilters />
           Filters
