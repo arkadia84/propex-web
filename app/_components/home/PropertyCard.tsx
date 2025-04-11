@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import Image from 'next/image';
 import { FiUsers } from "react-icons/fi";
 import { IoMdPricetags } from 'react-icons/io';
+import { useRouter } from 'next/navigation';
 
 interface PropertyStatus {
   title: string;
@@ -26,10 +27,15 @@ interface Property {
 
 const PropertyCard = ({ property }: { property: Property }) => {
 
+  const router = useRouter()
+
   const [selectedImage, setSelectedImage] = useState(property?.image?.[0] || 'https://via.placeholder.com/300x200');
 
   return (
-    <div className="relative bg-white rounded-xl w-[240px] p-2 border border-[#F2F2F280] z-0">
+    <div
+      onClick={() => router.push("/property/1")}
+      className="relative bg-white rounded-xl w-[240px] p-2 border border-[#F2F2F280] z-0 cursor-pointer"
+    >
       {/* Label Status */}
       {property.status.title && (
         <div className="absolute -top-2 left-4 text-black text-sm font-openSans font-semibold px-3 py-1 rounded-full shadow-card-status flex items-center gap-1 bg-white rounded-full z-10">
@@ -92,7 +98,7 @@ const PropertyCard = ({ property }: { property: Property }) => {
         </div>
       </div>
 
-      <div className="px-3 mb-2 mt-4">
+      <div className="px-3 mt-4">
         {/* Nama Properti */}
         <h2 className="text-sm text-[#222222] font-openSans font-semibold">{property.title || 'Property Name'}</h2>
         <div className=''>
@@ -101,8 +107,8 @@ const PropertyCard = ({ property }: { property: Property }) => {
         </div>
       </div>
 
-      <div className='px-1'>
-        <div className="flex items-center justify-between mt-3 gap-2">
+      <div className='px-1 mt-3'>
+        <div className="flex items-center justify-between gap-2">
           <div className={`flex ${property.value > 0 ? "flex-col" : "justify-between !py-[13px]"} bg-[#F7F9FB] w-full rounded-lg px-2 py-1 gap-1`}>
             <div className='flex gap-1 items-center'>
               <Image
