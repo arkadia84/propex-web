@@ -43,3 +43,7 @@
 .mapboxgl-map {
   font-family: var(--font-open-sans) !important;
 }
+
+.box-shadow-detail-propex-ai {
+  box-shadow: 14px 27px 45px 4px #7090B033;
+}
