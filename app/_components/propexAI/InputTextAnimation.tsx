@@ -16,6 +16,7 @@ export default function InputTextAnimation() {
   const [value, setValue] = useState("");
   const [animating, setAnimating] = useState(false);
   const inputRef = useRef(null);
+  /* eslint-disable  @typescript-eslint/no-explicit-any */
   const intervalRef = useRef<any>(null);
   const router = useRouter()
 

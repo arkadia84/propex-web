@@ -1,12 +1,9 @@
 "use client"
 import React, { useState, useRef, useEffect } from 'react';
-import { IoMdSend } from 'react-icons/io';
 import { FiRefreshCw } from 'react-icons/fi';
 import Image from 'next/image';
 import IconThreeStars from '@/app/_assets/svg/IconThreeStars';
-import { SparklesText } from '@/app/_components/ui/SparklesText';
 import { LuPen, LuSquarePen } from 'react-icons/lu';
-import { FaRegCircleUser } from 'react-icons/fa6';
 import IconUser from '@/app/_assets/svg/IconUser';
 import InputTextNoAnimation from '@/app/_components/propexAI/InputText';
 
@@ -40,7 +37,6 @@ const PropexAIChatDetail = () => {
 
   const [editingMessageId, setEditingMessageId] = useState<number | null>(null);
   const [editText, setEditText] = useState('');
-  const [originalText, setOriginalText] = useState(''); // Store original text for cancel functionality
   const inputRef = useRef<HTMLDivElement | null>(null);
 
   // Handle clicking outside of the edit input to cancel editing
@@ -61,7 +57,6 @@ const PropexAIChatDetail = () => {
   const startEditing = (message: MessageType) => {
     setEditingMessageId(message.id);
     setEditText(message.content);
-    setOriginalText(message.content); // Store original text for cancel function
   };
 
   // Save the edited message

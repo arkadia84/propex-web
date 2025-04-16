@@ -1,43 +1,26 @@
 "use client"
 import React from 'react';
 import ImageGallery from '@/app/_components/property/ImageGallery';
-import ProposalCard from '@/app/_components/property/ProposalCard';
-import { FaArrowLeft } from 'react-icons/fa6';
-import { FiPlusCircle, FiSearch } from 'react-icons/fi';
+import { FaBed, FaBath } from "react-icons/fa";
+import { PiRuler } from "react-icons/pi";
+import { FaAirbnb, FaArrowLeft } from "react-icons/fa6";
+import { FiExternalLink, FiUsers } from "react-icons/fi";
 import { useRouter } from 'next/navigation';
+import { IoIosArrowDown } from 'react-icons/io';
+import { AiOutlineTag } from 'react-icons/ai';
+import Image from 'next/image';
+import dynamic from 'next/dynamic';
+import SectionPerks from '@/app/_components/property/SectionPerks';
+import SectionContacts from '@/app/_components/property/SectionContacts';
+import SectionDocuments from '@/app/_components/property/SectionDocuments';
+import PropertyExtraContent from '@/app/_components/property/SectionLinks';
+import SectionRecommendation from '@/app/_components/property/SectionRecommendation';
+import SectionFaq from '@/app/_components/property/SectionFaq';
+
+const MapBoxLocation = dynamic(() => import("@/app/_components/property/MapboxLocation"), { ssr: false })
 
 const PropertyPage = () => {
   const router = useRouter()
-
-  const proposals = [
-    {
-      id: 1,
-      author: 'JohnDoe',
-      title: 'Increase rent price by $12/night',
-      status: 'Ongoing',
-      endDate: '23 Mar 2025',
-      votesFor: 623,
-      votesAgainst: 377,
-    },
-    {
-      id: 2,
-      author: 'JohnDoe',
-      title: 'Increase rent price by $12/night',
-      status: 'Approved',
-      endDate: '23 Mar 2025',
-      votesFor: 623,
-      votesAgainst: 377,
-    },
-    {
-      id: 3,
-      author: 'JohnDoe',
-      title: 'Increase rent price by $12/night',
-      status: 'Rejected',
-      endDate: '23 Mar 2025',
-      votesFor: 325,
-      votesAgainst: 531,
-    },
-  ];
 
   return (
     <div className="min-h-screen">
@@ -54,52 +37,151 @@ const PropertyPage = () => {
         {/* Image Gallery */}
         <ImageGallery />
 
-        {/* Property Info */}
-        <div className="mt-6 flex flex-col gap-1">
-          <h1 className="text-2xl font-openSans font-semibold">Villa Ombak Biru</h1>
-          <p className="font-openSans text-[#6D6D6D]">Add new proposal and vote for the improvement of Nusa</p>
-        </div>
+        <div className="max-w-6xl mx-auto flex flex-col md:flex-row gap-8 mt-6">
+          {/* Left/Main Content */}
+          <div className="flex-1 max-w-[614px]">
+            {/* Title & Info */}
+            <h1 className="text-2xl font-bold mb-1">Villa Melodia</h1>
+            <div className="text-[#6D6D6D] text-sm mb-3">
+              House in Canggu, Indonesia | Freehold
+            </div>
+            {/* Property Info Badges */}
+            <div className="flex justify-between items-end flex-wrap gap-2 mb-6">
+              <div className='flex gap-2'>
+                <span className="flex items-center gap-2 bg-[#F5F5F4] px-3 py-1 rounded-lg text-xs h-8">
+                  <FaBed className="text-[#00272C]" /> 4 Bedroom
+                </span>
+                <span className="flex items-center gap-2 bg-[#F5F5F4] px-3 py-1 rounded-lg text-xs h-8">
+                  <FaBath className="text-[#00272C]" /> 2 Bathroom
+                </span>
+                <span className="flex items-center gap-2 bg-[#F5F5F4] px-3 py-1 rounded-lg text-xs h-8">
+                  <PiRuler className="text-[#00272C]" /> 240 m²
+                </span>
+              </div>
+              <span className="flex items-center gap-2 px-4 py-[9px] rounded-xl text-sm border border-[#D9DFDF] font-openSans font-semibold">
+                <FaAirbnb className="text-[#FF5A5F]" /> Airbnb Listing <FiExternalLink />
+              </span>
+            </div>
+            {/* Tabs */}
+            <div className="flex gap-6 border-b border-[#E7E7E7] mb-6 text-sm font-semibold w-full max-w-full overflow-x-auto">
+              <button className="pb-2 border-b-2 border-[#00272C] text-[#00272C]">About</button>
+              <button className="pb-2 text-[#6D6D6D]">Location</button>
+              <button className="pb-2 text-[#6D6D6D]">Contacts</button>
+              <button className="pb-2 text-[#6D6D6D]">Documents</button>
+              <button className="pb-2 text-[#6D6D6D]">Links</button>
+              <button className="pb-2 text-[#6D6D6D]">Financials</button>
+              <button className="pb-2 text-[#6D6D6D]">Recommendation</button>
+            </div>
+            {/* About Section */}
+            <div className="mb-6 border-b border-[#D9DFDF] pb-6">
+              <h2 className="font-semibold mb-4 text-lg">About the property</h2>
+              <p className="text-[#222] text-sm mb-4">
+                Nuansa Bukit Bitung merupakan sebuah kawasan hunian yang berlokasi di Jl. Bitungsari, Bitung Sari, Kec. Ciawi, Kabupaten Bogor, Jawa Barat 16720.
+              </p>
+              <p className="text-[#222] text-sm">
+                Sebuah hunian rasa villa di lokasi dataran tinggi dengan udara yang sejuk khas pegunungan. Hadir dengan keindahan panorama Gunung Pangrango dan Gunung Salak yang akan memanjakan mata penghuni setiap harinya. Dirancang khusus dengan konsep desain rumah minimalis yang sangat cocok dijadikan pilihan tempat beristirahat bersama keluarga.
+              </p>
+              <button className="text-[#00272C] font-semibold mt-4 text-sm flex gap-2 items-center cursor-pointer">
+                View more <IoIosArrowDown />
+              </button>
+            </div>
+            {/* Location Section */}
+            <div className="mb-4">
+              <h2 className="font-semibold mb-4 text-lg">Location</h2>
+              <div className="rounded-xl overflow-hidden border border-[#E7E7E7] w-full h-[240px] mb-4">
+                <MapBoxLocation lng={115.1731} lat={-8.8182} />
+              </div>
+              <div className="text-sm text-[#6D6D6D]">
+                Jl. Kayu Tulang Gang Teratai No.8, Canggu, Kec. Canggu, Indonesia
+              </div>
+            </div>
 
-        <div className="w-full flex items-center gap-6 mt-8">
-          <div className="flex w-full justify-between items-center bg-gray-100 rounded-xl py-3 px-4">
-            <p className="text-sm text-[#222222]">You Own</p>
-            <p>
-              <span className='font-openSans font-semibold'>233 Tokens</span> (23.42%)
-            </p>
+            <hr className="my-6 border-[#E7E7E7]" />
+
+            <SectionPerks />
+
+            <hr className="my-6 border-[#E7E7E7]" />
+
+            <SectionContacts />
+
+            <hr className="my-6 border-[#E7E7E7]" />
+
+            <SectionDocuments />
+
+            <hr className="my-6 border-[#E7E7E7]" />
+
+            <PropertyExtraContent />
+
+            <hr className="my-6 border-[#E7E7E7]" />
+
+            <SectionRecommendation />
+
+            <hr className="my-6 border-[#E7E7E7]" />
+
+            <SectionFaq />
           </div>
-          <button className="bg-[#00272C] text-white px-6 py-[14px] rounded-lg text-sm whitespace-nowrap gap-2.25 flex items-center font-openSans font-semibold">
-            <FiPlusCircle size={20} />
-            Add Proposal
-          </button>
-        </div>
-
-        {/* Proposals Section */}
-        <div className="mt-8">
-          <div className='flex justify-between items-center'>
-            <h2 className="w-full text-xl font-openSans font-semibold mb-4">All Proposals</h2>
-            {/* Search Bar */}
-            <div className="relative w-full max-w-md">
-              <FiSearch
-                size={20}
-                className="absolute left-[15px] top-1/2 transform -translate-y-1/2 text-[#A1A7C4]"
-              />
-              <input
-                type="text"
-                placeholder="Search Proposal"
-                className="w-full pl-[40px] pr-[15px] py-[10px] border border-[#D9E1EC] rounded-xl text-sm placeholder:text-[#A1A7C4]"
-              />
+          {/* Right/Sidebar */}
+          <div className="w-full md:w-[340px] flex-shrink-0">
+            <div className="bg-white rounded-xl shadow-md p-6 border border-[#F2F2F280] relative">
+              <div className="text-sm text-[#6D6D6D] mb-2">Ownership Token Price</div>
+              <div className="flex items-center gap-2 mb-4">
+                <Image
+                  src="https://assets.coingecko.com/coins/images/6319/standard/usdc.png?1696506694"
+                  alt="USDC"
+                  width={24}
+                  height={24}
+                  className="object-contain"
+                />
+                <span className="text-2xl font-bold">60 USDC</span>
+              </div>
+              <div className="flex justify-between text-xs text-[#6D6D6D] mb-4">
+                <div className='flex flex-col gap-1'>
+                  <div className="flex items-center gap-1">
+                    <span>Value</span>
+                  </div>
+                  <div className="font-semibold text-[#222] flex gap-1 items-center text-sm">
+                    <AiOutlineTag size={14} />
+                    $30,000,000
+                  </div>
+                </div>
+                <div className='flex flex-col gap-1'>
+                  <div className="flex items-center gap-1">
+                    <span>Members</span>
+                  </div>
+                  <div className="font-semibold text-[#222] flex gap-1 items-center text-sm">
+                    <FiUsers />
+                    250
+                  </div>
+                </div>
+              </div>
+              {/* Progress Bar */}
+              <div className="mb-4">
+                <div className="flex justify-between text-xs text-[#6D6D6D] mb-2">
+                  <span>Total Raised</span>
+                  <span>67%</span>
+                </div>
+                <div className="w-full h-2 bg-[#E7E7E7] rounded-full overflow-hidden">
+                  <div className="h-2 bg-[#00272C] rounded-full" style={{ width: "67%" }}></div>
+                </div>
+              </div>
+              <div className='flex flex-col gap-3 mb-4 bg-[#F7F9FB] rounded-lg p-3'>
+                <div className="flex justify-between text-xs">
+                  <span className='text-[#222222]'>Remaining</span>
+                  <span className="text-[#222] font-semibold">500/1200 Token</span>
+                </div>
+                <div className="flex justify-between text-xs">
+                  <span className='text-[#222222]'>Min. Purchase</span>
+                  <span className="text-[#222] font-semibold">5 Token</span>
+                </div>
+              </div>
+              <div className="text-xs text-[#222222] mb-4 bg-[#F7F9FB] rounded-lg p-3 text-center">
+                Co-own this property and enjoy access rights like personal stays or voting on usage
+              </div>
+              <button className="w-full bg-[#00272C] text-white py-3 rounded-lg font-semibold text-sm">
+                Buy Token
+              </button>
             </div>
           </div>
-
-          {/* Proposal List */}
-          <div className='mt-8'>
-            {proposals.map((proposal) => (
-              <ProposalCard key={proposal.id} proposal={proposal} />
-            ))}
-          </div>
-
-          {/* Loading State */}
-          <p className="text-center text-gray-500 mt-4">Loading Proposals...</p>
         </div>
       </div>
     </div>

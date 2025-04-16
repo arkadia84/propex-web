@@ -2,7 +2,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { FormEvent, FormEventHandler, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { cn } from "@/app/_libs/utils";
 import { FiSend } from "react-icons/fi";
 
@@ -15,6 +15,7 @@ export default function InputTextNoAnimation() {
   const [value, setValue] = useState("");
   const [animating, setAnimating] = useState(false);
   const inputRef = useRef(null);
+  /* eslint-disable  @typescript-eslint/no-explicit-any */
   const intervalRef = useRef<any>(null);
 
   // Animasi hanya untuk placeholder
