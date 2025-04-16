@@ -20,7 +20,7 @@ const ImageGallery = () => {
           className="w-full h-full object-cover rounded-lg"
         />
         {/* Tombol View All Photos */}
-        <button className="md:hidden absolute bottom-4 right-4 bg-white text-black px-[15px] py-[11px] rounded-xl text-sm flex gap-2.25 items-center font-openSans font-semibold border border-[#D9DFDF]">
+        <button className="md:hidden absolute bottom-4 right-4 bg-white text-black px-[15px] py-[11px] rounded-xl text-sm flex gap-2.25 items-center font-openSans font-semibold border border-[#D9DFDF] cursor-pointer">
           <LuLayoutGrid size={16} />
           View All Photos
         </button>
@@ -38,7 +38,7 @@ const ImageGallery = () => {
           </div>
         ))}
         {/* Tombol View All Photos */}
-        <button className="max-md:hidden absolute bottom-4 right-0 bg-white text-black px-[15px] py-[11px] rounded-xl text-sm flex gap-2.25 items-center font-openSans font-semibold border border-[#D9DFDF]">
+        <button className="max-md:hidden absolute bottom-4 right-0 bg-white text-black px-[15px] py-[11px] rounded-xl text-sm flex gap-2.25 items-center font-openSans font-semibold border border-[#D9DFDF] cursor-pointer">
           <LuLayoutGrid size={16} />
           View All Photos
         </button>

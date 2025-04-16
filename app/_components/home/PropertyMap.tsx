@@ -8,7 +8,7 @@ import IconResort from '@/app/_assets/svg/IconResort';
 import IconHouse from '@/app/_assets/svg/IconHouse';
 import IconApartment from '@/app/_assets/svg/IconApartment';
 import Lottie from 'lottie-react';
-import coinAnimation from '@/app/_assets/lottieJson/coin-animation.json'; // Pastikan Anda mengunduh animasi ini
+import coinAnimation from '@/app/_assets/lottieJson/coin-animation.json';
 import NotifPurchase from './NotifPurchase';
 
 // Interface untuk notifikasi pembelian

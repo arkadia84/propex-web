@@ -2,7 +2,6 @@ import IconThreeStars from "@/app/_assets/svg/IconThreeStars";
 import InputTextAnimation from "@/app/_components/propexAI/InputTextAnimation";
 import { SparklesText } from "@/app/_components/ui/SparklesText";
 import React from "react";
-import { FiSend } from "react-icons/fi";
 
 const features = [
   {
