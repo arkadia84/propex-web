@@ -47,3 +47,17 @@
 .box-shadow-detail-propex-ai {
   box-shadow: 14px 27px 45px 4px #7090B033;
 }
+
+.box-shadow-footer-modal-buy-token {
+  box-shadow: 0px 4px 16px 0px #00000026;
+}
+.box-shadow-card-modal-buy-token {
+  box-shadow: 0px 1px 16px 0px #00000026;
+}
+@layer base {
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+}

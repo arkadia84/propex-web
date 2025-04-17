@@ -1,5 +1,5 @@
 "use client"
-import React from 'react';
+import React, { useState } from 'react';
 import ImageGallery from '@/app/_components/property/ImageGallery';
 import { FaBed, FaBath } from "react-icons/fa";
 import { PiRuler } from "react-icons/pi";
@@ -16,10 +16,12 @@ import SectionDocuments from '@/app/_components/property/SectionDocuments';
 import PropertyExtraContent from '@/app/_components/property/SectionLinks';
 import SectionRecommendation from '@/app/_components/property/SectionRecommendation';
 import SectionFaq from '@/app/_components/property/SectionFaq';
+import ModalBuyToken from '@/app/_components/property/ModalBuyToken';
 
 const MapBoxLocation = dynamic(() => import("@/app/_components/property/MapboxLocation"), { ssr: false })
 
 const PropertyPage = () => {
+  const [visibleModalBuyToken, setVisibleModalBuyToken] = useState(false)
   const router = useRouter()
 
   return (
@@ -177,13 +179,20 @@ const PropertyPage = () => {
               <div className="text-xs text-[#222222] mb-4 bg-[#F7F9FB] rounded-lg p-3 text-center">
                 Co-own this property and enjoy access rights like personal stays or voting on usage
               </div>
-              <button className="w-full bg-[#00272C] text-white py-3 rounded-lg font-semibold text-sm">
+              <button
+                onClick={() => setVisibleModalBuyToken(true)}
+                className="w-full bg-[#00272C] text-white py-3 rounded-lg font-semibold text-sm cursor-pointer"
+              >
                 Buy Token
               </button>
             </div>
           </div>
         </div>
       </div>
+      <ModalBuyToken
+        visible={visibleModalBuyToken}
+        setVisible={setVisibleModalBuyToken}
+      />
     </div>
   );
 };
