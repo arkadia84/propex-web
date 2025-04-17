@@ -21,7 +21,6 @@ const ModalBuyToken: FC<IModalBuyTokenProps> = ({
   const pricePerToken = 60;
   const price = 500.123;
   const percent = 65;
-  const shares = 65;
 
   // State
   const [tokenCount, setTokenCount] = useState(1123);
