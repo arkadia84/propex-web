@@ -8,6 +8,7 @@ import IconFire from '@/app/_assets/svg/IconFire';
 import IconSellingFast from '@/app/_assets/svg/IconSellingFast';
 import FilterModal from '@/app/_components/home/FilterModal';
 import dynamic from 'next/dynamic';
+import { getProperty } from '../_services/property';
 
 const PropertyMap = dynamic(() => import("@/app/_components/home/PropertyMap"), { ssr: false })
 
@@ -42,8 +43,18 @@ export default function HomePage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedPropertyId, setSelectedPropertyId] = useState<number | undefined>(undefined);
 
+  const getData = () => {
+    getProperty()
+      .then((res) => {
+        console.log(res.data.data, "ini ress");
+      })
+      .catch((err) => {
+        console.log(err);
+      });
+  }
 
   useEffect(() => {
+    getData()
     const handleScroll = () => {
       // Mendapatkan posisi scroll saat ini
       const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
@@ -274,7 +285,7 @@ export default function HomePage() {
         </div>
 
         {/* Grid Card */}
-        <div className={`relative grid grid-cols-1 ${isMinimized ? "grid-cols-1" : "md:grid-cols-2 lg:grid-cols-3"} gap-x-4 gap-y-4 z-0`}>
+        <div className={`relative justify-items-center grid grid-cols-1 ${isMinimized ? "grid-cols-1" : "md:grid-cols-2 lg:grid-cols-3"} gap-x-4 gap-y-4 z-0`}>
           {properties.map((property) => (
             <PropertyCard key={property.id} property={property} />
           ))}
