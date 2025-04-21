@@ -64,3 +64,12 @@ export interface Subdistrict {
   name:   string;
   cityId: number;
 }
+
+export interface PropertyParams {
+  page: number;
+  limit: number;
+  orderBy: string;
+  filterValues: string;
+  filterOperators: string;
+  filterKeys: string;
+}

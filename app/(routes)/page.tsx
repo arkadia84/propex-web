@@ -9,6 +9,7 @@ import IconSellingFast from '@/app/_assets/svg/IconSellingFast';
 import FilterModal from '@/app/_components/home/FilterModal';
 import dynamic from 'next/dynamic';
 import { getProperty } from '../_services/property';
+import { DataProperty, PropertyParams } from '../_types/property';
 
 const PropertyMap = dynamic(() => import("@/app/_components/home/PropertyMap"), { ssr: false })
 
@@ -30,7 +31,6 @@ interface Property {
   image: string[];
   avatars: string[];
   extraBuyers: number;
-  // Untuk data koordinat pada peta
   coordinates?: number[]; // [longitude, latitude]
   soldAmount: number;
   totalTokens: number;
@@ -42,19 +42,55 @@ export default function HomePage() {
   const [isMinimized, setIsMinimized] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedPropertyId, setSelectedPropertyId] = useState<number | undefined>(undefined);
+  const [properties, setProperties] = useState<Property[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [params, setParams] = useState<PropertyParams>({
+    page: 1,
+    limit: 25,
+    orderBy: "id:desc,createdAt:desc",
+    filterValues: "102,true,200,250",
+    filterOperators: "=,=,>=,<=",
+    filterKeys: "countryId,isHotDeal,landArea,landArea"
+  });
 
-  const getData = () => {
-    getProperty()
-      .then((res) => {
-        console.log(res.data.data, "ini ress");
-      })
-      .catch((err) => {
-        console.log(err);
-      });
-  }
+  const getData = async (currentParams: PropertyParams) => {
+    try {
+      setIsLoading(true);
+      const response = await getProperty(currentParams);
+      const mappedProperties = response.data.data.map((property: DataProperty) => ({
+        id: property.id,
+        title: property.name,
+        location: `${property.city?.name || ''}, ${property.country?.name || ''}`,
+        ownership: property.leaseDuration ? `Leasehold (${property.leaseDuration} Years)` : 'Freehold',
+        pricePerToken: property.tokenPrice,
+        value: property.propertyValue,
+        soldPercentage: Math.round((property.tokenPurchased / property.tokenTotal) * 100),
+        minToken: property.minPurchase,
+        status: {
+          title: property.isHotDeal ? 'Hot Deal' : property.isSellingFast ? 'Selling Fast' : '',
+          icon: property.isHotDeal ? <IconFire /> : property.isSellingFast ? <IconSellingFast /> : undefined
+        },
+        image: property.medias.map(media => media.mediaUrl),
+        avatars: ['/images/buyer1.png', '/images/buyer2.png', '/images/buyer3.png'],
+        extraBuyers: property.totalInvestors,
+        coordinates: property.latitude && property.longitude ? [property.longitude, property.latitude] : undefined,
+        soldAmount: property.tokenPurchased,
+        totalTokens: property.tokenTotal,
+        type: (property.type === 1 ? "resort" : property.type === 2 ? "house" : "apartment") as "resort" | "house" | "apartment"
+      })) as Property[];
+      setProperties(mappedProperties);
+    } catch (error) {
+      console.error('Error fetching properties:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   useEffect(() => {
-    getData()
+    getData(params);
+  }, [params]);
+
+  useEffect(() => {
     const handleScroll = () => {
       // Mendapatkan posisi scroll saat ini
       const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
@@ -89,183 +125,10 @@ export default function HomePage() {
     };
   }, []);
 
+  const handleFilterChange = (newParams: PropertyParams) => {
+    setParams(newParams);
+  };
 
-  const properties:Property[] = [
-    {
-      id: 1,
-      title: 'Blue Lotus Villa',
-      location: 'Canggu, Indonesia',
-      ownership: 'Leasehold (20 Years)',
-      pricePerToken: 60,
-      value: 30000000,
-      soldPercentage: 67,
-      minToken: 3,
-      status: {
-        title: 'Hot Deal',
-        icon: <IconFire />
-      },
-      image: [
-        "/images/blue-lotus-villa.png",
-        "/images/summer-breeze-resort3.png",
-        "/images/summer-breeze-resort.png",
-        "/images/summer-breeze-resort4.png"
-      ],
-      avatars: [
-        '/images/buyer1.png',
-        '/images/buyer2.png',
-        '/images/buyer3.png',
-      ],
-      extraBuyers: 250,
-      coordinates: [115.1731, -8.8182],
-      soldAmount: 230,
-      totalTokens: 450,
-      type: "resort"
-    },
-    {
-      id: 2,
-      title: 'Summer Breeze Resort',
-      location: 'Canggu, Indonesia',
-      ownership: 'Freehold',
-      pricePerToken: 60,
-      value: 30000000,
-      soldPercentage: 67,
-      minToken: 3,
-      status: {
-        title: 'Selling Fast',
-        icon: <IconSellingFast />
-      },
-      image: [
-        "/images/summer-breeze-resort.png",
-        "/images/blue-lotus-villa.png",
-        "/images/summer-breeze-resort3.png",
-        "/images/summer-breeze-resort4.png"
-      ],
-      avatars: [
-        '/images/buyer1.png',
-      ],
-      extraBuyers: 1,
-      coordinates: [115.1567, -8.7913],
-      soldAmount: 230,
-      totalTokens: 450,
-      type: "resort"
-    },
-    {
-      id: 3,
-      title: 'Villa Ombak Biru',
-      location: 'Canggu, Indonesia',
-      ownership: 'Leasehold (20 Years)',
-      pricePerToken: 60,
-      value: 200000,
-      soldPercentage: 67,
-      minToken: 3,
-      status: {
-        title: ''
-      },
-      image: [
-        "/images/villa-ombak-biru.png",
-        "/images/summer-breeze-resort.png",
-        "/images/summer-breeze-resort3.png",
-        "/images/summer-breeze-resort4.png"
-      ],
-      avatars: [
-        '/images/buyer1.png',
-        '/images/buyer2.png',
-        '/images/buyer3.png',
-      ],
-      extraBuyers: 250,
-      coordinates: [115.1318, -8.6478],
-      soldAmount: 230,
-      totalTokens: 450,
-      type: "resort"
-    },
-    {
-      id: 4,
-      title: 'Villa Ombak Biru',
-      location: 'Canggu, Indonesia',
-      ownership: 'Leasehold (20 Years)',
-      pricePerToken: 60,
-      value: 40000000,
-      soldPercentage: 67,
-      minToken: 3,
-      status: {
-        title: ''
-      },
-      image: [
-        "/images/summer-breeze-resort2.png",
-        "/images/summer-breeze-resort.png",
-        "/images/summer-breeze-resort3.png",
-        "/images/summer-breeze-resort4.png"
-      ],
-      avatars: [
-        '/images/buyer1.png',
-        '/images/buyer2.png',
-        '/images/buyer3.png',
-      ],
-      extraBuyers: 250,
-      coordinates: [115.2625, -8.6953],
-      soldAmount: 230,
-      totalTokens: 450,
-      type: "resort"
-    },
-    {
-      id: 5,
-      title: 'Villa Ombak Biru',
-      location: 'Canggu, Indonesia',
-      ownership: 'Leasehold (20 Years)',
-      pricePerToken: 60,
-      value: 35000000,
-      soldPercentage: 67,
-      minToken: 3,
-      status: {
-        title: ''
-      },
-      image: [
-        "/images/summer-breeze-resort3.png",
-        "/images/summer-breeze-resort.png",
-        "/images/blue-lotus-villa.png",
-        "/images/summer-breeze-resort4.png"
-      ],
-      avatars: [
-        '/images/buyer1.png',
-        '/images/buyer2.png',
-        '/images/buyer3.png',
-      ],
-      extraBuyers: 250,
-      coordinates: [115.0920, -8.5859],
-      soldAmount: 230,
-      totalTokens: 450,
-      type: "house"
-    },
-    {
-      id: 6,
-      title: 'Villa Ombak Biru',
-      location: 'Canggu, Indonesia',
-      ownership: 'Leasehold (20 Years)',
-      pricePerToken: 60,
-      value: 60000000,
-      soldPercentage: 67,
-      minToken: 3,
-      status: {
-        title: ''
-      },
-      image: [
-        "/images/summer-breeze-resort4.png",
-        "/images/summer-breeze-resort.png",
-        "/images/blue-lotus-villa.png",
-        "/images/summer-breeze-resort3.png"
-      ],
-      avatars: [
-        '/images/buyer1.png',
-        '/images/buyer2.png',
-        '/images/buyer3.png',
-      ],
-      extraBuyers: 250,
-      coordinates: [115.1265, -8.5083],
-      soldAmount: 230,
-      totalTokens: 450,
-      type: "apartment"
-    },
-  ];
   return (
     <div className={`grid ${isMinimized ? "grid-cols-[272px_auto]" : "grid-cols-1 max-sm:grid-cols-1 max-lg:grid-cols-[522px_auto] lg:grid-cols-[784px_auto]"} gap-4 bg-[#D9E0EC33]`}>
       {/* Section Kiri */}
@@ -281,14 +144,20 @@ export default function HomePage() {
           <FilterTabs
             setIsModalOpen={setIsModalOpen}
             isMinimized={isMinimized}
+            onFilterChange={handleFilterChange}
+            currentParams={params}
           />
         </div>
 
         {/* Grid Card */}
         <div className={`relative justify-items-center grid grid-cols-1 ${isMinimized ? "grid-cols-1" : "md:grid-cols-2 lg:grid-cols-3"} gap-x-4 gap-y-4 z-0`}>
-          {properties.map((property) => (
-            <PropertyCard key={property.id} property={property} />
-          ))}
+          {isLoading ? (
+            <div>Loading...</div>
+          ) : (
+            properties.map((property) => (
+              <PropertyCard key={property.id} property={property} />
+            ))
+          )}
         </div>
 
         <Image
@@ -314,6 +183,8 @@ export default function HomePage() {
       <FilterModal
         isOpen={isModalOpen} 
         onClose={() => setIsModalOpen(false)} 
+        onFilterChange={handleFilterChange}
+        currentParams={params}
       />
     </div>
   )

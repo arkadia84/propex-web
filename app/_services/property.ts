@@ -1,6 +1,6 @@
 import { propexPublicAPI } from "../_libs/axios";
 import { IResponseList } from "../_types/global";
-import { DataProperty } from "../_types/property";
+import { DataProperty, PropertyParams } from "../_types/property";
 
-export const getProperty = async () => await propexPublicAPI.get<IResponseList<DataProperty>>("/property").then((res) => res.data);
+export const getProperty = async (params: PropertyParams) => await propexPublicAPI.get<IResponseList<DataProperty>>("/property", { params }).then((res) => res.data);
 
