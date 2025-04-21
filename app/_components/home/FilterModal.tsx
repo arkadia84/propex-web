@@ -1,18 +1,45 @@
 "use client";
-import React, { useState, FC } from 'react';
+import React, { useState, FC, useEffect } from 'react';
 import Modal from '../Modal';
+import { PropertyParams } from '../../_types/property';
 
 interface FilterModalProps {
   isOpen: boolean;
   onClose: () => void;
+  onFilterChange: (params: PropertyParams) => void;
+  currentParams: PropertyParams;
 }
 
-const FilterModal:FC<FilterModalProps> = ({ isOpen, onClose }) => {
+type PropertyType = "resort" | "house" | "apartment";
+
+const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, currentParams }) => {
   const [priceOption, setPriceOption] = useState<string>("");
   const [investorOption, setInvestorOption] = useState<string>("");
   const [priceRange, setPriceRange] = useState<[number, number]>([20000, 900000]);
   const [investorRange, setInvestorRange] = useState<[number, number]>([50, 500]);
   const [landArea, setLandArea] = useState<{ min: string; max: string }>({ min: "", max: "320" });
+  const [selectedTypes, setSelectedTypes] = useState<PropertyType[]>([]);
+
+  // Initialize selected types from current params when modal opens
+  useEffect(() => {
+    if (isOpen) {
+      const filterKeys = currentParams.filterKeys.split(',');
+      const filterValues = currentParams.filterValues.split(',');
+      
+      const types: PropertyType[] = [];
+      
+      filterKeys.forEach((key, index) => {
+        if (key === 'type') {
+          const typeValue = parseInt(filterValues[index]);
+          if (typeValue === 1) types.push('resort');
+          else if (typeValue === 2) types.push('house');
+          else if (typeValue === 3) types.push('apartment');
+        }
+      });
+      
+      setSelectedTypes(types);
+    }
+  }, [isOpen, currentParams]);
 
   // Handle price range change
   const handlePriceRangeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -30,6 +57,193 @@ const FilterModal:FC<FilterModalProps> = ({ isOpen, onClose }) => {
     setInvestorRange(newRange as [number, number]);
   };
 
+  // Handle type selection
+  const handleTypeSelection = (type: PropertyType) => {
+    if (selectedTypes.includes(type)) {
+      setSelectedTypes(selectedTypes.filter(t => t !== type));
+    } else {
+      setSelectedTypes([...selectedTypes, type]);
+    }
+  };
+
+  const handleApplyFilters = () => {
+    const newParams = { ...currentParams };
+    
+    // Update land area filter
+    if (landArea.min || landArea.max) {
+      const minArea = landArea.min ? parseInt(landArea.min) : 0;
+      const maxArea = landArea.max ? parseInt(landArea.max) : 1000;
+      
+      // Remove existing land area filters
+      const filterValues = newParams.filterValues.split(',');
+      const filterOperators = newParams.filterOperators.split(',');
+      const filterKeys = newParams.filterKeys.split(',');
+      
+      const landAreaIndices = filterKeys
+        .map((key, index) => key === 'landArea' ? index : -1)
+        .filter(index => index !== -1);
+      
+      // Remove from end to start to avoid index shifting
+      for (let i = landAreaIndices.length - 1; i >= 0; i--) {
+        const index = landAreaIndices[i];
+        filterValues.splice(index, 1);
+        filterOperators.splice(index, 1);
+        filterKeys.splice(index, 1);
+      }
+      
+      // Add new land area filters
+      if (minArea > 0) {
+        filterValues.push(minArea.toString());
+        filterOperators.push('>=');
+        filterKeys.push('landArea');
+      }
+      
+      if (maxArea < 1000) {
+        filterValues.push(maxArea.toString());
+        filterOperators.push('<=');
+        filterKeys.push('landArea');
+      }
+      
+      newParams.filterValues = filterValues.join(',');
+      newParams.filterOperators = filterOperators.join(',');
+      newParams.filterKeys = filterKeys.join(',');
+    }
+    
+    // Update price range filter
+    if (priceOption === "custom") {
+      // Remove existing price filters
+      const filterValues = newParams.filterValues.split(',');
+      const filterOperators = newParams.filterOperators.split(',');
+      const filterKeys = newParams.filterKeys.split(',');
+      
+      const priceIndices = filterKeys
+        .map((key, index) => key === 'propertyValue' ? index : -1)
+        .filter(index => index !== -1);
+      
+      // Remove from end to start to avoid index shifting
+      for (let i = priceIndices.length - 1; i >= 0; i--) {
+        const index = priceIndices[i];
+        filterValues.splice(index, 1);
+        filterOperators.splice(index, 1);
+        filterKeys.splice(index, 1);
+      }
+      
+      // Add new price filters
+      if (priceRange[0] > 0) {
+        filterValues.push(priceRange[0].toString());
+        filterOperators.push('>=');
+        filterKeys.push('propertyValue');
+      }
+      
+      if (priceRange[1] < 900000) {
+        filterValues.push(priceRange[1].toString());
+        filterOperators.push('<=');
+        filterKeys.push('propertyValue');
+      }
+      
+      newParams.filterValues = filterValues.join(',');
+      newParams.filterOperators = filterOperators.join(',');
+      newParams.filterKeys = filterKeys.join(',');
+    }
+    
+    // Update investor range filter
+    if (investorOption === "customInvestor") {
+      // Remove existing investor filters
+      const filterValues = newParams.filterValues.split(',');
+      const filterOperators = newParams.filterOperators.split(',');
+      const filterKeys = newParams.filterKeys.split(',');
+      
+      const investorIndices = filterKeys
+        .map((key, index) => key === 'totalInvestors' ? index : -1)
+        .filter(index => index !== -1);
+      
+      // Remove from end to start to avoid index shifting
+      for (let i = investorIndices.length - 1; i >= 0; i--) {
+        const index = investorIndices[i];
+        filterValues.splice(index, 1);
+        filterOperators.splice(index, 1);
+        filterKeys.splice(index, 1);
+      }
+      
+      // Add new investor filters
+      if (investorRange[0] > 0) {
+        filterValues.push(investorRange[0].toString());
+        filterOperators.push('>=');
+        filterKeys.push('totalInvestors');
+      }
+      
+      if (investorRange[1] < 500) {
+        filterValues.push(investorRange[1].toString());
+        filterOperators.push('<=');
+        filterKeys.push('totalInvestors');
+      }
+      
+      newParams.filterValues = filterValues.join(',');
+      newParams.filterOperators = filterOperators.join(',');
+      newParams.filterKeys = filterKeys.join(',');
+    }
+    
+    // Update property type filters
+    // Remove existing type filters
+    const filterValues = newParams.filterValues.split(',');
+    const filterOperators = newParams.filterOperators.split(',');
+    const filterKeys = newParams.filterKeys.split(',');
+    
+    const typeIndices = filterKeys
+      .map((key, index) => key === 'type' ? index : -1)
+      .filter(index => index !== -1);
+    
+    // Remove from end to start to avoid index shifting
+    for (let i = typeIndices.length - 1; i >= 0; i--) {
+      const index = typeIndices[i];
+      filterValues.splice(index, 1);
+      filterOperators.splice(index, 1);
+      filterKeys.splice(index, 1);
+    }
+    
+    // Add new type filters
+    selectedTypes.forEach(type => {
+      let typeValue = 0;
+      if (type === 'resort') typeValue = 1;
+      else if (type === 'house') typeValue = 2;
+      else if (type === 'apartment') typeValue = 3;
+      
+      filterValues.push(typeValue.toString());
+      filterOperators.push('=');
+      filterKeys.push('type');
+    });
+    
+    newParams.filterValues = filterValues.join(',');
+    newParams.filterOperators = filterOperators.join(',');
+    newParams.filterKeys = filterKeys.join(',');
+    
+    onFilterChange(newParams);
+    onClose();
+  };
+
+  const handleClearAll = () => {
+    // Reset all filters to default values
+    setPriceOption("");
+    setInvestorOption("");
+    setPriceRange([20000, 900000]);
+    setInvestorRange([50, 500]);
+    setLandArea({ min: "", max: "320" });
+    setSelectedTypes([]);
+    
+    // Reset params to default
+    const defaultParams: PropertyParams = {
+      page: 1,
+      limit: 25,
+      orderBy: "id:desc,createdAt:desc",
+      filterValues: "102,true",
+      filterOperators: "=,=",
+      filterKeys: "countryId,isHotDeal"
+    };
+    
+    onFilterChange(defaultParams);
+    onClose();
+  };
+
   return (
     <Modal
       isOpen={isOpen}
@@ -44,14 +258,35 @@ const FilterModal:FC<FilterModalProps> = ({ isOpen, onClose }) => {
             <h3 className="font-openSans font-semibold">Type of Place</h3>
           </div>
           <div className="flex gap-2">
-            <button className="flex-1 border border-gray-300 rounded-lg py-2 px-4 flex items-center justify-center gap-2 hover:bg-gray-50">
+            <button 
+              onClick={() => handleTypeSelection('resort')}
+              className={`flex-1 border rounded-lg py-2 px-4 flex items-center justify-center gap-2 ${
+                selectedTypes.includes('resort') 
+                  ? 'bg-gray-100' 
+                  : 'border-gray-300 hover:bg-gray-50'
+              }`}
+            >
               Resort
             </button>
-            <button className="flex-1 border border-gray-300 rounded-lg py-2 px-4 flex items-center justify-center gap-2 hover:bg-gray-50">
+            <button 
+              onClick={() => handleTypeSelection('house')}
+              className={`flex-1 border rounded-lg py-2 px-4 flex items-center justify-center gap-2 ${
+                selectedTypes.includes('house') 
+                  ? 'bg-gray-100' 
+                  : 'border-gray-300 hover:bg-gray-50'
+              }`}
+            >
               House
             </button>
-            <button className="flex-1 border border-gray-300 rounded-lg py-2 px-4 flex items-center justify-center gap-2 hover:bg-gray-50">
-              Hotel
+            <button 
+              onClick={() => handleTypeSelection('apartment')}
+              className={`flex-1 border rounded-lg py-2 px-4 flex items-center justify-center gap-2 ${
+                selectedTypes.includes('apartment') 
+                  ? 'bg-gray-100' 
+                  : 'border-gray-300 hover:bg-gray-50'
+              }`}
+            >
+              Apartment
             </button>
           </div>
         </div>
@@ -124,9 +359,6 @@ const FilterModal:FC<FilterModalProps> = ({ isOpen, onClose }) => {
             <div className='bg-[#F8F8F7] py-3 pl-4 pr-2 rounded-xl mb-3 w-full'>
               <h3 className="font-openSans font-semibold">Land Area</h3>
             </div>
-            {/* <button className="text-gray-500">
-              <FiX size={18} />
-            </button> */}
           </div>
           <div className="flex gap-2">
             <div className="flex-1 relative">
@@ -158,9 +390,6 @@ const FilterModal:FC<FilterModalProps> = ({ isOpen, onClose }) => {
             <div className='bg-[#F8F8F7] py-3 pl-4 pr-2 rounded-xl mb-3 w-full'>
               <h3 className="font-openSans font-semibold">Investors</h3>
             </div>
-            {/* <button className="text-gray-500">
-              <FiX size={18} />
-            </button> */}
           </div>
           <div className="space-y-2">
             <label className="flex items-center gap-2">
@@ -246,9 +475,17 @@ const FilterModal:FC<FilterModalProps> = ({ isOpen, onClose }) => {
         style={{ boxShadow: "0px 4px 16px 0px #00000026"}}
         className="flex items-center justify-between py-4 px-5"
       >
-        <button className="text-[#222222] font-openSans font-semibold cursor-pointer">Clear all</button>
-        <button className="bg-[#00272C] text-white font-openSans font-semibold py-2 px-4 rounded-lg cursor-pointer">
-          Show 100+ Properties
+        <button 
+          onClick={handleClearAll}
+          className="text-[#222222] font-openSans font-semibold cursor-pointer"
+        >
+          Clear all
+        </button>
+        <button 
+          onClick={handleApplyFilters}
+          className="bg-[#00272C] text-white font-openSans font-semibold py-2 px-4 rounded-lg cursor-pointer"
+        >
+          Show Properties
         </button>
       </div>
     </Modal>
