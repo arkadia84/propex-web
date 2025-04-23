@@ -61,3 +61,27 @@
     margin: 0;
   }
 }
+
+/* Add this to your CSS */
+.thumb-style::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  pointer-events: auto; /* This is crucial */
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #00272C;
+  border: 2px solid white;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+}
+
+.thumb-style::-moz-range-thumb {
+  pointer-events: auto;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #00272C;
+  border: 2px solid white;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+}
