@@ -5,16 +5,10 @@ const nextConfig: NextConfig = {
     dangerouslyAllowSVG: true,
     remotePatterns: [
       {
-        protocol: 'https',
-        hostname: 'assets.coingecko.com',
-        port: '',
+        protocol: "https",
+        hostname: "**",
       },
-      {
-        protocol: 'https',
-        hostname: 'placehold.co',
-        port: '',
-      },
-    ]
+    ],
   },
 };
 
