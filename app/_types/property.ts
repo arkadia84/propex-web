@@ -14,7 +14,7 @@ export interface DataProperty {
   bathroomCount:  number;
   landArea:       number;
   leaseDuration:  number;
-  propertyValue:  number;
+  value:          number;
   tokenPrice:     number;
   minPurchase:    number;
   tokenPurchased: number;
