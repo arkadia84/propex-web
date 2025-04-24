@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { openSans, poppins } from '@/app/_helpers/font';
 import "../style/index.css";
-import Script from "next/script";
+// import Script from "next/script";
 import { Web3Provider } from "./_providers/Web3Provider";
 import Header from "./_components/Header";
 import { Providers } from "./providers";
@@ -18,12 +18,12 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${openSans.variable} ${poppins.variable}`}>
-      <head>
+      {/* <head>
         <Script
           src="https://accounts.google.com/gsi/client"
           strategy="beforeInteractive"
         />
-      </head>
+      </head> */}
       <body suppressHydrationWarning>
         <Web3Provider>
           <Header />
