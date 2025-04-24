@@ -1,7 +1,7 @@
 "use client"
 import React, { useEffect, useState } from 'react'
 import Image from 'next/image';
-import { MdKeyboardDoubleArrowLeft, MdKeyboardDoubleArrowRight } from "react-icons/md";
+import { MdKeyboardDoubleArrowDown, MdKeyboardDoubleArrowLeft, MdKeyboardDoubleArrowRight, MdKeyboardDoubleArrowUp } from "react-icons/md";
 import PropertyCard from '../_components/home/PropertyCard'
 import FilterTabs from '../_components/home/FilterTabs';
 import IconFire from '@/app/_assets/svg/IconFire';
@@ -44,6 +44,8 @@ export default function HomePage() {
   const [selectedPropertyId, setSelectedPropertyId] = useState<number | undefined>(undefined);
   const [properties, setProperties] = useState<Property[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isMobileExpanded, setIsMobileExpanded] = useState(false);
+
   const [params, setParams] = useState<PropertyParams>({
     page: 1,
     limit: 25,
@@ -60,15 +62,15 @@ export default function HomePage() {
       const mappedProperties = response.data.data.map((property: DataProperty) => ({
         id: property.id,
         title: property.name,
-        location: `${property.city?.name || ''}, ${property.country?.name || ''}`,
+        location: `${property.city?.name || ''}`,
         ownership: property.leaseDuration ? `Leasehold (${property.leaseDuration} Years)` : 'Freehold',
         pricePerToken: property.tokenPrice,
-        value: property.propertyValue,
+        value: property.value,
         soldPercentage: Math.round((property.tokenPurchased / property.tokenTotal) * 100),
         minToken: property.minPurchase,
         status: {
           title: property.isHotDeal ? 'Hot Deal' : property.isSellingFast ? 'Selling Fast' : '',
-          icon: property.isHotDeal ? <IconFire /> : property.isSellingFast ? <IconSellingFast /> : undefined
+          icon: property.isHotDeal ? "🔥" : property.isSellingFast ? <IconSellingFast /> : undefined
         },
         image: property.medias.map(media => media.mediaUrl),
         avatars: ['/images/buyer1.png', '/images/buyer2.png', '/images/buyer3.png'],
@@ -129,55 +131,118 @@ export default function HomePage() {
     setParams(newParams);
   };
 
+  const toggleMobileExpand = () => {
+    setIsMobileExpanded(!isMobileExpanded);
+  };
+
   return (
-    <div className={`grid ${isMinimized ? "grid-cols-[272px_auto]" : "grid-cols-1 max-sm:grid-cols-1 max-lg:grid-cols-[522px_auto] lg:grid-cols-[784px_auto]"} gap-4 bg-[#D9E0EC33]`}>
-      {/* Section Kiri */}
-      <div className="mt-6 mb-4 w-full relative px-4">
-        <button
-          onClick={() => setIsMinimized(!isMinimized)}
-          className={`absolute top-0 ${isMinimized ? "-right-[15%]" : "-right-[5%]"} z-20 rounded-full bg-[#F6FFDC] p-3 cursor-pointer max-sm:hidden`}
-        >
-          {isMinimized ? <MdKeyboardDoubleArrowRight size={24} /> : <MdKeyboardDoubleArrowLeft size={24} />}
-        </button>
-        {/* Filter Tabs */}
-        <div className="mb-4 w-full">
-          <FilterTabs
-            setIsModalOpen={setIsModalOpen}
-            isMinimized={isMinimized}
-            onFilterChange={handleFilterChange}
-            currentParams={params}
+    <div className='relative w-full'>
+      {/* Mobile View */}
+      <div className="md:hidden relative h-screen flex flex-col">
+        {/* Map */}
+        <div className="flex-1 relative">
+          <PropertyMap
+            properties={properties}
+            selectedPropertyId={selectedPropertyId}
+            onPropertySelect={(id) => setSelectedPropertyId(id)}
+            isMinimized={false}
           />
         </div>
 
-        {/* Grid Card */}
-        <div className={`relative justify-items-center grid grid-cols-1 ${isMinimized ? "grid-cols-1" : "md:grid-cols-2 lg:grid-cols-3"} gap-x-4 gap-y-4 z-0`}>
-          {isLoading ? (
-            <div>Loading...</div>
-          ) : (
-            properties.map((property) => (
-              <PropertyCard key={property.id} property={property} />
-            ))
-          )}
-        </div>
+        {/* Bottom Sheet */}
+        <div className={`fixed bottom-0 left-0 right-0 bg-white rounded-t-[32px] transition-transform duration-300 ease-in-out transform ${isMobileExpanded ? 'h-[85vh]' : 'h-[50vh]'}`}>
+          <div className="relative flex flex-col h-full">
+            {/* Handle */}
+            <button
+              onClick={toggleMobileExpand}
+              className={`absolute -top-5 right-5 z-20 rounded-full bg-[#F6FFDC] p-3 cursor-pointer`}
+            >
+              {isMobileExpanded ? <MdKeyboardDoubleArrowDown size={24} /> : <MdKeyboardDoubleArrowUp size={24} />}
+            </button>
+            {/* <button 
+              onClick={toggleMobileExpand}
+              className="w-full flex justify-center items-center pt-4 pb-2"
+            >
+              <IoChevronDownOutline size={24} className={`transform transition-transform duration-300 ${isMobileExpanded ? 'rotate-180' : ''}`} />
+            </button> */}
 
-        <Image
-          src="/images/blur-effect.png"
-          alt='blur-effect'
-          width={0}
-          height={100}
-          className={`fixed bottom-0 left-0 ${isMinimized ? "max-sm:w-full max-lg:w-[272px] lg:w-[272px]" : "max-sm:w-full max-lg:w-[522px] lg:w-[784px]"} h-auto object-cover z-10 transition-opacity duration-300 pointer-events-none`}
-          style={{ opacity: blurOpacity }}
-        />
+            {/* Content */}
+            <div className="px-4 flex-1 overflow-y-auto">
+              <div className="mb-4 mt-4">
+                <p className="text-xs font-semibold text-[#222222]">
+                  Showing 130 Properties
+                </p>
+              </div>
+
+              <FilterTabs
+                setIsModalOpen={setIsModalOpen}
+                isMinimized={false}
+                onFilterChange={handleFilterChange}
+                currentParams={params}
+              />
+
+              <div className="mt-4 space-y-4">
+                {properties.map((property) => (
+                  <PropertyCard key={property.id} property={property} />
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
-      {/* Right Section */}
-      <div className="hidden md:block w-full h-full">
-        <PropertyMap
-          properties={properties}
-          selectedPropertyId={selectedPropertyId}
-          onPropertySelect={(id) => setSelectedPropertyId(id)}
-          isMinimized={isMinimized}
-        />
+      {/* Desktop View */}
+      {/* <div className={`bg-white rounded-2xl p-3 grid ${isMinimized ? "grid-cols-1 md:grid-cols-[272px_auto]" : "grid-cols-1 max-sm:grid-cols-1 max-lg:grid-cols-[522px_auto] lg:grid-cols-[784px_auto]"} gap-4 bg-[#D9E0EC33] max-md:hidden`}></div> */}
+      <div className={`hidden md:grid ${isMinimized ? "grid-cols-1 md:grid-cols-[272px_auto]" : "grid-cols-1 max-sm:grid-cols-1 max-lg:grid-cols-[522px_auto] lg:grid-cols-[784px_auto]"} gap-4 bg-[#D9E0EC33]`}>
+        {/* Left Section */}
+        <div className="mt-6 mb-4 w-full relative px-4">
+          <button
+            onClick={() => setIsMinimized(!isMinimized)}
+            className={`absolute top-0 ${isMinimized ? "-right-[15%]" : "-right-[5%]"} z-20 rounded-full bg-[#F6FFDC] p-3 cursor-pointer`}
+          >
+            {isMinimized ? <MdKeyboardDoubleArrowRight size={24} /> : <MdKeyboardDoubleArrowLeft size={24} />}
+          </button>
+
+          {/* Filter Tabs */}
+          <div className="mb-4 w-full">
+            <FilterTabs
+              setIsModalOpen={setIsModalOpen}
+              isMinimized={isMinimized}
+              onFilterChange={handleFilterChange}
+              currentParams={params}
+            />
+          </div>
+
+          {/* Grid Card */}
+          <div className={`relative justify-items-center grid grid-cols-1 ${isMinimized ? "grid-cols-1" : "lg:grid-cols-3"} gap-x-4 gap-y-4 z-0`}>
+            {isLoading ? (
+              <div>Loading...</div>
+            ) : (
+              properties.map((property) => (
+                <PropertyCard key={property.id} property={property} />
+              ))
+            )}
+          </div>
+
+          <Image
+            src="/images/blur-effect.png"
+            alt='blur-effect'
+            width={0}
+            height={100}
+            className={`fixed bottom-0 left-0 ${isMinimized ? "max-lg:w-[272px] lg:w-[272px]" : "max-lg:w-[522px] lg:w-[784px]"} h-auto object-cover z-10 transition-opacity duration-300 pointer-events-none`}
+            style={{ opacity: blurOpacity }}
+          />
+        </div>
+
+        {/* Right Section */}
+        <div className="w-full h-full">
+          <PropertyMap
+            properties={properties}
+            selectedPropertyId={selectedPropertyId}
+            onPropertySelect={(id) => setSelectedPropertyId(id)}
+            isMinimized={isMinimized}
+          />
+        </div>
       </div>
 
       <FilterModal

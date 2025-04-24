@@ -183,7 +183,7 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
     <div className="relative w-full h-full">
       {/* Notifikasi Pembelian */}
       {notifications.length > 0 && (
-        <div className="absolute top-4 left-1/2 transform -translate-x-1/2 z-20 w-[80%] max-w-[550px]">
+        <div className="absolute top-4 left-1/2 transform -translate-x-1/2 z-20 w-[80%] max-md:w-[95%] max-w-[550px]">
           {notifications.map((notification, index) => (
             <NotifPurchase
               notification={notification}

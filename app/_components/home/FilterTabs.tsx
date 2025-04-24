@@ -83,9 +83,9 @@ const FilterTabs: FC<IFilterTabsProps> = ({ isMinimized, setIsModalOpen, onFilte
           className="flex items-center gap-[10px] border border-[#D9DFDF] rounded-xl text-sm py-3 px-[15px] cursor-pointer text-black font-openSans font-semibold bg-white"
         >
           <IconFilters />
-          Filters
+          <span className="max-md:hidden">Filters</span>
         </button>
-        <div className={`border border-[#D9DFDF] bg-[#F8F8F7] flex gap-3 p-1 rounded-full max-lg:hidden font-openSans font-semibold ${isMinimized ? 'hidden' : ''} max-w-[306px] overflow-x-auto`}>
+        <div className={`border border-[#D9DFDF] bg-[#F8F8F7] flex gap-3 p-1 rounded-full font-openSans font-semibold ${isMinimized ? 'hidden' : ''} max-w-[306px] overflow-x-auto`}>
           {isLoading ? (
             <div className="px-4 py-2">Loading...</div>
           ) : (
@@ -103,7 +103,7 @@ const FilterTabs: FC<IFilterTabsProps> = ({ isMinimized, setIsModalOpen, onFilte
           )}
         </div>
       </div>
-      <p className={`text-[#222222] text-xs font-openSans font-semibold ${isMinimized ? "mr-8" : "mr-4 max-sm:mr-0"}`}>
+      <p className={`text-[#222222] text-xs font-openSans font-semibold ${isMinimized ? "mr-8" : "mr-4 max-sm:mr-0"} max-md:hidden`}>
         <span>{isMinimized ? "" : "Showing"}</span>{" "}
         130 Properties
       </p>
