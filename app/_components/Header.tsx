@@ -1,11 +1,14 @@
-"use client"
+"use client";
 import Image from 'next/image';
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import IconHome from '../_assets/svg/IconHome';
 import IconPortfolio from '../_assets/svg/IconPortfolio';
 import IconPropexAI from '../_assets/svg/IconPropexAI';
 import { usePathname, useRouter } from 'next/navigation';
 import IconMarketplace from '../_assets/svg/IconMarketplace';
+import { PiWalletLight } from 'react-icons/pi';
+import { FiMoreVertical, FiMenu, FiX } from 'react-icons/fi';
+import { motion, AnimatePresence } from 'framer-motion';
 
 const listMenu = [
   {
@@ -32,11 +35,45 @@ const listMenu = [
     icon: <IconMarketplace />,
     isDisabled: true
   },
-]
+];
 
 const Header = () => {
   const router = useRouter();
   const pathname = usePathname();
+
+  // Drawer state
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const drawerRef = useRef<HTMLDivElement>(null);
+
+  // Dropdown state for profile (desktop)
+  const [open, setOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  // Close dropdown on click outside (desktop)
+  useEffect(() => {
+    const handleClick = (e: MouseEvent) => {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(e.target as Node)
+      ) {
+        setOpen(false);
+      }
+    };
+    if (open) document.addEventListener("mousedown", handleClick);
+    return () => document.removeEventListener("mousedown", handleClick);
+  }, [open]);
+
+  // Close drawer on click outside (mobile)
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (drawerRef.current && !drawerRef.current.contains(event.target as Node)) {
+        setIsDrawerOpen(false);
+      }
+    };
+    if (isDrawerOpen) document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [isDrawerOpen]);
+
   return (
     <header className="flex items-center justify-between p-4 bg-white border-b border-[#E7E7E7]">
       {/* Logo */}
@@ -50,9 +87,19 @@ const Header = () => {
         />
       </div>
 
-      {/* Navigation */}
-      <nav className="flex items-center max-sm:hidden">
-        {listMenu.map((menu) => (
+      {/* Hamburger Menu for Mobile */}
+      <div className='gap-1 flex items-center'>
+        <button 
+          className="sm:hidden p-2"
+          onClick={() => setIsDrawerOpen(true)}
+          aria-label="Open menu"
+        >
+          <FiMenu size={24} className="text-[#00272C]" />
+        </button>
+
+        {/* Desktop Navigation */}
+        <nav className="hidden sm:flex items-center">
+          {listMenu.map((menu) => (
             <button
               onClick={() => {
                 if (!menu.isDisabled) router.push(menu.href)
@@ -65,34 +112,147 @@ const Header = () => {
               </div>
               {menu.title}
             </button>
-          ))
-        }
-        {/* <button className="flex items-center text-gray-700 hover:text-gray-900 cursor-pointer">
-          <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          My Portfolio
-        </button>
-        <button className="flex items-center text-gray-700 hover:text-gray-900 cursor-pointer">
-          <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
-          </svg>
-          Propex AI
-        </button> */}
-      </nav>
+          ))}
+        </nav>
 
-      {/* User Profile */}
-      <div className="flex items-center">
-        <Image
-          src="/images/buyer1.png"
-          alt="User Avatar"
-          width={32}
-          height={32}
-          className="h-8 w-8 rounded-full"
-        />
-        <svg className="w-4 h-4 ml-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-        </svg>
+        {/* User Profile & Wallet (Desktop) */}
+        <div className="flex items-center gap-2">
+          {/* Wallet Address */}
+          <button className="flex items-center border border-[#D9DFDF] rounded-lg px-3 py-2 bg-white hover:bg-[#F7F9FB] transition text-sm font-medium text-[#222] gap-2 max-md:hidden">
+            <PiWalletLight size={18} className="text-[#00272C] max-md:hidden" />
+            <span className="text-sm">0x123...213</span>
+          </button>
+          {/* User Profile Dropdown */}
+          <div className="relative" ref={dropdownRef}>
+            <button
+              className="flex items-center border border-[#D9DFDF] rounded-xl px-3 py-2 bg-white hover:bg-[#F7F9FB] transition text-sm font-medium text-[#222] gap-2"
+              onClick={() => setOpen((v) => !v)}
+              aria-haspopup="true"
+              aria-expanded={open}
+            >
+              <Image
+                src="/images/buyer1.png"
+                alt="User Avatar"
+                width={20}
+                height={20}
+                className="h-[20px] w-[20px] rounded-full object-cover"
+              />
+              <span className="text-sm font-semibold">Christina</span>
+              <FiMoreVertical size={18} className="text-black max-md:hidden" />
+            </button>
+            {/* Dropdown */}
+            {open && (
+              <div
+                className="absolute right-0 mt-2 w-48 rounded-xl bg-white shadow-lg border border-[#E7E7E7] z-50 animate-fadeIn"
+                tabIndex={-1}
+              >
+                <button
+                  className="w-full text-left px-4 py-3 text-[#222] hover:bg-[#F7F9FB] rounded-t-xl transition"
+                  onClick={() => {
+                    setOpen(false);
+                    // View Profile logic here
+                  }}
+                >
+                  View Profile
+                </button>
+                <button
+                  className="w-full text-left px-4 py-3 text-[#222] hover:bg-[#F7F9FB] transition"
+                  onClick={() => {
+                    setOpen(false);
+                    // Change Password logic here
+                  }}
+                >
+                  Change Password
+                </button>
+                <button
+                  className="w-full text-left px-4 py-3 text-red-600 hover:bg-[#F7F9FB] rounded-b-xl transition"
+                  onClick={() => {
+                    setOpen(false);
+                    // Sign Out logic here
+                  }}
+                >
+                  Sign Out
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Mobile Drawer Menu */}
+        <AnimatePresence>
+          {isDrawerOpen && (
+            <>
+              {/* Backdrop */}
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="fixed inset-0 bg-black/50 z-50 sm:hidden"
+                onClick={() => setIsDrawerOpen(false)}
+              />
+              {/* Drawer Content */}
+              <motion.div
+                ref={drawerRef}
+                initial={{ x: '-100%' }}
+                animate={{ x: 0 }}
+                exit={{ x: '-100%' }}
+                transition={{ type: 'tween' }}
+                className="fixed left-0 top-0 h-full w-64 bg-white z-50 shadow-xl p-4 flex flex-col"
+              >
+                {/* Drawer Header */}
+                <div className="flex justify-between items-center mb-6">
+                  <Image
+                    width={126}
+                    height={32}
+                    src="/images/LogoPropex.png"
+                    alt="Propex Logo"
+                    className="h-8 w-auto"
+                  />
+                  <button 
+                    onClick={() => setIsDrawerOpen(false)}
+                    className="p-2"
+                  >
+                    <FiX size={24} />
+                  </button>
+                </div>
+                <div className='flex flex-col justify-between h-full'>
+                  {/* Mobile Navigation */}
+                  <nav className="flex flex-col gap-2">
+                    {listMenu.map((menu) => (
+                      <button
+                        key={menu.title}
+                        onClick={() => {
+                          if (!menu.isDisabled) {
+                            router.push(menu.href);
+                            setIsDrawerOpen(false);
+                          }
+                        }}
+                        className={`flex items-center p-3 rounded-lg ${
+                          pathname === menu.href 
+                            ? 'bg-[#F7F9FB] text-[#00272C] font-semibold' 
+                            : 'text-gray-700 hover:bg-gray-100'
+                        } ${menu.isDisabled ? 'opacity-50 cursor-not-allowed' : ''}`}
+                      >
+                        <div className="!w-5 !h-5 mr-3">
+                          {menu.icon}
+                        </div>
+                        <div className='line-clamp-1'>
+                          {menu.title}
+                        </div>
+                      </button>
+                    ))}
+                  </nav>
+
+                  <button className="flex items-center border border-[#D9DFDF] rounded-lg px-3 py-2 bg-white hover:bg-[#F7F9FB] transition text-sm font-medium text-[#222] gap-2">
+                    <PiWalletLight size={18} className="text-[#00272C]" />
+                    <span className="text-sm">0x123...213</span>
+                  </button>
+                </div>
+              </motion.div>
+            </>
+          )}
+        </AnimatePresence>
+
       </div>
     </header>
   );

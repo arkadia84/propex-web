@@ -1,4 +1,6 @@
 /** @type {import('tailwindcss').Config} */
+import lineClamp from '@tailwindcss/line-clamp';
+
 export default {
   content: [
     "./pages/**/*.{js,ts,jsx,tsx,mdx}",
@@ -13,4 +15,7 @@ export default {
       },
     },
   },
+  plugins: [
+    lineClamp,
+  ],
 };
