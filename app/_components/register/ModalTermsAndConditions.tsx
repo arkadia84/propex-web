@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import Modal from '../Modal';
 
-interface CreateProfileModalProps {
+interface ModalTermsAndConditionsProps {
   isOpen: boolean;
   onClose: () => void;
   email: string;
@@ -11,7 +11,7 @@ interface CreateProfileModalProps {
   setIsModalAccountCreatedOpen: (isModalOpen: boolean) => void;
 }
 
-const CreateProfileModal: React.FC<CreateProfileModalProps> = ({ 
+const ModalTermsAndConditions: React.FC<ModalTermsAndConditionsProps> = ({ 
   isOpen, 
   onClose, 
   email, 
@@ -165,4 +165,4 @@ const CreateProfileModal: React.FC<CreateProfileModalProps> = ({
   );
 };
 
-export default CreateProfileModal;
+export default ModalTermsAndConditions;

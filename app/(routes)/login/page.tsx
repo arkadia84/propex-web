@@ -1,13 +1,16 @@
 "use client";
 import Image from "next/image";
-import { FcGoogle } from "react-icons/fc";
 import IconTelegram from "@/app/_assets/svg/IconTelegram";
 import IconXellar from "@/app/_assets/svg/IconXellar";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { getGoogleAuthUrl } from "@/app/_services/auth";
+import { authLogin } from "@/app/_services/auth";
+import { useGlobalContext } from "@/app/_providers/stores";
+import { useRouter } from "next/navigation";
+import { ConnectButton } from "@xellar/kit";
+import { useAccount } from "wagmi";
 
 const loginSchema = z.object({
   email: z.string().email("Email tidak valid"),
@@ -16,9 +19,19 @@ const loginSchema = z.object({
 
 type LoginForm = z.infer<typeof loginSchema>;
 
+declare global {
+  interface Window {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    google?: any;
+  }
+}
+
 export default function AuthPage() {
   const [isLoading] = useState(false);
   const [isShowPassword, setIsShowPassword] = useState(false);
+  const { dispatch } = useGlobalContext();
+  const router = useRouter();
+  const { address, isConnected } = useAccount();
 
   const {
     register,
@@ -27,9 +40,60 @@ export default function AuthPage() {
     resolver: zodResolver(loginSchema),
   });
 
-  const handleGoogleLogin = () => {
-    const authUrl = getGoogleAuthUrl();
-    window.location.href = authUrl;
+  useEffect(() => {
+    const initializeGoogleSignIn = () => {
+      if (window.google) {
+        window.google.accounts.id.initialize({
+          client_id: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
+          callback: handleGoogleResponse,
+          auto_select: false,
+        });
+        
+        window.google.accounts.id.renderButton(
+          document.getElementById("googleSignInButton"),
+          { 
+            type: "standard",
+            theme: "outline",
+            size: "large",
+            text: " ",
+          }
+        );
+      }
+    };
+
+    // Load Google script
+    const script = document.createElement("script");
+    script.src = "https://accounts.google.com/gsi/client";
+    script.async = true;
+    script.defer = true;
+    script.onload = initializeGoogleSignIn;
+    document.body.appendChild(script);
+
+    return () => {
+      document.body.removeChild(script);
+    };
+  }, []);
+
+  const handleGoogleResponse = (response: { credential: string }) => {
+    console.log("response", response);
+    if (response.credential) {
+      // Kirim credential ke backend
+      authLogin({
+        provider: "google",
+        credential: response.credential,
+      })
+      .then(data => {
+        dispatch({
+          token: data.data,
+          tokenGoogle: response.credential,
+        })
+
+        router.push("/register/profile");
+      })
+      .catch(error => {
+        console.error("Error:", error);
+      });
+    }
   };
 
   // const handleTelegramLogin = () => {
@@ -51,15 +115,13 @@ export default function AuthPage() {
 
           {/* Social Auth */}
           <div className="flex gap-4 mb-6">
-            <button
-              onClick={handleGoogleLogin}
-              className="flex-1 flex items-center justify-center border border-[#D9DFDF] rounded-lg py-3 hover:bg-[#F7F9FB] transition"
+            <div
+              id="googleSignInButton"
             >
-              <FcGoogle size={25} />
-            </button>
+            </div>
             <button
               // onClick={handleTelegramLogin}
-              className="flex-1 flex items-center justify-center border border-[#D9DFDF] rounded-lg py-3 hover:bg-[#F7F9FB] transition disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex-1 flex items-center justify-center border border-[#D9DFDF] rounded-lg py-1.5 hover:bg-[#F7F9FB] transition disabled:cursor-not-allowed disabled:opacity-50"
               disabled
             >
               <div className="w-[25px] h-[25px]">
@@ -121,9 +183,16 @@ export default function AuthPage() {
           </div>
 
           {/* Connect Wallet */}
-          <button className="w-full border border-[#D9DFDF] rounded-lg py-3 font-semibold text-[#00272C] flex items-center justify-center hover:bg-[#F7F9FB] transition">
-            Connect Wallet
-          </button>
+          <ConnectButton.Custom>
+            {({ openConnectModal }) => (
+              <button 
+                onClick={openConnectModal}
+                className="w-full border border-[#D9DFDF] rounded-lg py-3 font-semibold text-[#00272C] flex items-center justify-center hover:bg-[#F7F9FB] transition"
+              >
+                {isConnected ? `Connected: ${address?.slice(0, 6)}...${address?.slice(-4)}` : "Connect Wallet"}
+              </button>
+            )}
+          </ConnectButton.Custom>
 
           {/* Powered by */}
           <div className="mt-8 text-center text-xs text-[#A1A7C4] justify-center flex items-center gap-2">

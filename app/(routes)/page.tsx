@@ -4,7 +4,6 @@ import Image from 'next/image';
 import { MdKeyboardDoubleArrowDown, MdKeyboardDoubleArrowLeft, MdKeyboardDoubleArrowRight, MdKeyboardDoubleArrowUp } from "react-icons/md";
 import PropertyCard from '../_components/home/PropertyCard'
 import FilterTabs from '../_components/home/FilterTabs';
-import IconFire from '@/app/_assets/svg/IconFire';
 import IconSellingFast from '@/app/_assets/svg/IconSellingFast';
 import FilterModal from '@/app/_components/home/FilterModal';
 import dynamic from 'next/dynamic';

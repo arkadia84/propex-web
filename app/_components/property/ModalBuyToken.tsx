@@ -2,35 +2,33 @@ import Image from "next/image";
 import { FC, useState } from "react";
 import { FiMinus, FiPlus, FiCheck } from "react-icons/fi";
 import Modal from '../Modal';
-
+import { DataProperty, LeaseType } from "@/app/_types/property";
 interface IModalBuyTokenProps {
   visible: boolean,
   setVisible: (visible: boolean) => void;
+  property: DataProperty;
 }
-
-const minToken = 3;
-const minPercent = 0.12;
 const maxPercent = 100;
 
 const ModalBuyToken: FC<IModalBuyTokenProps> = ({
   visible,
-  setVisible
+  setVisible,
+  property  
 }) => {
   // Dummy data
-  const progress = 67;
-  const pricePerToken = 60;
-  const price = 500.123;
-  const percent = 65;
+  // const price = 500.123;
+  // const percent = 65;
 
   // State
-  const [tokenCount, setTokenCount] = useState(1123);
-  const [sliderValue, setSliderValue] = useState(percent);
+  const [tokenCount, setTokenCount] = useState(property?.minPurchase || 0);
+  const [sliderValue, setSliderValue] = useState(0);
   const [agreed, setAgreed] = useState(true);
 
   // Update token count and slider in sync
   const handleTokenInput = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const val = Math.max(minToken, Number(e.target.value) || minToken);
+    const val = Math.max(property.minPurchase, Number(e.target.value) || property.minPurchase);
     setTokenCount(val);
+    setSliderValue(val * 100 / property.tokenTotal);
     // Optional: Update sliderValue if you want them to be linked
     // setSliderValue(val); // Only if slider and token are always in sync
   };
@@ -38,6 +36,7 @@ const ModalBuyToken: FC<IModalBuyTokenProps> = ({
   const handleSliderChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = Number(e.target.value);
     setSliderValue(val);
+    setTokenCount(val * property.tokenTotal / 100); 
     // Optional: Update tokenCount if you want them to be linked
     // setTokenCount(val); // Only if slider and token are always in sync
   };
@@ -60,29 +59,29 @@ const ModalBuyToken: FC<IModalBuyTokenProps> = ({
             />
           </div>
           <div className="flex-1">
-            <div className="font-bold text-base text-[#222]">Villa Ombak Biru</div>
+            <div className="font-bold text-base text-[#222]">{property?.name}</div>
             <div className="text-[10px] text-[#6D6D6D]">
-              House in Canggu, Indonesia <span className="mx-1">|</span> Leasehold (20 Years)
+              {property?.address} <span className="mx-1">|</span> {property?.leaseType === LeaseType.LEASEHOLD ? 'Leasehold' : 'Freehold'}
             </div>
             <div className="flex items-center gap-2 mt-1 text-sm">
               <span className="flex items-center gap-1 font-bold text-[#00272C] text-base">
                 <Image src="https://assets.coingecko.com/coins/images/6319/standard/usdc.png?1696506694" alt="usdc" width={16} height={16} />
-                {pricePerToken} USDC
+                {property?.tokenPrice} USDC
               </span>
               <span className="text-[#6D6D6D]">/Token</span>
               <span className="mx-2 text-[#6D6D6D]">•</span>
-              <span className="text-[#6D6D6D]">Minimum {minToken} Token</span>
+              <span className="text-[#6D6D6D]">Minimum {property?.minPurchase} Token</span>
             </div>
             {/* Progress Bar */}
             <div className="mt-2">
               <div className="flex items-center justify-between text-xs text-[#6D6D6D]">
-                <span>{progress}%</span>
-                <span>230/450 Token</span>
+                <span>{((property?.tokenPurchased || 0) / (property?.tokenTotal || 0) * 100).toFixed(2) }%</span>
+                <span>{property?.tokenPurchased}/{property?.tokenTotal} Token</span>
               </div>
               <div className="w-full bg-[#E7E7E7] h-2 rounded-full mt-1">
                 <div
                   className="bg-[#00272C] h-2 rounded-full"
-                  style={{ width: `${progress}%` }}
+                  style={{ width: `${((property?.tokenPurchased || 0) / (property?.tokenTotal || 0) * 100).toFixed(2)}%` }}
                 ></div>
               </div>
             </div>
@@ -94,14 +93,14 @@ const ModalBuyToken: FC<IModalBuyTokenProps> = ({
           <div className="font-semibold text-[#222] mb-2">Buy Ownership Token</div>
           <div className="flex items-center justify-center gap-12 bg-white border border-[#D9DFDF] rounded-xl px-6 py-4 mb-4">
             <button
-              onClick={() => setTokenCount((prev) => Math.max(minToken, prev - 1))}
+              onClick={() => setTokenCount((prev) => Math.max(property.minPurchase, prev - 1))}
               className="w-8 h-8 flex items-center justify-center rounded-full border border-[#D9DFDF] text-[#00272C] hover:bg-gray-100"
             >
               <FiMinus size={20} />
             </button>
             <input
               type="number"
-              min={minToken}
+              min={property?.minPurchase || 0}
               value={tokenCount}
               onChange={handleTokenInput}
               className="text-3xl font-bold font-openSans text-center w-24 outline-none border-none bg-transparent"
@@ -117,15 +116,15 @@ const ModalBuyToken: FC<IModalBuyTokenProps> = ({
 
           {/* Slider */}
           <div className="flex items-center justify-between text-xs mb-2">
-            <span className="text-[#6D6D6D]">Min {minPercent}%</span>
+            <span className="text-[#6D6D6D]">Min {0}%</span>
             <span className="font-semibold text-[#222] bg-white px-3 py-1 rounded-full border border-[#D9DFDF] shadow text-sm">{sliderValue}%</span>
             <span className="text-[#6D6D6D]">Max {maxPercent}%</span>
           </div>
           <div className="w-full flex items-center">
             <input
               type="range"
-              min={minPercent}
-              max={maxPercent}
+              min={0}
+              max={property?.tokenTotal - property?.tokenPurchased || 0 }
               step={0.01}
               value={sliderValue}
               onChange={handleSliderChange}
@@ -141,12 +140,12 @@ const ModalBuyToken: FC<IModalBuyTokenProps> = ({
             <span className="text-[#222222]">Price in USDC</span>
             <span className="flex items-center gap-1 font-semibold text-[#222222]">
               <Image src="https://assets.coingecko.com/coins/images/6319/standard/usdc.png?1696506694" alt="usdc" width={16} height={16} />
-              {price} USDC
+              {property?.tokenPrice * tokenCount} USDC
             </span>
           </div>
           <div className="flex justify-between items-center text-xs">
             <span className="text-[#222222]">Shares</span>
-            <span className="font-semibold text-[#222222]">{sliderValue}%</span>
+            <span className="font-semibold text-[#222222]">{tokenCount / property?.tokenTotal * 100}%</span>
           </div>
         </div>
       </div>

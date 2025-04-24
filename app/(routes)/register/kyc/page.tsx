@@ -1,0 +1,49 @@
+"use client";
+import RegisterForm from '@/app/_components/register/RegisterForm';
+import { getInfo } from '@/app/_services/auth';
+import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
+import { useGlobalContext } from '@/app/_providers/stores';
+const KYCPage = () => {
+  const { dispatch } = useGlobalContext();
+  const router = useRouter();
+  const currentStep = 3;
+
+  const handleNext = () => {
+    // Check user role and redirect accordingly
+    const userRole = localStorage.getItem('userRole'); // This should come from your auth state
+    if (userRole === 'business_owner') {
+      router.push('/property-owner');
+    } else {
+      router.push('/');
+    }
+  };
+
+  const handlePrevious = () => {
+    router.push('/register/role');
+  };
+
+  useEffect(() => {
+    getInfo()
+    .then((res) => {
+      dispatch({
+        user: res.data.data
+      })
+    })
+    .catch((err) => {
+      console.log(err)
+    })
+  }, [])
+
+  return (
+    <div className="relative min-h-screen mx-auto container pt-6">
+      <RegisterForm
+        currentStep={currentStep}
+        onNext={handleNext}
+        onPrevious={handlePrevious}
+      />
+    </div>
+  );
+};
+
+export default KYCPage; 

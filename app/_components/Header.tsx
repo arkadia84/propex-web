@@ -9,6 +9,7 @@ import IconMarketplace from '../_assets/svg/IconMarketplace';
 import { PiWalletLight } from 'react-icons/pi';
 import { FiMoreVertical, FiMenu, FiX } from 'react-icons/fi';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useGlobalContext } from '../_providers/stores';
 
 const listMenu = [
   {
@@ -40,6 +41,7 @@ const listMenu = [
 const Header = () => {
   const router = useRouter();
   const pathname = usePathname();
+  const { state, dispatch } = useGlobalContext();
 
   // Drawer state
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -48,6 +50,9 @@ const Header = () => {
   // Dropdown state for profile (desktop)
   const [open, setOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  // Auth state (temporary - should be replaced with actual auth state)
+  const [isWalletConnected, setIsWalletConnected] = useState(false);
 
   // Close dropdown on click outside (desktop)
   useEffect(() => {
@@ -88,7 +93,7 @@ const Header = () => {
       </div>
 
       {/* Hamburger Menu for Mobile */}
-      <div className='gap-1 flex items-center'>
+      <div className={`gap-1 flex items-center md:justify-between ${!state.token ? "gap-1" : "md:gap-10 "}`}>
         <button 
           className="sm:hidden p-2"
           onClick={() => setIsDrawerOpen(true)}
@@ -117,65 +122,90 @@ const Header = () => {
 
         {/* User Profile & Wallet (Desktop) */}
         <div className="flex items-center gap-2">
-          {/* Wallet Address */}
-          <button className="flex items-center border border-[#D9DFDF] rounded-lg px-3 py-2 bg-white hover:bg-[#F7F9FB] transition text-sm font-medium text-[#222] gap-2 max-md:hidden">
-            <PiWalletLight size={18} className="text-[#00272C] max-md:hidden" />
-            <span className="text-sm">0x123...213</span>
-          </button>
-          {/* User Profile Dropdown */}
-          <div className="relative" ref={dropdownRef}>
+          {/* Wallet Address or Connect Wallet Button */}
+          {isWalletConnected ? (
+            <button className="flex items-center border border-[#D9DFDF] rounded-lg px-3 py-2 bg-white hover:bg-[#F7F9FB] transition text-sm font-medium text-[#222] gap-2 max-md:hidden">
+              <PiWalletLight size={18} className="text-[#00272C] max-md:hidden" />
+              <span className="text-sm">0x123...213</span>
+            </button>
+          ) : (
+            <button 
+              className="flex items-center border border-[#D9DFDF] rounded-lg px-3 py-2 bg-white hover:bg-[#F7F9FB] transition text-sm font-medium text-[#222] gap-2 max-md:hidden"
+              onClick={() => {
+                // Connect wallet logic here
+                setIsWalletConnected(true);
+              }}
+            >
+              <PiWalletLight size={18} className="text-[#00272C] max-md:hidden" />
+              <span className="text-sm">Connect Wallet</span>
+            </button>
+          )}
+
+          {/* User Profile or Login Button */}
+          {state?.token !== "" ? (
+            <div className="relative" ref={dropdownRef}>
+              <button
+                className="flex items-center border border-[#D9DFDF] rounded-xl px-3 py-2 bg-white hover:bg-[#F7F9FB] transition text-sm font-medium text-[#222] gap-2"
+                onClick={() => setOpen((v) => !v)}
+                aria-haspopup="true"
+                aria-expanded={open}
+              >
+                <Image
+                  src="/images/buyer1.png"
+                  alt="User Avatar"
+                  width={20}
+                  height={20}
+                  className="h-[20px] w-[20px] rounded-full object-cover"
+                />
+                <span className="text-sm font-semibold">Christina</span>
+                <FiMoreVertical size={18} className="text-black max-md:hidden" />
+              </button>
+              {/* Dropdown */}
+              {open && (
+                <div
+                  className="absolute right-0 mt-2 w-48 rounded-xl bg-white shadow-lg border border-[#E7E7E7] z-50 animate-fadeIn"
+                  tabIndex={-1}
+                >
+                  <button
+                    className="w-full text-left px-4 py-3 text-[#222] hover:bg-[#F7F9FB] rounded-t-xl transition"
+                    onClick={() => {
+                      setOpen(false);
+                      // View Profile logic here
+                    }}
+                  >
+                    View Profile
+                  </button>
+                  <button
+                    className="w-full text-left px-4 py-3 text-[#222] hover:bg-[#F7F9FB] transition"
+                    onClick={() => {
+                      setOpen(false);
+                      // Change Password logic here
+                    }}
+                  >
+                    Change Password
+                  </button>
+                  <button
+                    className="w-full text-left px-4 py-3 text-red-600 hover:bg-[#F7F9FB] rounded-b-xl transition"
+                    onClick={() => {
+                      setOpen(false);
+                      dispatch({ token: "" })
+                    }}
+                  >
+                    Sign Out
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : (
             <button
               className="flex items-center border border-[#D9DFDF] rounded-xl px-3 py-2 bg-white hover:bg-[#F7F9FB] transition text-sm font-medium text-[#222] gap-2"
-              onClick={() => setOpen((v) => !v)}
-              aria-haspopup="true"
-              aria-expanded={open}
+              onClick={() => {
+                router.push('/login');
+              }}
             >
-              <Image
-                src="/images/buyer1.png"
-                alt="User Avatar"
-                width={20}
-                height={20}
-                className="h-[20px] w-[20px] rounded-full object-cover"
-              />
-              <span className="text-sm font-semibold">Christina</span>
-              <FiMoreVertical size={18} className="text-black max-md:hidden" />
+              <span className="text-sm font-semibold">Login</span>
             </button>
-            {/* Dropdown */}
-            {open && (
-              <div
-                className="absolute right-0 mt-2 w-48 rounded-xl bg-white shadow-lg border border-[#E7E7E7] z-50 animate-fadeIn"
-                tabIndex={-1}
-              >
-                <button
-                  className="w-full text-left px-4 py-3 text-[#222] hover:bg-[#F7F9FB] rounded-t-xl transition"
-                  onClick={() => {
-                    setOpen(false);
-                    // View Profile logic here
-                  }}
-                >
-                  View Profile
-                </button>
-                <button
-                  className="w-full text-left px-4 py-3 text-[#222] hover:bg-[#F7F9FB] transition"
-                  onClick={() => {
-                    setOpen(false);
-                    // Change Password logic here
-                  }}
-                >
-                  Change Password
-                </button>
-                <button
-                  className="w-full text-left px-4 py-3 text-red-600 hover:bg-[#F7F9FB] rounded-b-xl transition"
-                  onClick={() => {
-                    setOpen(false);
-                    // Sign Out logic here
-                  }}
-                >
-                  Sign Out
-                </button>
-              </div>
-            )}
-          </div>
+          )}
         </div>
 
         {/* Mobile Drawer Menu */}
@@ -243,16 +273,29 @@ const Header = () => {
                     ))}
                   </nav>
 
-                  <button className="flex items-center border border-[#D9DFDF] rounded-lg px-3 py-2 bg-white hover:bg-[#F7F9FB] transition text-sm font-medium text-[#222] gap-2">
-                    <PiWalletLight size={18} className="text-[#00272C]" />
-                    <span className="text-sm">0x123...213</span>
-                  </button>
+                  {/* Mobile Wallet/Login Buttons */}
+                  {isWalletConnected ? (
+                    <button className="flex items-center border border-[#D9DFDF] rounded-lg px-3 py-2 bg-white hover:bg-[#F7F9FB] transition text-sm font-medium text-[#222] gap-2">
+                      <PiWalletLight size={18} className="text-[#00272C]" />
+                      <span className="text-sm">0x123...213</span>
+                    </button>
+                  ) : (
+                    <button 
+                      className="flex items-center border border-[#D9DFDF] rounded-lg px-3 py-2 bg-white hover:bg-[#F7F9FB] transition text-sm font-medium text-[#222] gap-2"
+                      onClick={() => {
+                        // Connect wallet logic here
+                        setIsWalletConnected(true);
+                      }}
+                    >
+                      <PiWalletLight size={18} className="text-[#00272C]" />
+                      <span className="text-sm">Connect Wallet</span>
+                    </button>
+                  )}
                 </div>
               </motion.div>
             </>
           )}
         </AnimatePresence>
-
       </div>
     </header>
   );

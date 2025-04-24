@@ -1,3 +1,7 @@
+export enum LeaseType {
+  FREEHOLD = 1,
+  LEASEHOLD = 2,
+}
 export interface DataProperty {
   id:             number;
   name:           string;
@@ -31,6 +35,52 @@ export interface DataProperty {
   province:       Province;
   city:           City;
   subdistrict:    Subdistrict;
+  leaseType:      LeaseType;
+  perks:          Perk[];
+  documents:      IDocument[];
+  realtorContact: string;
+  notaryContact: string;
+  propertyManagerContact: string;
+  Links: ILink[]
+  marketDatas: IMarketData[]
+}
+
+export interface ILink {
+  id: number;
+  url: string;
+  propertyId?: number;
+  createdAt?: string;
+  updatedAt?: string;
+  // Metadata akan diambil secara dinamis
+}
+
+export interface IMarketData {
+  id: number;
+  imageUrl: string;
+  source: string;
+  description: string;
+  propertyId: number;
+  createdAt: string;
+  updatedAt: string;
+}
+export interface IDocument {
+  id: number;
+  name: string;
+  type: string;
+  url: string;
+  propertyId: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Perk {
+  createdAt: string;
+  updatedAt: string;
+  id: number;
+  description: string;
+  maxToken: number;
+  minToken: number;
+  propertyId: number;
 }
 
 export interface City {

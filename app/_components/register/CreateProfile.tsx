@@ -1,9 +1,11 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Button } from "@/app/_components/Button"
 import { Input } from "@/app/_components/Input"
 import { Label } from "@/app/_components/Label"
 import { Eye, EyeOff } from "lucide-react"
 import IconTelegram from "@/app/_assets/svg/IconTelegram"
+import { useGlobalContext } from "@/app/_providers/stores"
+import { jwtDecode } from "jwt-decode";
 
 type FormData = {
   firstName: string
@@ -19,7 +21,17 @@ interface CreateProfileProps {
   onNext: () => void
 }
 
+interface GoogleTokenPayload {
+  name?: string;
+  given_name?: string;
+  family_name?: string;
+  email?: string;
+  picture?: string;
+  // properti lainnya
+}
+
 export function CreateProfile({ formData, updateFormData, onNext }: CreateProfileProps) {
+  const { state } = useGlobalContext();
   const [showPassword, setShowPassword] = useState(false)
   const [errors, setErrors] = useState({
     firstName: "",
@@ -55,6 +67,21 @@ export function CreateProfile({ formData, updateFormData, onNext }: CreateProfil
     }
   }
 
+  useEffect(() => {
+    if (state.token) {
+      getUserInfo();
+    }
+  }, [state.token])
+
+  const getUserInfo = async () => {
+    const decodedToken: GoogleTokenPayload = jwtDecode(state.tokenGoogle || "");
+    updateFormData({
+      firstName: decodedToken.given_name,
+      lastName: decodedToken.family_name,
+      email: decodedToken.email,
+    })
+  }
+
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       {/* Telegram Connection Info */}
@@ -77,7 +104,7 @@ export function CreateProfile({ formData, updateFormData, onNext }: CreateProfil
               placeholder="Enter your First Name"
               value={formData.firstName}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateFormData({ firstName: e.target.value })}
-              className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none p-0 placeholder:text-[#D9D9D9] h-auto"
+              className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none p-0 placeholder:text-[#D9D9D9] h-auto bg-transparent"
             />
           </div>
           {errors.firstName && (
@@ -93,7 +120,7 @@ export function CreateProfile({ formData, updateFormData, onNext }: CreateProfil
               placeholder="Enter your Last Name"
               value={formData.lastName}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateFormData({ lastName: e.target.value })}
-              className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none p-0 placeholder:text-[#D9D9D9] h-auto"
+              className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none p-0 placeholder:text-[#D9D9D9] h-auto bg-transparent"
             />
           </div>
           {errors.lastName && (
@@ -112,7 +139,7 @@ export function CreateProfile({ formData, updateFormData, onNext }: CreateProfil
               placeholder="Enter your Email"
               value={formData.email}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateFormData({ email: e.target.value })}
-              className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none p-0 placeholder:text-[#D9D9D9] h-auto"
+              className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none p-0 placeholder:text-[#D9D9D9] h-auto bg-transparent"
             />
           </div>
           {errors.email && (
@@ -130,7 +157,7 @@ export function CreateProfile({ formData, updateFormData, onNext }: CreateProfil
                 placeholder="Create your Password"
                 value={formData.password}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateFormData({ password: e.target.value })}
-                className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none p-0 placeholder:text-[#D9D9D9] h-auto"
+                className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none p-0 placeholder:text-[#D9D9D9] h-auto bg-transparent"
               />
               <button
                 type="button"

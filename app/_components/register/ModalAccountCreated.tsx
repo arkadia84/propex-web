@@ -1,22 +1,19 @@
 import Image from "next/image";
 import React from "react";
 import Modal from "../Modal";
-
+import { useGlobalContext } from "@/app/_providers/stores";
+import { useRouter } from "next/navigation";
 interface ModalAccountCreatedProps {
   isOpen: boolean;
   onClose: () => void;
-  name: string;
-  email: string;
-  userType: string;
 }
 
 const ModalAccountCreated: React.FC<ModalAccountCreatedProps> = ({
   isOpen,
   onClose,
-  name,
-  email,
-  userType,
 }) => {
+  const router = useRouter();
+  const { state } = useGlobalContext();
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="">
       <div className="flex flex-col px-5 pt-5 pb-0">
@@ -43,11 +40,11 @@ const ModalAccountCreated: React.FC<ModalAccountCreatedProps> = ({
         {/* User Card */}
         <div className="w-full mb-4">
           <div className="bg-white rounded-xl shadow-md px-4 py-3 flex flex-col border border-[#ECECEC]">
-            <span className="font-bold text-[#222222] text-sm">{name}</span>
+            <span className="font-bold text-[#222222] text-sm">{state.user?.name}</span>
             <div>
-              <span className="text-[#6D6D6D] text-[10px]">{email}</span>
+              <span className="text-[#6D6D6D] text-[10px]">{state.user?.email}</span>
               <span className="text-[#D9DFDF] text-sm mx-2">|</span>
-              <span className="text-[#6D6D6D] text-[10px]">{userType}</span>
+              <span className="text-[#6D6D6D] text-[10px]">{state.user?.role}</span>
             </div>
           </div>
         </div>
@@ -55,7 +52,13 @@ const ModalAccountCreated: React.FC<ModalAccountCreatedProps> = ({
         <div className="w-full flex flex-col sm:flex-row items-center justify-between p-4 border-t border-[#D9DFDF] mt-4">
           <div className="w-full flex gap-4 justify-end">
             <button
-              onClick={() => console.log("oke")}
+              onClick={() => {
+                if (state.user?.role === 2) {
+                  router.push("/owner/property");
+                } else {
+                  router.push("/");
+                }
+              }}
               className={`px-6 py-2 rounded-lg text-white font-semibold bg-[#00272C] hover:bg-[#001a1e]`}
             >
               Start

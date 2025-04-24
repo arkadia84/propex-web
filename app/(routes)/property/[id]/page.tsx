@@ -1,11 +1,11 @@
 "use client"
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import ImageGallery from '@/app/_components/property/ImageGallery';
 import { FaBed, FaBath } from "react-icons/fa";
 import { PiRuler } from "react-icons/pi";
 import { FaAirbnb, FaArrowLeft } from "react-icons/fa6";
 import { FiExternalLink, FiUsers } from "react-icons/fi";
-import { useRouter } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { IoIosArrowDown } from 'react-icons/io';
 import { AiOutlineTag } from 'react-icons/ai';
 import Image from 'next/image';
@@ -17,12 +17,28 @@ import PropertyExtraContent from '@/app/_components/property/SectionLinks';
 import SectionRecommendation from '@/app/_components/property/SectionRecommendation';
 import SectionFaq from '@/app/_components/property/SectionFaq';
 import ModalBuyToken from '@/app/_components/property/ModalBuyToken';
+import { getDetailProperty } from '@/app/_services/property';
+import { DataProperty, LeaseType } from '@/app/_types/property';
 
 const MapBoxLocation = dynamic(() => import("@/app/_components/property/MapboxLocation"), { ssr: false })
 
 const PropertyPage = () => {
-  const [visibleModalBuyToken, setVisibleModalBuyToken] = useState(false)
   const router = useRouter()
+  const { id } = useParams()
+
+  const [visibleModalBuyToken, setVisibleModalBuyToken] = useState(false)
+  const [property, setProperty] = useState<DataProperty | undefined>()
+
+
+  useEffect(() => {
+    getDetailProperty(id as string)
+    .then((res) => {
+      setProperty(res.data)
+    })
+    .catch((err) => {
+      console.log(err)
+    })
+  }, [id])
 
   return (
     <div className="min-h-screen">
@@ -43,21 +59,21 @@ const PropertyPage = () => {
           {/* Left/Main Content */}
           <div className="flex-1 max-w-[614px]">
             {/* Title & Info */}
-            <h1 className="text-2xl font-bold mb-1">Villa Melodia</h1>
+            <h1 className="text-2xl font-bold mb-1">{property?.name}</h1>
             <div className="text-[#6D6D6D] text-sm mb-3">
-              House in Canggu, Indonesia | Freehold
+              House in {property?.city?.name}, {property?.country?.name} | {property?.leaseType === LeaseType.FREEHOLD ? "Freehold" : "Leasehold"}
             </div>
             {/* Property Info Badges */}
             <div className="flex justify-between items-end flex-wrap gap-2 mb-6">
               <div className='flex gap-2'>
                 <span className="flex items-center gap-2 bg-[#F5F5F4] px-3 py-1 rounded-lg text-xs h-8">
-                  <FaBed className="text-[#00272C]" /> 4 Bedroom
+                  <FaBed className="text-[#00272C]" /> {property?.bedroomCount} Bedroom
                 </span>
                 <span className="flex items-center gap-2 bg-[#F5F5F4] px-3 py-1 rounded-lg text-xs h-8">
-                  <FaBath className="text-[#00272C]" /> 2 Bathroom
+                  <FaBath className="text-[#00272C]" /> {property?.bathroomCount} Bathroom
                 </span>
                 <span className="flex items-center gap-2 bg-[#F5F5F4] px-3 py-1 rounded-lg text-xs h-8">
-                  <PiRuler className="text-[#00272C]" /> 240 m²
+                  <PiRuler className="text-[#00272C]" /> {property?.landArea} m²
                 </span>
               </div>
               <span className="flex items-center gap-2 px-4 py-[9px] rounded-xl text-sm border border-[#D9DFDF] font-openSans font-semibold">
@@ -78,10 +94,7 @@ const PropertyPage = () => {
             <div className="mb-6 border-b border-[#D9DFDF] pb-6">
               <h2 className="font-semibold mb-4 text-lg">About the property</h2>
               <p className="text-[#222] text-sm mb-4">
-                Nuansa Bukit Bitung merupakan sebuah kawasan hunian yang berlokasi di Jl. Bitungsari, Bitung Sari, Kec. Ciawi, Kabupaten Bogor, Jawa Barat 16720.
-              </p>
-              <p className="text-[#222] text-sm">
-                Sebuah hunian rasa villa di lokasi dataran tinggi dengan udara yang sejuk khas pegunungan. Hadir dengan keindahan panorama Gunung Pangrango dan Gunung Salak yang akan memanjakan mata penghuni setiap harinya. Dirancang khusus dengan konsep desain rumah minimalis yang sangat cocok dijadikan pilihan tempat beristirahat bersama keluarga.
+                {property?.description}
               </p>
               <button className="text-[#00272C] font-semibold mt-4 text-sm flex gap-2 items-center cursor-pointer">
                 View more <IoIosArrowDown />
@@ -94,17 +107,23 @@ const PropertyPage = () => {
                 <MapBoxLocation lng={115.1731} lat={-8.8182} />
               </div>
               <div className="text-sm text-[#6D6D6D]">
-                Jl. Kayu Tulang Gang Teratai No.8, Canggu, Kec. Canggu, Indonesia
+                {property?.address}
               </div>
             </div>
 
             <hr className="my-6 border-[#E7E7E7]" />
 
-            <SectionPerks />
+            <SectionPerks
+              perks={property?.perks || []}
+            />
 
             <hr className="my-6 border-[#E7E7E7]" />
 
-            <SectionContacts />
+            <SectionContacts
+              realtorContact={property?.realtorContact || ""}
+              notaryContact={property?.notaryContact || ""}
+              propertyManagerContact={property?.propertyManagerContact || ""}
+            />
 
             <hr className="my-6 border-[#E7E7E7]" />
 
@@ -112,7 +131,10 @@ const PropertyPage = () => {
 
             <hr className="my-6 border-[#E7E7E7]" />
 
-            <PropertyExtraContent />
+            <PropertyExtraContent
+              links={property?.Links || []}
+              marketDatas={property?.marketDatas || []}
+            />
 
             <hr className="my-6 border-[#E7E7E7]" />
 
@@ -134,7 +156,7 @@ const PropertyPage = () => {
                   height={24}
                   className="object-contain"
                 />
-                <span className="text-2xl font-bold">60 USDC</span>
+                <span className="text-2xl font-bold">{property?.tokenPrice} USDC</span>
               </div>
               <div className="flex justify-between text-xs text-[#6D6D6D] mb-4">
                 <div className='flex flex-col gap-1'>
@@ -143,7 +165,7 @@ const PropertyPage = () => {
                   </div>
                   <div className="font-semibold text-[#222] flex gap-1 items-center text-sm">
                     <AiOutlineTag size={14} />
-                    $30,000,000
+                    ${property?.value?.toLocaleString()}
                   </div>
                 </div>
                 <div className='flex flex-col gap-1'>
@@ -152,7 +174,7 @@ const PropertyPage = () => {
                   </div>
                   <div className="font-semibold text-[#222] flex gap-1 items-center text-sm">
                     <FiUsers />
-                    250
+                    {property?.totalInvestors}
                   </div>
                 </div>
               </div>
@@ -160,20 +182,20 @@ const PropertyPage = () => {
               <div className="mb-4">
                 <div className="flex justify-between text-xs text-[#6D6D6D] mb-2">
                   <span>Total Raised</span>
-                  <span>67%</span>
+                  <span>{((property?.tokenPurchased || 0) / (property?.tokenTotal || 0) * 100).toFixed(2)}%</span>
                 </div>
                 <div className="w-full h-2 bg-[#E7E7E7] rounded-full overflow-hidden">
-                  <div className="h-2 bg-[#00272C] rounded-full" style={{ width: "67%" }}></div>
+                  <div className="h-2 bg-[#00272C] rounded-full" style={{ width: `${((property?.tokenPurchased || 0) / (property?.tokenTotal || 0) * 100).toFixed(2)}%` }}></div>
                 </div>
               </div>
               <div className='flex flex-col gap-3 mb-4 bg-[#F7F9FB] rounded-lg p-3'>
                 <div className="flex justify-between text-xs">
                   <span className='text-[#222222]'>Remaining</span>
-                  <span className="text-[#222] font-semibold">500/1200 Token</span>
+                  <span className="text-[#222] font-semibold">{property?.tokenPurchased}/{property?.tokenTotal} Token</span>
                 </div>
                 <div className="flex justify-between text-xs">
                   <span className='text-[#222222]'>Min. Purchase</span>
-                  <span className="text-[#222] font-semibold">5 Token</span>
+                  <span className="text-[#222] font-semibold">{property?.minPurchase} Token</span>
                 </div>
               </div>
               <div className="text-xs text-[#222222] mb-4 bg-[#F7F9FB] rounded-lg p-3 text-center">
@@ -192,6 +214,7 @@ const PropertyPage = () => {
       <ModalBuyToken
         visible={visibleModalBuyToken}
         setVisible={setVisibleModalBuyToken}
+        property={property as DataProperty}
       />
     </div>
   );

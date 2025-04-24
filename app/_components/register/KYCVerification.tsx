@@ -44,7 +44,7 @@ export function KYCVerification({ formData, updateFormData, onPrevious, setIsMod
             <Button
               type="button"
               onClick={handleVerification}
-              className="md:w-[200px]"
+              className="md:w-[200px] text-white"
             >
               Verify your Account
             </Button>
@@ -64,7 +64,7 @@ export function KYCVerification({ formData, updateFormData, onPrevious, setIsMod
           <Button
             type="button"
             onClick={() => setIsModalOpen(true)}
-            className="md:w-[200px]"
+            className="md:w-[200px] text-white"
             disabled={!formData.isVerified}
           >
             Create your Profile
