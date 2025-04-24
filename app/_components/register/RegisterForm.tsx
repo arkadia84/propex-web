@@ -1,29 +1,31 @@
 "use client"
-import { useState } from "react"
+import { FC, useState, useEffect } from "react"
 import { Steps } from "@/app/_components/register/Steps"
 import { CreateProfile } from "@/app/_components/register/CreateProfile"
 import { SelectRole } from "@/app/_components/register/SelectRole"
 import { KYCVerification } from "@/app/_components/register/KYCVerification"
-import CreateProfileModal from "./ModalCreateProfile"
+import ModalTermsAndConditions from "./ModalTermsAndConditions"
 import ModalAccountCreated from "./ModalAccountCreated"
+import { RegisterStep, getStepStatus } from "@/app/_constants/register"
+import { usePathname } from "next/navigation"
 
-export type RegisterStep = {
-  id: number
-  name: string
-  status: "complete" | "current" | "upcoming"
+interface RegisterFormProps {
+  currentStep: number
+  onNext: () => void
+  onPrevious: () => void
 }
 
-const initialSteps: RegisterStep[] = [
-  { id: 1, name: "Create your Profile", status: "current" },
-  { id: 2, name: "Select your Role", status: "upcoming" },
-  { id: 3, name: "KYC", status: "upcoming" },
-]
+const RegisterForm:FC<RegisterFormProps> = ({ currentStep, onNext, onPrevious }) => {
+  const pathname = usePathname();
+  const [steps, setSteps] = useState<RegisterStep[]>([]);
 
-export default function RegisterForm() {
+  useEffect(() => {
+    // Update steps status based on current path
+    setSteps(getStepStatus(pathname));
+  }, [pathname]);
+
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isModalAccountCreatedOpen, setIsModalAccountCreatedOpen] = useState(false);
-  const [currentStep, setCurrentStep] = useState(1)
-  const [steps, setSteps] = useState(initialSteps)
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
@@ -33,30 +35,6 @@ export default function RegisterForm() {
     telegramId: "@ab321sa",
     isVerified: false
   })
-
-  const updateStep = (stepNumber: number) => {
-    setCurrentStep(stepNumber)
-    setSteps(steps.map(step => ({
-      ...step,
-      status: step.id === stepNumber 
-        ? "current"
-        : step.id < stepNumber 
-          ? "complete" 
-          : "upcoming"
-    })))
-  }
-
-  const handleNext = () => {
-    if (currentStep < 3) {
-      updateStep(currentStep + 1)
-    }
-  }
-
-  const handlePrevious = () => {
-    if (currentStep > 1) {
-      updateStep(currentStep - 1)
-    }
-  }
 
   const updateFormData = (data: Partial<typeof formData>) => {
     setFormData(prev => ({ ...prev, ...data }))
@@ -71,11 +49,11 @@ export default function RegisterForm() {
         </div>
 
         {/* Right side - Form */}
-        <div className="w-full max-w-[726px]">
-          <div className="bg-white rounded-xl shadow-sm border p-6">
+        <div className="w-full max-w-[774px]">
+          <div className="bg-white rounded-3xl shadow-md p-6">
             <div className="flex flex-col space-y-2 mb-8">
               <h1 className="text-4xl font-bold">
-                {steps.find(step => step.status === "current")?.name}
+                {steps.find(step => step.link === pathname)?.name}
               </h1>
               <p className="text-[#222222]">
                 {currentStep === 1 && "Provide your personal details to help us set up your profile"}
@@ -88,29 +66,29 @@ export default function RegisterForm() {
               <CreateProfile 
                 formData={formData}
                 updateFormData={updateFormData}
-                onNext={handleNext}
+                onNext={onNext}
               />
             )}
             {currentStep === 2 && (
               <SelectRole
                 formData={formData}
                 updateFormData={updateFormData}
-                onNext={handleNext}
-                onPrevious={handlePrevious}
+                onNext={onNext}
+                onPrevious={onPrevious}
               />
             )}
             {currentStep === 3 && (
               <KYCVerification
                 formData={formData}
                 updateFormData={updateFormData}
-                onPrevious={handlePrevious}
+                onPrevious={onPrevious}
                 setIsModalOpen={setIsModalOpen}
               />
             )}
           </div>
         </div>
       </div>
-      <CreateProfileModal
+      <ModalTermsAndConditions
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         name={formData.firstName + " " + formData.lastName}
@@ -122,10 +100,9 @@ export default function RegisterForm() {
       <ModalAccountCreated
         isOpen={isModalAccountCreatedOpen}
         onClose={() => setIsModalAccountCreatedOpen(false)}
-        email={formData.email}
-        name={formData.firstName + " " + formData.lastName}
-        userType={formData.role}
       />
     </>
   )
-} 
+}
+
+export default RegisterForm

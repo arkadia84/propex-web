@@ -33,7 +33,7 @@ const PropertyCard = ({ property }: { property: Property }) => {
 
   return (
     <div
-      onClick={() => router.push("/property/1")}
+      onClick={() => router.push("/property/" + property.id)}
       className="relative bg-white rounded-xl w-[240px] max-sm:w-full p-2 border border-[#F2F2F280] z-0 cursor-pointer"
     >
       {/* Label Status */}

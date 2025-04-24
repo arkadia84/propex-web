@@ -1,4 +1,8 @@
 import axios from "axios";
+import { isJsonString } from "../_helpers";
+import CryptoJsHelper from "../_helpers/crypto-js-helper";
+
+const cryptoJsHelper = new CryptoJsHelper();
 
 const apiUrl = process.env.NEXT_PUBLIC_API_URL;
 
@@ -13,11 +17,14 @@ export const apiWithToken = () => {
 
   instance.interceptors.request.use(
     (config) => {
-      let token = localStorage.getItem("token");
+      const ls = localStorage.getItem("global-state");
+      const decrypLs = cryptoJsHelper.decrypt(ls || "");
+      let token = null;
 
-      if (token && token.startsWith('"') && token.endsWith('"')) {
-        token = token.slice(1, -1);
-      }
+      if (isJsonString(decrypLs)) {
+        const parsed = JSON.parse(decrypLs);
+        token = parsed.token;
+      };
 
       if (token) {
         config.headers.Authorization = `Bearer ${token}`;

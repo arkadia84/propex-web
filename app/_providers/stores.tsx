@@ -8,7 +8,19 @@ import {
   useEffect,
 } from "react";
 import { JSONSchemaType, Schema } from "ajv";
-import { useMinimizedState } from "../_helpers";
+import { MinimizedStatePersistentConfig, useMinimizedState } from "../_helpers";
+import { DataUserInfo } from "../_types/auth";
+
+export const persistentStateConfig: MinimizedStatePersistentConfig<GlobalState> = {
+  persistentName: "global-state",
+  schema: {
+    type: "object",
+    properties: {
+      token: {type: "string", nullable: true},
+      tokenGoogle: {type: "string", nullable: true},
+    }
+  }
+}
 
 export const schema: Schema | JSONSchemaType<GlobalState> = {
   properties: {
@@ -22,25 +34,27 @@ export const schema: Schema | JSONSchemaType<GlobalState> = {
       default: null,
       nullable: true,
     },
+    tokenGoogle: {
+      type: "string",
+      default: null,
+      nullable: true,
+    },
   },
 };
 export interface GlobalState {
-  user: {
-    id: string;
-    name: string;
-    email: string;
-    avatar: string;
-  } | null,
+  user: DataUserInfo | null,
   innerWidth?: number;
   innerHeight?: number;
   isModalOpen: boolean,
   token: string | null,
+  tokenGoogle: string | null,
 }
 
 export const initialGlobalState: GlobalState = {
   user: null,
   isModalOpen: false,
   token: null,
+  tokenGoogle: null,
 };
 
 export interface InitialContext {
@@ -56,7 +70,7 @@ export const GlobalContext = createContext<InitialContext>({
 export const useGlobalContext = () => useContext(GlobalContext);
 
 export const GlobalContextProvider: FC<PropsWithChildren> = (props) => {
-  const [state, dispatch] = useMinimizedState<GlobalState>(initialGlobalState);
+  const [state, dispatch] = useMinimizedState<GlobalState>(initialGlobalState, persistentStateConfig);
 
   useEffect(() => {
     dispatch({

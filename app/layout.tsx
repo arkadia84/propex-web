@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
-import "../style/index.css";
-import { Providers } from "./providers";
-import Header from "./_components/Header";
 import { openSans, poppins } from '@/app/_helpers/font';
+import "../style/index.css";
+import Script from "next/script";
+import { Web3Provider } from "./_providers/Web3Provider";
+import Header from "./_components/Header";
+import { Providers } from "./providers";
 
 export const metadata: Metadata = {
   title: "Propex",
@@ -16,9 +18,17 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${openSans.variable} ${poppins.variable}`}>
+      <head>
+        <Script
+          src="https://accounts.google.com/gsi/client"
+          strategy="beforeInteractive"
+        />
+      </head>
       <body suppressHydrationWarning>
-        <Header />
-        <Providers>{children}</Providers>
+        <Web3Provider>
+          <Header />
+          <Providers>{children}</Providers>
+        </Web3Provider>
       </body>
     </html>
   );

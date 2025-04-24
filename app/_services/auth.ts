@@ -1,5 +1,6 @@
-import { propexPublicAPI } from "../_libs/axios";
-import { IRequestAuth } from "../_types/auth";
+import { AxiosResponse } from "axios";
+import { propexPublicAPI, propexAPI } from "../_libs/axios";
+import { DataUserInfo, IRequestAuth, IRequestRole } from "../_types/auth";
 import { IResponseData } from "../_types/global";
 
 // Google OAuth Configuration
@@ -18,25 +19,31 @@ if (!GOOGLE_CLIENT_ID || !GOOGLE_REDIRECT_URI) {
 // }
 
 export const authLogin = async (data: IRequestAuth) =>
-  await propexPublicAPI.post<IRequestAuth, IResponseData<string>>("/auth/login", data).then((res) => res.data);
+  await propexPublicAPI.post<IRequestAuth, AxiosResponse<IResponseData<string>>>("/auth/login", data).then((res) => res.data);
+
+export const postSelectRole = async (data: IRequestRole) =>
+  await propexPublicAPI.post<IRequestAuth, AxiosResponse<IResponseData<string>>>("/auth/role", data).then((res) => res.data);
+
+export const getInfo = async () =>
+  await propexAPI.get<AxiosResponse<IResponseData<DataUserInfo>>>("/auth").then((res) => res.data);
 
 // Google Auth
 export const getGoogleAuthUrl = () => {
-  const rootUrl = "https://accounts.google.com/o/oauth2/v2/auth";
-  const options = {
-    redirect_uri: GOOGLE_REDIRECT_URI,
-    client_id: GOOGLE_CLIENT_ID,
-    access_type: "offline",
-    response_type: "code",
-    prompt: "consent",
-    scope: [
-      "https://www.googleapis.com/auth/userinfo.profile",
-      "https://www.googleapis.com/auth/userinfo.email",
-    ].join(" "),
-  };
+  // const rootUrl = "https://accounts.google.com/o/oauth2/v2/auth";
+  // const options = {
+  //   redirect_uri: GOOGLE_REDIRECT_URI,
+  //   client_id: GOOGLE_CLIENT_ID,
+  //   access_type: "offline",
+  //   response_type: "code",
+  //   prompt: "consent",
+  //   scope: [
+  //     "https://www.googleapis.com/auth/userinfo.profile",
+  //     "https://www.googleapis.com/auth/userinfo.email",
+  //   ].join(" "),
+  // };
 
-  const qs = new URLSearchParams(options);
-  return `${rootUrl}?${qs.toString()}`;
+  // const qs = new URLSearchParams(options);
+  // return `${rootUrl}?${qs.toString()}`;
 };
 
 export const handleGoogleCallback = async (code: string) => {

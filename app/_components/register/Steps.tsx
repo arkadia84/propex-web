@@ -1,4 +1,4 @@
-import { RegisterStep } from "./RegisterForm"
+import { RegisterStep } from "@/app/_constants/register"
 import { Check } from "lucide-react"
 
 interface StepsProps {
