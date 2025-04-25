@@ -10,6 +10,7 @@ import {
 import { JSONSchemaType, Schema } from "ajv";
 import { MinimizedStatePersistentConfig, useMinimizedState } from "../_helpers";
 import { DataUserInfo } from "../_types/auth";
+import { getInfo } from "../_services/auth";
 
 export const persistentStateConfig: MinimizedStatePersistentConfig<GlobalState> = {
   persistentName: "global-state",
@@ -77,6 +78,21 @@ export const GlobalContextProvider: FC<PropsWithChildren> = (props) => {
       innerWidth: window.innerWidth,
       innerHeight: window.innerHeight,
     });
+  }, []);
+
+  useEffect(() => {
+    if (state.token) {
+      getInfo()
+        .then((res) => {
+          console.log(res.data, "res data")
+          dispatch({
+            user: res.data
+          })
+        })
+        .catch((err) => {
+          console.log(err)
+        })
+    }
   }, []);
 
   return (

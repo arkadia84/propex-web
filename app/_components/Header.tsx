@@ -158,13 +158,13 @@ const Header = () => {
                 aria-expanded={open}
               >
                 <Image
-                  src="/images/buyer1.png"
+                  src={state.user?.profilePicture || "/images/buyer1.png"}
                   alt="User Avatar"
                   width={20}
                   height={20}
                   className="h-[20px] w-[20px] rounded-full object-cover"
                 />
-                <span className="text-sm font-semibold">Christina</span>
+                <span className="text-sm font-semibold">{state.user?.name}</span>
                 <FiMoreVertical size={18} className="text-black max-md:hidden" />
               </button>
               {/* Dropdown */}
@@ -195,7 +195,7 @@ const Header = () => {
                     className="w-full text-left px-4 py-3 text-red-600 hover:bg-[#F7F9FB] rounded-b-xl transition"
                     onClick={() => {
                       setOpen(false);
-                      dispatch({ token: "" })
+                      dispatch({ token: null, user: null })
                       router.push("/login")
                     }}
                   >

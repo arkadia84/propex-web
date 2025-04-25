@@ -95,14 +95,6 @@ export interface Country {
   name: string;
 }
 
-export interface Media {
-  id:         number;
-  mediaUrl:   string;
-  propertyId: number;
-  createdAt:  Date;
-  updatedAt:  Date;
-}
-
 export interface Province {
   id:        number;
   name:      string;
@@ -128,4 +120,53 @@ export interface IDataBuyToken {
   tokenCount: number
   shares: number
   price: number
+}
+
+export interface DataPropertyOwner {
+  id:                     number;
+  name:                   string;
+  type:                   number;
+  description:            string;
+  address:                string;
+  countryId:              number;
+  provinceId:             number;
+  cityId:                 number;
+  subdistrictId:          number;
+  latitude:               number | null;
+  longitude:              number | null;
+  bedroomCount:           number;
+  bathroomCount:          number;
+  landArea:               number;
+  leaseType:              number;
+  leaseDuration:          number;
+  airbnbListingLink:      string;
+  propertyManagerContact: string;
+  notaryContact:          string;
+  realtorContact:         string;
+  value:                  number;
+  tokenPrice:             number;
+  minPurchase:            number;
+  tokenPurchased:         number;
+  tokenTotal:             number;
+  totalInvestors:         number;
+  financingDuration:      number;
+  status:                 number;
+  ownerId:                number;
+  isHotDeal:              boolean;
+  isSellingFast:          boolean;
+  createdAt:              Date;
+  updatedAt:              Date;
+  medias:                 Media[];
+  country:                Country;
+  province:               Province;
+  city:                   City;
+  subdistrict:            Subdistrict;
+}
+export interface Media {
+  id:         number;
+  publicId:   string;
+  url:        string;
+  propertyId: number;
+  createdAt:  Date;
+  updatedAt:  Date;
 }
