@@ -18,7 +18,10 @@ import SectionRecommendation from '@/app/_components/property/SectionRecommendat
 import SectionFaq from '@/app/_components/property/SectionFaq';
 import ModalBuyToken from '@/app/_components/property/ModalBuyToken';
 import { getDetailProperty } from '@/app/_services/property';
-import { DataProperty, LeaseType } from '@/app/_types/property';
+import { DataProperty, IDataBuyToken, LeaseType } from '@/app/_types/property';
+import ModalProceedPayment from '@/app/_components/property/ModalProceedPayment';
+import ModalNotif from '@/app/_components/property/ModalNotif';
+import { IModalNotif } from '@/app/_types/modalNotif';
 
 const MapBoxLocation = dynamic(() => import("@/app/_components/property/MapboxLocation"), { ssr: false })
 
@@ -27,8 +30,15 @@ const PropertyPage = () => {
   const { id } = useParams()
 
   const [visibleModalBuyToken, setVisibleModalBuyToken] = useState(false)
+  const [visibleModalProceedPayment, setVisibleModalProceedPayment] = useState(false)
+  const [visibleModalNotif, setVisibleModalNotif] = useState(false)
   const [property, setProperty] = useState<DataProperty | undefined>()
-
+  const [dataBuyToken, setDataBuyToken] = useState<IDataBuyToken | undefined>()
+  const [dataNotif, setDataNotif] = useState<IModalNotif>({
+    type: "success",
+    title: "Success",
+    description: "You have successfully bought the token"
+  })
 
   useEffect(() => {
     getDetailProperty(id as string)
@@ -211,10 +221,26 @@ const PropertyPage = () => {
           </div>
         </div>
       </div>
+      <ModalNotif
+        isOpen={visibleModalNotif}
+        onClose={setVisibleModalNotif}
+        property={property as DataProperty} 
+        data={dataNotif}
+      />
       <ModalBuyToken
         visible={visibleModalBuyToken}
         setVisible={setVisibleModalBuyToken}
         property={property as DataProperty}
+        setDataBuyToken={setDataBuyToken}
+        setVisibleModalProceedPayment={setVisibleModalProceedPayment}
+      />
+      <ModalProceedPayment
+        visible={visibleModalProceedPayment}
+        setVisible={setVisibleModalProceedPayment}
+        property={property as DataProperty}
+        dataBuyToken={dataBuyToken}
+        setDataNotif={setDataNotif}
+        setVisibleModalNotif={setVisibleModalNotif}
       />
     </div>
   );

@@ -123,3 +123,9 @@ export interface PropertyParams {
   filterOperators: string;
   filterKeys: string;
 }
+
+export interface IDataBuyToken {
+  tokenCount: number
+  shares: number
+  price: number
+}

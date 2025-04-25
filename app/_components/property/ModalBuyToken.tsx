@@ -1,19 +1,23 @@
 import Image from "next/image";
-import { FC, useState } from "react";
+import { FC, useEffect, useState } from "react";
 import { FiMinus, FiPlus, FiCheck } from "react-icons/fi";
 import Modal from '../Modal';
-import { DataProperty, LeaseType } from "@/app/_types/property";
+import { DataProperty, IDataBuyToken, LeaseType } from "@/app/_types/property";
 interface IModalBuyTokenProps {
   visible: boolean,
   setVisible: (visible: boolean) => void;
-  property: DataProperty;
+  setVisibleModalProceedPayment: (visible: boolean) => void;
+  property: DataProperty,
+  setDataBuyToken: (data: IDataBuyToken) => void;
 }
 const maxPercent = 100;
 
 const ModalBuyToken: FC<IModalBuyTokenProps> = ({
   visible,
   setVisible,
-  property  
+  setVisibleModalProceedPayment,
+  property,
+  setDataBuyToken
 }) => {
   // Dummy data
   // const price = 500.123;
@@ -23,6 +27,14 @@ const ModalBuyToken: FC<IModalBuyTokenProps> = ({
   const [tokenCount, setTokenCount] = useState(property?.minPurchase || 0);
   const [sliderValue, setSliderValue] = useState(0);
   const [agreed, setAgreed] = useState(true);
+
+  useEffect(() => {
+    setDataBuyToken({
+      tokenCount: tokenCount,
+      shares: tokenCount / property?.tokenTotal * 100,
+      price: property?.tokenPrice * tokenCount
+    })
+  }, [tokenCount])
 
   // Update token count and slider in sync
   const handleTokenInput = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -168,6 +180,7 @@ const ModalBuyToken: FC<IModalBuyTokenProps> = ({
         <button
           className="bg-[#00272C] text-white px-8 py-3 rounded-xl font-semibold text-base disabled:opacity-60 transition-colors cursor-pointer"
           disabled={!agreed}
+          onClick={() => setVisibleModalProceedPayment(true)}
         >
           Buy Token
         </button>
