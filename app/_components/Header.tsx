@@ -44,8 +44,9 @@ const Header = () => {
   const { state, dispatch } = useGlobalContext();
 
   // Drawer state
-  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const drawerRef = useRef<HTMLDivElement>(null);
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [isMounted, setIsMounted] = useState(false);
 
   // Dropdown state for profile (desktop)
   const [open, setOpen] = useState(false);
@@ -53,6 +54,10 @@ const Header = () => {
 
   // Auth state (temporary - should be replaced with actual auth state)
   const [isWalletConnected, setIsWalletConnected] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
 
   // Close dropdown on click outside (desktop)
   useEffect(() => {
@@ -78,6 +83,8 @@ const Header = () => {
     if (isDrawerOpen) document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [isDrawerOpen]);
+
+  if (!isMounted) return <></>;
 
   return (
     <header className="flex items-center justify-between p-4 bg-white border-b border-[#E7E7E7]">
