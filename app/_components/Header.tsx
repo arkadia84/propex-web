@@ -142,7 +142,7 @@ const Header = () => {
           )}
 
           {/* User Profile or Login Button */}
-          {state?.token !== "" ? (
+          {state?.token ? (
             <div className="relative" ref={dropdownRef}>
               <button
                 className="flex items-center border border-[#D9DFDF] rounded-xl px-3 py-2 bg-white hover:bg-[#F7F9FB] transition text-sm font-medium text-[#222] gap-2"
@@ -189,6 +189,7 @@ const Header = () => {
                     onClick={() => {
                       setOpen(false);
                       dispatch({ token: "" })
+                      router.push("/login")
                     }}
                   >
                     Sign Out
