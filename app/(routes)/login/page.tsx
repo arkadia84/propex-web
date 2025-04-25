@@ -9,8 +9,8 @@ import { z } from "zod";
 import { authLogin } from "@/app/_services/auth";
 import { useGlobalContext } from "@/app/_providers/stores";
 import { useRouter } from "next/navigation";
-import { ConnectButton } from "@xellar/kit";
-import { useAccount } from "wagmi";
+// import { ConnectButton } from "@xellar/kit";
+// import { useAccount } from "wagmi";
 
 const loginSchema = z.object({
   email: z.string().email("Email tidak valid"),
@@ -31,7 +31,7 @@ export default function AuthPage() {
   const [isShowPassword, setIsShowPassword] = useState(false);
   const { dispatch } = useGlobalContext();
   const router = useRouter();
-  const { address, isConnected } = useAccount();
+  // const { address, isConnected } = useAccount();
 
   const {
     register,
@@ -183,7 +183,7 @@ export default function AuthPage() {
           </div>
 
           {/* Connect Wallet */}
-          <ConnectButton.Custom>
+          {/* <ConnectButton.Custom>
             {({ openConnectModal }) => (
               <button 
                 onClick={openConnectModal}
@@ -192,7 +192,7 @@ export default function AuthPage() {
                 {isConnected ? `Connected: ${address?.slice(0, 6)}...${address?.slice(-4)}` : "Connect Wallet"}
               </button>
             )}
-          </ConnectButton.Custom>
+          </ConnectButton.Custom> */}
 
           {/* Powered by */}
           <div className="mt-8 text-center text-xs text-[#A1A7C4] justify-center flex items-center gap-2">

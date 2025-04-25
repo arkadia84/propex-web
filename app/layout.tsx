@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { openSans, poppins } from '@/app/_helpers/font';
 import "../style/index.css";
 // import Script from "next/script";
-import { Web3Provider } from "./_providers/Web3Provider";
+// import { Web3Provider } from "./_providers/Web3Provider";
 import Header from "./_components/Header";
 import { Providers } from "./providers";
 
@@ -25,10 +25,12 @@ export default function RootLayout({
         />
       </head> */}
       <body suppressHydrationWarning>
-        <Web3Provider>
-          <Header />
-          <Providers>{children}</Providers>
-        </Web3Provider>
+        {/* <Web3Provider> */}
+          <Providers>
+            <Header />
+            {children}
+          </Providers>
+        {/* </Web3Provider> */}
       </body>
     </html>
   );
