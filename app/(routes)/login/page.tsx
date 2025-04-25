@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { authLogin } from "@/app/_services/auth";
+import { authLogin, getInfo } from "@/app/_services/auth";
 import { useGlobalContext } from "@/app/_providers/stores";
 import { useRouter } from "next/navigation";
 // import { ConnectButton } from "@xellar/kit";
@@ -29,7 +29,7 @@ declare global {
 export default function AuthPage() {
   const [isLoading] = useState(false);
   const [isShowPassword, setIsShowPassword] = useState(false);
-  const { dispatch } = useGlobalContext();
+  const { state, dispatch } = useGlobalContext();
   const router = useRouter();
   // const { address, isConnected } = useAccount();
 
@@ -75,9 +75,7 @@ export default function AuthPage() {
   }, []);
 
   const handleGoogleResponse = (response: { credential: string }) => {
-    console.log("response", response);
     if (response.credential) {
-      // Kirim credential ke backend
       authLogin({
         provider: "google",
         credential: response.credential,
@@ -87,14 +85,34 @@ export default function AuthPage() {
           token: data.data,
           tokenGoogle: response.credential,
         })
-
-        router.push("/register/profile");
       })
       .catch(error => {
         console.error("Error:", error);
       });
     }
   };
+
+  useEffect(() => {
+    if (state.token &&!state.user) {
+      getInfo()
+        .then((res) => {
+          console.log(res.data, "res data")
+          dispatch({
+            user: res.data
+          })
+          if (res.data.role === 1) {
+            router.push("/");
+          } else {
+            router.push("/property-owner/listings");
+          }
+        })
+        .catch((err) => {
+          if (err.response.data.status === 401) {
+            router.push("/register/profile")
+          }
+        })
+    }
+  }, [state.token, state.user]);
 
   // const handleTelegramLogin = () => {
   //   const authUrl = getTelegramAuthUrl();

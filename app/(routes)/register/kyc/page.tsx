@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { useGlobalContext } from '@/app/_providers/stores';
 const KYCPage = () => {
-  const { dispatch } = useGlobalContext();
+  const { state,dispatch } = useGlobalContext();
   const router = useRouter();
   const currentStep = 3;
 
@@ -13,7 +13,7 @@ const KYCPage = () => {
     // Check user role and redirect accordingly
     const userRole = localStorage.getItem('userRole'); // This should come from your auth state
     if (userRole === 'business_owner') {
-      router.push('/property-owner');
+      router.push('/property-owner/listings');
     } else {
       router.push('/');
     }
@@ -27,13 +27,13 @@ const KYCPage = () => {
     getInfo()
     .then((res) => {
       dispatch({
-        user: res.data.data
+        user: res.data
       })
     })
     .catch((err) => {
       console.log(err)
     })
-  }, [])
+  }, [state.token])
 
   return (
     <div className="relative min-h-screen mx-auto container pt-6">

@@ -25,7 +25,7 @@ export const postSelectRole = async (data: IRequestRole) =>
   await propexPublicAPI.post<IRequestAuth, AxiosResponse<IResponseData<string>>>("/auth/role", data).then((res) => res.data);
 
 export const getInfo = async () =>
-  await propexAPI.get<AxiosResponse<IResponseData<DataUserInfo>>>("/auth").then((res) => res.data);
+  await propexAPI.get<IResponseData<DataUserInfo>>("/auth").then((res) => res.data);
 
 // Google Auth
 export const getGoogleAuthUrl = () => {
