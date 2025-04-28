@@ -72,10 +72,10 @@ const MyPortfolio = () => {
           {properties.map((property) => (
             <div
               key={property.id}
-              className="flex items-center bg-white rounded-xl shadow-sm border border-[#D9DFDF] p-4"
+              className="flex max-md:flex-col items-center bg-white rounded-xl shadow-sm border border-[#D9DFDF] p-4"
             >
               {/* Gambar Properti */}
-              <div className="w-[320px] h-[167px] relative flex-shrink-0">
+              <div className="max-md:w-[288px] w-[320px] h-[167px] relative flex-shrink-0">
                 <Image
                   src={property.image}
                   alt={property.name}
@@ -86,7 +86,7 @@ const MyPortfolio = () => {
               </div>
 
               {/* Informasi Properti */}
-              <div className="flex-1 px-4">
+              <div className="max-md:mt-2 flex-1 px-4">
                 <h2 className="text-[#222222] font-openSans font-semibold">{property.name}</h2>
                 <p className="text-sm text-[#6D6D6D]">
                   {property.type} in {property.location} | {property.ownership}
@@ -97,12 +97,12 @@ const MyPortfolio = () => {
                   <div className='bg-[#F7F9FB] py-2 px-3 flex gap-3 rounded-lg items-center'>
                     <div>
                       <p className="text-xs text-[#6D6D6D]">Value</p>
-                      <p className="text-sm font-openSans font-semibold">{property.value}</p>
+                      <p className="max-md:text-xs text-sm font-openSans font-semibold">{property.value}</p>
                     </div>
                     <div className='h-[39px] w-[1px] bg-[#D9DFDF]'>
                     </div>
                     <div>
-                      <p className="text-xs text-[#6D6D6D]">You Own</p>
+                      <p className="text-xs text-[#6D6D6D] whitespace-nowrap">You Own</p>
                       <p className='text-[#6D6D6D] text-xs'>
                         <span className="font-openSans font-semibold text-[#222222]">{property.tokensOwned} Tokens</span>{" "}
                         ({property.ownershipPercentage})

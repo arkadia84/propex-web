@@ -43,8 +43,8 @@ export default function PropexAIPage() {
       <div className="flex flex-col items-center">
         <div className="flex items-center gap-2 mb-2">
           {/* Ganti dengan logo SVG Anda jika ada */}
-          <h1 className="flex text-4xl items-center gap-2 md:text-5xl font-bold font-openSans text-[#222]">
-            Welcome to <div className="w-[54px] h-[54px]"><IconThreeStars /></div><SparklesText className="inline-block align-middle">Propex AI</SparklesText>
+          <h1 className="flex text-4xl items-center gap-2 md:text-5xl font-bold font-openSans text-[#222] max-md:flex-col">
+            Welcome to <div className="w-[54px] h-[54px] max-md:hidden"><IconThreeStars /></div><SparklesText className="inline-block align-middle">Propex AI</SparklesText>
           </h1>
         </div>
         <p className="text-lg text-[#222] mt-2 mb-8 text-center">

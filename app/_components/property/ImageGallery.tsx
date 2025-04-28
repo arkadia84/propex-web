@@ -1,7 +1,13 @@
 import React from 'react';
 import { LuLayoutGrid } from "react-icons/lu";
 
-const ImageGallery = () => {
+interface ImageGalleryProps {
+  classNameContainerMainImage?: string;
+}
+
+const ImageGallery = ({
+  classNameContainerMainImage = "w-full h-[372px] md:w-[406px] lg:w-[556px] md:h-[400px]"
+}: ImageGalleryProps) => {
   const images = [
     "/images/summer-breeze-resort4.png",
     "/images/summer-breeze-resort3.png",
@@ -13,7 +19,7 @@ const ImageGallery = () => {
   return (
     <div className="grid grid-cols-1 md:grid-cols-[406px_1fr] lg:grid-cols-[556px_1fr] gap-4 mx-auto">
       {/* Gambar utama */}
-      <div className="relative w-full h-[372px] md:w-[406px] lg:w-[556px] md:h-[400px]">
+      <div className={`relative ${classNameContainerMainImage}`}>
         <img
           src={images[0]}
           alt="Main Villa"

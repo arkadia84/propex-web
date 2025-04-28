@@ -1,0 +1,364 @@
+import React from 'react';
+import { Input } from '@/app/_components/Input';
+import { InputNumber } from '@/app/_components/InputNumber';
+import { TextArea } from '@/app/_components/TextArea';
+import { Label } from '@/app/_components/Label';
+import IconHouse from '@/app/_assets/svg/IconHouse';
+import { IoIosArrowUp, IoIosArrowDown } from 'react-icons/io';
+import IconLink from '@/app/_assets/svg/IconLink';
+import { IoBedOutline } from 'react-icons/io5';
+import { LuBath, LuImagePlus } from 'react-icons/lu';
+import IconArea from '@/app/_assets/svg/IconArea';
+import { useDropzone } from 'react-dropzone';
+import { SectionAboutPropertyProps } from '@/app/_types/property-owner-listing';
+import dynamic from 'next/dynamic';
+
+const Select = dynamic(() => import('@/app/_components/Select'), { ssr: false });
+
+const PhotoDropzone = ({
+  idx,
+  photo,
+  draggedPhotoIdx,
+  handleDropPhoto,
+  handleDragStart,
+  handleDropSlot,
+}: {
+  idx: number;
+  photo: File | string | null;
+  draggedPhotoIdx: number | null;
+  handleDropPhoto: (idx: number, files: File[]) => void;
+  handleDragStart: (idx: number) => void;
+  handleDropSlot: (idx: number) => void;
+}) => {
+  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    onDrop: (acceptedFiles: File[]) => handleDropPhoto(idx, acceptedFiles),
+    accept: { 'image/jpeg': [], 'image/png': [], 'image/jpg': [] },
+    maxFiles: 1,
+    noClick: false,
+    noKeyboard: true,
+  });
+  return (
+    <div
+      {...getRootProps()}
+      draggable={!!photo}
+      onDragStart={() => handleDragStart(idx)}
+      onDrop={() => handleDropSlot(idx)}
+      onDragOver={(e) => e.preventDefault()}
+      className={`border border-dashed border-[#CFD3D4] rounded-lg flex flex-col items-center justify-center h-[196px] cursor-pointer bg-white relative ${isDragActive ? 'bg-gray-100' : ''}`}
+      style={{ opacity: draggedPhotoIdx === idx ? 0.5 : 1 }}
+    >
+      <input {...getInputProps()} />
+      <label htmlFor={`photo-${idx}`} className="flex flex-col items-center justify-center w-full h-full cursor-pointer">
+        {photo ? (
+          <img src={typeof photo === 'string' ? photo : URL.createObjectURL(photo)} alt={`Photo ${idx + 1}`} className="object-cover w-full h-full rounded-lg" />
+        ) : (
+          <>
+            <LuImagePlus className="text-[#6D6D6D]" size={24} />
+            <span className="text-xs text-gray-400">{idx === 0 ? 'Main Photo' : idx < 3 ? `Photo ${idx + 1}` : `Photo ${idx + 1}`}</span>
+            <span className="text-xs text-gray-400">{idx === 0 ? '(Required)' : idx < 3 ? `(Required)` : ""}</span>
+          </>
+        )}
+      </label>
+    </div>
+  );
+};
+
+const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setForm, draggedPhotoIdx, setDraggedPhotoIdx, onNext }) => {
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+    const { name, value } = e.target;
+    setForm({ ...form, [name]: value });
+  };
+
+  const handlePhotoChange = (idx: number, file: File | null) => {
+    const newPhotos = [...form.photos];
+    newPhotos[idx] = file;
+    setForm({ ...form, photos: newPhotos });
+  };
+
+  const handleDropPhoto = (idx: number, files: File[]) => {
+    if (files && files[0]) {
+      handlePhotoChange(idx, files[0]);
+    }
+  };
+
+  const handleDragStart = (idx: number) => setDraggedPhotoIdx(idx);
+
+  const handleDropSlot = (idx: number) => {
+    if (draggedPhotoIdx !== null && draggedPhotoIdx !== idx) {
+      const newPhotos = [...form.photos];
+      const temp = newPhotos[idx];
+      newPhotos[idx] = newPhotos[draggedPhotoIdx];
+      newPhotos[draggedPhotoIdx] = temp;
+      setForm({ ...form, photos: newPhotos });
+    }
+    setDraggedPhotoIdx(null);
+  };
+
+  return (
+    <form className="space-y-6">
+      <h2 className="text-xl font-semibold mb-4">About the property</h2>
+      <div className={`border rounded-lg px-4 py-2 border-[#D9DFDF] flex items-center gap-4 bg-white`}>
+        <div className="w-5 h-5">
+          <IconHouse color="#6D6D6D" />
+        </div>
+        <div className="w-full flex-1">
+          <Label className="text-[#6D6D6D] text-xs" htmlFor="propertyType">Property Type</Label>
+          <Select
+            value={form.propertyType}
+            onChange={(value: string | number) => setForm({ ...form, propertyType: value as string })}
+            options={[
+              { value: 'house', label: 'House' },
+              { value: 'apartment', label: 'Apartment' },
+            ]}
+            placeholder="Select Property Type"
+            classNameSelect="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
+          />
+        </div>
+      </div>
+      <div className="grid grid-cols-2 gap-4">
+        <div className={`border rounded-lg px-4 py-2 border-[#D9DFDF] flex items-center gap-4 bg-white`}>
+          <div className="w-full flex-1">
+            <Label className="text-[#6D6D6D] text-xs" htmlFor="leaseType">Lease Type</Label>
+            <Select
+              value={form.leaseType}
+              onChange={(value: string | number) => setForm({ ...form, leaseType: value as string })}
+              options={[
+                { value: 'freehold', label: 'Freehold' },
+                { value: 'leasehold', label: 'Leasehold' },
+              ]}
+              placeholder="Select Lease Type"
+              classNameSelect="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
+            />
+          </div>
+        </div>
+        <div className={`border rounded-lg px-4 py-2 border-[#D9DFDF] flex items-center gap-4 bg-white`}>
+          <div className="w-full flex-1">
+            <Label className="text-[#6D6D6D] text-xs" htmlFor="leaseDuration">Lease Duration (Years)</Label>
+            <InputNumber
+              id="leaseDuration"
+              name="leaseDuration"
+              placeholder="0"
+              value={form.leaseDuration}
+              onChange={handleInputChange}
+              min={0}
+              className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
+            />
+          </div>
+          <div className="flex flex-col justify-center gap-[3px]">
+            <button
+              type="button"
+              className="w-full bg-[#F7F9FB] cursor-pointer px-[14px] py-[1.75px]"
+              onClick={() => setForm({ ...form, leaseDuration: String(Number(form.leaseDuration ?? 0) + 1) })}
+            >
+              <IoIosArrowUp className="w-4 h-4 text-[#6D6D6D]" />
+            </button>
+            <button
+              type="button"
+              className="w-full bg-[#F7F9FB] cursor-pointer px-[14px] py-[1.75px]"
+              onClick={() => setForm({ ...form, leaseDuration: String(Math.max(0, Number(form.leaseDuration ?? 0) - 1)) })}
+            >
+              <IoIosArrowDown className="w-4 h-4 text-[#6D6D6D]" />
+            </button>
+          </div>
+        </div>
+        <div className={`border rounded-lg px-4 py-2 border-[#D9DFDF] flex items-center gap-4 bg-white col-span-2`}>
+          <div className="w-full flex-1">
+            <Label className="text-[#6D6D6D] text-xs" htmlFor="propertyName">Property Name</Label>
+            <Input
+              id="propertyName"
+              name="propertyName"
+              placeholder="Input Property Name"
+              value={form.propertyName}
+              onChange={handleInputChange}
+              className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
+            />
+          </div>
+        </div>
+        <div className={`border rounded-lg px-4 py-2 border-[#D9DFDF] flex items-center gap-4 bg-white col-span-2`}>
+          <div className="w-full flex-1">
+            <Label className="text-[#6D6D6D] text-xs" htmlFor="description">Description</Label>
+            <TextArea
+              id="description"
+              name="description"
+              placeholder='Input Property Description'
+              value={form.description}
+              onChange={handleInputChange}
+              rows={3}
+              className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
+            />
+          </div>
+        </div>
+      </div>
+      <div className="grid grid-cols-3 gap-4">
+        <div className={`border rounded-lg px-4 py-2 border-[#D9DFDF] flex items-center gap-4 bg-white`}>
+          <div className="w-5 h-5">
+            <IoBedOutline color="#6D6D6D" size={18} />
+          </div>
+          <div className="w-full flex-1">
+            <Label className="text-[#6D6D6D] text-xs" htmlFor="bedroom">Bedroom</Label>
+            <InputNumber
+              id="bedroom"
+              name="bedroom"
+              placeholder='0'
+              value={form.bedroom}
+              onChange={handleInputChange}
+              min={0}
+              className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
+            />
+          </div>
+          <div className="flex flex-col justify-center gap-[3px]">
+            <button
+              type="button"
+              className="w-full bg-[#F7F9FB] cursor-pointer px-[14px] py-[1.75px]"
+              onClick={() => setForm({ ...form, bedroom: Number(form.bedroom ?? 0) + 1 })}
+            >
+              <IoIosArrowUp className="w-4 h-4 text-[#6D6D6D]" />
+            </button>
+            <button
+              type="button"
+              className="w-full bg-[#F7F9FB] cursor-pointer px-[14px] py-[1.75px]"
+              onClick={() => setForm({ ...form, bedroom: Math.max(0, Number(form.bedroom ?? 0) - 1) })}
+            >
+              <IoIosArrowDown className="w-4 h-4 text-[#6D6D6D]" />
+            </button>
+          </div>
+        </div>
+        <div className={`border rounded-lg px-4 py-2 border-[#D9DFDF] flex items-center gap-4 bg-white`}>
+          <div className="w-5 h-5">
+            <LuBath color="#6D6D6D" size={18} />
+          </div>
+          <div className="w-full flex-1">
+            <Label className="text-[#6D6D6D] text-xs" htmlFor="bathroom">Bathroom</Label>
+            <InputNumber
+              id="bathroom"
+              name="bathroom"
+              placeholder='0'
+              value={form.bathroom}
+              onChange={handleInputChange}
+              min={0}
+              className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
+            />
+          </div>
+          <div className="flex flex-col justify-center gap-[3px]">
+            <button
+              type="button"
+              className="w-full bg-[#F7F9FB] cursor-pointer px-[14px] py-[1.75px]"
+              onClick={() => setForm({ ...form, bathroom: Number(form.bathroom ?? 0) + 1 })}
+            >
+              <IoIosArrowUp className="w-4 h-4 text-[#6D6D6D]" />
+            </button>
+            <button
+              type="button"
+              className="w-full bg-[#F7F9FB] cursor-pointer px-[14px] py-[1.75px]"
+              onClick={() => setForm({ ...form, bathroom: Math.max(0, Number(form.bathroom ?? 0) - 1) })}
+            >
+              <IoIosArrowDown className="w-4 h-4 text-[#6D6D6D]" />
+            </button>
+          </div>
+        </div>
+        <div className={`border rounded-lg px-4 py-2 border-[#D9DFDF] flex items-center gap-4 bg-white`}>
+          <div className="w-5 h-5">
+            <IconArea />
+          </div>
+          <div className="w-full flex-1">
+            <Label className="text-[#6D6D6D] text-xs" htmlFor="area">Area (m²)</Label>
+            <InputNumber
+              id="area"
+              name="area"
+              placeholder='0'
+              value={form.area}
+              onChange={handleInputChange}
+              min={0}
+              className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
+            />
+          </div>
+          <div className="flex flex-col justify-center gap-[3px]">
+            <button
+              type="button"
+              className="w-full bg-[#F7F9FB] cursor-pointer px-[14px] py-[1.75px]"
+              onClick={() => setForm({ ...form, area: Number(form.area ?? 0) + 1 })}
+            >
+              <IoIosArrowUp className="w-4 h-4 text-[#6D6D6D]" />
+            </button>
+            <button
+              type="button"
+              className="w-full bg-[#F7F9FB] cursor-pointer px-[14px] py-[1.75px]"
+              onClick={() => setForm({ ...form, area: Math.max(0, Number(form.area ?? 0) - 1) })}
+            >
+              <IoIosArrowDown className="w-4 h-4 text-[#6D6D6D]" />
+            </button>
+          </div>
+        </div>
+        <div className={`border rounded-lg px-4 py-2 border-[#D9DFDF] flex items-center gap-4 bg-white col-span-3`}>
+          <div className="w-5 h-5">
+            <IconLink />
+          </div>
+          <div className="w-full flex-1">
+            <Label className="text-[#6D6D6D] text-xs" htmlFor="airbnbLink">Airbnb Listing Link</Label>
+            <Input
+              id="airbnbLink"
+              name="airbnbLink"
+              placeholder='Input Airbnb Link'
+              value={form.airbnbLink}
+              onChange={handleInputChange}
+              className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
+            />
+          </div>
+        </div>
+      </div>
+      <hr className="my-6 border-[#D9DFDF]" />
+      <div>
+        <label className="block text-sm font-medium mb-2">Photo</label>
+        <div className="space-y-4">
+          {/* First row: Main Photo, Photo 2, Photo 3 (required) */}
+          <div className="grid grid-cols-3 gap-[10px]">
+            {[0, 1, 2].map((idx) => (
+              <PhotoDropzone
+                key={idx}
+                idx={idx}
+                photo={form.photos[idx]}
+                draggedPhotoIdx={draggedPhotoIdx}
+                handleDropPhoto={handleDropPhoto}
+                handleDragStart={handleDragStart}
+                handleDropSlot={handleDropSlot}
+              />
+            ))}
+          </div>
+          {/* Second row: Photo 4-7 */}
+          <div className="grid grid-cols-4 gap-[10px]">
+            {[3, 4, 5, 6].map((idx) => (
+              <PhotoDropzone
+                key={idx}
+                idx={idx}
+                photo={form.photos[idx]}
+                draggedPhotoIdx={draggedPhotoIdx}
+                handleDropPhoto={handleDropPhoto}
+                handleDragStart={handleDragStart}
+                handleDropSlot={handleDropSlot}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+      <hr className="my-6 border-[#D9DFDF]" />
+      <div className="flex justify-between mt-8">
+        <button
+          type="button"
+          className="border border-[#00272C] text-black px-6 py-2 rounded-xl font-semibold"
+          disabled
+        >
+          Previous
+        </button>
+        <button
+          type="button"
+          className="bg-[#00272C] text-white px-6 py-2 rounded-xl font-semibold"
+          onClick={onNext}
+        >
+          Next: Location
+        </button>
+      </div>
+    </form>
+  );
+};
+
+export default SectionAboutProperty; 

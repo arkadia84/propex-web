@@ -5,6 +5,7 @@ import { AiOutlinePieChart } from 'react-icons/ai';
 import { LuPen } from 'react-icons/lu';
 import { getListPropertyOwner } from '@/app/_services/property';
 import { DataPropertyOwner } from '@/app/_types/property';
+import { useRouter } from 'next/navigation';
 
 // Data untuk tab
 const tabs = [
@@ -17,7 +18,7 @@ const MyListings = () => {
   const [listings, setListings] = useState<DataPropertyOwner[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [tabCounts, setTabCounts] = useState(tabs);
-
+  const router = useRouter();
   useEffect(() => {
     const fetchListings = async () => {
       try {
@@ -107,7 +108,10 @@ const MyListings = () => {
           </div>
           {
             listings.length > 0 && (
-              <button className="bg-[#00272C] text-white px-6 py-2 rounded-xl h-[48px] font-semibold cursor-pointer">
+              <button
+                className="bg-[#00272C] text-white px-6 py-2 rounded-xl h-[48px] font-semibold cursor-pointer"
+                onClick={() => router.push('/property-owner/listings/create')}
+              >
                 List your Properties
               </button>
             )
@@ -212,7 +216,10 @@ const MyListings = () => {
             </div>
             <h3 className="text-lg font-medium mb-1">You don{"'"}t have any listing</h3>
             <p className="text-sm text-gray-500 mb-6">List your property now</p>
-            <button className="bg-[#00272C] text-white px-6 py-2 rounded-xl h-[48px] font-semibold cursor-pointer">
+            <button
+              className="bg-[#00272C] text-white px-6 py-2 rounded-xl h-[48px] font-semibold cursor-pointer"
+              onClick={() => router.push('/property-owner/listings/create')}
+            >
               List your Properties
             </button>
           </div>

@@ -1,0 +1,163 @@
+import React from 'react'
+import { Label } from '../../Label'
+import { PropertyOwnerListingForm } from '@/app/_types/property-owner-listing';
+import { FaRegTrashAlt } from 'react-icons/fa';
+import { FiPlus } from 'react-icons/fi';
+import { TextArea } from '../../TextArea';
+import { IoIosArrowDown } from 'react-icons/io';
+import { InputNumber } from '../../InputNumber';
+import { IoIosArrowUp } from 'react-icons/io';
+
+interface SectionPerksProps {
+  form: PropertyOwnerListingForm;
+  setForm: (form: PropertyOwnerListingForm) => void;
+  onPrev: () => void;
+  onNext: () => void;
+}
+export default function SectionPerks({ form, setForm, onPrev, onNext }: SectionPerksProps) {
+  // Add new perk
+  const handleAddPerk = () => {
+    setForm({ ...form, perks: [...form.perks, { minimumToken: 0, maximumToken: 0, description: "" }] });
+  };
+
+  // Remove perk by index
+  const handleRemovePerk = (idx: number) => {
+    const newPerks = form.perks.filter((_, i) => i !== idx);
+    setForm({ ...form, perks: newPerks });
+  };
+
+  // Update perk field by index and field name
+  const handlePerkChange = (idx: number, field: string, value: string | number) => {
+    const newPerks = [...form.perks];
+    newPerks[idx] = { ...newPerks[idx], [field]: value };
+    setForm({ ...form, perks: newPerks });
+  };
+
+  return (
+    <form className="space-y-6">
+      <h2 className="text-xl font-semibold mb-4">Perks</h2>
+      {form.perks.length > 0 && (
+        <div className="grid grid-cols-1 gap-4">
+          {form.perks.map((doc, idx) => (
+            <div key={idx} className="bg-[#F2F2F280] rounded-lg p-3 grid grid-cols-2 gap-4">
+              <div className="flex items-center justify-between col-span-2">
+                <Label className="text-[#222222] text-xs font-semibold mb-2">{`Perks ${idx + 1}`}</Label>
+                <button type="button" className="cursor-pointer" onClick={() => handleRemovePerk(idx)}>
+                  <FaRegTrashAlt className="text-[#FF4C0D] text-sm" size={14} />
+                </button>
+              </div>
+              <div className={`border rounded-lg px-4 py-2 border-[#D9DFDF] flex items-center gap-4 bg-white`}>
+                <div className="w-full flex-1">
+                  <Label className="text-[#6D6D6D] text-xs" htmlFor="minimumToken">Minimum Token</Label>
+                  <InputNumber
+                    id="minimumToken"
+                    name="minimumToken"
+                    placeholder="0"
+                    value={form.perks[idx].minimumToken}
+                    onChange={e => handlePerkChange(idx, 'minimumToken', e.target.value)}
+                    min={0}
+                    className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
+                  />
+                </div>
+                <div className="flex flex-col justify-center gap-[3px]">
+                  <button
+                    type="button"
+                    className="w-full bg-[#F7F9FB] cursor-pointer px-[14px] py-[1.75px]"
+                    onClick={() =>
+                      handlePerkChange(idx, 'minimumToken', Number(form.perks[idx].minimumToken) + 1)
+                    }
+                  >
+                    <IoIosArrowUp className="w-4 h-4 text-[#6D6D6D]" />
+                  </button>
+                  <button
+                    type="button"
+                    className="w-full bg-[#F7F9FB] cursor-pointer px-[14px] py-[1.75px]"
+                    onClick={() =>
+                      handlePerkChange(
+                        idx,
+                        'minimumToken',
+                        Math.max(0, Number(form.perks[idx].minimumToken ?? 0) - 1)
+                      )
+                    }
+                  >
+                    <IoIosArrowDown className="w-4 h-4 text-[#6D6D6D]" />
+                  </button>
+                </div>
+              </div>
+              <div className={`border rounded-lg px-4 py-2 border-[#D9DFDF] flex items-center gap-4 bg-white`}>
+                <div className="w-full flex-1">
+                  <Label className="text-[#6D6D6D] text-xs" htmlFor="maximumToken">Maximum Token</Label>
+                  <InputNumber
+                    id="maximumToken"
+                    name="maximumToken"
+                    placeholder="0"
+                    value={form.perks[idx].maximumToken}
+                    onChange={e => handlePerkChange(idx, 'maximumToken', e.target.value)}
+                    min={0}
+                    className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
+                  />
+                </div>
+                <div className="flex flex-col justify-center gap-[3px]">
+                  <button
+                    type="button"
+                    className="w-full bg-[#F7F9FB] cursor-pointer px-[14px] py-[1.75px]"
+                    onClick={() =>
+                      handlePerkChange(idx, 'maximumToken', Number(form.perks[idx].maximumToken) + 1)
+                    }
+                  >
+                    <IoIosArrowUp className="w-4 h-4 text-[#6D6D6D]" />
+                  </button>
+                  <button
+                    type="button"
+                    className="w-full bg-[#F7F9FB] cursor-pointer px-[14px] py-[1.75px]"
+                    onClick={() =>
+                      handlePerkChange(
+                        idx,
+                        'maximumToken',
+                        Math.max(0, Number(form.perks[idx].maximumToken ?? 0) - 1)
+                      )
+                    }
+                  >
+                    <IoIosArrowDown className="w-4 h-4 text-[#6D6D6D]" />
+                  </button>
+                </div>
+              </div>
+              <div className={`border rounded-lg px-4 py-2 border-[#D9DFDF] flex items-center gap-4 bg-white col-span-2`}>
+                <div className="w-full flex-1">
+                  <Label className="text-[#6D6D6D] text-xs" htmlFor="perks-description">Perks Description</Label>
+                  <TextArea
+                    id="perks-description"
+                    name="perks-description"
+                    placeholder='Input Perks Description'
+                    value={form.perks[idx].description}
+                    onChange={e => handlePerkChange(idx, 'description', e.target.value)}
+                    rows={3}
+                    className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
+                  />
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+      <div className='flex'>
+        <button
+          type='button'
+          className='flex items-center gap-2 text-[#00272C] text-sm font-semibold border border-[#00272C] rounded-lg px-4 py-2 w-auto cursor-pointer'
+          onClick={handleAddPerk}
+        >
+          <FiPlus size={14} />Add Perks
+        </button>
+      </div>
+      <hr className="my-6 border-[#D9DFDF]" />
+      <div className="flex justify-between mt-8">
+        <button type="button" className="border border-[#00272C] text-black px-6 py-2 rounded-xl font-semibold" onClick={onPrev}>
+          Previous
+        </button>
+        <button type="button" className="bg-[#00272C] text-white px-6 py-2 rounded-xl font-semibold" onClick={onNext}>
+          Next: Listing Info
+        </button>
+      </div>
+    </form>
+  )
+}

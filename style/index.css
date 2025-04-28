@@ -54,6 +54,9 @@
 .box-shadow-card-modal-buy-token {
   box-shadow: 0px 1px 16px 0px #00000026;
 }
+.box-shadow-section-create-listing {
+  box-shadow: 0px 4px 16px 0px #00272C1A;
+}
 @layer base {
   input[type="number"]::-webkit-inner-spin-button,
   input[type="number"]::-webkit-outer-spin-button {
