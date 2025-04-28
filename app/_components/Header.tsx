@@ -101,7 +101,7 @@ const Header = () => {
 
       {/* Hamburger Menu for Mobile */}
       <div className={`gap-1 flex items-center md:justify-between ${!state.token ? "gap-1" : "md:gap-10 "}`}>
-        <button 
+        <button
           className="sm:hidden p-2"
           onClick={() => setIsDrawerOpen(true)}
           aria-label="Open menu"
@@ -131,12 +131,15 @@ const Header = () => {
         <div className="flex items-center gap-2">
           {/* Wallet Address or Connect Wallet Button */}
           {isWalletConnected ? (
-            <button className="flex items-center border border-[#D9DFDF] rounded-lg px-3 py-2 bg-white hover:bg-[#F7F9FB] transition text-sm font-medium text-[#222] gap-2 max-md:hidden">
+            <button
+              className="flex items-center border border-[#D9DFDF] rounded-lg px-3 py-2 bg-white hover:bg-[#F7F9FB] transition text-sm font-medium text-[#222] gap-2 max-md:hidden"
+              onClick={() => router.push("/wallet")}
+            >
               <PiWalletLight size={18} className="text-[#00272C] max-md:hidden" />
               <span className="text-sm">0x123...213</span>
             </button>
           ) : (
-            <button 
+            <button
               className="flex items-center border border-[#D9DFDF] rounded-lg px-3 py-2 bg-white hover:bg-[#F7F9FB] transition text-sm font-medium text-[#222] gap-2 max-md:hidden"
               onClick={() => {
                 // Connect wallet logic here
@@ -246,7 +249,7 @@ const Header = () => {
                     alt="Propex Logo"
                     className="h-8 w-auto"
                   />
-                  <button 
+                  <button
                     onClick={() => setIsDrawerOpen(false)}
                     className="p-2"
                   >
@@ -265,11 +268,10 @@ const Header = () => {
                             setIsDrawerOpen(false);
                           }
                         }}
-                        className={`flex items-center p-3 rounded-lg ${
-                          pathname === menu.href 
-                            ? 'bg-[#F7F9FB] text-[#00272C] font-semibold' 
+                        className={`flex items-center p-3 rounded-lg ${pathname === menu.href
+                            ? 'bg-[#F7F9FB] text-[#00272C] font-semibold'
                             : 'text-gray-700 hover:bg-gray-100'
-                        } ${menu.isDisabled ? 'opacity-50 cursor-not-allowed' : ''}`}
+                          } ${menu.isDisabled ? 'opacity-50 cursor-not-allowed' : ''}`}
                       >
                         <div className="!w-5 !h-5 mr-3">
                           {menu.icon}
@@ -288,7 +290,7 @@ const Header = () => {
                       <span className="text-sm">0x123...213</span>
                     </button>
                   ) : (
-                    <button 
+                    <button
                       className="flex items-center border border-[#D9DFDF] rounded-lg px-3 py-2 bg-white hover:bg-[#F7F9FB] transition text-sm font-medium text-[#222] gap-2"
                       onClick={() => {
                         // Connect wallet logic here
