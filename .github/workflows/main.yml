@@ -13,6 +13,10 @@ jobs:
   code-checking:
     name: Code Compliance Check
     runs-on: ubuntu-latest
+    env:
+      NEXT_PUBLIC_GOOGLE_CLIENT_ID: '3124'
+      NEXT_PUBLIC_GOOGLE_CLIENT_SECRET: '3124'
+      NEXT_PUBLIC_GOOGLE_REDIRECT_URI: 'http://localhost:3000/login'
 
     steps:
       # Step 1: Checkout the repository
@@ -33,3 +37,7 @@ jobs:
       # Step 4: Run ESLint to check code
       - name: Run ESLint
         run: npm run lint
+
+      # Step 5: Test build
+      - name: Test build
+        run: npm run build
