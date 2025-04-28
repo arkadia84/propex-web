@@ -17,6 +17,7 @@ jobs:
       NEXT_PUBLIC_GOOGLE_CLIENT_ID: '3124'
       NEXT_PUBLIC_GOOGLE_CLIENT_SECRET: '3124'
       NEXT_PUBLIC_GOOGLE_REDIRECT_URI: 'http://localhost:3000/login'
+      NEXT_PUBLIC_CLIENT_ID: 'kyc'
 
     steps:
       # Step 1: Checkout the repository
