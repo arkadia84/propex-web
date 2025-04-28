@@ -1,22 +1,83 @@
-import { Button } from "@/app/_components/Button"
-import Image from "next/image"
-type FormData = {
-  isVerified: boolean
+"use client";
+
+import { useEffect, useState, useRef } from "react";
+import { Button } from "@/app/_components/Button";
+import Image from "next/image";
+
+const clientId = process.env.NEXT_PUBLIC_CLIENT_ID;
+
+if (!clientId) {
+  throw new Error("NEXT_PUBLIC_CLIENT_ID is not set");
 }
+
+type FormData = {
+  isVerified: boolean;
+};
 
 interface KYCVerificationProps {
-  formData: FormData
-  updateFormData: (data: Partial<FormData>) => void
-  onPrevious: () => void
-  setIsModalOpen: (isOpen: boolean) => void
+  formData: FormData;
+  updateFormData: (data: Partial<FormData>) => void;
+  onPrevious: () => void;
+  setIsModalOpen: (isOpen: boolean) => void;
 }
 
-export function KYCVerification({ formData, updateFormData, onPrevious, setIsModalOpen }: KYCVerificationProps) {
-  const handleVerification = () => {
-    // This would typically integrate with a KYC service
-    // For now, we'll just simulate the verification
-    updateFormData({ isVerified: true })
-  }
+interface BlockpassKYCConnectInstance {
+  startKYCConnect: () => void;
+  on: (event: string, callback: () => void) => void;
+}
+
+interface WindowWithBlockpass extends Window {
+  BlockpassKYCConnect: new (clientId: string) => BlockpassKYCConnectInstance;
+}
+
+export function KYCVerification({
+  formData,
+  updateFormData,
+  onPrevious,
+  setIsModalOpen,
+}: KYCVerificationProps) {
+  const [blockpassReady, setBlockpassReady] = useState(false);
+  const blockpassInstance = useRef<BlockpassKYCConnectInstance | null>(null);
+
+  useEffect(() => {
+    const script = document.createElement("script");
+    script.src =
+      "https://cdn.blockpass.org/widget/scripts/release/3.0.2/blockpass-kyc-connect.prod.js";
+    script.async = true;
+    document.body.appendChild(script);
+
+    script.onload = () => {
+      if (typeof window !== "undefined" && "BlockpassKYCConnect" in window) {
+        const blockpass = new (window as WindowWithBlockpass).BlockpassKYCConnect(
+          clientId || ""
+        );
+
+        blockpassInstance.current = blockpass;
+        setBlockpassReady(true);
+      }
+    };
+
+    script.onerror = () => {
+      console.error("Failed to load Blockpass script.");
+    };
+
+    return () => {
+      document.body.removeChild(script);
+    };
+  }, []);
+
+  const handleConnectBlockpass = () => {
+    if (blockpassInstance.current) {
+      blockpassInstance.current.startKYCConnect();
+
+      blockpassInstance.current.on("KYCConnectSuccess", () => {
+        console.log("User verified via Blockpass");
+        updateFormData({ isVerified: true });
+      });
+    } else {
+      console.error("Blockpass is not loaded yet.");
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -32,24 +93,27 @@ export function KYCVerification({ formData, updateFormData, onPrevious, setIsMod
         </div>
 
         <div className="flex flex-col space-y-2">
-          <h3 className="text-lg font-medium">
-            Complete KYC Process
-          </h3>
-          <button className={`text-xs font-semibold ${formData.isVerified ? "text-[#006609] bg-[#CCFFD0]" : "text-[#454D10] bg-[#F6FFDC]"} py-1 px-3 rounded-full`}>
-            {formData.isVerified
-              ? "ACCOUNT VERIFIED"
-              : "PENDING VERIFICATION"}
+          <h3 className="text-lg font-medium">Complete KYC Process</h3>
+          <button
+            className={`text-xs font-semibold ${formData.isVerified
+              ? "text-[#006609] bg-[#CCFFD0]"
+              : "text-[#454D10] bg-[#F6FFDC]"
+              } py-1 px-3 rounded-full`}
+          >
+            {formData.isVerified ? "ACCOUNT VERIFIED" : "PENDING VERIFICATION"}
           </button>
-          {!formData.isVerified ?
+
+          {!formData.isVerified && (
             <Button
               type="button"
-              onClick={handleVerification}
+              id="blockpass-kyc-connect"
+              onClick={handleConnectBlockpass}
               className="md:w-[200px] text-white"
+              disabled={!blockpassReady}
             >
-              Verify your Account
+              {blockpassReady ? "Verify your Account" : "Loading..."}
             </Button>
-            :
-            null}
+          )}
         </div>
 
         <div className="flex flex-col gap-2 md:flex-row md:justify-between w-full">
@@ -72,5 +136,5 @@ export function KYCVerification({ formData, updateFormData, onPrevious, setIsMod
         </div>
       </div>
     </div>
-  )
-} 
+  );
+}
