@@ -83,8 +83,8 @@ export const initialGlobalState: GlobalState = {
     photos: Array(7).fill(""),
     documents: [""],
     perks: [{
-      minimumToken: 0,
-      maximumToken: 0,
+      minToken: 0,
+      maxToken: 0,
       description: ""
     }],
     financingDuration: 0,
@@ -92,7 +92,13 @@ export const initialGlobalState: GlobalState = {
     location: {
       lat: DEFAULT_LAT,
       lng: DEFAULT_LNG
-    }
+    },
+    address: '',
+    city: '',
+    country: '',
+    subdistrict: '',
+    region: '',
+    minPurchase: 0, 
   },
 };
 
@@ -112,8 +118,8 @@ export const initialListingForm: PropertyOwnerListingForm = {
   photos: Array(7).fill(""),
   documents: [""],
   perks: [{
-    minimumToken: 0,
-    maximumToken: 0,
+    minToken: 0,
+    maxToken: 0,
     description: ""
   }],
   financingDuration: 0,
@@ -121,7 +127,13 @@ export const initialListingForm: PropertyOwnerListingForm = {
   location: {
     lat: DEFAULT_LAT,
     lng: DEFAULT_LNG
-  }
+  },
+  address: '',
+  city: '',
+  country: '',
+  subdistrict: '',
+  region: '', 
+  minPurchase: 0,
 }
 
 export interface InitialContext {

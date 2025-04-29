@@ -81,13 +81,43 @@ export default function SectionListingInfo({ form, setForm, onPrev, onNext }: Se
             </button>
           </div>
         </div>
+        <div className={`border rounded-lg px-4 py-2 border-[#D9DFDF] flex items-center gap-4 bg-white`}>
+          <div className="w-full flex-1">
+            <Label className="text-[#6D6D6D] text-xs" htmlFor="minPurchase">Minimum Purchase</Label>
+            <InputNumber
+              id="minPurchase"
+              name="minPurchase"
+              placeholder="0"
+              value={form.minPurchase}
+              onChange={handleInputChange}
+              min={0}
+              className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
+            />
+          </div>
+          <div className="flex flex-col justify-center gap-[3px]">
+            <button
+              type="button"
+              className="w-full bg-[#F7F9FB] cursor-pointer px-[14px] py-[1.75px]"
+              onClick={() => setForm({ ...form, minPurchase: Number(form.minPurchase ?? 0) + 1 })}
+            >
+              <IoIosArrowUp className="w-4 h-4 text-[#6D6D6D]" />
+            </button>
+            <button
+              type="button"
+              className="w-full bg-[#F7F9FB] cursor-pointer px-[14px] py-[1.75px]"
+              onClick={() => setForm({ ...form, minPurchase: Math.max(0, Number(form.minPurchase ?? 0) - 1) })}
+            >
+              <IoIosArrowDown className="w-4 h-4 text-[#6D6D6D]" />
+            </button>
+          </div>
+        </div>
       </div>
       <hr className="my-6 border-[#D9DFDF]" />
       <div className="flex justify-between mt-8">
-        <button type="button" className="border border-[#00272C] text-black px-6 py-2 rounded-xl font-semibold" onClick={onPrev}>
+        <button type="button" className="border border-[#00272C] text-black px-6 py-2 rounded-xl font-semibold cursor-pointer" onClick={onPrev}>
           Previous
         </button>
-        <button type="button" className="bg-[#00272C] text-white px-6 py-2 rounded-xl font-semibold" onClick={onNext}>
+        <button type="button" className="bg-[#00272C] text-white px-6 py-2 rounded-xl font-semibold cursor-pointer" onClick={onNext}>
           Next: Review & Submit
         </button>
       </div>

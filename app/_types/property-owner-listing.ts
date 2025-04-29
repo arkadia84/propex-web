@@ -13,17 +13,25 @@ export interface PropertyOwnerListingForm {
   notary: string;
   realtor: string;
   documents: string[];
-  perks: {
-    minimumToken: number;
-    maximumToken: number;
-    description: string;
-  }[];
+  perks: PerkProperty[];
   financingDuration: number;
   totalAmountNeeded: number;
   location: {
     lat: number;
     lng: number;
   };
+  address: string;
+  city: string;
+  country: string;
+  subdistrict: string;
+  region: string;
+  minPurchase: number;
+}
+
+export interface PerkProperty {
+  minToken: number;
+  maxToken: number;
+  description: string;
 }
 
 export interface SectionAboutPropertyProps {

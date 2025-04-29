@@ -14,6 +14,20 @@ interface SectionLocationProps {
   setForm: (form: PropertyOwnerListingForm) => void;
 }
 
+interface MapboxFeature {
+  place_type: string[];
+  text: string;
+  place_name: string;
+  context?: {
+    text: string;
+    id: string;
+  }[];
+}
+
+interface MapboxResponse {
+  features: MapboxFeature[];
+}
+
 const SectionLocation: React.FC<SectionLocationProps> = ({ onPrev, onNext, form, setForm }) => {
   const [searchLocation, setSearchLocation] = useState('');
   // const [lat, setLat] = useState(DEFAULT_LAT);
@@ -48,6 +62,78 @@ const SectionLocation: React.FC<SectionLocationProps> = ({ onPrev, onNext, form,
   useEffect(() => {
     setIsMounted(true);
   }, []);
+
+  useEffect(() => {
+    // Reverse geocoding using Mapbox
+    
+  }, [form.location.lng, form.location.lat]);
+
+  const getLocationDetails = async () => {
+    try {
+      const response = await fetch(
+        `https://api.mapbox.com/geocoding/v5/mapbox.places/${form.location.lng},${form.location.lat}.json?access_token=${process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN}&language=id`
+      );
+      const data: MapboxResponse = await response.json();
+      
+      if (data.features && data.features.length > 0) {
+        // Get the most detailed feature (usually the first one)
+        const mainFeature = data.features[0];
+        
+        // Find city and country
+        const city = data.features.find((f: MapboxFeature) => 
+          f.place_type.includes('place')
+        )?.text || '';
+
+        const country = data.features.find((f: MapboxFeature) => 
+          f.place_type.includes('country')
+        )?.text || '';
+
+        // Get district and region from context if available
+        const subdistrict = data.features.find(f => 
+          f.place_type.includes('locality')
+        )?.text;
+
+        const region = data.features.find(f => 
+          f.place_type.includes('region') || 
+          f.place_type.includes('state')
+        )?.text;
+
+        // Construct the full address
+        const addressParts = [
+          mainFeature.text, // Street/POI name
+          subdistrict,         // District/Area
+          city,            // City
+          region,          // State/Province
+          country,         // Country
+        ].filter(Boolean); // Remove empty/undefined values
+
+        const address = addressParts.join(', ');
+
+        console.log(data.features, "data.features")
+
+        setForm({
+          ...form,
+          address: address,
+          city: city,
+          country: country,
+          region: region || '',
+          subdistrict: subdistrict || ''
+        });
+
+        if (form.location.lng && form.location.lat && subdistrict) {
+          onNext();
+        }
+      }
+    } catch (error) {
+      console.error('Error fetching location details:', error);
+    }
+  };
+
+  const handleNext = () => {
+    if (form.location.lng && form.location.lat) {
+      getLocationDetails();
+    }
+  }
 
   if (!isMounted) return <>loading..</>;
 
@@ -89,10 +175,10 @@ const SectionLocation: React.FC<SectionLocationProps> = ({ onPrev, onNext, form,
       </div>
       <hr className="my-6 border-[#D9DFDF]" />
       <div className="flex justify-between mt-8">
-        <button type="button" className="border border-[#00272C] text-black px-6 py-2 rounded-xl font-semibold" onClick={onPrev}>
+        <button type="button" className="border border-[#00272C] text-black px-6 py-2 rounded-xl font-semibold cursor-pointer" onClick={onPrev}>
           Previous: About Property
         </button>
-        <button type="button" className="bg-[#00272C] text-white px-6 py-2 rounded-xl font-semibold" onClick={onNext}>
+        <button type="button" className="bg-[#00272C] text-white px-6 py-2 rounded-xl font-semibold cursor-pointer" onClick={() => handleNext()}>
           Next: Contacts
         </button>
       </div>

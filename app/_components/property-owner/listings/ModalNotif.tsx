@@ -1,0 +1,109 @@
+import Image from "next/image";
+import React from "react";
+import { IModalNotif } from "@/app/_types/modalNotif";
+import Modal from "@/app/_components/Modal";
+import { PropertyOwnerListingForm } from "@/app/_types/property-owner-listing";
+
+interface ModalNotifProps {
+  isOpen: boolean;
+  onClose: (visible: boolean) => void;
+  form: PropertyOwnerListingForm;
+  data: IModalNotif;
+}
+
+const ModalNotif: React.FC<ModalNotifProps> = ({
+  isOpen,
+  onClose,
+  form,
+  data
+}) => {
+  return (
+    <Modal isOpen={isOpen} onClose={() => onClose(false)} title="">
+      <div className="flex flex-col px-5 pt-5 pb-0">
+        {/* Green Image/Illustration */}
+        <div className="w-full rounded-2xl overflow-hidden mb-5">
+          {data.type === "success" ? (
+            <Image
+              src="/images/success-modal.png"
+              alt="Account Created"
+              width={600}
+              height={229}
+              className="w-full h-[229px] object-cover"
+            priority
+            />
+          ) : (
+            <Image
+              src="/images/failed-modal.png"
+              alt="Account Created"
+              width={600}
+              height={229}
+              className="w-full h-[229px] object-cover"
+              priority
+            />
+          )}
+        </div>
+
+        {/* Title */}
+        <h2 className="text-xl font-semibold text-[#344054] mb-2">
+          {data.title}
+        </h2>
+        <p className="text-[#36485C] mb-4 text-sm">
+          {data.description}
+        </p>
+
+        {/* Property Card */}
+        <div
+          className="flex rounded-xl box-shadow-card-modal-buy-token p-2 gap-3 w-full h-full"
+        >
+          {/* Property Image */}
+          <div className="w-[128px] h-[85px]">
+            <Image
+              src={"/images/summer-breeze-resort.png"}
+              alt={form.propertyName}
+              width={128}
+              height={85}
+              className="rounded-xl object-cover w-[128px] h-[85px]"
+            />
+          </div>
+
+          {/* Property Details */}
+          <div className="flex flex-col">
+            <div className='mb-2'>
+              <h2 className="font-semibold mb-1">{form.propertyName}</h2>
+              <p className="text-xs text-[#6D6D6D]">
+                {form.propertyType} in {form.city}, {form.country} | {form.propertyType === "freehold" ? 'Freehold' : `Leasehold (${form.leaseDuration} Years)`}
+              </p>
+            </div>
+
+            <div className="flex justify-between items-end">
+              <div className={`flex gap-3 bg-[#F7F9FB] py-2 px-3 rounded-lg`}>
+                {/* Value */}
+                <div className='border-r border-[#D9DFDF] pr-3'>
+                  <p className="font-semibold text-sm text-[#222222]">${form.totalAmountNeeded.toLocaleString('en-US', { style: 'currency', currency: 'USD' })}</p>
+                </div>
+
+                {/* Fundraising Duration */}
+                <div>
+                  <p className="font-semibold text-sm text-[#222222]">{form.financingDuration} Days</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="w-full flex flex-col sm:flex-row items-center justify-between p-4 border-t border-[#D9DFDF]">
+          <div className="w-full flex gap-4 justify-end">
+            <button
+              onClick={() => console.log("todo")}
+              className={`px-6 py-2 rounded-lg text-white font-semibold bg-[#00272C] hover:bg-[#001a1e] cursor-pointer`}
+            >
+              {data.type === "success" ? "Go to My Portfolio" : "Contact Us"}
+            </button>
+          </div>
+        </div>
+      </div>
+    </Modal>
+  );
+};
+
+export default ModalNotif;

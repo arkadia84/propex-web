@@ -137,7 +137,9 @@ const PropertyPage = () => {
 
             <hr className="my-6 border-[#E7E7E7]" />
 
-            <SectionDocuments />
+            <SectionDocuments
+              documents={property?.documents || []}
+            />
 
             <hr className="my-6 border-[#E7E7E7]" />
 

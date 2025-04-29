@@ -6,3 +6,10 @@ import { DataProperty, DataPropertyOwner, PropertyParams } from "../_types/prope
 export const getProperty = async (params: PropertyParams) => await propexPublicAPI.get<IResponseList<DataProperty>>("/property", { params }).then((res) => res.data);
 export const getDetailProperty = async (id: string) => await propexPublicAPI.get<IResponseData<DataProperty>>("/property/" + id).then((res) => res.data);
 export const getListPropertyOwner = async () => await propexAPI.get<AxiosResponse<IResponseData<DataPropertyOwner[]>>>("/property/self").then((res) => res.data);
+
+export const createPropertyOwnerListing = async (data: FormData) =>
+  await propexAPI.post("/property", data, {
+    headers: {
+      'Content-Type': 'multipart/form-data',
+    },
+  }).then((res) => res.data); 

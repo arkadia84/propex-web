@@ -1,7 +1,6 @@
 "use client"
 import React, { useState } from 'react';
 import SectionAboutProperty from '@/app/_components/property-owner/listings/SectionAboutProperty';
-import dynamic from 'next/dynamic';
 import { PropertyOwnerListingForm } from '@/app/_types/property-owner-listing';
 import SectionContacts from '@/app/_components/property-owner/listings/SectionContacts';
 import SectionDocuments from '@/app/_components/property-owner/listings/SectionDocuments';
@@ -9,22 +8,37 @@ import SectionPerks from '@/app/_components/property-owner/listings/SectionPerks
 import SectionListingInfo from '@/app/_components/property-owner/listings/SectionListingInfo';
 import SectionReview from '@/app/_components/property-owner/listings/SectionReview';
 import { DEFAULT_LNG, DEFAULT_LAT, useGlobalContext } from '@/app/_providers/stores';
-const SectionLocation = dynamic(() => import("@/app/_components/property-owner/listings/SectionLocation"), { ssr: false })
+import { validatePropertyListing } from '@/app/_utils/validation';
+import { toast } from 'react-hot-toast';
+import SectionLocation from '@/app/_components/property-owner/listings/SectionLocation';
+import { Steps, Step } from '@/app/_components/property-owner/listings/Steps';
+import ModalSubmitListing from '@/app/_components/property-owner/listings/ModalSubmitListing';
+import { IModalNotif } from '@/app/_types/modalNotif';
+import { getListCountries, getListProvinces, getListCities, getListSubDistrict } from '@/app/_services/locations';
+import { DataCity, DataCountry, DataProvice, DataSubDistrict } from '@/app/_types/locations';
+import { createPropertyOwnerListing } from '@/app/_services/property';
+import ModalNotif from '@/app/_components/property-owner/listings/ModalNotif';
 
-const steps = [
-  "About Property",
-  "Location",
-  "Contacts",
-  "Documents",
-  "Perks",
-  "Listing Info",
-  "Review & Submit"
+const STEPS = [
+  { id: 1, name: "About Property" },
+  { id: 2, name: "Location" },
+  { id: 3, name: "Contacts" },
+  { id: 4, name: "Documents" },
+  { id: 5, name: "Perks" },
+  { id: 6, name: "Listing Info" },
+  { id: 7, name: "Review & Submit" }
 ];
 
 export default function CreateListingPage() {
   const { state, dispatch } = useGlobalContext();
-
   const [activeStep, setActiveStep] = useState(0);
+  const [visibleModalSubmitListing, setVisibleModalSubmitListing] = useState(false)
+  const [dataNotif, setDataNotif] = useState<IModalNotif>({
+    type: "success",
+    title: "Property listing submitted for review",
+    description: "This property will be reviewed by our team. Please check your listing status in My Portfolio page to monitor submission process."
+  })
+  const [visibleModalNotif, setVisibleModalNotif] = useState(false)
   const [form, setForm] = useState<PropertyOwnerListingForm>({
     ...state.listingForm,
     photos: state.listingForm?.photos ?? Array(7).fill(null),
@@ -39,87 +53,137 @@ export default function CreateListingPage() {
       description: ""
     }]
   });
-  const [draggedPhotoIdx, setDraggedPhotoIdx] = useState<number | null>(null);
+
+  const steps: Step[] = STEPS.map((step, index) => ({
+    ...step,
+    status: index < activeStep ? "complete" : index === activeStep ? "current" : "upcoming"
+  }));
+
+  const handleNext = () => {
+    const errors = validatePropertyListing(form);
+    if (errors.length > 0) {
+      errors.forEach(error => toast.error(error.message));
+      return;
+    }
+
+    // Save to localStorage via dispatch
+    dispatch({ listingForm: form });
+    setActiveStep(prev => prev + 1);
+  };
+
+  const handleSubmit = async () => {
+    console.log(form, "hello form")
+    const errors = validatePropertyListing(form);
+    if (errors.length > 0) {
+      console.log(errors, "errors")
+      errors.forEach(error => toast.error(error.message));
+      return;
+    }
+
+    // Save final form to localStorage before submission
+    dispatch({ listingForm: form });
+
+    const responseCountry = await getListCountries()
+    const countryId = responseCountry.data.find((country: DataCountry) => country.name.toLowerCase() === form.country.toLowerCase())?.id
+
+    const responseProvince = await getListProvinces(countryId as unknown as number)
+    const provinceId = responseProvince.data.find((province: DataProvice) => province.name.toLowerCase() === form.region.toLowerCase())?.id
+
+    const responseCity = await getListCities(provinceId as unknown as number)
+    const cityId = responseCity.data.find((city: DataCity) => city.name.toLowerCase() === form.city.toLowerCase())?.id
+
+    const responseSubdistrict = await getListSubDistrict(cityId as unknown as number)
+    const subdistrictId = responseSubdistrict.data.find((subdistrict: DataSubDistrict) => subdistrict.name.toLowerCase() === form.subdistrict.toLowerCase())?.id
+
+    console.log(countryId, "countryId")
+    
+    const formData = new FormData();
+    
+    // Add basic property information
+    formData.append('name', form.propertyName);
+    formData.append('description', form.description);
+    formData.append('type', form.propertyType === "house" ? "2" : form.propertyType === "apartment" ? "3" : "1");
+    formData.append('leaseType', form.leaseType === "leasehold" ? "2" : "1");
+    formData.append('leaseDuration', isNaN(Number(form.leaseDuration)) ? "0" : String(form.leaseDuration));
+    formData.append('address', form.address);
+    formData.append('countryId', String(countryId));
+    formData.append('subdistrictId', String(subdistrictId));
+    formData.append('latitude', String(form.location.lat));
+    formData.append('longitude', String(form.location.lng));
+    formData.append('bedroomCount', String(form.bedroom));
+    formData.append('bathroomCount', String(form.bathroom));
+    formData.append('landArea', String(form.area));
+    formData.append('propertyManagerContact', form.propertyManager);
+    formData.append('notaryContact', form.notary);
+    formData.append('realtorContact', form.realtor);
+    formData.append('value', String(form.totalAmountNeeded));
+    formData.append('financingDuration', String(form.financingDuration));
+    formData.append('minPurchase', String(form.minPurchase));
+
+    // Add documents
+    form.documents.forEach((document, index) => {
+      formData.append(`documents.${index}`, document);
+    });
+
+    // Add perks
+    form.perks.forEach((perk, index) => {
+      formData.append(`perks.${index}.minToken`, String(perk.minToken));
+      formData.append(`perks.${index}.maxToken`, String(perk.maxToken));
+      formData.append(`perks.${index}.description`, perk.description);
+    });
+
+    // Add photos
+    form.photos.forEach((photo, index) => {
+      if (photo) {
+        formData.append(`photos.${index}`, photo);
+      }
+    });
+
+    const response = await createPropertyOwnerListing(formData);
+    if (response) {
+      setVisibleModalNotif(true)
+      setDataNotif({
+        type: "success",
+        title: "Property listing submitted for review",
+        description: "This property will be reviewed by our team. Please check your listing status in My Portfolio page to monitor submission process."
+      })
+    }
+  };
+
+  const showModalSubmitListing = () => {
+    setVisibleModalSubmitListing(true)
+  }
 
   return (
-    <div className="min-h-screen bg-white p-6">
-      <div className="max-w-[1120px] mx-auto flex gap-8">
-        {/* Stepper */}
-        <div className="w-1/4">
-          <ul className="space-y-4">
-            {steps.map((step, idx) => (
-              <li
-                key={step}
-                className={`flex items-center gap-2 ${activeStep === idx ? 'font-bold text-[#00272C]' : 'text-gray-400'}`}
-              >
-                <span className={`w-6 h-6 flex items-center justify-center rounded-full border ${activeStep === idx ? 'bg-[#00272C] text-white' : 'border-gray-300'}`}>
-                  {idx + 1}
-                </span>
-                {step}
-              </li>
-            ))}
-          </ul>
+    <div className="container mx-auto py-8">
+      <div className="grid grid-cols-12 gap-8">
+        <div className="col-span-3 max-md:hidden">
+          <Steps steps={steps} />
         </div>
-        {/* Form */}
-        <div className="w-3/4 rounded-xl p-4 box-shadow-section-create-listing">
+        <div className="col-span-9 max-md:col-span-12 max-md:px-4">
           {activeStep === 0 && (
             <SectionAboutProperty
               form={form}
               setForm={setForm}
-              draggedPhotoIdx={draggedPhotoIdx}
-              setDraggedPhotoIdx={setDraggedPhotoIdx}
-              onNext={() => {
-                setActiveStep(1)
-                dispatch({
-                  listingForm: {
-                    ...state.listingForm,
-                    propertyType: form.propertyType,
-                    propertyName: form.propertyName,
-                    description: form.description,
-                    bedroom: form.bedroom,
-                    bathroom: form.bathroom,
-                    area: form.area,
-                    airbnbLink: form.airbnbLink,
-                    leaseType: form.leaseType,
-                    leaseDuration: form.leaseDuration,
-                    photos: form.photos,
-                  }
-                })
-              }}
+              onNext={handleNext}
+              draggedPhotoIdx={null}
+              setDraggedPhotoIdx={() => {}}
             />
           )}
           {activeStep === 1 && (
             <SectionLocation
-              onPrev={() => setActiveStep(0)}
-              onNext={() => {
-                setActiveStep(2)
-                dispatch({
-                  listingForm: {
-                    ...state.listingForm,
-                    location: form.location
-                  }
-                })
-              }}
               form={form}
               setForm={setForm}
+              onNext={handleNext}
+              onPrev={() => setActiveStep(prev => prev - 1)}
             />
           )}
           {activeStep === 2 && (
             <SectionContacts
               form={form}
               setForm={setForm}
-              onPrev={() => setActiveStep(1)}
-              onNext={() => {
-                setActiveStep(3)
-                dispatch({
-                  listingForm: {
-                    ...state.listingForm,
-                    propertyManager: form.propertyManager,
-                    notary: form.notary,
-                    realtor: form.realtor
-                  }
-                })
-              }}
+              onNext={handleNext}
+              onPrev={() => setActiveStep(prev => prev - 1)}
             />
           )}
           {activeStep === 3 && (
@@ -127,15 +191,7 @@ export default function CreateListingPage() {
               form={form}
               setForm={setForm}
               onPrev={() => setActiveStep(2)}
-              onNext={() => {
-                setActiveStep(4)
-                dispatch({
-                  listingForm: {
-                    ...state.listingForm,
-                    documents: form.documents
-                  }
-                })
-              }}
+              onNext={handleNext}
             />
           )}
           {activeStep === 4 && (
@@ -143,15 +199,7 @@ export default function CreateListingPage() {
               form={form}
               setForm={setForm}
               onPrev={() => setActiveStep(3)}
-              onNext={() => {
-                setActiveStep(5)
-                dispatch({
-                  listingForm: {
-                    ...state.listingForm,
-                    perks: form.perks
-                  }
-                })
-              }}
+              onNext={handleNext}
             />
           )}
           {activeStep === 5 && (
@@ -159,23 +207,32 @@ export default function CreateListingPage() {
               form={form}
               setForm={setForm}
               onPrev={() => setActiveStep(4)}
-              onNext={() => {
-                setActiveStep(6)
-                dispatch({
-                  listingForm: {
-                    ...state.listingForm,
-                    totalAmountNeeded: form.totalAmountNeeded,
-                    financingDuration: form.financingDuration
-                  }
-                })
-              }}
+              onNext={handleNext}
             />
           )}
           {activeStep === 6 && (
-            <SectionReview />
+            <SectionReview
+              handleSubmit={showModalSubmitListing}
+              onPrev={() => setActiveStep(5)}
+              form={form}
+            />
           )}
         </div>
       </div>
+      <ModalSubmitListing
+        visible={visibleModalSubmitListing}
+        setVisible={setVisibleModalSubmitListing}
+        form={form}
+        setDataNotif={setDataNotif}
+        setVisibleModalNotif={setVisibleModalNotif}
+        handleSubmit={handleSubmit}
+      />
+      <ModalNotif
+        isOpen={visibleModalNotif}
+        onClose={() => setVisibleModalNotif(false)}
+        form={form}
+        data={dataNotif}
+      />
     </div>
   );
 } 
