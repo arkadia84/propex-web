@@ -1,49 +1,45 @@
 "use client";
-import RegisterForm from '@/app/_components/register/RegisterForm';
-import { getInfo } from '@/app/_services/auth';
-import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
-import { useGlobalContext } from '@/app/_providers/stores';
+import RegisterForm from "@/app/_components/register/RegisterForm";
+import { getInfo } from "@/app/_services/auth";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
+import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
 const KYCPage = () => {
-  const { state,dispatch } = useGlobalContext();
+  const { state, dispatch } = useGlobalContext();
   const router = useRouter();
   const currentStep = 3;
 
   const handleNext = () => {
     // Check user role and redirect accordingly
-    const userRole = localStorage.getItem('userRole'); // This should come from your auth state
-    if (userRole === 'business_owner') {
-      router.push('/property-owner/listings');
+    const userRole = localStorage.getItem("userRole"); // This should come from your auth state
+    if (userRole === "business_owner") {
+      router.push("/property-owner/listings");
     } else {
-      router.push('/');
+      router.push("/");
     }
   };
 
   const handlePrevious = () => {
-    router.push('/register/role');
+    router.push("/register/role");
   };
 
   useEffect(() => {
     getInfo()
-    .then((res) => {
-      dispatch({
-        user: res.data
+      .then((res) => {
+        dispatch({
+          user: res.data,
+        });
       })
-    })
-    .catch((err) => {
-      console.log(err)
-    })
-  }, [state.token])
+      .catch((err) => {
+        console.log(err);
+      });
+  }, [state.token]);
 
   return (
-    <div className="relative min-h-screen mx-auto container pt-6">
-      <RegisterForm
-        currentStep={currentStep}
-        onNext={handleNext}
-        onPrevious={handlePrevious}
-      />
+    <div className="relative container mx-auto min-h-screen pt-6">
+      <RegisterForm currentStep={currentStep} onNext={handleNext} onPrevious={handlePrevious} />
     </div>
   );
 };
 
-export default KYCPage; 
+export default KYCPage;
