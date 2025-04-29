@@ -1,29 +1,23 @@
 "use client";
-import {
-  createContext,
-  Dispatch,
-  FC,
-  PropsWithChildren,
-  useContext,
-  useEffect,
-} from "react";
+import { createContext, Dispatch, FC, PropsWithChildren, useContext, useEffect } from "react";
 import { JSONSchemaType, Schema } from "ajv";
 import { MinimizedStatePersistentConfig, useMinimizedState } from "../_helpers";
 import { DataUserInfo } from "../_types/auth";
-import { getInfo } from "../_services/auth";
 import { PropertyOwnerListingForm } from "../_types/property-owner-listing";
+
+export type LoginMethod = "wallet" | "google" | "email" | "none";
 
 export const persistentStateConfig: MinimizedStatePersistentConfig<GlobalState> = {
   persistentName: "global-state",
   schema: {
     type: "object",
     properties: {
-      token: {type: "string", nullable: true},
-      tokenGoogle: {type: "string", nullable: true},
-      listingForm: {type: "object", nullable: false},
-    }
-  }
-}
+      token: { type: "string", nullable: true },
+      tokenGoogle: { type: "string", nullable: true },
+      loginMethod: { type: "string", nullable: true },
+    },
+  },
+};
 
 export const schema: Schema | JSONSchemaType<GlobalState> = {
   properties: {
@@ -50,13 +44,14 @@ export const schema: Schema | JSONSchemaType<GlobalState> = {
   },
 };
 export interface GlobalState {
-  user: DataUserInfo | null,
+  user: DataUserInfo | null;
   innerWidth?: number;
   innerHeight?: number;
-  isModalOpen: boolean,
-  token: string | null,
-  tokenGoogle: string | null,
-  listingForm: PropertyOwnerListingForm,
+  isModalOpen: boolean;
+  token: string | null;
+  tokenGoogle: string | null;
+  listingForm: PropertyOwnerListingForm;
+  loginMethod: LoginMethod;
 }
 
 export const DEFAULT_LAT = -8.7333;
@@ -67,19 +62,20 @@ export const initialGlobalState: GlobalState = {
   isModalOpen: false,
   token: null,
   tokenGoogle: null,
+  loginMethod: "none",
   listingForm: {
-    propertyType: '',
-    leaseType: '',
-    leaseDuration: '',
-    propertyName: '',
-    description: '',
+    propertyType: "",
+    leaseType: "",
+    leaseDuration: "",
+    propertyName: "",
+    description: "",
     bedroom: 0,
     bathroom: 0,
     area: 0,
-    airbnbLink: '',
-    propertyManager: '',
-    notary: '',
-    realtor: '',
+    airbnbLink: "",
+    propertyManager: "",
+    notary: "",
+    realtor: "",
     photos: Array(7).fill(""),
     documents: [""],
     perks: [{
@@ -103,18 +99,18 @@ export const initialGlobalState: GlobalState = {
 };
 
 export const initialListingForm: PropertyOwnerListingForm = {
-  propertyType: '',
-  leaseType: '',
-  leaseDuration: '',
-  propertyName: '',
-  description: '',
+  propertyType: "",
+  leaseType: "",
+  leaseDuration: "",
+  propertyName: "",
+  description: "",
   bedroom: 0,
   bathroom: 0,
   area: 0,
-  airbnbLink: '',
-  propertyManager: '',
-  notary: '',
-  realtor: '',
+  airbnbLink: "",
+  propertyManager: "",
+  notary: "",
+  realtor: "",
   photos: Array(7).fill(""),
   documents: [""],
   perks: [{
@@ -149,38 +145,20 @@ export const GlobalContext = createContext<InitialContext>({
 export const useGlobalContext = () => useContext(GlobalContext);
 
 export const GlobalContextProvider: FC<PropsWithChildren> = (props) => {
-  const [state, dispatch] = useMinimizedState<GlobalState>(initialGlobalState, persistentStateConfig);
+  const [state, dispatch] = useMinimizedState<GlobalState>(
+    initialGlobalState,
+    persistentStateConfig
+  );
 
   useEffect(() => {
     dispatch({
       innerWidth: window.innerWidth,
       innerHeight: window.innerHeight,
     });
-  }, []);
-  
-  useEffect(() => {
-    console.log(state.listingForm)
-  }, [state.listingForm])
-          
-
-  useEffect(() => {
-    if (state.token) {
-      getInfo()
-        .then((res) => {
-          console.log(res.data, "res data")
-          dispatch({
-            user: res.data
-          })
-        })
-        .catch((err) => {
-          console.log(err)
-        })
-    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
-    <GlobalContext.Provider value={{ state, dispatch }}>
-      {props.children}
-    </GlobalContext.Provider>
+    <GlobalContext.Provider value={{ state, dispatch }}>{props.children}</GlobalContext.Provider>
   );
 };

@@ -44,14 +44,16 @@ export default function CreateListingPage() {
     photos: state.listingForm?.photos ?? Array(7).fill(null),
     location: {
       lat: state.listingForm?.location?.lat ?? DEFAULT_LAT,
-      lng: state.listingForm?.location?.lng ?? DEFAULT_LNG
+      lng: state.listingForm?.location?.lng ?? DEFAULT_LNG,
     },
     documents: state.listingForm?.documents ?? [""],
-    perks: state.listingForm?.perks ?? [{
-      minimumToken: 0,
-      maximumToken: 0,
-      description: ""
-    }]
+    perks: state.listingForm?.perks ?? [
+      {
+        minimumToken: 0,
+        maximumToken: 0,
+        description: "",
+      },
+    ],
   });
 
   const steps: Step[] = STEPS.map((step, index) => ({
@@ -235,4 +237,4 @@ export default function CreateListingPage() {
       />
     </div>
   );
-} 
+}
