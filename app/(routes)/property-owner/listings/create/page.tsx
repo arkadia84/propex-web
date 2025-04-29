@@ -7,7 +7,7 @@ import SectionDocuments from '@/app/_components/property-owner/listings/SectionD
 import SectionPerks from '@/app/_components/property-owner/listings/SectionPerks';
 import SectionListingInfo from '@/app/_components/property-owner/listings/SectionListingInfo';
 import SectionReview from '@/app/_components/property-owner/listings/SectionReview';
-import { DEFAULT_LNG, DEFAULT_LAT, useGlobalContext } from '@/app/_providers/stores';
+import { DEFAULT_LNG, DEFAULT_LAT, useGlobalContext } from '@/app/_providers/GlobalContextProvider';
 import { validatePropertyListing } from '@/app/_utils/validation';
 import { toast } from 'react-hot-toast';
 import SectionLocation from '@/app/_components/property-owner/listings/SectionLocation';
