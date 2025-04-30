@@ -74,6 +74,7 @@ export function CreateProfile({ formData, updateFormData, onNext }: CreateProfil
   }, [state.token]);
 
   const getUserInfo = async () => {
+    if (!state.tokenGoogle) return;
     const decodedToken: GoogleTokenPayload = jwtDecode(state.tokenGoogle || "");
     updateFormData({
       firstName: decodedToken.given_name,
