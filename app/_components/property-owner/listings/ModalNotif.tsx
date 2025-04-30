@@ -79,7 +79,7 @@ const ModalNotif: React.FC<ModalNotifProps> = ({
               <div className={`flex gap-3 bg-[#F7F9FB] py-2 px-3 rounded-lg`}>
                 {/* Value */}
                 <div className='border-r border-[#D9DFDF] pr-3'>
-                  <p className="font-semibold text-sm text-[#222222]">${form.totalAmountNeeded.toLocaleString('en-US', { style: 'currency', currency: 'USD' })}</p>
+                  <p className="font-semibold text-sm text-[#222222]">${form.totalAmountNeeded?.toLocaleString('en-US', { style: 'currency', currency: 'USD' })}</p>
                 </div>
 
                 {/* Fundraising Duration */}

@@ -51,7 +51,7 @@ export default function PropertyCard({ property, index }: PropertyCardProps) {
                     <div className="flex flex-col sm:flex-row mt-3 gap-4 bg-[#F7F9FB] py-2 px-3 rounded-lg w-fit">
                         <div className="pr-3 border-r border-r-[#D9DFDF]">
                             <p className="text-xs text-[#6D6D6D]">Value</p>
-                            <p className="text-sm font-semibold">${property.value.toLocaleString()}</p>
+                            <p className="text-sm font-semibold">${property?.value?.toLocaleString()}</p>
                         </div>
                         <div className="flex-1">
                             <p className="text-xs text-[#6D6D6D]">You Own</p>

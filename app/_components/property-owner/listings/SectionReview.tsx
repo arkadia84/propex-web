@@ -119,7 +119,7 @@ const SectionReview = ({
             <div className='bg-[#F7F9FB] w-full p-3 rounded-lg flex flex-col gap-3'>
               <div className='flex justify-between items-center'>
                 <p className='text-xs'>Value</p>
-                <p className='text-sm font-semibold'>${form?.totalAmountNeeded.toLocaleString('en-US', { style: 'currency', currency: 'USD' })}</p>
+                <p className='text-sm font-semibold'>${form?.totalAmountNeeded?.toLocaleString('en-US', { style: 'currency', currency: 'USD' })}</p>
               </div>
               <div className='flex justify-between items-center'>
                 <p className='text-xs'>Fundraising Duration</p>
