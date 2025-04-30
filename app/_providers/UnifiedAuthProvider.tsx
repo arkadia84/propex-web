@@ -65,7 +65,7 @@ export const UnifiedAuthProvider = ({ children }: { children: React.ReactNode })
       });
       // Register
       if (res.data.newUser) {
-        router.push("/register");
+        router.push("/register/profile");
       }
     } catch (err) {
       console.error("Google login failed:", err);
@@ -84,6 +84,9 @@ export const UnifiedAuthProvider = ({ children }: { children: React.ReactNode })
         otp,
       });
       setVerificationToken(null);
+      if (res.data.newUser) {
+        router.push("/register/profile");
+      }
       dispatch({ token: res.data.token, loginMethod: "email" });
     } catch (err) {
       console.error("Email login failed:", err);
@@ -131,7 +134,7 @@ export const UnifiedAuthProvider = ({ children }: { children: React.ReactNode })
       dispatch({ token: response.token, loginMethod: "wallet" });
 
       if (response.newUser) {
-        router.push("/register");
+        router.push("/register/profile");
       }
     } catch (error) {
       console.error("Siwe verification failed:", error);
