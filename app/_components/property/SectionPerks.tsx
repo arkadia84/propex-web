@@ -1,7 +1,8 @@
 import { Perk } from "@/app/_types/property";
+import { PerkProperty } from "@/app/_types/property-owner-listing";
 import React, { FC } from "react";
 
-interface ISectionPerks { perks: Perk[] }
+interface ISectionPerks { perks: Perk[] | PerkProperty[] }
 
 const SectionPerks:FC<ISectionPerks> = ({ perks }) => {
   return (

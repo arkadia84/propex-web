@@ -131,7 +131,7 @@ const MyListings = () => {
                 className="flex rounded-xl box-shadow-card-modal-buy-token p-2 gap-3 w-full h-full"
               >
                 {/* Property Image */}
-                <div className="w-[320px] h-[149px]">
+                <div className="max-md:w-[288px] w-[320px] h-[149px]">
                   <Image
                     src={listing.medias[0]?.url || "/images/placeholder-property.jpg"}
                     alt={listing.name}

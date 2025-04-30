@@ -1,3 +1,38 @@
+export interface IRequestCreatePropertyOwnerListing {
+  type: number; // 1 = apartment, 2 = land, 3 = house
+  leaseType: number; // 1 = freehold, 2 = leasehold
+  leaseDuration: number; //in years
+  name: string; //property name
+  description: string; //property description
+  bedroomCount: number; //number of bedrooms
+  bathroomCount: number; //number of bathrooms
+  landArea: number; //land area in square meters
+  
+  address: string; //address
+  countryId: number; //country id
+  subdistrictId: number; //subdistrict id
+  latitude: number; //latitude
+  longitude: number; //longitude
+  
+  propertyManagerContact: string; //property manager contact
+  notaryContact: string; //notary contact
+  realtorContact: string; //realtor contact
+
+  value: number; //property value
+  minPurchase: number; //minimum purchase
+  financingDuration: number; //financing duration in years
+
+  photos: File[]; //photos
+  "documents.0": string
+  "documents.1": string
+  "perks.0.minToken": number
+  "perks.0.maxToken": number
+  "perks.0.description": string
+  "perks.1.minToken": number
+  "perks.1.maxToken": number
+  "perks.1.description": string
+}
+
 export enum LeaseType {
   FREEHOLD = 1,
   LEASEHOLD = 2,
@@ -169,4 +204,21 @@ export interface Media {
   propertyId: number;
   createdAt:  Date;
   updatedAt:  Date;
+}
+
+export interface PropertyOwnerListingForm {
+  title: string;
+  description: string;
+  propertyType: string;
+  leaseDuration: string;
+  price: string;
+  photos: (File | null)[];
+  lat: number;
+  lng: number;
+  address: string;
+  contacts: Array<{
+    name: string;
+    phone: string;
+    role: string;
+  }>;
 }

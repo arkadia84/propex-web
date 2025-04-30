@@ -78,19 +78,23 @@ export const initialGlobalState: GlobalState = {
     realtor: "",
     photos: Array(7).fill(""),
     documents: [""],
-    perks: [
-      {
-        minimumToken: 0,
-        maximumToken: 0,
-        description: "",
-      },
-    ],
+    perks: [{
+      minToken: 0,
+      maxToken: 0,
+      description: ""
+    }],
     financingDuration: 0,
     totalAmountNeeded: 0,
     location: {
       lat: DEFAULT_LAT,
-      lng: DEFAULT_LNG,
+      lng: DEFAULT_LNG
     },
+    address: '',
+    city: '',
+    country: '',
+    subdistrict: '',
+    region: '',
+    minPurchase: 0, 
   },
 };
 
@@ -109,20 +113,24 @@ export const initialListingForm: PropertyOwnerListingForm = {
   realtor: "",
   photos: Array(7).fill(""),
   documents: [""],
-  perks: [
-    {
-      minimumToken: 0,
-      maximumToken: 0,
-      description: "",
-    },
-  ],
+  perks: [{
+    minToken: 0,
+    maxToken: 0,
+    description: ""
+  }],
   financingDuration: 0,
   totalAmountNeeded: 0,
   location: {
     lat: DEFAULT_LAT,
-    lng: DEFAULT_LNG,
+    lng: DEFAULT_LNG
   },
-};
+  address: '',
+  city: '',
+  country: '',
+  subdistrict: '',
+  region: '', 
+  minPurchase: 0,
+}
 
 export interface InitialContext {
   state: GlobalState;

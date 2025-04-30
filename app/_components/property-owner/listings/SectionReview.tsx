@@ -1,45 +1,31 @@
 "use client"
-import React, { useState } from 'react';
+import React from 'react';
 import ImageGallery from '@/app/_components/property/ImageGallery';
 import { FaBed, FaBath } from "react-icons/fa";
 import { PiRuler } from "react-icons/pi";
-import { FaAirbnb } from "react-icons/fa6";
+import { FaAirbnb, FaCheck } from "react-icons/fa6";
 import { FiExternalLink } from "react-icons/fi";
 import { IoIosArrowDown } from 'react-icons/io';
 import dynamic from 'next/dynamic';
 import SectionPerks from '@/app/_components/property/SectionPerks';
 import SectionContacts from '@/app/_components/property/SectionContacts';
 import SectionDocuments from '@/app/_components/property/SectionDocuments';
-import PropertyExtraContent from '@/app/_components/property/SectionLinks';
-import ModalBuyToken from '@/app/_components/property/ModalBuyToken';
-import { DataProperty, IDataBuyToken, LeaseType } from '@/app/_types/property';
-import ModalProceedPayment from '@/app/_components/property/ModalProceedPayment';
-import ModalNotif from '@/app/_components/property/ModalNotif';
-import { IModalNotif } from '@/app/_types/modalNotif';
+import { PropertyOwnerListingForm } from '@/app/_types/property-owner-listing';
+import Link from 'next/link';
 
 const MapBoxLocation = dynamic(() => import("@/app/_components/property/MapboxLocation"), { ssr: false })
 
-const SectionReview = () => {
-  const [visibleModalBuyToken, setVisibleModalBuyToken] = useState(false)
-  const [visibleModalProceedPayment, setVisibleModalProceedPayment] = useState(false)
-  const [visibleModalNotif, setVisibleModalNotif] = useState(false)
-  const [property] = useState<DataProperty | undefined>()
-  const [dataBuyToken, setDataBuyToken] = useState<IDataBuyToken | undefined>()
-  const [dataNotif, setDataNotif] = useState<IModalNotif>({
-    type: "success",
-    title: "Success",
-    description: "You have successfully bought the token"
-  })
+interface SectionReviewProps {
+  handleSubmit: () => void;
+  onPrev: () => void;
+  form: PropertyOwnerListingForm;
+}
 
-  // useEffect(() => {
-  //   getDetailProperty(id as string)
-  //   .then((res) => {
-  //     setProperty(res.data)
-  //   })
-  //   .catch((err) => {
-  //     console.log(err)
-  //   })
-  // }, [id])
+const SectionReview = ({
+  handleSubmit,
+  onPrev,
+  form
+}: SectionReviewProps) => {
 
   return (
     <div className="min-h-screen">
@@ -51,26 +37,31 @@ const SectionReview = () => {
           {/* Left/Main Content */}
           <div className="flex-1">
             {/* Title & Info */}
-            <h1 className="text-2xl font-bold mb-1">{property?.name}</h1>
+            <h1 className="text-2xl font-bold mb-1">{form?.propertyName}</h1>
             <div className="text-[#6D6D6D] text-sm mb-3">
-              House in {property?.city?.name}, {property?.country?.name} | {property?.leaseType === LeaseType.FREEHOLD ? "Freehold" : "Leasehold"}
+              {/* {form?.propertyType} in {form?.location?.city}, {form?.location?.country} | {form?.leaseType === "freehold" ? "Freehold" : "Leasehold"} */}
+              {form?.propertyType} in {form?.city}, {form?.country} | {form?.leaseType === "freehold" ? "Freehold" : "Leasehold"}
             </div>
             {/* Property Info Badges */}
             <div className="flex justify-between items-end flex-wrap gap-2 mb-6">
               <div className='flex gap-2'>
                 <span className="flex items-center gap-2 bg-[#F5F5F4] px-3 py-1 rounded-lg text-xs h-8">
-                  <FaBed className="text-[#00272C]" /> {property?.bedroomCount} Bedroom
+                  <FaBed className="text-[#00272C]" /> {form?.bedroom} Bedroom
                 </span>
                 <span className="flex items-center gap-2 bg-[#F5F5F4] px-3 py-1 rounded-lg text-xs h-8">
-                  <FaBath className="text-[#00272C]" /> {property?.bathroomCount} Bathroom
+                  <FaBath className="text-[#00272C]" /> {form?.bathroom} Bathroom
                 </span>
                 <span className="flex items-center gap-2 bg-[#F5F5F4] px-3 py-1 rounded-lg text-xs h-8">
-                  <PiRuler className="text-[#00272C]" /> {property?.landArea} m²
+                  <PiRuler className="text-[#00272C]" /> {form?.area} m²
                 </span>
               </div>
-              <span className="flex items-center gap-2 px-4 py-[9px] rounded-xl text-sm border border-[#D9DFDF] font-openSans font-semibold">
-                <FaAirbnb className="text-[#FF5A5F]" /> Airbnb Listing <FiExternalLink />
-              </span>
+              {
+                form?.airbnbLink && (
+                  <Link href={form?.airbnbLink} target='_blank' className="flex items-center gap-2 px-4 py-[9px] rounded-xl text-sm border border-[#D9DFDF] font-openSans font-semibold">
+                    <FaAirbnb className="text-[#FF5A5F]" /> Airbnb Listing <FiExternalLink />
+                  </Link>
+                )
+              }
             </div>
             {/* Tabs */}
             <div className="flex gap-6 border-b border-[#E7E7E7] mb-6 text-sm font-semibold w-full max-w-full overflow-x-auto">
@@ -86,7 +77,7 @@ const SectionReview = () => {
             <div className="mb-6 border-b border-[#D9DFDF] pb-6">
               <h2 className="font-semibold mb-4 text-lg">About the property</h2>
               <p className="text-[#222] text-sm mb-4">
-                {property?.description}
+                {form?.description}
               </p>
               <button className="text-[#00272C] font-semibold mt-4 text-sm flex gap-2 items-center cursor-pointer">
                 View more <IoIosArrowDown />
@@ -96,61 +87,58 @@ const SectionReview = () => {
             <div className="mb-4">
               <h2 className="font-semibold mb-4 text-lg">Location</h2>
               <div className="rounded-xl overflow-hidden border border-[#E7E7E7] w-full h-[240px] mb-4">
-                <MapBoxLocation lng={115.1731} lat={-8.8182} />
+                <MapBoxLocation lng={form?.location?.lng} lat={form?.location?.lat} />
               </div>
               <div className="text-sm text-[#6D6D6D]">
-                {property?.address}
+                {form?.address}
               </div>
             </div>
 
             <hr className="my-6 border-[#E7E7E7]" />
 
             <SectionPerks
-              perks={property?.perks || []}
+              perks={form?.perks || []}
             />
 
             <hr className="my-6 border-[#E7E7E7]" />
 
             <SectionContacts
-              realtorContact={property?.realtorContact || ""}
-              notaryContact={property?.notaryContact || ""}
-              propertyManagerContact={property?.propertyManagerContact || ""}
+              realtorContact={form?.realtor || ""}
+              notaryContact={form?.notary || ""}
+              propertyManagerContact={form?.propertyManager || ""}
             />
 
             <hr className="my-6 border-[#E7E7E7]" />
 
-            <SectionDocuments />
+            <SectionDocuments
+              documents={form.documents}
+            />
 
             <hr className="my-6 border-[#E7E7E7]" />
 
-            <PropertyExtraContent
-              links={property?.Links || []}
-              marketDatas={property?.marketDatas || []}
-            />
+            <div className='bg-[#F7F9FB] w-full p-3 rounded-lg flex flex-col gap-3'>
+              <div className='flex justify-between items-center'>
+                <p className='text-xs'>Value</p>
+                <p className='text-sm font-semibold'>${form?.totalAmountNeeded.toLocaleString('en-US', { style: 'currency', currency: 'USD' })}</p>
+              </div>
+              <div className='flex justify-between items-center'>
+                <p className='text-xs'>Fundraising Duration</p>
+                <p className='text-sm font-semibold'>{form?.financingDuration} years</p>
+              </div>
+            </div>
+
+            <hr className="my-6 border-[#D9DFDF]" />
+            <div className="flex justify-between mt-8">
+              <button type="button" className="border border-[#00272C] text-black px-6 py-2 rounded-xl font-semibold cursor-pointer" onClick={onPrev}>
+                Previous
+              </button>
+              <button type="button" className="bg-[#00272C] text-white px-6 py-2 rounded-xl font-semibold flex items-center gap-2 cursor-pointer" onClick={handleSubmit}>
+                <FaCheck /> Submit Listing
+              </button>
+            </div>
           </div>
         </div>
       </div>
-      <ModalNotif
-        isOpen={visibleModalNotif}
-        onClose={setVisibleModalNotif}
-        property={property as DataProperty} 
-        data={dataNotif}
-      />
-      <ModalBuyToken
-        visible={visibleModalBuyToken}
-        setVisible={setVisibleModalBuyToken}
-        property={property as DataProperty}
-        setDataBuyToken={setDataBuyToken}
-        setVisibleModalProceedPayment={setVisibleModalProceedPayment}
-      />
-      <ModalProceedPayment
-        visible={visibleModalProceedPayment}
-        setVisible={setVisibleModalProceedPayment}
-        property={property as DataProperty}
-        dataBuyToken={dataBuyToken}
-        setDataNotif={setDataNotif}
-        setVisibleModalNotif={setVisibleModalNotif}
-      />
     </div>
   );
 };
