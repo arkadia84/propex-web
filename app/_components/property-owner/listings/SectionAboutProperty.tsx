@@ -158,8 +158,6 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setFo
       photos: !form.photos.slice(0, 3).every(photo => photo !== null) ? 'Main Photo, Photo 2 and Photo 3 are required' : ''
     };
 
-    console.log(newErrors);
-
     setErrors(newErrors);
     return !Object.values(newErrors).some(error => error);
   };

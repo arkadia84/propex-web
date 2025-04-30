@@ -61,15 +61,18 @@ export default function CreateListingPage() {
     status: index < activeStep ? "complete" : index === activeStep ? "current" : "upcoming"
   }));
 
-  const handleNext = () => {
-    const errors = validatePropertyListing(form);
+  const handleNext = (updatedForm?: PropertyOwnerListingForm) => {
+    // Use the updated form if provided, otherwise use the current form
+    const formToValidate = updatedForm || form;
+    const errors = validatePropertyListing(formToValidate, activeStep);
+    console.log(errors, "errors")
     if (errors.length > 0) {
       errors.forEach(error => toast.error(error.message));
       return;
     }
 
     // Save to localStorage via dispatch
-    dispatch({ listingForm: form });
+    dispatch({ listingForm: formToValidate });
     setActiveStep(prev => prev + 1);
   };
 

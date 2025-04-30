@@ -17,11 +17,12 @@ interface SectionDocumentsProps {
   form: PropertyOwnerListingForm;
   setForm: (form: PropertyOwnerListingForm) => void;
   onPrev: () => void;
-  onNext: () => void;
+  onNext: (form: PropertyOwnerListingForm) => void;
 }
 
 export default function SectionDocuments({ form, setForm, onPrev, onNext }: SectionDocumentsProps) {
   const [docInfos, setDocInfos] = useState<DocumentInfo[]>([]);
+  const [errors, setErrors] = useState<string[]>([]);
 
   // Parse Google Drive link to get file info
   const parseGoogleDriveLink = async (url: string): Promise<DocumentInfo | null> => {
@@ -47,18 +48,6 @@ export default function SectionDocuments({ form, setForm, onPrev, onNext }: Sect
 
       if (!data.name) return null;
 
-      // Determine document type based on filename
-      let docType = 'Other Documents';
-      const nameLower = data.name.toLowerCase();
-      if (nameLower.includes('lease') || nameLower.includes('contract')) {
-        docType = 'Leasehold Contract';
-      } else if (nameLower.includes('certificate') || nameLower.includes('title')) {
-        docType = 'Land Certificate/Title';
-      } else if (nameLower.includes('appraisal') || nameLower.includes('report')) {
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        docType = 'Appraisal Report';
-      }
-
       // Get file extension from MIME type
       const mimeToExt: { [key: string]: string } = {
         'application/pdf': 'PDF',
@@ -82,7 +71,8 @@ export default function SectionDocuments({ form, setForm, onPrev, onNext }: Sect
 
   // Add new document
   const handleAddDocument = () => {
-    setForm({ ...form, documents: [...form.documents, ""] });
+    const newDocs = [...form.documents, ""];
+    setForm({ ...form, documents: newDocs });
     setDocInfos([...docInfos, { url: '', name: '', type: '' }]);
   };
 
@@ -92,6 +82,8 @@ export default function SectionDocuments({ form, setForm, onPrev, onNext }: Sect
     const newDocInfos = docInfos.filter((_, i) => i !== idx);
     setForm({ ...form, documents: newDocs });
     setDocInfos(newDocInfos);
+    // Clear error for removed document
+    setErrors(errors.filter((_, i) => i !== idx));
   };
 
   // Update document link
@@ -99,6 +91,11 @@ export default function SectionDocuments({ form, setForm, onPrev, onNext }: Sect
     const newDocs = [...form.documents];
     newDocs[idx] = value;
     setForm({ ...form, documents: newDocs });
+
+    // Clear error when user types
+    const newErrors = [...errors];
+    newErrors[idx] = '';
+    setErrors(newErrors);
 
     // Try to parse Google Drive link
     const docInfo = await parseGoogleDriveLink(value);
@@ -110,6 +107,30 @@ export default function SectionDocuments({ form, setForm, onPrev, onNext }: Sect
       const newDocInfos = [...docInfos];
       newDocInfos[idx] = { url: '', name: '', type: '' };
       setDocInfos(newDocInfos);
+    }
+  };
+
+  const validateForm = () => {
+    const newErrors = form.documents.map(doc => 
+      !doc || !doc.trim() ? 'Document link is required' : ''
+    );
+    setErrors(newErrors);
+    return !newErrors.some(error => error);
+  };
+
+  const handleNext = () => {
+    if (validateForm()) {
+      // Create a new form object with the current values
+      const updatedForm = {
+        ...form,
+        documents: form.documents.map(doc => doc || '')
+      };
+      
+      // Update the form state
+      setForm(updatedForm);
+      
+      // Pass the updated form to onNext
+      onNext(updatedForm);
     }
   };
 
@@ -138,12 +159,12 @@ export default function SectionDocuments({ form, setForm, onPrev, onNext }: Sect
           {form.documents.map((doc, idx) => (
             <div key={idx} className="bg-[#F2F2F280] rounded-lg p-3">
               <div className="flex items-center justify-between">
-                <Label className="text-[#222222] text-xs font-semibold mb-2">{`Document ${idx + 1}`}</Label>
+                <Label className="text-[#222222] text-xs font-semibold mb-2">{`Document ${idx + 1}`} <span className="text-red-500">*</span></Label>
                 <button type="button" className="cursor-pointer" onClick={() => handleRemoveDocument(idx)}>
                   <FaRegTrashAlt className="text-[#FF4C0D] text-sm" size={14} />
                 </button>
               </div>
-              <div className="border rounded-lg px-4 py-2 border-[#D9DFDF] flex items-center gap-4 bg-white col-span-2 mb-2">
+              <div className={`border rounded-lg px-4 py-2 ${errors[idx] ? 'border-red-500' : 'border-[#D9DFDF]'} flex items-center gap-4 bg-white col-span-2 mb-2`}>
                 <div className="w-5 h-5">
                   <IconLink />
                 </div>
@@ -153,12 +174,13 @@ export default function SectionDocuments({ form, setForm, onPrev, onNext }: Sect
                     id={`document-link-${idx}`}
                     name={`document-link-${idx}`}
                     placeholder="Input Google Drive Link"
-                    value={doc}
+                    value={doc || ''}
                     onChange={e => handleDocumentChange(idx, e.target.value)}
                     className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
                   />
                 </div>
               </div>
+              {errors[idx] && <p className="text-sm text-red-500 mt-1">{errors[idx]}</p>}
               {form.documents[idx] && docInfos[idx] && (
                 <div className={`border rounded-lg px-4 py-2 border-[#D9DFDF] flex items-center gap-[12px] bg-white col-span-2`}>
                   <div className="bg-[#00272C] rounded-lg p-2 w-[30px] h-[30px]">
@@ -188,7 +210,7 @@ export default function SectionDocuments({ form, setForm, onPrev, onNext }: Sect
         <button type="button" className="border border-[#00272C] text-black px-6 py-2 rounded-xl font-semibold cursor-pointer" onClick={onPrev}>
           Previous
         </button>
-        <button type="button" className="bg-[#00272C] text-white px-6 py-2 rounded-xl font-semibold cursor-pointer" onClick={onNext}>
+        <button type="button" className="bg-[#00272C] text-white px-6 py-2 rounded-xl font-semibold cursor-pointer" onClick={handleNext}>
           Next: Perks
         </button>
       </div>
