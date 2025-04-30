@@ -31,7 +31,7 @@ const SectionReview = ({
     <div className="min-h-screen">
       <div className="bg-[#FFFFFF33] rounded-lg">
         {/* Image Gallery */}
-        <ImageGallery />
+        <ImageGallery photos={form.photos} />
 
         <div className="max-w-6xl mx-auto flex flex-col md:flex-row gap-8 mt-6">
           {/* Left/Main Content */}

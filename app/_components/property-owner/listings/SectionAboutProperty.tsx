@@ -105,8 +105,25 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setFo
 
   const handlePhotoChange = (idx: number, file: File | null) => {
     const newPhotos = [...form.photos];
-    newPhotos[idx] = file;
-    setForm({ ...form, photos: newPhotos });
+    
+    if (file) {
+      // Convert file to base64 for localStorage
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const base64String = e.target?.result as string;
+        // Store in localStorage with unique key
+        localStorage.setItem(`property_photo_${idx}`, base64String);
+        // Update form state with file object
+        newPhotos[idx] = file;
+        setForm({ ...form, photos: newPhotos });
+      };
+      reader.readAsDataURL(file);
+    } else {
+      // Remove from localStorage if file is null
+      localStorage.removeItem(`property_photo_${idx}`);
+      newPhotos[idx] = null;
+      setForm({ ...form, photos: newPhotos });
+    }
   };
 
   const handleDropPhoto = (idx: number, files: File[]) => {
@@ -157,6 +174,29 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setFo
 
   useEffect(() => {
     setIsmounted(true);
+  }, []);
+
+  // Add function to load photos from localStorage
+  const loadPhotosFromStorage = () => {
+    const loadedPhotos = [...form.photos];
+    for (let i = 0; i < 7; i++) {
+      const storedPhoto = localStorage.getItem(`property_photo_${i}`);
+      if (storedPhoto) {
+        // Convert base64 to File object
+        fetch(storedPhoto)
+          .then(res => res.blob())
+          .then(blob => {
+            const file = new File([blob], `photo_${i}.jpg`, { type: 'image/jpeg' });
+            loadedPhotos[i] = file;
+            setForm({ ...form, photos: loadedPhotos });
+          });
+      }
+    }
+  };
+
+  // Add useEffect to load photos when component mounts
+  useEffect(() => {
+    loadPhotosFromStorage();
   }, []);
 
   if (!ismounted) return <>Loading...</>;

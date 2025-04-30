@@ -136,19 +136,39 @@ export default function CreateListingPage() {
 
     // Add photos
     form.photos.forEach((photo, index) => {
-      if (photo) {
+      if (photo instanceof File) {
         formData.append(`photos.${index}`, photo);
+      } else if (typeof photo === 'string') {
+        // If photo is a base64 string from localStorage
+        const byteCharacters = atob(photo.split(',')[1]);
+        const byteArrays = [];
+        for (let i = 0; i < byteCharacters.length; i++) {
+          byteArrays.push(byteCharacters.charCodeAt(i));
+        }
+        const byteArray = new Uint8Array(byteArrays);
+        const blob = new Blob([byteArray], { type: 'image/jpeg' });
+        const file = new File([blob], `photo_${index}.jpg`, { type: 'image/jpeg' });
+        formData.append(`photos.${index}`, file);
       }
     });
 
-    const response = await createPropertyOwnerListing(formData);
-    if (response) {
-      setVisibleModalNotif(true)
-      setDataNotif({
-        type: "success",
-        title: "Property listing submitted for review",
-        description: "This property will be reviewed by our team. Please check your listing status in My Portfolio page to monitor submission process."
-      })
+    try {
+      const response = await createPropertyOwnerListing(formData);
+      if (response) {
+        setVisibleModalNotif(true)
+        setDataNotif({
+          type: "success",
+          title: "Property listing submitted for review",
+          description: "This property will be reviewed by our team. Please check your listing status in My Portfolio page to monitor submission process."
+        })
+        // Clear localStorage after successful submission
+        for (let i = 0; i < 7; i++) {
+          localStorage.removeItem(`property_photo_${i}`);
+        }
+      }
+    } catch (error) {
+      console.error('Error submitting property:', error);
+      toast.error('Failed to submit property listing. Please try again.');
     }
   };
 
