@@ -9,7 +9,7 @@ const MapBoxLocation = dynamic(() => import("@/app/_components/property-owner/li
 
 interface SectionLocationProps {
   onPrev: () => void;
-  onNext: () => void;
+  onNext: (form: PropertyOwnerListingForm) => void;
   form: PropertyOwnerListingForm;
   setForm: (form: PropertyOwnerListingForm) => void;
 }
@@ -111,18 +111,21 @@ const SectionLocation: React.FC<SectionLocationProps> = ({ onPrev, onNext, form,
 
         console.log(data.features, "data.features")
 
-        setForm({
+        // Create updated form with all location details
+        const updatedForm = {
           ...form,
           address: address,
           city: city,
           country: country,
           region: region || '',
           subdistrict: subdistrict || ''
-        });
+        };
 
-        if (form.location.lng && form.location.lat && subdistrict) {
-          onNext();
-        }
+        // Update form state
+        setForm(updatedForm);
+
+        // Pass the updated form directly to onNext
+        onNext(updatedForm);
       }
     } catch (error) {
       console.error('Error fetching location details:', error);
