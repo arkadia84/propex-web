@@ -5,6 +5,7 @@ import Script from "next/script";
 // import { Web3Provider } from "./_providers/Web3Provider";
 import Header from "./_components/Header";
 import { Providers } from "./providers";
+import { EmailPopup } from "./_components/EmailPopup";
 
 export const metadata: Metadata = {
   title: "Propex",
@@ -29,6 +30,7 @@ export default function RootLayout({
         <Providers>
           <Header />
           {children}
+          <EmailPopup />
         </Providers>
         {/* </Web3Provider> */}
 
