@@ -1,5 +1,5 @@
 "use client"
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import SectionAboutProperty from '@/app/_components/property-owner/listings/SectionAboutProperty';
 import { PropertyOwnerListingForm } from '@/app/_types/property-owner-listing';
 import SectionContacts from '@/app/_components/property-owner/listings/SectionContacts';
@@ -18,7 +18,8 @@ import { getListCountries, getListProvinces, getListCities, getListSubDistrict }
 import { DataCity, DataCountry, DataProvice, DataSubDistrict } from '@/app/_types/locations';
 // import { getPropertyOwnerListingById, updatePropertyOwnerListing } from '@/app/_services/property';
 import ModalNotif from '@/app/_components/property-owner/listings/ModalNotif';
-// import { useParams } from 'next/navigation';
+import { getPropertyOwnerById } from '@/app/_services/property';
+import { useParams } from 'next/navigation';
 
 const STEPS = [
   { id: 1, name: "About Property" },
@@ -31,10 +32,10 @@ const STEPS = [
 ];
 
 export default function EditListingPage() {
-  // const params = useParams();
+  const params = useParams();
   const { state, dispatch } = useGlobalContext();
   const [activeStep, setActiveStep] = useState(0);
-  const [isLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(true);
   const [visibleModalSubmitListing, setVisibleModalSubmitListing] = useState(false);
   const [dataNotif, setDataNotif] = useState<IModalNotif>({
     type: "success",
@@ -59,60 +60,62 @@ export default function EditListingPage() {
     ],
   });
 
-  // useEffect(() => {
-  //   const fetchPropertyData = async () => {
-  //     try {
-  //       setIsLoading(true);
-  //       const response = await getPropertyOwnerListingById(params.id as string);
-  //       if (response) {
-  //         // Transform response data to match form structure
-  //         const transformedData: PropertyOwnerListingForm = {
-  //           propertyName: response.name,
-  //           description: response.description,
-  //           propertyType: response.type === "2" ? "house" : response.type === "3" ? "apartment" : "land",
-  //           leaseType: response.leaseType === "2" ? "leasehold" : "freehold",
-  //           leaseDuration: response.leaseDuration,
-  //           address: response.address,
-  //           country: response.country,
-  //           region: response.region,
-  //           city: response.city,
-  //           subdistrict: response.subdistrict,
-  //           location: {
-  //             lat: response.latitude,
-  //             lng: response.longitude,
-  //           },
-  //           bedroom: response.bedroomCount,
-  //           bathroom: response.bathroomCount,
-  //           area: response.landArea,
-  //           propertyManager: response.propertyManagerContact,
-  //           notary: response.notaryContact,
-  //           realtor: response.realtorContact,
-  //           totalAmountNeeded: response.value,
-  //           financingDuration: response.financingDuration,
-  //           minPurchase: response.minPurchase,
-  //           photos: response.photos,
-  //           documents: response.documents,
-  //           perks: response.perks.map((perk: any) => ({
-  //             minimumToken: perk.minToken,
-  //             maximumToken: perk.maxToken,
-  //             description: perk.description,
-  //           })),
-  //         };
+  useEffect(() => {
+    const fetchPropertyData = async () => {
+      try {
+        setIsLoading(true);
+        const response = await getPropertyOwnerById(params.id as string);
+        if (response && response.data) {
+          const d = response.data;
+          const transformedData: PropertyOwnerListingForm = {
+            airbnbLink: d.airbnbListingLink,
+            propertyName: d.name,
+            description: d.description,
+            propertyType: d.type === 2 ? "house" : d.type === 3 ? "apartment" : "land",
+            leaseType: d.leaseType === 2 ? "leasehold" : "freehold",
+            leaseDuration: String(d.leaseDuration ?? ""),
+            address: d.address,
+            country: d.countryId ? String(d.countryId) : "",
+            region: d.provinceId ? String(d.provinceId) : "",
+            city: d.cityId ? String(d.cityId) : "",
+            subdistrict: d.subdistrictId ? String(d.subdistrictId) : "",
+            location: {
+              lat: d.latitude ?? 0,
+              lng: d.longitude ?? 0,
+            },
+            bedroom: d.bedroomCount,
+            bathroom: d.bathroomCount,
+            area: d.landArea,
+            propertyManager: d.propertyManagerContact,
+            notary: d.notaryContact,
+            realtor: d.realtorContact,
+            totalAmountNeeded: d.value,
+            financingDuration: d.financingDuration,
+            minPurchase: d.minPurchase,
+            photos: d.medias ? d.medias.map((m) => m.url) : [],
+            documents: d.documents ? d.documents.map((doc) => doc.url) : [],
+            perks: d.perks
+              ? d.perks.map((perk) => ({
+                  minToken: perk.minToken,
+                  maxToken: perk.maxToken,
+                  description: perk.description,
+                }))
+              : [],
+          };
 
-  //         // Save to global state and local form state
-  //         dispatch({ listingForm: transformedData });
-  //         setForm(transformedData);
-  //       }
-  //     } catch (error) {
-  //       console.error('Error fetching property:', error);
-  //       toast.error('Failed to fetch property data. Please try again.');
-  //     } finally {
-  //       setIsLoading(false);
-  //     }
-  //   };
+          dispatch({ listingForm: transformedData });
+          setForm(transformedData);
+        }
+      } catch (error) {
+        console.error('Error fetching property:', error);
+        toast.error('Failed to fetch property data. Please try again.');
+      } finally {
+        setIsLoading(false);
+      }
+    };
 
-  //   fetchPropertyData();
-  // }, [params.id, dispatch]);
+    fetchPropertyData();
+  }, [params.id, dispatch]);
 
   const steps: Step[] = STEPS.map((step, index) => ({
     ...step,
