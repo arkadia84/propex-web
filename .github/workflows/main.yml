@@ -3,16 +3,21 @@ name: Code Checking
 on:
   push:
     branches:
-      - '*'
-      - '*/*'
-      - '**'
-      - '!dev'
-      - '!main'
+      - "*"
+      - "*/*"
+      - "**"
+      - "!develop"
+      - "!main"
 
 jobs:
   code-checking:
     name: Code Compliance Check
     runs-on: ubuntu-latest
+    env:
+      NEXT_PUBLIC_GOOGLE_CLIENT_ID: "3124"
+      NEXT_PUBLIC_GOOGLE_CLIENT_SECRET: "3124"
+      NEXT_PUBLIC_GOOGLE_REDIRECT_URI: "http://localhost:3000/login"
+      NEXT_PUBLIC_CLIENT_ID: "kyc"
 
     steps:
       # Step 1: Checkout the repository
@@ -23,8 +28,8 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22.x'
-          cache: 'npm'
+          node-version: "22.x"
+          cache: "npm"
 
       # Step 3: Install dependencies
       - name: Install dependencies
@@ -33,3 +38,7 @@ jobs:
       # Step 4: Run ESLint to check code
       - name: Run ESLint
         run: npm run lint
+
+      # Step 5: Test build
+      - name: Test build
+        run: npm run build

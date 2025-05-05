@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
-import "../style/index.css";
-import { Providers } from "./providers";
-import Header from "./_components/Header";
 import { openSans, poppins } from '@/app/_helpers/font';
+import "../style/index.css";
+import Script from "next/script";
+// import { Web3Provider } from "./_providers/Web3Provider";
+import Header from "./_components/Header";
+import { Providers } from "./providers";
+import { EmailPopup } from "./_components/EmailPopup";
 
 export const metadata: Metadata = {
   title: "Propex",
@@ -16,9 +19,59 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${openSans.variable} ${poppins.variable}`}>
+      {/* <head>
+        <Script
+          src="https://accounts.google.com/gsi/client"
+          strategy="beforeInteractive"
+        />
+      </head> */}
       <body suppressHydrationWarning>
-        <Header />
-        <Providers>{children}</Providers>
+        {/* <Web3Provider> */}
+        <Providers>
+          <Header />
+          {children}
+          <EmailPopup />
+        </Providers>
+        {/* </Web3Provider> */}
+
+        {/* HelpCrunch Settings */}
+        <Script id="helpcrunch-settings" strategy="beforeInteractive">
+          {`
+            window.helpcrunchSettings = {
+                organization: 'propex',
+                appId: 'e47f34d0-abdf-4ef3-94f8-a7a97632a548',
+              };
+          `}
+        </Script>
+
+        {/* HelpCrunch Script Loader */}
+        <Script id="helpcrunch-loader" strategy="afterInteractive">
+          {`
+              (function(w,d){
+                var hS=w.helpcrunchSettings;
+                if(!hS||!hS.organization){return;}
+                var widgetSrc='https://embed.helpcrunch.com/sdk.js';
+                w.HelpCrunch=function(){w.HelpCrunch.q.push(arguments)};
+                w.HelpCrunch.q=[];
+                function r(){
+                  if (d.querySelector('script[src="' + widgetSrc + '"]')) { return; }
+                  var s=d.createElement('script');
+                  s.async=1;
+                  s.type='text/javascript';
+                  s.src=widgetSrc;
+                  (d.body||d.head).appendChild(s);
+                }
+                if(d.readyState === 'complete' || hS.loadImmediately){
+                  r();
+                } else if(w.attachEvent){
+                  w.attachEvent('onload',r);
+                } else {
+                  w.addEventListener('load',r,false);
+                }
+              })(window, document);
+          `}
+        </Script>
+
       </body>
     </html>
   );

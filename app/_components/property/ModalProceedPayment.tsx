@@ -1,0 +1,138 @@
+import Image from "next/image";
+import { FC, useState } from "react";
+import { FiCheck } from "react-icons/fi";
+import Modal from '../Modal';
+import { DataProperty, IDataBuyToken, LeaseType } from "@/app/_types/property";
+import { IModalNotif } from "@/app/_types/modalNotif";
+interface IModalProceedPaymentProps {
+  visible: boolean,
+  setVisible: (visible: boolean) => void;
+  property: DataProperty;
+  dataBuyToken?: IDataBuyToken;
+  setDataNotif: (data: IModalNotif) => void;
+  setVisibleModalNotif: (visible: boolean) => void;
+}
+
+const ModalProceedPayment: FC<IModalProceedPaymentProps> = ({
+  visible,
+  setVisible,
+  property,
+  dataBuyToken,
+  setDataNotif,
+  setVisibleModalNotif
+}) => {
+  const [isSuccess] = useState(true)
+  
+  const handleConfirmPayment = () => {
+    if (isSuccess) {
+      setVisibleModalNotif(true)
+      setDataNotif({
+        type: "success",
+        title: "Token Purchase Success",
+        description: "Your payment has been received. You can view your property in your portfolio page"
+      })
+    } else {
+      setVisibleModalNotif(true)
+      setDataNotif({
+        type: "error",
+        title: "Token Purchase Failed",
+        description: "Something went wrong. Please contact us for payment guidance."
+      })
+    }
+
+    setVisible(false)
+  }
+  return (
+    <Modal
+      isOpen={visible}
+      onClose={() => setVisible(false)}
+      title="Proceed Payment"
+    >
+      <div className="py-6 px-5 pb-0">
+        {/* Property Card */}
+        <div className="flex items-center gap-4 bg-white rounded-xl shadow-md border border-[#F2F2F280] p-3 mb-6">
+          <div className="w-36.5 h-[107px] relative rounded-lg overflow-hidden flex-shrink-0">
+            <Image
+              src="/images/villa-ombak-biru.png"
+              alt="Villa Ombak Biru"
+              fill
+              className="object-cover"
+            />
+          </div>
+          <div className="flex-1">
+            <div className="font-bold text-base text-[#222]">{property?.name}</div>
+            <div className="text-[10px] text-[#6D6D6D]">
+              {property?.address} <span className="mx-1">|</span> {property?.leaseType === LeaseType.LEASEHOLD ? 'Leasehold' : 'Freehold'}
+            </div>
+            <div className="flex items-center gap-2 mt-1 text-sm">
+              <span className="flex items-center gap-1 font-bold text-[#00272C] text-base">
+                <Image src="https://assets.coingecko.com/coins/images/6319/standard/usdc.png?1696506694" alt="usdc" width={16} height={16} />
+                {property?.tokenPrice} USDC
+              </span>
+              <span className="text-[#6D6D6D]">/Token</span>
+              <span className="mx-2 text-[#6D6D6D]">•</span>
+              <span className="text-[#6D6D6D]">Minimum {property?.minPurchase} Token</span>
+            </div>
+            {/* Progress Bar */}
+            <div className="mt-2">
+              <div className="flex items-center justify-between text-xs text-[#6D6D6D]">
+                <span>{((property?.tokenPurchased || 0) / (property?.tokenTotal || 0) * 100).toFixed(2) }%</span>
+                <span>{property?.tokenPurchased}/{property?.tokenTotal} Token</span>
+              </div>
+              <div className="w-full bg-[#E7E7E7] h-2 rounded-full mt-1">
+                <div
+                  className="bg-[#00272C] h-2 rounded-full"
+                  style={{ width: `${((property?.tokenPurchased || 0) / (property?.tokenTotal || 0) * 100).toFixed(2)}%` }}
+                ></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Price & Shares */}
+        <div className="bg-[#F5F5F4] rounded-lg px-5 py-4 flex flex-col gap-2">
+          <div className="flex justify-between items-center text-xs">
+            <span className="text-[#222222]">Number of Token</span>
+            <span className="flex items-center gap-1 font-semibold text-[#222222]">
+              {dataBuyToken?.tokenCount} Tokens
+            </span>
+          </div>
+          <div className="flex justify-between items-center text-xs">
+            <span className="text-[#222222]">Price in USDC</span>
+            <span className="flex items-center gap-1 font-semibold text-[#222222]">
+              <Image src="https://assets.coingecko.com/coins/images/6319/standard/usdc.png?1696506694" alt="usdc" width={16} height={16} />
+              {dataBuyToken?.price} USDC
+            </span>
+          </div>
+          <div className="flex justify-between items-center text-xs">
+            <span className="text-[#222222]">Shares</span>
+            <span className="font-semibold text-[#222222]">{dataBuyToken?.shares.toFixed(4)}%</span>
+          </div>
+        </div>
+
+        <div className="mt-4 mb-4">
+          <p className="text-sm text-[#344054]">
+            You{"'"}re about to purchase {dataBuyToken?.tokenCount} Token for {property?.name}. Do you want to proceed with the payment?
+          </p>
+        </div>
+      </div>
+      {/* Terms & Buy Button */}
+      <div className="box-shadow-footer-modal-buy-token w-full flex flex-row justify-end gap-3 px-5 py-4">
+        <button
+          onClick={() => setVisible(false)}
+          className="bg-white text-black border border-[#00272C] px-8 py-3 rounded-xl font-semibold text-sm disabled:opacity-60 transition-colors cursor-pointer flex items-center gap-2"
+        >
+          Cancel
+        </button>
+        <button
+          onClick={() => handleConfirmPayment()}
+          className="bg-[#00272C] text-white px-8 py-3 rounded-xl font-semibold text-sm disabled:opacity-60 transition-colors cursor-pointer flex items-center gap-2"
+        >
+          <FiCheck size={16} /> Confirm & Pay
+        </button>
+      </div>
+    </Modal>
+  );
+};
+
+export default ModalProceedPayment;

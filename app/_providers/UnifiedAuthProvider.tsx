@@ -1,0 +1,200 @@
+// src/app/_providers/UnifiedAuthProvider.tsx
+
+"use client";
+
+import React, { createContext, useContext, useEffect, useState } from "react";
+import { WalletProps } from "@/app/_libs/wallet-kit";
+import { useConnect, useAccount, useDisconnect, useChainId, useSignMessage } from "wagmi";
+import { authLogin, generateNonce, requestEmailOtp } from "@/app/_services/auth";
+import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
+import { DataUserInfo, GoogleAuthResponse } from "@/app/_types/auth";
+import useSWR from "swr";
+import { propexAPI } from "../_libs/axios";
+import { useRouter } from "next/navigation";
+import { SiweMessage } from "siwe";
+
+interface UnifiedAuthContextType {
+  isLoggedIn: boolean;
+  loginWallet: (wallet: WalletProps) => void;
+  loginGoogle: (credential: GoogleAuthResponse) => void;
+  loginEmail: (otp: string) => void;
+  handleRequestEmailOtp: (email: string) => void;
+  logout: () => void;
+  walletAddress?: string;
+  userInfo?: DataUserInfo;
+  isLoading: boolean;
+}
+
+const UnifiedAuthContext = createContext<UnifiedAuthContextType | undefined>(undefined);
+
+export const UnifiedAuthProvider = ({ children }: { children: React.ReactNode }) => {
+  const { address, isConnected } = useAccount();
+  const { disconnect } = useDisconnect();
+  const { connect } = useConnect();
+  const { signMessageAsync } = useSignMessage();
+  const chainId = useChainId();
+
+  const { state, dispatch } = useGlobalContext();
+  const router = useRouter();
+
+  const [verificationToken, setVerificationToken] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+
+  const isLoggedIn = !!(state.token || isConnected);
+
+  const { data: userInfo } = useSWR(state.token ? "/auth" : null, async (url) => {
+    const { data } = await propexAPI.get(url);
+    return data.data;
+  });
+
+  const loginWallet = async (wallet: WalletProps) => {
+    connect({ connector: wallet.connector });
+  };
+
+  const loginGoogle = async (credential: GoogleAuthResponse) => {
+    setIsLoading(true);
+    try {
+      const res = await authLogin({
+        provider: "google",
+        credential: credential.credential,
+      });
+      dispatch({
+        token: res.data.token,
+        tokenGoogle: credential.credential,
+        loginMethod: "google",
+      });
+      // Register
+      if (res.data.newUser) {
+        router.push("/register/profile");
+      }
+    } catch (err) {
+      console.error("Google login failed:", err);
+      logout();
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const loginEmail = async (otp: string) => {
+    setIsLoading(true);
+    try {
+      const res = await authLogin({
+        provider: "email",
+        verificationToken: verificationToken || "",
+        otp,
+      });
+      setVerificationToken(null);
+      if (res.data.newUser) {
+        router.push("/register/profile");
+      }
+      dispatch({ token: res.data.token, loginMethod: "email" });
+    } catch (err) {
+      console.error("Email login failed:", err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleRequestEmailOtp = async (email: string) => {
+    try {
+      const res = await requestEmailOtp({ email });
+      setVerificationToken(res.data);
+    } catch (err) {
+      console.error("Email verification failed:", err);
+    }
+  };
+
+  const handleSiweVerification = async () => {
+    setIsLoading(true);
+    try {
+      const { data } = await generateNonce();
+      const { nonce, nonceToken } = data;
+
+      // Build message
+      const message = new SiweMessage({
+        domain: window.location.host,
+        address,
+        statement: "Sign in to access Propex",
+        uri: window.location.origin,
+        version: "1",
+        chainId,
+        nonce,
+      });
+
+      const signature = await signMessageAsync({ message: message.prepareMessage() });
+
+      const { data: response } = await authLogin({
+        provider: "wallet",
+        message,
+        signature,
+        nonceToken,
+      });
+
+      // Register
+      dispatch({ token: response.token, loginMethod: "wallet" });
+
+      if (response.newUser) {
+        router.push("/register/profile");
+      }
+    } catch (error) {
+      console.error("Siwe verification failed:", error);
+      logout();
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const logout = () => {
+    disconnect();
+    dispatch({ token: undefined, user: undefined, tokenGoogle: undefined, loginMethod: "none" });
+    if (window.google?.accounts?.id) {
+      window.google.accounts.id.disableAutoSelect();
+    }
+  };
+
+  // Check user info
+  useEffect(() => {
+    if (userInfo) {
+      if (userInfo.role === 1) {
+        router.push("/home");
+      } else {
+        router.push("/property-owner/listings");
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userInfo]);
+
+  // Handle wallet auto login
+  useEffect(() => {
+    if (address && isConnected && !state.token) {
+      handleSiweVerification();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [address, isConnected]);
+
+  return (
+    <UnifiedAuthContext.Provider
+      value={{
+        isLoggedIn,
+        loginWallet,
+        loginGoogle,
+        loginEmail,
+        handleRequestEmailOtp,
+        logout,
+        walletAddress: address,
+        userInfo: userInfo || undefined,
+        isLoading,
+      }}
+    >
+      {children}
+    </UnifiedAuthContext.Provider>
+  );
+};
+
+export const useUnifiedAuth = () => {
+  const context = useContext(UnifiedAuthContext);
+  if (context === undefined) {
+    throw new Error("useUnifiedAuth must be used within UnifiedAuthProvider");
+  }
+  return context;
+};

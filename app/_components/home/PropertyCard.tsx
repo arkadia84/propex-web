@@ -33,8 +33,8 @@ const PropertyCard = ({ property }: { property: Property }) => {
 
   return (
     <div
-      onClick={() => router.push("/property/1")}
-      className="relative bg-white rounded-xl w-[240px] p-2 border border-[#F2F2F280] z-0 cursor-pointer"
+      onClick={() => router.push("/property/" + property.id)}
+      className="relative bg-white rounded-xl w-[240px] max-sm:w-full p-2 border border-[#F2F2F280] z-0 cursor-pointer"
     >
       {/* Label Status */}
       {property.status.title && (
@@ -42,13 +42,15 @@ const PropertyCard = ({ property }: { property: Property }) => {
           <div className='w-4 h-4'>
             {property.status.icon}
           </div>
-          {property.status.title}
+          <p>
+            {property.status.title}
+          </p>
         </div>
       )}
       {/* Gambar Properti */}
       <div className='relative'>
         <Image
-          src={selectedImage || 'https://via.placeholder.com/300x200'} // Dummy image jika tidak ada gambar
+          src={selectedImage || 'https://placehold.co/600x400'} // Dummy image jika tidak ada gambar
           alt={property.title}
           width={224}
           height={186}
@@ -125,7 +127,7 @@ const PropertyCard = ({ property }: { property: Property }) => {
             {/* <p className="text-[10px] text-[#6D6D6D]">Min. {property.minToken || 3} Token</p> */}
             <p className="text-[10px] text-[#6D6D6D]">Per Token</p>
           </div>
-          {!!property.value && (
+          {property?.value > 0 && (
             <div className='flex gap-2 border border-[#D9DFDF] rounded-lg py-[5px] px-[6px] pr-4 items-center w-full'>
               <div className='flex flex-col'>
                 <div className='flex gap-1 items-center'>

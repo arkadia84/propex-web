@@ -1,0 +1,232 @@
+"use client"
+import React, { useEffect, useState } from 'react';
+import Image from 'next/image';
+import { AiOutlinePieChart } from 'react-icons/ai';
+import { LuPen } from 'react-icons/lu';
+import { getListPropertyOwner } from '@/app/_services/property';
+import { DataPropertyOwner } from '@/app/_types/property';
+import { useRouter } from 'next/navigation';
+
+// Data untuk tab
+const tabs = [
+  { id: 'active', label: 'Active Listings', count: 0 },
+  { id: 'pending', label: 'Pending Listings', count: 0 },
+  { id: 'rejected', label: 'Rejected Listings', count: 0 },
+];
+
+const MyListings = () => {
+  const [listings, setListings] = useState<DataPropertyOwner[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [tabCounts, setTabCounts] = useState(tabs);
+  const router = useRouter();
+  useEffect(() => {
+    const fetchListings = async () => {
+      try {
+        const response = await getListPropertyOwner();
+        if (response.data) {
+          setListings(response.data.data);
+          
+          // Update tab counts based on status
+          const activeCount = response.data.data.filter(item => item.status === 1).length;
+          const pendingCount = response.data.data.filter(item => item.status === 2).length;
+          const rejectedCount = response.data.data.filter(item => item.status === 3).length;
+          
+          setTabCounts([
+            { ...tabs[0], count: activeCount },
+            { ...tabs[1], count: pendingCount },
+            { ...tabs[2], count: rejectedCount }
+          ]);
+        }
+      } catch (error) {
+        console.error('Error fetching listings:', error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchListings();
+  }, []);
+
+  const getStatusBadge = (status: number) => {
+    switch (status) {
+      case 1:
+        return (
+          <div className="text-xs rounded-full font-semibold bg-green-100 text-green-800 px-3 py-1 rounded inline-block">
+            ACTIVE
+          </div>
+        );
+      case 2:
+        return (
+          <div className="text-xs rounded-full font-semibold bg-yellow-100 text-yellow-800 px-3 py-1 rounded inline-block">
+            PENDING
+          </div>
+        );
+      case 3:
+        return (
+          <div className="text-xs rounded-full font-semibold bg-red-100 text-red-800 px-3 py-1 rounded inline-block">
+            REJECTED
+          </div>
+        );
+      default:
+        return null;
+    }
+  };
+
+  const formatCurrency = (value: number) => {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0
+    }).format(value);
+  };
+
+  return (
+    <div className="min-h-screen bg-white p-6">
+      <div className="max-w-[1120px] mx-auto">
+        {/* Header with button */}
+        <div className="mb-8 flex justify-between items-center">
+          <h1 className="text-2xl font-bold">My Listings</h1>
+        </div>
+        
+        {/* Listings Info */}
+        <div className="flex items-end justify-between mb-5">
+          <div className="flex gap-6 py-3 px-6 bg-[#F7F9FB] rounded-xl">
+            {tabCounts.map((tab, idx) => (
+              <div
+                key={tab.id}
+                className={`pb-2 flex flex-col items-center gap-1 ${idx === tabCounts.length - 1 ? '' : 'border-r border-[#D9DFDF] pr-6'}`}
+              >
+                <span className={`text-sm text-[#6D6D6D]`}>
+                  {tab.label}
+                </span>
+                <span className="text-black font-semibold">
+                  {tab.count} Listings
+                </span>
+              </div>
+            ))}
+          </div>
+          {
+            listings.length > 0 && (
+              <button
+                className="bg-[#00272C] text-white px-6 py-2 rounded-xl h-[48px] font-semibold cursor-pointer"
+                onClick={() => router.push('/property-owner/listings/create')}
+              >
+                List your Properties
+              </button>
+            )
+          }
+        </div>
+
+        {/* Listings Content */}
+        {isLoading ? (
+          <div className="flex justify-center items-center py-16">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#00272C]"></div>
+          </div>
+        ) : listings.length > 0 ? (
+          <div className="flex flex-col gap-4">
+            {listings.map((listing) => (
+              <div
+                key={listing.id}
+                className="flex rounded-xl box-shadow-card-modal-buy-token p-2 gap-3 w-full h-full"
+              >
+                {/* Property Image */}
+                <div className="max-md:w-[288px] w-[320px] h-[149px]">
+                  <Image
+                    src={listing.medias[0]?.url || "/images/placeholder-property.jpg"}
+                    alt={listing.name}
+                    width={320}
+                    height={149}
+                    className="rounded-xl object-cover w-[320px] h-[149px]"
+                  />
+                </div>
+
+                {/* Property Details */}
+                <div className="flex flex-col w-full">
+                  <div className='mb-4'>
+                    <div className='flex gap-3 items-center mb-3'>
+                      {getStatusBadge(listing.status)}
+                      <div className="text-xs font-semibold text-[#6D6D6D]">
+                        {listing.status === 1 ? `LISTED (${new Date(listing.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })})` : ''}
+                      </div>
+                    </div>
+
+                    <h2 className="font-semibold mb-1">{listing.name}</h2>
+                    <p className="text-xs text-[#6D6D6D]">
+                      {listing.address} | {listing.leaseType === 1 ? 'Freehold' : `Leasehold (${listing.leaseDuration} Years)`}
+                    </p>
+                  </div>
+
+                  <div className="flex justify-between items-end">
+                    <div className={`flex gap-3 bg-[#F7F9FB] py-2 px-3 rounded-lg`}>
+                      {/* Value */}
+                      <div className='border-r border-[#D9DFDF] pr-3'>
+                        <p className="text-xs text-[#6D6D6D]">Value</p>
+                        <p className="font-semibold text-sm text-[#222222]">{formatCurrency(listing.value)}</p>
+                      </div>
+
+                      {/* Tokenization if active */}
+                      {listing.status === 1 && (
+                        <div className='border-r border-[#D9DFDF] pr-3'>
+                          <p className="text-xs text-[#6D6D6D]">Tokenization</p>
+                          <p className="font-semibold text-sm text-[#222222]">{listing.tokenTotal} Tokens</p>
+                        </div>
+                      )}
+
+                      {/* Fundraising Duration */}
+                      <div>
+                        <p className="text-xs text-[#6D6D6D]">Fundraising Duration</p>
+                        <p className="font-semibold text-sm text-[#222222]">{listing.financingDuration} Days</p>
+                      </div>
+                    </div>
+                    <div>
+                      {/* Action Buttons */}
+                      {listing.status === 2 && (
+                        <div className="flex space-x-2">
+                          <button className="border border-[#00272C] text-black px-4 py-[9.5px] rounded-[10px] flex items-center gap-2 text-sm font-semibold">
+                            <LuPen size={16} /> Edit
+                          </button>
+                          <button className="border border-[#00272C] text-black px-4 py-[9.5px] rounded-[10px] flex items-center gap-2 text-sm font-semibold">
+                            <AiOutlinePieChart size={16} /> Fractionalize
+                          </button>
+                        </div>
+                      )}
+                      {listing.status === 3 && (
+                        <button className="border border-[#00272C] text-black px-4 py-[9.5px] rounded-[10px] flex items-center gap-2 text-sm font-semibold">
+                          <LuPen /> Revise
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          // Empty State
+          <div className="flex flex-col items-center justify-center py-16 bg-gray-50 rounded-lg min-h-[70vh]">
+            <div className="mb-6">
+              <Image
+                src="/images/icon-empty.png" 
+                alt="No listings" 
+                width={189} 
+                height={221}
+                className='w-[189px] h-[221px] pointer-events-none'
+              />
+            </div>
+            <h3 className="text-lg font-medium mb-1">You don{"'"}t have any listing</h3>
+            <p className="text-sm text-gray-500 mb-6">List your property now</p>
+            <button
+              className="bg-[#00272C] text-white px-6 py-2 rounded-xl h-[48px] font-semibold cursor-pointer"
+              onClick={() => router.push('/property-owner/listings/create')}
+            >
+              List your Properties
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default MyListings;

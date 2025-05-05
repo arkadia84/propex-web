@@ -1,0 +1,65 @@
+"use client";
+
+import Image from 'next/image';
+import { motion } from 'motion/react';
+
+interface PropertyCardProps {
+    property: {
+        id: number;
+        name: string;
+        image: string;
+        code: string;
+        leasehold: string;
+        location: string;
+        value: number;
+        tokensOwned: number;
+    };
+    index: number;
+}
+
+export default function PropertyCard({ property, index }: PropertyCardProps) {
+    return (
+        <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: index * 0.1 }}
+            className="bg-white rounded-xl overflow-hidden shadow-md hover:shadow-lg transition-shadow duration-300"
+        >
+            <div className="p-2 flex flex-col md:flex-row md:gap-3">
+                <div className="relative w-full max-w-36 h-26">
+                    <Image
+                        src={property.image}
+                        alt={property.name}
+                        fill
+                        className="object-cover rounded-xl"
+                    />
+                </div>
+                <div className="flex-1">
+                    <div className="flex items-center">
+                        <Image src="/images/logo-base.png" alt="overlay-token-logo" className="h-4 w-4 mr-2" width={100} height={100}/>
+                        <h3 className="text-sm font-bold">{property.name}</h3>
+                    </div>
+
+                    <div className="flex flex-wrap text-[10px] text-[#6D6D6D] mt-1 gap-x-1">
+                        <span>{property.code}</span>
+                        <span>|</span>
+                        <span>Leasehold ({property.leasehold})</span>
+                        <span>|</span>
+                        <span>{property.location}</span>
+                    </div>
+
+                    <div className="flex flex-col sm:flex-row mt-3 gap-4 bg-[#F7F9FB] py-2 px-3 rounded-lg w-fit">
+                        <div className="pr-3 border-r border-r-[#D9DFDF]">
+                            <p className="text-xs text-[#6D6D6D]">Value</p>
+                            <p className="text-sm font-semibold">${property?.value?.toLocaleString()}</p>
+                        </div>
+                        <div className="flex-1">
+                            <p className="text-xs text-[#6D6D6D]">You Own</p>
+                            <p className="text-xs font-semibold">{property.tokensOwned} Token</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </motion.div>
+    );
+}

@@ -8,7 +8,7 @@ import IconResort from '@/app/_assets/svg/IconResort';
 import IconHouse from '@/app/_assets/svg/IconHouse';
 import IconApartment from '@/app/_assets/svg/IconApartment';
 import Lottie from 'lottie-react';
-import coinAnimation from '@/app/_assets/lottieJson/coin-animation.json'; // Pastikan Anda mengunduh animasi ini
+import coinAnimation from '@/app/_assets/lottieJson/coin-animation.json';
 import NotifPurchase from './NotifPurchase';
 
 // Interface untuk notifikasi pembelian
@@ -183,7 +183,7 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
     <div className="relative w-full h-full">
       {/* Notifikasi Pembelian */}
       {notifications.length > 0 && (
-        <div className="absolute top-4 left-1/2 transform -translate-x-1/2 z-20 w-[80%] max-w-[550px]">
+        <div className="absolute top-4 left-1/2 transform -translate-x-1/2 z-20 w-[80%] max-md:w-[95%] max-w-[550px]">
           {notifications.map((notification, index) => (
             <NotifPurchase
               notification={notification}
