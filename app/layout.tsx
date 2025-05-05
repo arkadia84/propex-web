@@ -38,38 +38,38 @@ export default function RootLayout({
         <Script id="helpcrunch-settings" strategy="beforeInteractive">
           {`
             window.helpcrunchSettings = {
-              organization: 'propexmonklabs',
-              appId: '9681de7f-7ba6-4d7c-a4cf-eda857e1a893',
-            };
+                organization: 'propex',
+                appId: 'e47f34d0-abdf-4ef3-94f8-a7a97632a548',
+              };
           `}
         </Script>
 
         {/* HelpCrunch Script Loader */}
         <Script id="helpcrunch-loader" strategy="afterInteractive">
           {`
-    (function(w,d){
-      var hS=w.helpcrunchSettings;
-      if(!hS||!hS.organization){return;}
-      var widgetSrc='https://embed.helpcrunch.com/sdk.js';
-      w.HelpCrunch=function(){w.HelpCrunch.q.push(arguments)};
-      w.HelpCrunch.q=[];
-      function r(){
-        if (d.querySelector('script[src="' + widgetSrc + '"]')) { return; }
-        var s=d.createElement('script');
-        s.async=1;
-        s.type='text/javascript';
-        s.src=widgetSrc;
-        (d.body||d.head).appendChild(s);
-      }
-      if(d.readyState === 'complete' || hS.loadImmediately){
-        r();
-      } else if(w.attachEvent){
-        w.attachEvent('onload',r);
-      } else {
-        w.addEventListener('load',r,false);
-      }
-    })(window, document);
-  `}
+              (function(w,d){
+                var hS=w.helpcrunchSettings;
+                if(!hS||!hS.organization){return;}
+                var widgetSrc='https://embed.helpcrunch.com/sdk.js';
+                w.HelpCrunch=function(){w.HelpCrunch.q.push(arguments)};
+                w.HelpCrunch.q=[];
+                function r(){
+                  if (d.querySelector('script[src="' + widgetSrc + '"]')) { return; }
+                  var s=d.createElement('script');
+                  s.async=1;
+                  s.type='text/javascript';
+                  s.src=widgetSrc;
+                  (d.body||d.head).appendChild(s);
+                }
+                if(d.readyState === 'complete' || hS.loadImmediately){
+                  r();
+                } else if(w.attachEvent){
+                  w.attachEvent('onload',r);
+                } else {
+                  w.addEventListener('load',r,false);
+                }
+              })(window, document);
+          `}
         </Script>
 
       </body>
