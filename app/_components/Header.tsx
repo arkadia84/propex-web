@@ -14,7 +14,7 @@ import { useGlobalContext } from "../_providers/GlobalContextProvider";
 const listMenu = [
   {
     title: "Find Properties",
-    href: "/",
+    href: "/home",
     icon: <IconHome />,
     isDisabled: false,
   },
