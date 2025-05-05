@@ -1,5 +1,5 @@
 "use client"
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import SectionAboutProperty from '@/app/_components/property-owner/listings/SectionAboutProperty';
 import { PropertyOwnerListingForm } from '@/app/_types/property-owner-listing';
 import SectionContacts from '@/app/_components/property-owner/listings/SectionContacts';
@@ -16,9 +16,9 @@ import ModalSubmitListing from '@/app/_components/property-owner/listings/ModalS
 import { IModalNotif } from '@/app/_types/modalNotif';
 import { getListCountries, getListProvinces, getListCities, getListSubDistrict } from '@/app/_services/locations';
 import { DataCity, DataCountry, DataProvice, DataSubDistrict } from '@/app/_types/locations';
-import { getPropertyOwnerListingById, updatePropertyOwnerListing } from '@/app/_services/property';
+// import { getPropertyOwnerListingById, updatePropertyOwnerListing } from '@/app/_services/property';
 import ModalNotif from '@/app/_components/property-owner/listings/ModalNotif';
-import { useParams } from 'next/navigation';
+// import { useParams } from 'next/navigation';
 
 const STEPS = [
   { id: 1, name: "About Property" },
@@ -31,10 +31,10 @@ const STEPS = [
 ];
 
 export default function EditListingPage() {
-  const params = useParams();
+  // const params = useParams();
   const { state, dispatch } = useGlobalContext();
   const [activeStep, setActiveStep] = useState(0);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading] = useState(true);
   const [visibleModalSubmitListing, setVisibleModalSubmitListing] = useState(false);
   const [dataNotif, setDataNotif] = useState<IModalNotif>({
     type: "success",
@@ -59,60 +59,60 @@ export default function EditListingPage() {
     ],
   });
 
-  useEffect(() => {
-    const fetchPropertyData = async () => {
-      try {
-        setIsLoading(true);
-        const response = await getPropertyOwnerListingById(params.id as string);
-        if (response) {
-          // Transform response data to match form structure
-          const transformedData: PropertyOwnerListingForm = {
-            propertyName: response.name,
-            description: response.description,
-            propertyType: response.type === "2" ? "house" : response.type === "3" ? "apartment" : "land",
-            leaseType: response.leaseType === "2" ? "leasehold" : "freehold",
-            leaseDuration: response.leaseDuration,
-            address: response.address,
-            country: response.country,
-            region: response.region,
-            city: response.city,
-            subdistrict: response.subdistrict,
-            location: {
-              lat: response.latitude,
-              lng: response.longitude,
-            },
-            bedroom: response.bedroomCount,
-            bathroom: response.bathroomCount,
-            area: response.landArea,
-            propertyManager: response.propertyManagerContact,
-            notary: response.notaryContact,
-            realtor: response.realtorContact,
-            totalAmountNeeded: response.value,
-            financingDuration: response.financingDuration,
-            minPurchase: response.minPurchase,
-            photos: response.photos,
-            documents: response.documents,
-            perks: response.perks.map((perk: any) => ({
-              minimumToken: perk.minToken,
-              maximumToken: perk.maxToken,
-              description: perk.description,
-            })),
-          };
+  // useEffect(() => {
+  //   const fetchPropertyData = async () => {
+  //     try {
+  //       setIsLoading(true);
+  //       const response = await getPropertyOwnerListingById(params.id as string);
+  //       if (response) {
+  //         // Transform response data to match form structure
+  //         const transformedData: PropertyOwnerListingForm = {
+  //           propertyName: response.name,
+  //           description: response.description,
+  //           propertyType: response.type === "2" ? "house" : response.type === "3" ? "apartment" : "land",
+  //           leaseType: response.leaseType === "2" ? "leasehold" : "freehold",
+  //           leaseDuration: response.leaseDuration,
+  //           address: response.address,
+  //           country: response.country,
+  //           region: response.region,
+  //           city: response.city,
+  //           subdistrict: response.subdistrict,
+  //           location: {
+  //             lat: response.latitude,
+  //             lng: response.longitude,
+  //           },
+  //           bedroom: response.bedroomCount,
+  //           bathroom: response.bathroomCount,
+  //           area: response.landArea,
+  //           propertyManager: response.propertyManagerContact,
+  //           notary: response.notaryContact,
+  //           realtor: response.realtorContact,
+  //           totalAmountNeeded: response.value,
+  //           financingDuration: response.financingDuration,
+  //           minPurchase: response.minPurchase,
+  //           photos: response.photos,
+  //           documents: response.documents,
+  //           perks: response.perks.map((perk: any) => ({
+  //             minimumToken: perk.minToken,
+  //             maximumToken: perk.maxToken,
+  //             description: perk.description,
+  //           })),
+  //         };
 
-          // Save to global state and local form state
-          dispatch({ listingForm: transformedData });
-          setForm(transformedData);
-        }
-      } catch (error) {
-        console.error('Error fetching property:', error);
-        toast.error('Failed to fetch property data. Please try again.');
-      } finally {
-        setIsLoading(false);
-      }
-    };
+  //         // Save to global state and local form state
+  //         dispatch({ listingForm: transformedData });
+  //         setForm(transformedData);
+  //       }
+  //     } catch (error) {
+  //       console.error('Error fetching property:', error);
+  //       toast.error('Failed to fetch property data. Please try again.');
+  //     } finally {
+  //       setIsLoading(false);
+  //     }
+  //   };
 
-    fetchPropertyData();
-  }, [params.id, dispatch]);
+  //   fetchPropertyData();
+  // }, [params.id, dispatch]);
 
   const steps: Step[] = STEPS.map((step, index) => ({
     ...step,
@@ -182,8 +182,8 @@ export default function EditListingPage() {
 
     // Add perks
     form.perks.forEach((perk, index) => {
-      formData.append(`perks.${index}.minToken`, String(perk.minimumToken));
-      formData.append(`perks.${index}.maxToken`, String(perk.maximumToken));
+      formData.append(`perks.${index}.minToken`, String(perk.minToken));
+      formData.append(`perks.${index}.maxToken`, String(perk.maxToken));
       formData.append(`perks.${index}.description`, perk.description);
     });
 
@@ -205,15 +205,15 @@ export default function EditListingPage() {
     });
 
     try {
-      const response = await updatePropertyOwnerListing(params.id as string, formData);
-      if (response) {
-        setVisibleModalNotif(true);
-        setDataNotif({
-          type: "success",
-          title: "Property listing updated successfully",
-          description: "Your property listing has been updated. You can view the changes in My Portfolio page."
-        });
-      }
+      // const response = await updatePropertyOwnerListing(params.id as string, formData);
+      // if (response) {
+      //   setVisibleModalNotif(true);
+      //   setDataNotif({
+      //     type: "success",
+          // title: "Property listing updated successfully",
+          // description: "Your property listing has been updated. You can view the changes in My Portfolio page."
+      //   });
+      // }
     } catch (error) {
       console.error('Error updating property:', error);
       toast.error('Failed to update property listing. Please try again.');
