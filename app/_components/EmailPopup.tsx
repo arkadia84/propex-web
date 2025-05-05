@@ -4,6 +4,7 @@ import { Button } from "./Button";
 import { Input } from "./Input";
 import { useMutation } from "@tanstack/react-query";
 import { propexPublicAPI } from "@/app/_libs/axios";
+import { IoCloseOutline } from "react-icons/io5";
 
 export function EmailPopup() {
   const [isOpen, setIsOpen] = useState(false);
@@ -47,10 +48,16 @@ export function EmailPopup() {
       className={`fixed inset-0 z-50 flex h-full w-full items-center justify-center bg-black/70 p-6 backdrop-blur-sm transition-all duration-300 ${isOpen ? "pointer-events-auto visible opacity-100" : "pointer-events-none invisible opacity-0"}`}
     >
       <div
-        className={`max-w-[480px] rounded-2xl bg-[#032E33] p-8 transition-all delay-500 duration-500 ${
+        className={`relative max-w-[480px] rounded-2xl bg-[#032E33] p-8 transition-all delay-500 duration-500 ${
           isOpen ? "visible translate-y-0 opacity-100" : "invisible translate-y-12 opacity-0"
         }`}
       >
+        <button
+          className="absolute top-4 right-4 text-white cursor-pointer"
+          onClick={() => setIsOpen(false)}
+        >
+          <IoCloseOutline className="w-6 h-6" />
+        </button>
         <h2 className="mb-4 text-2xl font-bold text-white">
           You&apos;re Early. That&apos;s Awesome.
         </h2>
