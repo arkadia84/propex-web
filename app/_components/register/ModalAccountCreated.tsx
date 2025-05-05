@@ -53,7 +53,7 @@ const ModalAccountCreated: React.FC<ModalAccountCreatedProps> = ({ isOpen, onClo
                 if (state.user?.role === 2) {
                   router.push("/owner/property");
                 } else {
-                  router.push("/");
+                  router.push("/home");
                 }
               }}
               className={`rounded-lg bg-[#00272C] px-6 py-2 font-semibold text-white hover:bg-[#001a1e]`}
