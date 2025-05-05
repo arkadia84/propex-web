@@ -88,11 +88,11 @@ const Header = () => {
       {/* Logo */}
       <div className="flex items-center">
         <Image
-          width={126}
-          height={32}
+          width={100}
+          height={24}
           src="/images/LogoPropex.png"
           alt="Propex Logo"
-          className="h-8 w-auto"
+          className="h-6 w-auto"
         />
       </div>
 
@@ -192,7 +192,7 @@ const Header = () => {
                     Change Password
                   </button>
                   <button
-                    className="w-full rounded-b-xl px-4 py-3 text-left text-red-600 transition hover:bg-[#F7F9FB]"
+                    className="w-full rounded-b-xl px-4 py-3 text-left text-red-600 transition hover:bg-[#F7F9FB] cursor-pointer"
                     onClick={() => {
                       setOpen(false);
                       dispatch({ token: null, user: null });
@@ -206,7 +206,7 @@ const Header = () => {
             </div>
           ) : (
             <button
-              className="flex items-center gap-2 rounded-xl border border-[#D9DFDF] bg-white px-3 py-2 text-sm font-medium text-[#222] transition hover:bg-[#F7F9FB]"
+              className="flex items-center gap-2 rounded-xl border border-[#D9DFDF] bg-white px-3 py-2 text-sm font-medium text-[#222] transition hover:bg-[#F7F9FB] cursor-pointer"
               onClick={() => {
                 router.push("/login");
               }}
@@ -282,7 +282,7 @@ const Header = () => {
                     </button>
                   ) : (
                     <button
-                      className="flex items-center gap-2 rounded-lg border border-[#D9DFDF] bg-white px-3 py-2 text-sm font-medium text-[#222] transition hover:bg-[#F7F9FB]"
+                      className="flex items-center gap-2 rounded-lg border border-[#D9DFDF] bg-white px-3 py-2 text-sm font-medium text-[#222] transition hover:bg-[#F7F9FB] cursor-pointer"
                       onClick={() => {
                         // Connect wallet logic here
                         setIsWalletConnected(true);
