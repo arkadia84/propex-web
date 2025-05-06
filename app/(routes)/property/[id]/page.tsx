@@ -18,7 +18,7 @@ import SectionRecommendation from '@/app/_components/property/SectionRecommendat
 import SectionFaq from '@/app/_components/property/SectionFaq';
 import ModalBuyToken from '@/app/_components/property/ModalBuyToken';
 import { getDetailProperty } from '@/app/_services/property';
-import { DataProperty, IDataBuyToken, LeaseType } from '@/app/_types/property';
+import { DataProperty, IDataBuyToken, LeaseType, Media } from '@/app/_types/property';
 import ModalProceedPayment from '@/app/_components/property/ModalProceedPayment';
 import ModalNotif from '@/app/_components/property/ModalNotif';
 import { IModalNotif } from '@/app/_types/modalNotif';
@@ -42,13 +42,30 @@ const PropertyPage = () => {
 
   useEffect(() => {
     getDetailProperty(id as string)
-    .then((res) => {
-      setProperty(res.data)
-    })
-    .catch((err) => {
-      console.log(err)
-    })
+      .then((res) => {
+        setProperty(res.data)
+      })
+      .catch((err) => {
+        console.log(err)
+      })
   }, [id])
+
+  const extendToFive = (arr: Media[]) => {
+    const length = arr.length;
+
+    if (length > 1 && length < 5) {
+      const result = [...arr];
+      let i = 0;
+
+      while (result.length < 5) {
+        result.push(arr[i % length]);
+        i++;
+      }
+
+      return result;
+    }
+    return arr;
+  };
 
   return (
     <div className="min-h-screen">
@@ -63,7 +80,8 @@ const PropertyPage = () => {
         </button>
 
         {/* Image Gallery */}
-        <ImageGallery />
+        <ImageGallery
+          photos={extendToFive(property?.medias ?? []).map((media) => media.url)} />
 
         <div className="max-w-6xl mx-auto flex flex-col md:flex-row gap-8 mt-6">
           {/* Left/Main Content */}
@@ -226,7 +244,7 @@ const PropertyPage = () => {
       <ModalNotif
         isOpen={visibleModalNotif}
         onClose={setVisibleModalNotif}
-        property={property as DataProperty} 
+        property={property as DataProperty}
         data={dataNotif}
       />
       <ModalBuyToken
