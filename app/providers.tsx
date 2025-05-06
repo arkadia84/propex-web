@@ -3,7 +3,7 @@ import { GlobalContextProvider } from "./_providers/GlobalContextProvider";
 import { Web3Provider } from "./_providers/Web3Provider";
 import { UnifiedAuthProvider } from "./_providers/UnifiedAuthProvider";
 import { JotaiProvider } from "./_providers/JotaiProvider";
-import { AIProvider } from "./_providers/AIProvider";
+import { ChatProvider } from "./_providers/ChatProvider";
 
 export const Providers = ({ children }: { children: React.ReactNode }) => {
   return (
@@ -12,9 +12,9 @@ export const Providers = ({ children }: { children: React.ReactNode }) => {
         <GlobalContextProvider>
           <Web3Provider>
             <UnifiedAuthProvider>
-              <AIProvider>
+              <ChatProvider>
                 {children}
-              </AIProvider>
+              </ChatProvider>
             </UnifiedAuthProvider>
           </Web3Provider>
         </GlobalContextProvider>

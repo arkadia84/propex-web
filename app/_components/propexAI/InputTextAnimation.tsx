@@ -4,7 +4,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/app/_libs/utils";
 import { FiSend } from "react-icons/fi";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useChat } from "@/app/_hooks/useChat";
 
 export default function InputTextAnimation() {
   const placeholders = [
@@ -18,7 +19,28 @@ export default function InputTextAnimation() {
   const inputRef = useRef(null);
   /* eslint-disable  @typescript-eslint/no-explicit-any */
   const intervalRef = useRef<any>(null);
-  const router = useRouter()
+  const router = useRouter();
+
+  const pathname = usePathname();
+
+  const {
+    initializeSocket,
+    disconnectSocket,
+    isConnected,
+    threadId,
+    sendMessage,
+  } = useChat();
+
+  useEffect(() => {
+    if (pathname !== "/propex-ai") return;
+
+    initializeSocket();
+
+    return () => {
+      disconnectSocket();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Animasi hanya untuk placeholder
   useEffect(() => {
@@ -35,14 +57,23 @@ export default function InputTextAnimation() {
 
   // Handle submit
   const handleSubmit = () => {
-    if (value && !animating) {
-      router.push("/propex-ai/1")
-      setAnimating(true);
-      setTimeout(() => {
-        setValue("");
-        setAnimating(false);
-      }, 800);
-    }
+    if (!value || animating) return;
+    if (!isConnected || !threadId) return;
+
+    // Send message first
+    sendMessage(value);
+    setAnimating(true);
+
+    // Clear input and set animation
+    setValue("");
+
+    // Navigate to thread page (ensure it's a client component!)
+    router.push(`/propex-ai/${threadId}`);
+
+    // Reset animating after timeout
+    setTimeout(() => {
+      setAnimating(false);
+    }, 800);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -67,7 +98,7 @@ export default function InputTextAnimation() {
           )}
           onKeyDown={handleKeyDown}
         />
-        
+
         {/* Placeholder Animation */}
         <AnimatePresence mode="wait">
           {!value && (
@@ -76,7 +107,7 @@ export default function InputTextAnimation() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
-              transition={{ 
+              transition={{
                 duration: 0.5,
                 ease: [0.4, 0, 0.2, 1]
               }}

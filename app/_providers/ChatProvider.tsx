@@ -1,14 +1,16 @@
-import { createContext, useState } from "react";
-import { Message, AIContextType } from "../_types/ai";
-import { toast } from "sonner";
-import { propexPublicAPI } from "../_libs/axios";
-import socket from "../_libs/socket";
+"use client";
 
-export const AIContext = createContext<AIContextType | null>(
+import { createContext, useState } from "react";
+import { toast } from "sonner";
+import { propexAPI } from "../_libs/axios";
+import socket from "../_libs/socket";
+import { ChatContextType, Message } from "../_types/chat";
+
+export const ChatContext = createContext<ChatContextType | null>(
   null
 );
 
-export const AIProvider = ({
+export const ChatProvider = ({
   children,
 }: {
   children: React.ReactNode;
@@ -18,9 +20,6 @@ export const AIProvider = ({
   const [isCreatingThread, setIsCreatingThread] = useState(false);
   const [isConnected, setIsConnected] = useState(false);
   const [initializingSocket, setInitializingSocket] = useState(false);
-
-  const { environment } = useProject();
-  const { memory } = useMemory();
 
   const initializeSocket = async () => {
     if (initializingSocket || isConnected) return;
@@ -73,42 +72,20 @@ export const AIProvider = ({
   };
 
   const createThread = async () => {
-    if (!environment) {
-      toast.error("No environment found");
-      return;
-    }
-
-    const chatApiKey = environment.apiKeys[0];
-
-    if (!chatApiKey) {
-      toast.error("No chat API key found");
-      return;
-    }
-
-    const namespace = memory.data[0];
-
-    if (!namespace) {
-      toast.error("No namespace found");
-      return;
-    }
-
     try {
-      const { data } = await propexPublicAPI.post(
-        "/chat",
-        {
-          namespaceId: namespace.id,
-        },
+      const { data } = await propexAPI.post(
+        "/ai/thread",
         {
           headers: {
             "Content-Type": "application/json",
-            "x-environment-id": environment.id,
-            "x-api-key": chatApiKey.key,
+            "x-environment-id": process.env.NEXT_PUBLIC_OMI_ENVIRONMENT_ID,
+            "x-api-key": process.env.NEXT_PUBLIC_OMI_CHAT_API_KEY_ID,
           },
         }
       );
 
-      setThreadId(data.data.id);
-      return data.data.id;
+      setThreadId(data.data);
+      return data.data;
     } catch (error) {
       console.error(error);
       toast.error("Failed to create thread");
@@ -141,7 +118,7 @@ export const AIProvider = ({
   };
 
   return (
-    <AIContext.Provider
+    <ChatContext.Provider
       value={{
         threadId,
         messages,
@@ -155,6 +132,6 @@ export const AIProvider = ({
       }}
     >
       {children}
-    </AIContext.Provider>
+    </ChatContext.Provider>
   );
 };
