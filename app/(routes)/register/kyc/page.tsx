@@ -4,6 +4,7 @@ import { getInfo } from "@/app/_services/auth";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
+
 const KYCPage = () => {
   const { state, dispatch } = useGlobalContext();
   const router = useRouter();
@@ -15,7 +16,7 @@ const KYCPage = () => {
     if (userRole === "business_owner") {
       router.push("/property-owner/listings");
     } else {
-      router.push("/");
+      router.push("/home");
     }
   };
 
