@@ -8,7 +8,7 @@ interface ImageGalleryProps {
 }
 
 const ImageGallery = ({
-  classNameContainerMainImage = "w-full h-[372px] md:w-[556px] md:h-[400px]",
+  classNameContainerMainImage = "w-full h-[372px] md:w-[556px] md:h-[408px]",
   photos = []
 }: ImageGalleryProps) => {
   const getPhotoUrl = (photo: File | string | null): string | null => {
@@ -41,12 +41,12 @@ const ImageGallery = ({
   return (
     <div className="grid grid-cols-1 md:grid-cols-[406px_1fr] lg:grid-cols-[556px_1fr] gap-4 mx-auto">
       {/* Main image */}
-      <div className={`relative ${validPhotos.length === 1 ? 'col-span-full' : ''} ${classNameContainerMainImage}`}>
+      <div className={`relative h-full ${validPhotos.length === 1 ? 'col-span-full' : ''} ${classNameContainerMainImage}`}>
         <Image
           src={validPhotos[0]}
           alt="Main Property Photo"
           fill
-          className="object-cover rounded-lg"
+          className="object-cover rounded-lg h-full"
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 556px"
           priority
         />
