@@ -1,7 +1,9 @@
+"use client"
 import React from 'react';
 import Image from 'next/image';
 import { FiUsers } from 'react-icons/fi';
 import IconArrowUp from '@/app/_assets/svg/IconArrowUp';
+import { useRouter } from 'next/navigation';
 
 const properties = [
   {
@@ -61,6 +63,7 @@ const properties = [
 ];
 
 const MyPortfolio = () => {
+  const router = useRouter();
   return (
     <div className="min-h-screen bg-[#F8F8F7]">
       <div className="max-w-[1120px] mx-auto p-6">
@@ -142,7 +145,10 @@ const MyPortfolio = () => {
                   </div>
 
                   {/* Tombol View DAO */}
-                  <button className="bg-[#00272C] text-white px-6 py-[9.5px] rounded-xl text-sm whitespace-nowrap font-openSans font-semibold">
+                  <button
+                    className="bg-[#00272C] text-white px-6 py-[9.5px] rounded-xl text-sm whitespace-nowrap font-openSans font-semibold cursor-pointer"
+                    onClick={() => router.push(`/dao/${property.id}`)}
+                  >
                     View DAO
                   </button>
                 </div>

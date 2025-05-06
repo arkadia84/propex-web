@@ -196,6 +196,8 @@ export interface DataPropertyOwner {
   province:               Province;
   city:                   City;
   subdistrict:            Subdistrict;
+  documents:              IDocument[];
+  perks:                  Perk[];
 }
 export interface Media {
   id:         number;
