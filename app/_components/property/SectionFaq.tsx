@@ -1,6 +1,8 @@
 "use client";
+import { motion } from "framer-motion";
 import React, { useState } from "react";
 import { IoIosAdd, IoIosRemove } from "react-icons/io";
+import { HiOutlineExternalLink } from "react-icons/hi";
 
 const faqs = [
   {
@@ -130,6 +132,14 @@ export default function SectionFaq() {
             )}
           </div>
         ))}
+        <motion.button
+          className="mx-8 mb-8 mt-4 bg-[#00272C] text-white px-[35px] py-[10.5px] rounded-xl shadow-lg hover:bg-[#003740] transition-all font-semibold flex items-center gap-2"
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
+          onClick={() => window.open(process.env.NEXT_PUBLIC_LINK_FAQ, "_blank")}
+        >
+          Read More <HiOutlineExternalLink size={16} />
+        </motion.button>
       </div>
     </section>
   );
