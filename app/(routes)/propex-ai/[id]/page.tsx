@@ -19,13 +19,28 @@ const PropexAIChatDetail = () => {
   const [editText, setEditText] = useState('');
   const inputRef = useRef<HTMLDivElement | null>(null);
 
-  useEffect(() => {
-    //AUTO scroll to bottom when new message is added
+  const scrollToBottom = () => {
     if (chatContainerRef.current) {
-      chatContainerRef.current.scrollTop =
-        chatContainerRef.current.scrollHeight;
+      chatContainerRef.current.scrollTo({
+        top: chatContainerRef.current.scrollHeight,
+        behavior: 'auto',
+      });
     }
+  };
+
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      if (chatContainerRef.current) {
+        chatContainerRef.current.scrollTo({
+          top: chatContainerRef.current.scrollHeight,
+          behavior: 'smooth',
+        });
+      }
+    }, 50);
+
+    return () => clearTimeout(timeout);
   }, [messages]);
+
 
   useEffect(() => {
     if (threadId !== null) router.push(`/propex-ai/${threadId}`);
@@ -80,7 +95,7 @@ const PropexAIChatDetail = () => {
   };
 
   return (
-    <div className="max-w-[1088px] mx-auto min-h-screen flex flex-col mt-16">
+    <div className="max-w-[1088px] mx-auto h-[calc(100vh-140px)] flex flex-col mt-16">
       {/* Header */}
       <div className="flex items-center justify-between p-4 border-b border-[#D9DFDF]">
         <div className="flex items-center gap-2">
@@ -90,7 +105,10 @@ const PropexAIChatDetail = () => {
         </div>
         <button
           disabled={isLoading || isCreatingThread}
-          onClick={renewThread}
+          onClick={async () => {
+            await renewThread();
+            scrollToBottom();
+          }}
           className={`flex items-center gap-2.5 font-semibold font-openSans px-3 py-1.5 cursor-pointer 
             ${isLoading || isCreatingThread ? 'opacity-50 cursor-not-allowed' : ''}`}>
           {isLoading || isCreatingThread ? (
