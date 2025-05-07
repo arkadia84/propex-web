@@ -8,10 +8,13 @@ export type ChatContextType = {
   initializeSocket: () => Promise<void>;
   isConnected: boolean;
   disconnectSocket: () => void;
+  isLoading: boolean;
+  setIsLoading: (val: boolean) => void;
 };
 
 export type Message = {
-  id: string | null;
+  messageId: string | null;
+  chatId: string | null;
   threadId: string;
   content: string;
   role: string;

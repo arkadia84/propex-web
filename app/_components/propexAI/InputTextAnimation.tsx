@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/app/_libs/utils";
 import { FiSend } from "react-icons/fi";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useChat } from "@/app/_hooks/useChat";
 
 export default function InputTextAnimation() {
@@ -21,26 +21,11 @@ export default function InputTextAnimation() {
   const intervalRef = useRef<any>(null);
   const router = useRouter();
 
-  const pathname = usePathname();
-
   const {
-    initializeSocket,
-    disconnectSocket,
     isConnected,
     threadId,
     sendMessage,
   } = useChat();
-
-  useEffect(() => {
-    if (pathname !== "/propex-ai") return;
-
-    initializeSocket();
-
-    return () => {
-      disconnectSocket();
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   // Animasi hanya untuk placeholder
   useEffect(() => {

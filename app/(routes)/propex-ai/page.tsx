@@ -1,7 +1,11 @@
+"use client";
+
 import IconThreeStars from "@/app/_assets/svg/IconThreeStars";
 import InputTextAnimation from "@/app/_components/propexAI/InputTextAnimation";
 import { SparklesText } from "@/app/_components/ui/SparklesText";
-import React from "react";
+import { useChat } from "@/app/_hooks/useChat";
+import { usePathname } from "next/navigation";
+import React, { useEffect } from "react";
 
 const features = [
   {
@@ -37,6 +41,17 @@ const features = [
 ];
 
 export default function PropexAIPage() {
+  const pathname = usePathname();
+
+  const {
+    initializeSocket,
+  } = useChat();
+
+  useEffect(() => {
+    if (pathname !== "/propex-ai") return;
+    initializeSocket();
+  }, [pathname]);
+
   return (
     <div className="min-h-screen bg-white flex flex-col items-center justify-start py-16 px-4">
       {/* Logo & Title */}
@@ -55,19 +70,6 @@ export default function PropexAIPage() {
       {/* Search Bar */}
       <form className="w-full max-w-xl mx-auto mb-12">
         <InputTextAnimation />
-        {/* <div className="flex items-center bg-white border border-[#D9DFDF] rounded-xl shadow-sm overflow-hidden">
-          <input
-            type="text"
-            placeholder='Find me 3-bed homes in Canggu under $500K near the beach'
-            className="flex-1 px-5 py-4 text-base outline-none font-openSans text-[#222] placeholder:text-[#A1A7C4] bg-transparent"
-          />
-          <button
-            type="submit"
-            className="bg-[#00272C] h-full px-5 py-3 flex items-center justify-center text-white text-xl"
-          >
-            <FiSend />
-          </button>
-        </div> */}
       </form>
 
       {/* Features */}

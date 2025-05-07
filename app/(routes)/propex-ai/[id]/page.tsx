@@ -8,18 +8,14 @@ import IconUser from '@/app/_assets/svg/IconUser';
 import InputTextNoAnimation from '@/app/_components/propexAI/InputText';
 import { useChat } from '@/app/_hooks/useChat';
 import { useRouter } from 'next/navigation';
-
-// interface MessageType {
-//   id: number;
-//   type: 'user' | 'ai';
-//   content: string;
-// }
+import { Message } from '@/app/_types/chat';
+import { propexPublicAPI } from '@/app/_libs/axios';
 
 const PropexAIChatDetail = () => {
   const router = useRouter();
-  const { messages, renewThread, threadId } = useChat();
+  const { messages, renewThread, threadId, isLoading, sendMessage, isCreatingThread } = useChat();
   const chatContainerRef = useRef<HTMLDivElement>(null);
-  const [editingMessageId, setEditingMessageId] = useState<number | null>(null);
+  const [editingMessageId, setEditingMessageId] = useState<string | null>(null);
   const [editText, setEditText] = useState('');
   const inputRef = useRef<HTMLDivElement | null>(null);
 
@@ -50,23 +46,18 @@ const PropexAIChatDetail = () => {
   }, []);
 
   // Start editing a message
-  // const startEditing = (message: MessageType) => {
-  //   setEditingMessageId(message.id);
-  //   setEditText(message.content);
-  // };
+  const startEditing = (message: Message) => {
+    setEditingMessageId(message.chatId || message.messageId || "");
+    setEditText(message.content);
+  };
 
   // Save the edited message
-  // const saveEdit = () => {
-  //   if (editText.trim()) {
-  //     const updatedMessages = messages.map(message => 
-  //       message.id === editingMessageId 
-  //         ? { ...message, content: editText }
-  //         : message
-  //     );
-  //     setMessages(updatedMessages);
-  //   }
-  //   setEditingMessageId(null);
-  // };
+  const saveEdit = () => {
+    if (editText.trim()) {
+      sendMessage(editText);
+    }
+    setEditingMessageId(null);
+  };
 
   // Cancel editing and revert to original text
   const cancelEdit = () => {
@@ -77,8 +68,15 @@ const PropexAIChatDetail = () => {
   // Handle keypress in edit input (save on Enter)
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
-      // saveEdit();
+      saveEdit();
     }
+  };
+
+  // Handle regenerate
+  const handleRegenerate = async (id: string) => {
+    if (id === "") return;
+    const message = await propexPublicAPI.get(`/ai/message/${id}`).then((res) => res.data)
+    sendMessage(message.data.content)
   };
 
   return (
@@ -91,17 +89,23 @@ const PropexAIChatDetail = () => {
           </h1>
         </div>
         <button
+          disabled={isLoading || isCreatingThread}
           onClick={renewThread}
-          className="flex items-center gap-2.25 font-semibold font-openSans px-3 py-1.5 cursor-pointer">
-          <LuSquarePen />
+          className={`flex items-center gap-2.5 font-semibold font-openSans px-3 py-1.5 cursor-pointer 
+            ${isLoading || isCreatingThread ? 'opacity-50 cursor-not-allowed' : ''}`}>
+          {isLoading || isCreatingThread ? (
+            <span className="animate-spin h-4 w-4 border-2 border-gray-400 border-t-transparent rounded-full" />
+          ) : (
+            <LuSquarePen />
+          )}
           New chat
         </button>
       </div>
 
       {/* Chat Container */}
       <div ref={chatContainerRef} className="flex-1 overflow-auto p-4 space-y-6 pb-12">
-        {messages.map((message) => (
-          <div key={message.id} className={`flex gap-5 ${message.role === 'user' ? 'items-center ml-[60px]' : 'items-start mr-[60px]'}`}>
+        {messages.map((message, index) => (
+          <div key={`${message.role}-${index}`} className={`flex gap-5 ${message.role === 'user' ? 'items-center ml-[60px]' : 'items-start mr-[60px]'}`}>
             {message.role === 'assistant' && (
               <Image
                 src="/images/IconAvatarAI.png"
@@ -112,7 +116,7 @@ const PropexAIChatDetail = () => {
               />
             )}
             <div className={`${message.role === 'user' ? 'border border-[#E2E8F0] rounded-xl relative group' : ''} w-full`}>
-              {message.role === 'user' && editingMessageId === message.id ? (
+              {message.role === 'user' && editingMessageId === message.messageId ? (
                 // Edit mode - show input field with buttons
                 <div ref={inputRef} className="w-full px-4 py-3">
                   <input
@@ -132,7 +136,7 @@ const PropexAIChatDetail = () => {
                       Cancel
                     </button>
                     <button
-                      // onClick={saveEdit}
+                      onClick={saveEdit}
                       className='py-2 px-6 text-sm text-white rounded-lg bg-[#00272C] cursor-pointer font-semibold font-openSans hover:bg-[#001a1e] transition-colors'
                     >
                       Send
@@ -146,7 +150,9 @@ const PropexAIChatDetail = () => {
                     {message.content}
 
                     {message.role === 'assistant' && (
-                      <button className="mt-4 flex items-center gap-2 text-sm border border-gray-300 rounded-md px-3 py-1.5 text-gray-600 hover:bg-gray-50 cursor-pointer">
+                      <button
+                        onClick={() => handleRegenerate(message.chatId || "")}
+                        className="mt-4 flex items-center gap-2 text-sm border border-gray-300 rounded-md px-3 py-1.5 text-gray-600 hover:bg-gray-50 cursor-pointer">
                         <FiRefreshCw size={16} />
                         Regenerate Response
                       </button>
@@ -156,7 +162,7 @@ const PropexAIChatDetail = () => {
                   {/* Edit icon for user messages - visible on hover */}
                   {message.role === 'user' && (
                     <button
-                      // onClick={() => startEditing(message)} 
+                      onClick={() => startEditing(message)}
                       className="absolute right-3 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity p-1 cursor-pointer"
                       aria-label="Edit message"
                     >
