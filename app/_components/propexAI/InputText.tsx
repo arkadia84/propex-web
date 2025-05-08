@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/app/_libs/utils";
 import { FiSend } from "react-icons/fi";
+import { useChat } from "@/app/_hooks/useChat";
 
 export default function InputTextNoAnimation() {
   const placeholders = [
@@ -31,14 +32,33 @@ export default function InputTextNoAnimation() {
     };
   }, [placeholders.length]);
 
+  const {
+    isConnected,
+    threadId,
+    sendMessage,
+  } = useChat();
+
   // Handle submit
   const handleSubmit = () => {
-    if (value && !animating) {
-      setAnimating(true);
-      setTimeout(() => {
-        setValue("");
-        setAnimating(false);
-      }, 800);
+    if (!value) return;
+    if (!isConnected || !threadId) return;
+
+    // Send message first
+    sendMessage(value);
+    setAnimating(true);
+
+    // Clear input and set animation
+    setValue("");
+
+    // Reset animating after timeout
+    setTimeout(() => {
+      setAnimating(false);
+    }, 800);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      handleSubmit();
     }
   };
 
@@ -56,8 +76,9 @@ export default function InputTextNoAnimation() {
             "border border-[#D9E1EC] text-black",
             animating && "text-transparent"
           )}
+          onKeyDown={handleKeyDown}
         />
-        
+
         {/* Placeholder Animation */}
         <AnimatePresence mode="wait">
           {!value && (
