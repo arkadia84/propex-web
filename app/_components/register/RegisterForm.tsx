@@ -30,9 +30,7 @@ const RegisterForm:FC<RegisterFormProps> = ({ currentStep, onNext, onPrevious })
     firstName: "",
     lastName: "",
     email: "",
-    password: "",
     role: "",
-    telegramId: "@ab321sa",
     isVerified: false
   })
 
@@ -42,14 +40,14 @@ const RegisterForm:FC<RegisterFormProps> = ({ currentStep, onNext, onPrevious })
 
   return (
     <>
-      <div className="flex gap-8 w-full justify-center">
+      <div className="flex max-md:flex-col gap-8 w-full justify-center">
         {/* Left side - Steps */}
-        <div className="w-[240px] shrink-0">
+        <div className="w-[240px] shrink-0 max-md:hidden">
           <Steps steps={steps} />
         </div>
 
         {/* Right side - Form */}
-        <div className="w-full max-w-[774px]">
+        <div className="w-full max-w-[774px] max-md:mt-8">
           <div className="bg-white rounded-3xl shadow-md p-6">
             <div className="flex flex-col space-y-2 mb-8">
               <h1 className="text-4xl font-bold">
