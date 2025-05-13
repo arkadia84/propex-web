@@ -1,0 +1,67 @@
+import Image from "next/image";
+import React from "react";
+import { IModalNotif } from "@/app/_types/modalNotif";
+import Modal from "../../Modal";
+import { VscPieChart } from "react-icons/vsc";
+
+interface ModalNotifProps {
+  isOpen: boolean;
+  onClose: (visible: boolean) => void;
+  data: IModalNotif;
+  onFractionalize: () => void;
+}
+
+const ModalNotif: React.FC<ModalNotifProps> = ({ isOpen, onClose, data, onFractionalize }) => {
+  return (
+    <Modal isOpen={isOpen} onClose={() => onClose(false)} title="">
+      <div className="flex flex-col px-5 pt-5 pb-0">
+        {/* Green Image/Illustration */}
+        <div className="mb-5 w-full overflow-hidden rounded-2xl">
+          {data.type === "success" ? (
+            <Image
+              src="/images/success-modal.png"
+              alt="Account Created"
+              width={600}
+              height={229}
+              className="h-[229px] w-full object-cover"
+              priority
+            />
+          ) : (
+            <Image
+              src="/images/failed-modal.png"
+              alt="Account Created"
+              width={600}
+              height={229}
+              className="h-[229px] w-full object-cover"
+              priority
+            />
+          )}
+        </div>
+
+        {/* Title */}
+        <h2 className="mb-2 text-xl font-semibold text-[#344054]">{data.title}</h2>
+        <p className="mb-4 text-sm text-[#36485C]">{data.description}</p>
+
+        <div className="flex w-full flex-col items-center justify-between border-t border-[#D9DFDF] p-4 sm:flex-row">
+          <div className="flex w-full justify-end gap-4">
+            <button
+              onClick={() => console.log("todo")}
+              className={`cursor-pointer rounded-lg bg-white border border-[#00272C] px-4 py-2 font-semibold text-[#00272C] flex items-center gap-2`}
+            >
+              {data.type === "success" ? "I'll do it later" : "Close" }
+            </button>
+            <button
+              onClick={() => onFractionalize()}
+              className={`cursor-pointer rounded-lg bg-[#00272C] px-4 py-2 font-semibold text-white hover:bg-[#001a1e] flex items-center gap-2`}
+            >
+              {data.type === "success" ? <VscPieChart size={16} /> : null }
+              {data.type === "success" ? "Fractionalize & List" : "Contact Us"}
+            </button>
+          </div>
+        </div>
+      </div>
+    </Modal>
+  );
+};
+
+export default ModalNotif;
