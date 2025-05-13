@@ -88,7 +88,7 @@ const Header = () => {
   return (
     <header className="flex items-center justify-between border-b border-[#E7E7E7] bg-white p-4">
       {/* Logo */}
-      <div className="flex items-center">
+      <div className="flex items-center gap-3">
         <Image
           width={100}
           height={24}
@@ -96,6 +96,12 @@ const Header = () => {
           alt="Propex Logo"
           className="h-6 w-auto"
         />
+        {userInfo?.role === 2 && (
+          <>
+            <div className="w-[1px] h-[20px] bg-[#D9DFDF]"></div>
+            <div className="text-sm text-black">Property Owner</div>
+          </>
+        )}
       </div>
 
       {/* Hamburger Menu for Mobile */}
@@ -110,21 +116,25 @@ const Header = () => {
           <FiMenu size={24} className="text-[#00272C]" />
         </button>
 
-        {/* Desktop Navigation */}
-        <nav className="hidden items-center sm:flex">
-          {listMenu.map((menu) => (
-            <button
-              onClick={() => {
-                if (!menu.isDisabled) router.push(menu.href);
-              }}
-              className={`flex cursor-pointer items-center rounded-lg px-4 py-[10px] text-sm text-gray-700 hover:text-gray-900 ${pathname === menu.href ? "font-openSans bg-[#F7F9FB] font-semibold text-[#00272C]" : ""} ${menu.isDisabled ? "!cursor-not-allowed text-[#999999] opacity-50" : ""}`}
-              key={menu.title}
-            >
-              <div className="mr-3 h-5 w-5">{menu.icon}</div>
-              {menu.title}
-            </button>
-          ))}
-        </nav>
+        {/* Desktop Navigation only show when user role is not property owner */}
+        {
+          userInfo?.role !== 2 && (
+            <nav className="hidden items-center sm:flex">
+              {listMenu.map((menu) => (
+                <button
+                  onClick={() => {
+                    if (!menu.isDisabled) router.push(menu.href);
+                  }}
+                  className={`flex cursor-pointer items-center rounded-lg px-4 py-[10px] text-sm text-gray-700 hover:text-gray-900 ${pathname === menu.href ? "font-openSans bg-[#F7F9FB] font-semibold text-[#00272C]" : ""} ${menu.isDisabled ? "!cursor-not-allowed text-[#999999] opacity-50" : ""}`}
+                  key={menu.title}
+                >
+                  <div className="mr-3 h-5 w-5">{menu.icon}</div>
+                  {menu.title}
+                </button>
+              ))}
+            </nav>
+          )
+        }
 
         {/* User Profile & Wallet (Desktop) */}
         <div className="flex items-center gap-2">

@@ -18,6 +18,10 @@ interface RegisterFormProps {
 const RegisterForm:FC<RegisterFormProps> = ({ currentStep, onNext, onPrevious }) => {
   const pathname = usePathname();
   const [steps, setSteps] = useState<RegisterStep[]>([]);
+  const [isMounted, setIsMounted] = useState(false);
+  useEffect(() => {
+    setIsMounted(true);
+  }, [])
 
   useEffect(() => {
     // Update steps status based on current path
@@ -37,6 +41,8 @@ const RegisterForm:FC<RegisterFormProps> = ({ currentStep, onNext, onPrevious })
   const updateFormData = (data: Partial<typeof formData>) => {
     setFormData(prev => ({ ...prev, ...data }))
   }
+
+  if (!isMounted) return null;
 
   return (
     <>

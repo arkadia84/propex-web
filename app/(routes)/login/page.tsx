@@ -116,6 +116,18 @@ export default function AuthPage() {
     }
   };
 
+  const handleOtpPaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
+    const pasted = e.clipboardData.getData('Text').replace(/[^0-9]/g, '');
+    if (pasted.length === 6) {
+      const newOtpValues = pasted.split('');
+      setOtpValues(newOtpValues);
+      setOtpValue("otp", pasted);
+      // Fokus ke input terakhir
+      otpInputs.current[5]?.focus();
+      e.preventDefault();
+    }
+  };
+
   const handleVerifyOtp = async (formData: OtpForm) => {
     try {
       setError(null);
@@ -237,6 +249,7 @@ export default function AuthPage() {
                       ref={setInputRef(index)}
                       onChange={(e) => handleOtpChange(index, e.target.value)}
                       onKeyDown={(e) => handleKeyDown(index, e)}
+                      onPaste={handleOtpPaste}
                       className="h-12 w-12 rounded-lg border border-[#D9DFDF] text-center text-lg transition focus:border-[#00272C] focus:outline-none"
                     />
                   ))}

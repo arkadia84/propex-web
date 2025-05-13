@@ -2,7 +2,7 @@ import { Button } from "@/app/_components/Button";
 import { RadioGroup, RadioGroupItem } from "@/app/_components/RadioGroup";
 import { Label } from "@/app/_components/Label";
 import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
-import { postSelectRole } from "@/app/_services/auth";
+import { postSelectRole, updateProfile } from "@/app/_services/auth";
 import { FcGoogle } from "react-icons/fc";
 import { MdOutlineMailOutline } from "react-icons/md";
 
@@ -29,8 +29,14 @@ export function SelectRole({ formData, updateFormData, onNext, onPrevious }: Sel
         accessToken: state.token || "",
         role: formData.role === "property-owner" ? 2 : 1,
       })
-        .then((res) => {
+        .then(async (res) => {
           console.log(res);
+          await updateProfile({
+            name: localStorage.getItem("firstName") + " " + localStorage.getItem("lastName") || "",
+            role: formData.role === "property-owner" ? 2 : 1,
+          })
+          localStorage.removeItem("firstName");
+          localStorage.removeItem("lastName");
           onNext();
         })
         .catch((err) => {
