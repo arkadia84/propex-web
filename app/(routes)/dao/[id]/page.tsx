@@ -67,7 +67,10 @@ const PropertyPage = () => {
               <span className='font-openSans font-semibold'>233 Tokens</span> (23.42%)
             </p>
           </div>
-          <button className="bg-[#00272C] text-white px-6 py-[14px] rounded-lg text-sm whitespace-nowrap gap-2.25 flex items-center font-openSans font-semibold">
+          <button
+            onClick={() => router.push(`/dao/1/create`)}
+            className="bg-[#00272C] text-white px-6 py-[14px] rounded-lg text-sm whitespace-nowrap gap-2.25 flex items-center font-openSans font-semibold cursor-pointer"
+          >
             <FiPlusCircle size={20} />
             Add Proposal
           </button>

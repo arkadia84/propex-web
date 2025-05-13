@@ -4,11 +4,16 @@ import { Input } from '@/app/_components/Input';
 import { InputNumber } from '@/app/_components/InputNumber';
 import { TextArea } from '@/app/_components/TextArea';
 import { Label } from '@/app/_components/Label';
-import { toast } from 'react-hot-toast';
 import { IoTrashOutline } from 'react-icons/io5';
 import { IoIosArrowUp, IoIosArrowDown } from 'react-icons/io';
+import ModalConfirmProposal from '@/app/_components/dao/ModalConfirmProposal';
+import ModalNotif from '@/app/_components/dao/ModalNotif';
+import { IModalNotif } from '@/app/_types/modalNotif';
+import { FaArrowLeft } from 'react-icons/fa';
+import { useRouter } from 'next/navigation';
 
 export default function CreateDaoProposalPage() {
+  const router = useRouter();
   // Dummy property info, replace with fetch by id if needed
   const propertyInfo = {
     image: '/images/villa.jpg',
@@ -39,6 +44,20 @@ export default function CreateDaoProposalPage() {
     description: '',
     choices: '',
   });
+  const [showModal, setShowModal] = useState(false);
+  const [showNotifModal, setShowNotifModal] = useState(false);
+  const [notifData, setNotifData] = useState({
+    type: "success",
+    title: "",
+    description: ""
+  });
+  const [proposalData, setProposalData] = useState<{
+    image: string;
+    title: string;
+    submitter: string;
+    votingPeriod: string;
+    threshold: string;
+  } | undefined>(undefined);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -81,37 +100,57 @@ export default function CreateDaoProposalPage() {
   const handleSubmit = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     if (!validateForm()) return;
-    // TODO: submit logic
-    toast.success('Proposal submitted!');
+    setShowModal(true);
+  };
+
+  const handleConfirmSubmit = () => {
+    setShowModal(false);
+    setNotifData({
+      type: "success",
+      title: "Proposal Submission Success",
+      description: "Your proposal has been submitted."
+    });
+    setProposalData({
+      image: propertyInfo?.image ? propertyInfo.image : "/images/summer-breeze-resort.png",
+      title: form.title || 'Proposal Title',
+      submitter: "John Doe",
+      votingPeriod: form.votingPeriod ? `${form.votingPeriod} Days` : '-',
+      threshold: form.threshold ? `${form.threshold} Token` : '-',
+    });
+    setShowNotifModal(true);
   };
 
   return (
     <div className="container mx-auto py-8 flex flex-col lg:flex-row gap-8">
       <div className="flex-1 w-full">
+        <button
+          onClick={() => router.back()}
+          className="flex items-center text-black mb-4 border border-[#D9DFDF] text-sm rounded-xl px-[15px] py-[6.5px] cursor-pointer"
+        >
+          <FaArrowLeft />
+          <span className="ml-2.25 font-semibold">Back</span>
+        </button>
         {/* Card Property Info */}
         <div className="bg-white rounded-xl shadow p-4 mb-6">
-          <button className="flex items-center gap-2 text-[#222] mb-4">
-            <span className="text-xl">←</span> Back
-          </button>
           <div className="flex gap-4 items-center mb-4">
             <img src={propertyInfo.image} alt="property" className="w-24 h-20 object-cover rounded-lg" />
             <div>
               <div className="font-semibold text-lg">{propertyInfo.title}</div>
-              <div className="text-xs text-gray-500">{propertyInfo.subtitle}</div>
-            </div>
-          </div>
-          <div className="flex justify-between text-xs text-gray-700">
-            <div>
-              <div className="font-bold">Value</div>
-              <div>{propertyInfo.value}</div>
-            </div>
-            <div>
-              <div className="font-bold">Fractionalization</div>
-              <div>{propertyInfo.fractionalization}</div>
-            </div>
-            <div>
-              <div className="font-bold">Fundraising Duration</div>
-              <div>{propertyInfo.fundraising}</div>
+              <div className="text-xs text-gray-500 mb-4">{propertyInfo.subtitle}</div>
+              <div className="flex justify-between text-xs text-gray-700 bg-[#F7F9FB] gap-3 py-2 px-3 rounded-lg">
+                <div className="border-r border-[#D9DFDF] pr-3">
+                  <div className="font-bold">Value</div>
+                  <div>{propertyInfo.value}</div>
+                </div>
+                <div className='border-r border-[#D9DFDF] pr-3'>
+                  <div className="font-bold">Fractionalization</div>
+                  <div>{propertyInfo.fractionalization}</div>
+                </div>
+                <div>
+                  <div className="font-bold">Fundraising Duration</div>
+                  <div>{propertyInfo.fundraising}</div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -285,6 +324,24 @@ export default function CreateDaoProposalPage() {
           </button>
         </div>
       </div>
+
+      <ModalConfirmProposal
+        isOpen={showModal}
+        onClose={() => setShowModal(false)}
+        onSubmit={handleConfirmSubmit}
+        image={propertyInfo?.image ? propertyInfo.image : "/images/summer-breeze-resort.png"}
+        title={form.title || 'Proposal Title'}
+        submitter="John Doe"
+        votingPeriod={form.votingPeriod ? `${form.votingPeriod} Days` : '-'}
+        threshold={form.threshold ? `${form.threshold} Token` : '-'}
+      />
+
+      <ModalNotif
+        isOpen={showNotifModal}
+        onClose={setShowNotifModal}
+        data={notifData as IModalNotif}
+        proposal={proposalData}
+      />
     </div>
   );
 }
