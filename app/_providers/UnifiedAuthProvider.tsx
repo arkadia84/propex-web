@@ -157,6 +157,8 @@ export const UnifiedAuthProvider = ({ children }: { children: React.ReactNode })
     if (userInfo) {
       if (userInfo.role === 1) {
         router.push("/home");
+      } else if (userInfo.role === null) {
+        router.push("/register/profile");
       } else {
         router.push("/property-owner/listings");
       }

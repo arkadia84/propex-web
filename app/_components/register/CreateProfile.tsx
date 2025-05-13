@@ -48,6 +48,9 @@ export function CreateProfile({ formData, updateFormData, onNext }: CreateProfil
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (validateForm()) {
+      // Simpan ke localStorage
+      localStorage.setItem("firstName", formData.firstName);
+      localStorage.setItem("lastName", formData.lastName);
       onNext();
     }
   };

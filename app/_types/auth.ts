@@ -81,3 +81,9 @@ export interface IResponseNonce {
   nonce: string;
   nonceToken: string;
 }
+
+export interface IRequestProfile {
+  name: string,
+  profilePicture?: string,
+  role: number
+}
