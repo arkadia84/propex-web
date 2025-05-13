@@ -1,4 +1,3 @@
-import IconSellingFast from '@/app/_assets/svg/IconSellingFast';
 export const DUMMY_PROPERTIES = [
   {
     id: 23,
