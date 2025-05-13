@@ -10,6 +10,8 @@ import { PiWalletLight } from "react-icons/pi";
 import { FiMoreVertical, FiMenu, FiX } from "react-icons/fi";
 import { motion, AnimatePresence } from "framer-motion";
 import { useGlobalContext } from "../_providers/GlobalContextProvider";
+import { useUnifiedAuth } from "../_providers/UnifiedAuthProvider";
+import { shortenAddress } from "../_libs/utils";
 
 const listMenu = [
   {
@@ -52,8 +54,8 @@ const Header = () => {
   const [open, setOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  // Auth state (temporary - should be replaced with actual auth state)
-  const [isWalletConnected, setIsWalletConnected] = useState(false);
+  // Auth state
+  const { userInfo } = useUnifiedAuth();
 
   useEffect(() => {
     setIsMounted(true);
@@ -127,26 +129,16 @@ const Header = () => {
         {/* User Profile & Wallet (Desktop) */}
         <div className="flex items-center gap-2">
           {/* Wallet Address or Connect Wallet Button */}
-          {isWalletConnected ? (
+          {userInfo && (
             <button
-              className="flex items-center gap-2 rounded-lg border border-[#D9DFDF] bg-white px-3 py-2 text-sm font-medium text-[#222] transition hover:bg-[#F7F9FB] max-md:hidden"
+              className="flex items-center gap-2 rounded-lg border border-[#D9DFDF] bg-white px-3 py-2 text-sm font-medium text-[#222] transition hover:bg-[#F7F9FB] max-md:hidden cursor-pointer"
               onClick={() => router.push("/wallet")}
             >
               <PiWalletLight size={18} className="text-[#00272C] max-md:hidden" />
-              <span className="text-sm">0x123...213</span>
+              <span className="text-sm">{shortenAddress(userInfo?.baseAddress || "")}</span>
             </button>
-          ) : (
-            <button
-              className="flex items-center gap-2 rounded-lg border border-[#D9DFDF] bg-white px-3 py-2 text-sm font-medium text-[#222] transition hover:bg-[#F7F9FB] max-md:hidden"
-              onClick={() => {
-                // Connect wallet logic here
-                setIsWalletConnected(true);
-              }}
-            >
-              <PiWalletLight size={18} className="text-[#00272C] max-md:hidden" />
-              <span className="text-sm">Connect Wallet</span>
-            </button>
-          )}
+          )
+          }
 
           {/* User Profile or Login Button */}
           {state?.token ? (
@@ -262,11 +254,10 @@ const Header = () => {
                             setIsDrawerOpen(false);
                           }
                         }}
-                        className={`flex items-center rounded-lg p-3 ${
-                          pathname === menu.href
-                            ? "bg-[#F7F9FB] font-semibold text-[#00272C]"
-                            : "text-gray-700 hover:bg-gray-100"
-                        } ${menu.isDisabled ? "cursor-not-allowed opacity-50" : ""}`}
+                        className={`flex items-center rounded-lg p-3 ${pathname === menu.href
+                          ? "bg-[#F7F9FB] font-semibold text-[#00272C]"
+                          : "text-gray-700 hover:bg-gray-100"
+                          } ${menu.isDisabled ? "cursor-not-allowed opacity-50" : ""}`}
                       >
                         <div className="mr-3 !h-5 !w-5">{menu.icon}</div>
                         <div className="line-clamp-1">{menu.title}</div>
@@ -275,21 +266,10 @@ const Header = () => {
                   </nav>
 
                   {/* Mobile Wallet/Login Buttons */}
-                  {isWalletConnected ? (
-                    <button className="flex items-center gap-2 rounded-lg border border-[#D9DFDF] bg-white px-3 py-2 text-sm font-medium text-[#222] transition hover:bg-[#F7F9FB]">
+                  {userInfo && (
+                    <button className="flex items-center gap-2 rounded-lg border border-[#D9DFDF] bg-white px-3 py-2 text-sm font-medium text-[#222] transition hover:bg-[#F7F9FB] cursor-pointer">
                       <PiWalletLight size={18} className="text-[#00272C]" />
-                      <span className="text-sm">0x123...213</span>
-                    </button>
-                  ) : (
-                    <button
-                      className="flex items-center gap-2 rounded-lg border border-[#D9DFDF] bg-white px-3 py-2 text-sm font-medium text-[#222] transition hover:bg-[#F7F9FB] cursor-pointer"
-                      onClick={() => {
-                        // Connect wallet logic here
-                        setIsWalletConnected(true);
-                      }}
-                    >
-                      <PiWalletLight size={18} className="text-[#00272C]" />
-                      <span className="text-sm">Connect Wallet</span>
+                      <span className="text-sm">{shortenAddress(userInfo?.baseAddress || "")}</span>
                     </button>
                   )}
                 </div>

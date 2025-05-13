@@ -3,22 +3,16 @@
 import Image from 'next/image';
 import { Clock } from 'lucide-react';
 import { motion } from 'motion/react';
+import { ITransaction } from '@/app/_types/wallet';
+import { shortenAddress } from '@/app/_libs/utils';
 
 interface TransactionCardProps {
-    transaction: {
-        id: number;
-        type: string;
-        amount: number;
-        currency: string;
-        recipient?: string;
-        sender?: string;
-        timestamp: string;
-    };
+    transaction: ITransaction;
     index: number;
 }
 
 export default function TransactionCard({ transaction, index }: TransactionCardProps) {
-    const isSend = transaction.type === 'send';
+    const isSend = transaction.type === 1;
 
     return (
         <motion.div
@@ -40,20 +34,20 @@ export default function TransactionCard({ transaction, index }: TransactionCardP
 
                 <div className="text-right">
                     <p className="text-xl font-semibold text-[#222222]">
-                        {transaction.amount} {transaction.currency}
+                        {transaction.amount} $
                     </p>
                 </div>
             </div>
             <div className="flex flex-row w-full justify-between bg-[#F7F9FB] py-2 px-3 rounded-lg mt-4">
                 <p className="text-xs text-[#6D6D6D]">
                     {isSend
-                        ? `Recipient: ${transaction.recipient}`
-                        : `From: ${transaction.sender}`
+                        ? `Recipient: ${shortenAddress(transaction.from)}`
+                        : `From: ${shortenAddress(transaction.to)}`
                     }
                 </p>
                 <p className="text-xs flex items-center justify-end">
                     <Clock className="h-3 w-3 mr-1" />
-                    {transaction.timestamp}
+                    {transaction.createdAt}
                 </p>
             </div>
         </motion.div>

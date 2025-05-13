@@ -5,7 +5,10 @@ import PropertyCard from '@/app/_components/wallet/PropertyCard';
 import TabNavigation from '@/app/_components/wallet/TabNavigation';
 import TokenCard from '@/app/_components/wallet/TokenCard';
 import TransactionCard from '@/app/_components/wallet/TransactionCard';
-import React, { useState } from 'react';
+import { useUnifiedAuth } from '@/app/_providers/UnifiedAuthProvider';
+import { getTransaction, getWallet } from '@/app/_services/wallet';
+import { ITransaction, IWallet } from '@/app/_types/wallet';
+import React, { useEffect, useState } from 'react';
 
 const properties = [
   {
@@ -30,51 +33,52 @@ const properties = [
   }
 ];
 
-const transactions = [
-  {
-    id: 1,
-    type: 'send',
-    amount: 1124.21,
-    currency: 'USDC',
-    recipient: '0x5D23...1D70',
-    timestamp: '23:12:12'
-  },
-  {
-    id: 2,
-    type: 'receive',
-    amount: 1124.21,
-    currency: 'USDC',
-    sender: '0x5D23...1D70',
-    timestamp: '23:12:12'
-  }
-];
-
-const tokens = [
-  {
-    id: 1,
-    symbol: 'USDC',
-    amount: '11,123.15',
-    value: '11,230.23',
-    icon: '💰'
-  },
-  {
-    id: 2,
-    symbol: 'ETH',
-    amount: '2.23',
-    value: '11,230.23',
-    icon: '⚡'
-  },
-  {
-    id: 3,
-    symbol: 'ETH',
-    amount: '2.23',
-    value: '11,230.23',
-    icon: '⚡'
-  }
-];
-
 const Wallet = () => {
   const [activeTab, setActiveTab] = useState<'token' | 'nft' | 'transactions'>('token');
+  const [isLoading, setIsLoading] = useState(true);
+
+  const { userInfo } = useUnifiedAuth();
+  const [wallets, setWallets] = useState<IWallet[] | undefined>()
+  const [transactions, setTransactions] = useState<ITransaction[] | undefined>()
+  const [balance, setBalance] = useState<number | undefined>();
+
+  useEffect(() => {
+    const fetchWallets = async () => {
+      try {
+        const response = await getWallet();
+        if (response.data) {
+          setWallets(response.data);
+
+          const usdcWallet = response.data.find(wallet => wallet.symbol === "USDC");
+          setBalance(Number(usdcWallet?.balance || 0));
+        }
+      } catch (error) {
+        console.error("Error fetching wallet:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchWallets();
+  }, [])
+
+  useEffect(() => {
+    const fetchTransactions = async () => {
+      try {
+        const response = await getTransaction();
+        if (response.data) {
+          setTransactions(response.data.data);
+        }
+      } catch (error) {
+        console.error("Error fetching transactions:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchTransactions();
+  }, [])
+
 
   return (
     <div className="min-h-screen bg-[#F8F8F7]">
@@ -83,40 +87,83 @@ const Wallet = () => {
         <div className="space-y-4">
           <div className="flex flex-col items-center">
             <div className="w-full max-w-lg mt-4">
-              <ProfileCard />
+              {userInfo && (<ProfileCard user={userInfo} amount={balance} />)}
               <div className="mt-8">
                 <TabNavigation activeTab={activeTab} setActiveTab={setActiveTab} />
                 <div className="mt-6">
                   {activeTab === 'token' && (
                     <div className="space-y-4">
-                      {tokens.map((token, index) => (
-                        <TokenCard
-                          key={token.id}
-                          token={token}
-                          index={index}
-                        />
-                      ))}
+                      {isLoading ? (
+                        <div className="flex justify-center items-center py-16">
+                          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#00272C]"></div>
+                        </div>
+                      ) : wallets && wallets.length > 0 ? (
+                        <div className="flex flex-col gap-4">
+                          {wallets.map((wallet, index) => (
+                            <TokenCard
+                              key={wallet.id}
+                              token={wallet}
+                              index={index}
+                            />
+                          ))}
+                        </div>
+                      ) : (
+                        // Empty State
+                        <div className="flex flex-col items-center justify-center py-8">
+                          <h3 className="text-sm mb-1 text-gray-500">You don{"'"}t have any tokens</h3>
+                        </div>
+                      )}
                     </div>
                   )}
                   {activeTab === 'nft' &&
                     <div className="space-y-4">
-                      {properties.map((property, index) => (
-                        <PropertyCard
-                          key={property.id}
-                          property={property}
-                          index={index}
-                        />
-                      ))}
+
+                      <div className="space-y-4">
+                        {isLoading ? (
+                          <div className="flex justify-center items-center py-16">
+                            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#00272C]"></div>
+                          </div>
+                        ) : properties && properties.length > 0 ? (
+                          <div className="flex flex-col gap-4">
+                            {properties.map((property, index) => (
+                              <PropertyCard
+                                key={property.id}
+                                property={property}
+                                index={index}
+                              />
+                            ))}
+                          </div>
+                        ) : (
+                          // Empty State
+                          <div className="flex flex-col items-center justify-center py-8">
+                            <h3 className="text-sm mb-1 text-gray-500">You don{"'"}t have any properties</h3>
+                          </div>
+                        )}
+                      </div>
+
                     </div>}
                   {activeTab === 'transactions' && (
                     <div className="space-y-4">
-                      {transactions.map((transaction, index) => (
-                        <TransactionCard
-                          key={transaction.id}
-                          transaction={transaction}
-                          index={index}
-                        />
-                      ))}
+                      {isLoading ? (
+                        <div className="flex justify-center items-center py-16">
+                          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#00272C]"></div>
+                        </div>
+                      ) : transactions && transactions.length > 0 ? (
+                        <div className="flex flex-col gap-4">
+                          {transactions.map((transaction, index) => (
+                            <TransactionCard
+                              key={transaction.id}
+                              transaction={transaction}
+                              index={index}
+                            />
+                          ))}
+                        </div>
+                      ) : (
+                        // Empty State
+                        <div className="flex flex-col items-center justify-center py-8">
+                          <h3 className="text-sm mb-1 text-gray-500">You don{"'"}t have any transactions</h3>
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>

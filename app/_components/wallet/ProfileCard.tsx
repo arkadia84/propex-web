@@ -4,12 +4,18 @@ import { Copy, ArrowDownLeft, ArrowUpRight } from 'lucide-react';
 import { motion } from 'motion/react';
 import { Button } from '../Button';
 import Image from 'next/image';
+import { DataUserInfo } from '@/app/_types/auth';
+import { shortenAddress } from '@/app/_libs/utils';
 
+interface ProfileCardProps {
+    user: DataUserInfo;
+    amount: number | undefined;
+}
 
-export default function ProfileCard() {
+export default function ProfileCard({ user, amount }: ProfileCardProps) {
 
     const copyAddress = () => {
-        navigator.clipboard.writeText('0x123...123');
+        navigator.clipboard.writeText(user.baseAddress || "");
     };
 
     return (
@@ -36,20 +42,20 @@ export default function ProfileCard() {
                         />
                     </div>
 
-                    <h2 className="text-white text-2xl font-semibold mt-15">Catharina Williams</h2>
+                    <h2 className="text-white text-2xl font-semibold mt-15">{user.name}</h2>
 
                     <div className="flex justify-between items-end mt-6">
                         <div className="flex flex-col gap-1">
                             <p className="text-white text-xs font-medium">Balance</p>
-                            <p className="text-white text-base font-semibold">12,320 USDC</p>
+                            <p className="text-white text-base font-semibold">{amount || 0} USDC</p>
                         </div>
                         <div className="flex flex-col text-right gap-1">
                             <p className="text-white text-xs font-medium">Address</p>
                             <button
                                 onClick={copyAddress}
-                                className="text-white text-base font-medium flex items-center"
+                                className="text-white text-base font-medium flex items-center cursor-pointer"
                             >
-                                0x123...123
+                                {shortenAddress(user.baseAddress || "")}
                                 <Copy className="ml-2 h-4 w-4 opacity-70" />
                             </button>
                         </div>

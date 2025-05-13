@@ -45,7 +45,7 @@ export interface DataUserInfo {
   profilePicture: string | null;
   authProvider: string | null;
   role: null | 1 | 2;
-  evmAddress: string | null;
+  baseAddress: string | null;
   verified: boolean | null;
   premium: boolean | null;
   createdAt: Date;

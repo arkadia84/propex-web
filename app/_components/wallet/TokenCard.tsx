@@ -2,15 +2,10 @@
 
 import Image from 'next/image';
 import { motion } from 'motion/react';
+import { IWallet } from '@/app/_types/wallet';
 
 interface TokenCardProps {
-    token: {
-        id: number;
-        symbol: string;
-        amount: string;
-        value: string;
-        icon: string;
-    };
+    token: IWallet;
     index: number;
 }
 
@@ -25,16 +20,18 @@ export default function TokenCard({ token, index }: TokenCardProps) {
             <div className="py-4 px-3 flex items-center justify-between">
                 <div className="flex items-center">
                     <div className="relative w-10 h-10 rounded-full flex items-center justify-center">
-                        <Image src={token.symbol === "USDC" ? "/images/logo-token-usdc.png" : "/images/logo-token-eth.png"} alt="token-logo" className="h-10 w-10" width={100} height={100}/>
-                        <Image src="/images/logo-base.png" alt="overlay-token-logo" className="absolute bottom-0 right-0 h-3 w-3" width={100} height={100}/>
+                        <Image src={token.symbol === "USDC" ? "/images/logo-token-usdc.png" : "/images/logo-token-eth.png"} alt="token-logo" className="h-10 w-10" width={100} height={100} />
+                        {token.network === "base" && (
+                            <Image src="/images/logo-base.png" alt="overlay-token-logo" className="absolute bottom-0 right-0 h-3 w-3" width={100} height={100} />
+                        )}
                     </div>
                     <div className="ml-4">
                         <h3 className="font-semibold text-[#222222]">{token.symbol}</h3>
-                        <p className="text-xs text-[#6D6D6D]">{token.amount} {token.symbol}</p>
+                        <p className="text-xs text-[#6D6D6D]">{token.balance} {token.symbol}</p>
                     </div>
                 </div>
                 <div className="text-right">
-                    <p className="text-xl font-semibold text-[#222222]">${token.value}</p>
+                    <p className="text-xl font-semibold text-[#222222]">${token.balance}</p>
                 </div>
             </div>
         </motion.div>
