@@ -22,7 +22,8 @@ const FilterTabs: FC<IFilterTabsProps> = ({ isMinimized, setIsModalOpen, onFilte
       setIsLoading(true);
       try {
         const response = await getListCountries();
-        setCountries(Array.isArray(response.data) ? response.data : []);
+        const filteredCountries = response?.data?.filter(country => country.name.toLocaleLowerCase() === "indonesia" || country.name.toLocaleLowerCase() === "malaysia" || country.name.toLocaleLowerCase() === "thailand")
+        setCountries(Array.isArray(filteredCountries) ? filteredCountries : []);
       } catch (error) {
         console.error('Error fetching countries:', error);
       } finally {

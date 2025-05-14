@@ -202,7 +202,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setFo
   return (
     <form className="space-y-6">
       <h2 className="text-xl font-semibold mb-4">About the property</h2>
-      <div className={`border rounded-lg px-4 py-2 ${errors.propertyType ? 'border-red-500' : 'border-[#D9DFDF]'} flex items-center gap-4 bg-white`}>
+      <div className={`border rounded-lg px-4 py-2 ${errors.propertyType ? 'border-red-500' : 'border-[#D9DFDF]'} flex items-center gap-4 bg-white relative w-full`}>
         <div className="w-5 h-5">
           <IconHouse color="#6D6D6D" />
         </div>
@@ -215,19 +215,22 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setFo
               setErrors(prev => ({ ...prev, propertyType: '' }));
             }}
             options={[
-              { value: 'house', label: 'House' },
+              { value: 'hotel', label: 'Hotel' },
               { value: 'apartment', label: 'Apartment' },
               { value: 'villa', label: 'Villa' },
+              { value: 'yacht', label: 'Yacht (Coming soon)', disabled: true },
+              { value: 'island', label: 'Island (Coming soon)', disabled: true },
             ]}
             placeholder="Select Property Type"
             classNameSelect="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
+            className="w-full"
           />
         </div>
       </div>
       {errors.propertyType && <p className="text-sm text-red-500 mt-1">{errors.propertyType}</p>}
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <div className={`border rounded-lg px-4 py-2 ${errors.leaseType ? 'border-red-500' : 'border-[#D9DFDF]'} flex items-center gap-4 bg-white`}>
+          <div className={`border rounded-lg px-4 py-2 ${errors.leaseType ? 'border-red-500' : 'border-[#D9DFDF]'} flex items-center gap-4 bg-white relative w-full`}>
             <div className="w-full flex-1">
               <Label className="text-[#6D6D6D] text-xs" htmlFor="leaseType">Lease Type</Label>
               <Select
@@ -242,6 +245,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setFo
                 ]}
                 placeholder="Select Lease Type"
                 classNameSelect="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
+                className="w-full"
               />
             </div>
           </div>
