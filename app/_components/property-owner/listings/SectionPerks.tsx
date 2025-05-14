@@ -24,17 +24,17 @@ export default function SectionPerks({ form, setForm, onPrev, onNext }: SectionP
   const [errors, setErrors] = useState<PerkErrors[]>([]);
 
   // Validate perks
-  const validatePerks = () => {
-    const newErrors: PerkErrors[] = form.perks.map(perk => ({
-      minToken: !perk.minToken ? 'Minimum token is required' : undefined,
-      maxToken: !perk.maxToken ? 'Maximum token is required' : 
-                    perk.maxToken < perk.minToken ? 'Maximum token must be greater than minimum token' : undefined,
-      description: !perk.description ? 'Description is required' : undefined
-    }));
+  // const validatePerks = () => {
+  //   const newErrors: PerkErrors[] = form.perks.map(perk => ({
+  //     minToken: !perk.minToken ? 'Minimum token is required' : undefined,
+  //     maxToken: !perk.maxToken ? 'Maximum token is required' : 
+  //                   perk.maxToken < perk.minToken ? 'Maximum token must be greater than minimum token' : undefined,
+  //     description: !perk.description ? 'Description is required' : undefined
+  //   }));
 
-    setErrors(newErrors);
-    return !newErrors.some(error => Object.values(error).some(value => value));
-  };
+  //   setErrors(newErrors);
+  //   return !newErrors.some(error => Object.values(error).some(value => value));
+  // };
 
   // Add new perk
   const handleAddPerk = () => {
@@ -64,9 +64,9 @@ export default function SectionPerks({ form, setForm, onPrev, onNext }: SectionP
 
   // Handle next with validation
   const handleNext = () => {
-    if (validatePerks()) {
+    // if (validatePerks()) {
       onNext();
-    }
+    // }
   };
 
   return (

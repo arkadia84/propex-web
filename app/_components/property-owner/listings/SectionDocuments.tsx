@@ -110,16 +110,16 @@ export default function SectionDocuments({ form, setForm, onPrev, onNext }: Sect
     }
   };
 
-  const validateForm = () => {
-    const newErrors = form.documents.map(doc => 
-      !doc || !doc.trim() ? 'Document link is required' : ''
-    );
-    setErrors(newErrors);
-    return !newErrors.some(error => error);
-  };
+  // const validateForm = () => {
+  //   const newErrors = form.documents.map(doc => 
+  //     !doc || !doc.trim() ? 'Document link is required' : ''
+  //   );
+  //   setErrors(newErrors);
+  //   return !newErrors.some(error => error);
+  // };
 
   const handleNext = () => {
-    if (validateForm()) {
+    // if (validateForm()) {
       // Create a new form object with the current values
       const updatedForm = {
         ...form,
@@ -131,7 +131,7 @@ export default function SectionDocuments({ form, setForm, onPrev, onNext }: Sect
       
       // Pass the updated form to onNext
       onNext(updatedForm);
-    }
+    // }
   };
 
   useEffect(() => {

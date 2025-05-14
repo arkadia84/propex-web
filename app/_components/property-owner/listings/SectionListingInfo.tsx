@@ -25,19 +25,19 @@ export default function SectionListingInfo({ form, setForm, onPrev, onNext }: Se
     setErrors(prev => ({ ...prev, [name]: '' }));
   };
 
-  const validateForm = () => {
-    const newErrors = {
-      totalAmountNeeded: !form.totalAmountNeeded || form.totalAmountNeeded <= 0 ? 'Total amount needed is required and must be greater than 0' : '',
-      financingDuration: !form.financingDuration || form.financingDuration <= 0 ? 'Financing duration is required and must be greater than 0' : '',
-      minPurchase: !form.minPurchase || form.minPurchase <= 0 ? 'Minimum purchase is required and must be greater than 0' : ''
-    };
+  // const validateForm = () => {
+  //   const newErrors = {
+  //     totalAmountNeeded: !form.totalAmountNeeded || form.totalAmountNeeded <= 0 ? 'Total amount needed is required and must be greater than 0' : '',
+  //     financingDuration: !form.financingDuration || form.financingDuration <= 0 ? 'Financing duration is required and must be greater than 0' : '',
+  //     minPurchase: !form.minPurchase || form.minPurchase <= 0 ? 'Minimum purchase is required and must be greater than 0' : ''
+  //   };
 
-    setErrors(newErrors);
-    return !Object.values(newErrors).some(error => error);
-  };
+  //   setErrors(newErrors);
+  //   return !Object.values(newErrors).some(error => error);
+  // };
 
   const handleNext = () => {
-    if (validateForm()) {
+    // if (validateForm()) {
       // Create a new form object with the current values
       const updatedForm = {
         ...form,
@@ -51,7 +51,7 @@ export default function SectionListingInfo({ form, setForm, onPrev, onNext }: Se
       
       // Pass the updated form to onNext
       onNext(updatedForm);
-    }
+    // }
   };
 
   return (
