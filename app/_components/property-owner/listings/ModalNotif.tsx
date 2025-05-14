@@ -97,7 +97,7 @@ const ModalNotif: React.FC<ModalNotifProps> = ({
             <button
               onClick={() => {
                 if (data.type === "success") {
-                  router.push("/portfolio");
+                  router.push("/property-owner/listings");
                 } else {
                   console.log("todo")
                   // router.push("/contact");
