@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from 'react';
-import Map, { Marker, Popup, NavigationControl, MapRef } from 'react-map-gl';
+import Map, { Marker, NavigationControl, MapRef } from 'react-map-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import PopupCardMap from './PopupCardMap';
 import IconResort from '@/app/_assets/svg/IconResort';
@@ -78,6 +78,9 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
   
   // State untuk animasi koin
   const [activeAnimations, setActiveAnimations] = useState<{id: number, coordinates: number[]}[]>([]);
+
+  const [map, setMap] = useState<MapRef | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
   
   // Token Mapbox
   const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN;
@@ -89,14 +92,15 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
   }, [properties]);
   
   // Effect untuk resize map
-  useEffect(() => {
-    if (mapRef.current) {
-      setTimeout(() => {
-        // @ts-expect-error: Unreachable code error
-        mapRef.current.resize();
-      }, 100);
-    }
-  }, [isMinimized]);
+  // useEffect(() => {
+  //   if (map) {
+  //     console.log(map, "ini map")
+  //     setTimeout(() => {
+  //       // @ts-expect-error: Unreachable code error
+  //       mapRef.current.resize();
+  //     }, 200);
+  //   }
+  // }, [isMinimized, map]);
   
   // Effect untuk selected property
   useEffect(() => {
@@ -104,14 +108,15 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
       const property = properties.find(p => p.id === selectedPropertyId);
       if (property) {
         setSelectedProperty(property);
-        if (property.coordinates) {
-          setViewState({
-            ...viewState,
-            longitude: property.coordinates[0],
-            latitude: property.coordinates[1],
-            zoom: 13
-          });
-        }
+        // Hapus update viewState agar map tidak zoom/move
+        // if (property.coordinates) {
+        //   setViewState({
+        //     ...viewState,
+        //     longitude: property.coordinates[0],
+        //     latitude: property.coordinates[1],
+        //     zoom: 13
+        //   });
+        // }
       }
     }
   }, [selectedPropertyId]);
@@ -199,8 +204,31 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
     }
   }, [notifications]);
 
+  // ResizeObserver untuk auto-resize mapbox
+  useEffect(() => {
+    if (!map || !containerRef.current) return;
+
+    // ResizeObserver untuk window resize
+    const observer = new window.ResizeObserver(() => {
+      setTimeout(() => map.resize(), 50);
+    });
+    observer.observe(containerRef.current);
+
+    // Event transitionend untuk grid minimize/maximize
+    const handleTransitionEnd = () => {
+      setTimeout(() => map.resize(), 50);
+    };
+    const node = containerRef.current;
+    node.addEventListener('transitionend', handleTransitionEnd);
+
+    return () => {
+      observer.disconnect();
+      node.removeEventListener('transitionend', handleTransitionEnd);
+    };
+  }, [map]);
+
   return (
-    <div className="relative w-full h-full">
+    <div ref={containerRef} className={`container-map-box relative w-full h-screen${isMinimized ? ' is-minimized' : ''}`}>
       {/* Notifikasi Pembelian */}
       {notifications.length > 0 && (
         <div className="absolute top-4 left-1/2 transform -translate-x-1/2 z-20 w-[80%] max-md:w-[95%] max-w-[550px]">
@@ -219,8 +247,9 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
         mapboxAccessToken={MAPBOX_TOKEN}
         {...viewState}
         onMove={evt => setViewState(evt.viewState)}
+        onLoad={e => setMap(e.target as unknown as MapRef)}
         mapStyle="mapbox://styles/mapbox/outdoors-v11"
-        style={{ width: '100%', height: '100vh' }}
+        style={{ width: '100%', height: '100%' }}
       >
         <NavigationControl position="top-right" />
         
@@ -265,24 +294,15 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
             </Marker>
           )
         ))}
-
-        {selectedProperty && selectedProperty.coordinates && (
-          <Popup
-            longitude={selectedProperty.coordinates[0]}
-            latitude={selectedProperty.coordinates[1]}
-            anchor="top"
-            onClose={() => setSelectedProperty(null)}
-            closeButton={true}
-            closeOnClick={false}
-            className="custom-popup rounded-xl !max-w-[580px]"
-            offset={[0, 15]}
-          >
-            <PopupCardMap
-              property={selectedProperty}
-            />
-          </Popup>
-        )}
       </Map>
+      {/* Card property fix di bawah map */}
+      {selectedProperty && (
+        <div className={`max-md:hidden absolute ${!isMinimized ? 'left-0 right-0 bottom-0' : 'left-1/2 transform -translate-x-1/2 bottom-0'} z-30 px-4 pb-4 flex justify-center pointer-events-none`}>
+          <div className={`w-full ${isMinimized ? '' : 'max-w-[500px]'} pointer-events-auto`}>
+            <PopupCardMap property={selectedProperty} />
+          </div>
+        </div>
+      )}
     </div>
   );
 };
