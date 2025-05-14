@@ -3,7 +3,7 @@ import React from "react";
 import { IModalNotif } from "@/app/_types/modalNotif";
 import Modal from "@/app/_components/Modal";
 import { PropertyOwnerListingForm } from "@/app/_types/property-owner-listing";
-
+import { useRouter } from "next/navigation";
 interface ModalNotifProps {
   isOpen: boolean;
   onClose: (visible: boolean) => void;
@@ -17,6 +17,7 @@ const ModalNotif: React.FC<ModalNotifProps> = ({
   form,
   data
 }) => {
+  const router = useRouter();
   return (
     <Modal isOpen={isOpen} onClose={() => onClose(false)} title="">
       <div className="flex flex-col px-5 pt-5 pb-0">
@@ -94,7 +95,14 @@ const ModalNotif: React.FC<ModalNotifProps> = ({
         <div className="w-full flex flex-col sm:flex-row items-center justify-between p-4 border-t border-[#D9DFDF]">
           <div className="w-full flex gap-4 justify-end">
             <button
-              onClick={() => console.log("todo")}
+              onClick={() => {
+                if (data.type === "success") {
+                  router.push("/portfolio");
+                } else {
+                  console.log("todo")
+                  // router.push("/contact");
+                }
+              }}
               className={`px-6 py-2 rounded-lg text-white font-semibold bg-[#00272C] hover:bg-[#001a1e] cursor-pointer`}
             >
               {data.type === "success" ? "Go to My Portfolio" : "Contact Us"}

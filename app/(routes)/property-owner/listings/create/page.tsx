@@ -8,7 +8,7 @@ import SectionPerks from '@/app/_components/property-owner/listings/SectionPerks
 import SectionListingInfo from '@/app/_components/property-owner/listings/SectionListingInfo';
 import SectionReview from '@/app/_components/property-owner/listings/SectionReview';
 import { DEFAULT_LNG, DEFAULT_LAT, useGlobalContext } from '@/app/_providers/GlobalContextProvider';
-import { validatePropertyListing } from '@/app/_utils/validation';
+// import { validatePropertyListing } from '@/app/_utils/validation';
 import { toast } from 'react-hot-toast';
 import SectionLocation from '@/app/_components/property-owner/listings/SectionLocation';
 import { Steps, Step } from '@/app/_components/property-owner/listings/Steps';
@@ -78,12 +78,19 @@ export default function CreateListingPage() {
 
   const handleSubmit = async () => {
     console.log(form, "hello form")
-    const errors = validatePropertyListing(form);
-    if (errors.length > 0) {
-      console.log(errors, "errors")
-      errors.forEach(error => toast.error(error.message));
-      return;
-    }
+    setVisibleModalSubmitListing(false)
+    setVisibleModalNotif(true)
+    setDataNotif({
+      type: "success",
+      title: "Property listing submitted for review",
+      description: "This property will be reviewed by our team. Please check your listing status in My Portfolio page to monitor submission process."
+    })
+    // const errors = validatePropertyListing(form);
+    // if (errors.length > 0) {
+    //   console.log(errors, "errors")
+    //   errors.forEach(error => toast.error(error.message));
+    //   return;
+    // }
 
     // Save final form to localStorage before submission
     dispatch({ listingForm: form });
