@@ -24,19 +24,19 @@ export default function SectionContacts({ form, setForm, onPrev, onNext }: Secti
     setErrors(prev => ({ ...prev, [name]: '' }));
   };
 
-  const validateForm = () => {
-    const newErrors = {
-      propertyManager: !form.propertyManager ? 'Property manager is required' : '',
-      notary: !form.notary ? 'Notary is required' : '',
-      realtor: !form.realtor ? 'Realtor is required' : ''
-    };
+  // const validateForm = () => {
+  //   const newErrors = {
+  //     propertyManager: !form.propertyManager ? 'Property manager is required' : '',
+  //     notary: !form.notary ? 'Notary is required' : '',
+  //     realtor: !form.realtor ? 'Realtor is required' : ''
+  //   };
 
-    setErrors(newErrors);
-    return !Object.values(newErrors).some(error => error);
-  };
+  //   setErrors(newErrors);
+  //   return !Object.values(newErrors).some(error => error);
+  // };
 
   const handleNext = () => {
-    if (validateForm()) {
+    // if (validateForm()) {
       // Create a new form object with the current values
       const updatedForm = {
         ...form,
@@ -50,7 +50,7 @@ export default function SectionContacts({ form, setForm, onPrev, onNext }: Secti
       
       // Pass the updated form to onNext
       onNext(updatedForm);
-    }
+    // }
   };
 
   return (

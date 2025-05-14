@@ -145,27 +145,27 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setFo
     setDraggedPhotoIdx(null);
   };
 
-  const validateForm = () => {
-    const newErrors = {
-      propertyType: !form.propertyType ? 'Property type is required' : '',
-      leaseType: !form.leaseType ? 'Lease type is required' : '',
-      leaseDuration: form.leaseType === 'leasehold' && !form.leaseDuration ? 'Lease duration is required for leasehold properties' : '',
-      propertyName: !form.propertyName ? 'Property name is required' : '',
-      description: !form.description ? 'Description is required' : '',
-      bedroom: !form.bedroom ? 'Number of bedrooms is required' : '',
-      bathroom: !form.bathroom ? 'Number of bathrooms is required' : '',
-      area: !form.area ? 'Property area is required' : '',
-      photos: !form.photos.slice(0, 3).every(photo => photo !== null) ? 'Main Photo, Photo 2 and Photo 3 are required' : ''
-    };
+  // const validateForm = () => {
+  //   const newErrors = {
+  //     propertyType: !form.propertyType ? 'Property type is required' : '',
+  //     leaseType: !form.leaseType ? 'Lease type is required' : '',
+  //     leaseDuration: form.leaseType === 'leasehold' && !form.leaseDuration ? 'Lease duration is required for leasehold properties' : '',
+  //     propertyName: !form.propertyName ? 'Property name is required' : '',
+  //     description: !form.description ? 'Description is required' : '',
+  //     bedroom: !form.bedroom ? 'Number of bedrooms is required' : '',
+  //     bathroom: !form.bathroom ? 'Number of bathrooms is required' : '',
+  //     area: !form.area ? 'Property area is required' : '',
+  //     photos: !form.photos.slice(0, 3).every(photo => photo !== null) ? 'Main Photo, Photo 2 and Photo 3 are required' : ''
+  //   };
 
-    setErrors(newErrors);
-    return !Object.values(newErrors).some(error => error);
-  };
+  //   setErrors(newErrors);
+  //   return !Object.values(newErrors).some(error => error);
+  // };
 
   const handleNext = () => {
-    if (validateForm()) {
+    // if (validateForm()) {
       onNext();
-    }
+    // }
   };
   
   const [ismounted, setIsmounted] = useState(false);
