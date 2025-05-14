@@ -10,6 +10,7 @@ import IconApartment from '@/app/_assets/svg/IconApartment';
 import Lottie from 'lottie-react';
 import coinAnimation from '@/app/_assets/lottieJson/coin-animation.json';
 import NotifPurchase from './NotifPurchase';
+import { sendNotification } from '@/app/_services/property';
 
 // Interface untuk notifikasi pembelian
 interface PurchaseNotification {
@@ -81,6 +82,12 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
   // Token Mapbox
   const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN;
   
+  const propertiesRef = useRef<Property[]>(properties);
+
+  useEffect(() => {
+    propertiesRef.current = properties;
+  }, [properties]);
+  
   // Effect untuk resize map
   useEffect(() => {
     if (mapRef.current) {
@@ -123,10 +130,11 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
   // Simulasikan pembelian acak setiap 10 detik
   useEffect(() => {
     const interval = setInterval(() => {
-      if (properties.length > 0) {
+      const currentProperties = propertiesRef.current;
+      if (currentProperties.length > 0) {
         // Pilih properti acak untuk dibeli
-        const randomPropertyIndex = Math.floor(Math.random() * properties.length);
-        const property = properties[randomPropertyIndex];
+        const randomPropertyIndex = Math.floor(Math.random() * currentProperties.length);
+        const property = currentProperties[randomPropertyIndex];
         
         // Generate pembelian acak
         const tokens = Math.floor(Math.random() * 10) + 1;
@@ -146,17 +154,30 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
           location: property.location,
           propertyId: property.id
         };
-        
-        // Tambahkan ke daftar notifikasi
         setNotifications(prev => [...prev, newNotification]);
-        
+
+        // Kirim notifikasi ke backend
+        sendNotification({
+          type: 1,
+          data: {
+            buyerName: buyer,
+            amount: tokens,
+            ownership: parseFloat(percentage),
+            // propertyId: property.id
+            propertyId: 1
+          }
+        }).then(res => {
+          console.log('Notification sent!', res);
+        }).catch(err => {
+          console.error('Failed to send notification', err);
+        });
+
         // Tambahkan animasi koin
         if (property.coordinates) {
           setActiveAnimations(prev => [...prev, {
             id: property.id,
             coordinates: property.coordinates || [0, 0]
           }]);
-          
           // Hapus animasi setelah 3 detik
           setTimeout(() => {
             setActiveAnimations(prev => prev.filter(a => a.id !== property.id));
@@ -164,9 +185,8 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
         }
       }
     }, 10000); // Setiap 10 detik
-    
     return () => clearInterval(interval);
-  }, [properties]);
+  }, []); // dependency array kosong
   
   // Effect untuk menghapus notifikasi setelah 5 detik
   useEffect(() => {
