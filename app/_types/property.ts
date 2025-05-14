@@ -224,3 +224,31 @@ export interface PropertyOwnerListingForm {
     role: string;
   }>;
 }
+
+
+export interface IRequestSendNotification {
+  type: number; // 1 = Token Purchase
+  data: IDataTokenPurchase
+}
+
+export interface IDataTokenPurchase {
+  buyerName: string;
+  amount: number;
+  ownership: number;
+  propertyId: number;
+}
+
+export interface IResponseSendNotification {
+  buyerName: string;
+  amount: number;
+  ownership: number;
+  property: {
+    id: number;
+    name: string;
+    type: number;
+    subdistrict: Subdistrict;
+    city: City;
+    province: Province;
+    country: Country;
+  }
+}
