@@ -22,7 +22,8 @@ const FilterTabs: FC<IFilterTabsProps> = ({ isMinimized, setIsModalOpen, onFilte
       setIsLoading(true);
       try {
         const response = await getListCountries();
-        setCountries(Array.isArray(response.data) ? response.data : []);
+        const filteredCountries = response?.data?.filter(country => country.name.toLocaleLowerCase() === "indonesia" || country.name.toLocaleLowerCase() === "malaysia" || country.name.toLocaleLowerCase() === "thailand")
+        setCountries(Array.isArray(filteredCountries) ? filteredCountries : []);
       } catch (error) {
         console.error('Error fetching countries:', error);
       } finally {
@@ -85,7 +86,7 @@ const FilterTabs: FC<IFilterTabsProps> = ({ isMinimized, setIsModalOpen, onFilte
           <IconFilters />
           <span className="max-md:hidden">Filters</span>
         </button>
-        <div className={`border border-[#D9DFDF] bg-[#F8F8F7] flex gap-3 p-1 rounded-full font-openSans font-semibold ${isMinimized ? 'hidden' : ''} max-w-[306px] overflow-x-auto`}>
+        <div className={`border border-[#D9DFDF] bg-[#F8F8F7] flex gap-3 p-1 rounded-full font-openSans font-semibold ${isMinimized ? 'hidden' : ''} max-w-[306px] max-md:max-w-[280px] overflow-x-auto`}>
           {isLoading ? (
             <div className="px-4 py-2">Loading...</div>
           ) : (

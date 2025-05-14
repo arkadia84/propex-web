@@ -30,7 +30,7 @@ interface Property {
 
 const PopupCardMap = ({ property }: { property: Property }) => {
   return (
-    <div className="relative bg-white rounded-xl w-[580px] max-w-full">
+    <div className="relative bg-white rounded-xl w-[580px] max-w-full p-2">
       {property.status.title && (
         <div className="absolute -top-4 left-3 bg-white text-black text-sm font-medium px-3 py-1 rounded-full shadow-md flex items-center gap-1.5">
           <div className="w-4 h-4">
@@ -45,9 +45,9 @@ const PopupCardMap = ({ property }: { property: Property }) => {
           <Image
             src={property.image[0]}
             alt={property.title}
-            width={251}
+            width={250.8}
             height={193}
-            className="h-full object-cover rounded-xl"
+            className="h-[193px] w-[250.8px] object-cover rounded-xl"
           />
         </div>
 
@@ -55,7 +55,7 @@ const PopupCardMap = ({ property }: { property: Property }) => {
         <div className="flex-1 pl-4">
           {/* Nama Properti */}
           <h2 className="text-sm text-[#222222] !font-openSans font-semibold">{property.title || 'Property Name'}</h2>
-          <div className=''>
+          <div className='mt-1 mb-4'>
             {/* Lokasi Properti */}
             <p className="text-[10px] text-[#6D6D6D]">{property.location || 'Location'} | {property.ownership || 'Ownership Type'}</p>
           </div>
@@ -95,12 +95,12 @@ const PopupCardMap = ({ property }: { property: Property }) => {
           {/* Progress Bar */}
           <div className="mb-4">
             <div className="flex justify-between mb-1">
-              <span className="text-sm">{property.soldPercentage}%</span>
-              <span className="text-sm text-gray-500">{property.soldAmount}/{property.totalTokens} Token</span>
+              <span className="text-xs text-gray-500">{property.soldPercentage}%</span>
+              <span className="text-xs text-gray-500">{property.soldAmount}/{property.totalTokens} Token</span>
             </div>
-            <div className="w-full bg-gray-200 h-1.5 rounded-full">
+            <div className="w-full bg-gray-200 h-2 rounded-full">
               <div
-                className="bg-[#00272C] h-1.5 rounded-full"
+                className="bg-[#00272C] h-2 rounded-full"
                 style={{ width: `${property.soldPercentage}%` }}
               ></div>
             </div>

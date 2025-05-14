@@ -193,9 +193,9 @@ export default function HomePage() {
 
       {/* Desktop View */}
       {/* <div className={`bg-white rounded-2xl p-3 grid ${isMinimized ? "grid-cols-1 md:grid-cols-[272px_auto]" : "grid-cols-1 max-sm:grid-cols-1 max-lg:grid-cols-[522px_auto] lg:grid-cols-[784px_auto]"} gap-4 bg-[#D9E0EC33] max-md:hidden`}></div> */}
-      <div className={`hidden md:grid ${isMinimized ? "grid-cols-1 md:grid-cols-[272px_auto]" : "grid-cols-1 max-sm:grid-cols-1 max-lg:grid-cols-[522px_auto] lg:grid-cols-[784px_auto]"} gap-4 bg-[#D9E0EC33]`}>
+      <div className={`hidden md:grid transition-all duration-500 h-screen max-h-screen ${isMinimized ? "grid-cols-1 md:grid-cols-[272px_auto]" : "grid-cols-1 max-sm:grid-cols-1 max-lg:grid-cols-[522px_1fr] lg:grid-cols-[784px_1fr]"} gap-y-4 bg-[#D9E0EC33]`}>
         {/* Left Section */}
-        <div className="mt-6 mb-4 w-full relative px-4">
+        <div className={`w-full relative px-4 ${isMinimized ? 'pt-6' : 'mt-6'} mb-4`}>
           <button
             onClick={() => setIsMinimized(!isMinimized)}
             className={`absolute top-0 ${isMinimized ? "-right-[15%]" : "-right-[5%]"} z-20 rounded-full bg-[#F6FFDC] p-3 cursor-pointer`}
@@ -214,7 +214,7 @@ export default function HomePage() {
           </div>
 
           {/* Grid Card */}
-          <div className={`relative justify-items-center grid grid-cols-1 ${isMinimized ? "grid-cols-1" : "lg:grid-cols-3"} gap-x-4 gap-y-4 z-0`}>
+          <div className={`max-h-screen pt-2 overflow-y-auto relative justify-items-center grid grid-cols-1 ${isMinimized ? "grid-cols-1" : "lg:grid-cols-3"} gap-x-4 gap-y-4 z-0`}>
             {isLoading ? (
               <div>Loading...</div>
             ) : (
