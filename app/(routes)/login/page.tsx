@@ -9,6 +9,8 @@ import { z } from "zod";
 import { GoogleWalletItem } from "@/app/_libs/wallet-kit/components/WalletItem";
 import { useUnifiedAuth } from "@/app/_providers/UnifiedAuthProvider";
 import { IoChevronBack } from "react-icons/io5";
+import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
+import { useRouter } from "next/navigation";
 
 const loginSchema = z.object({
   email: z.string().email("Email tidak valid"),
@@ -39,6 +41,8 @@ export default function AuthPage() {
   const otpInputs = useRef<(HTMLInputElement | null)[]>([]);
 
   const { loginGoogle, handleRequestEmailOtp, loginEmail } = useUnifiedAuth();
+  const { state } = useGlobalContext();
+  const router = useRouter();
 
   const {
     register: registerEmail,
@@ -182,6 +186,20 @@ export default function AuthPage() {
     setOtpValues(["", "", "", "", "", ""]);
     clearOtpErrors();
   };
+
+  // Check user info
+  useEffect(() => {
+    if (state.user) {
+      if (state.user.role === 1) {
+        router.push("/home");
+      } else if (state.user.role === null) {
+        router.push("/register/profile");
+      } else {
+        router.push("/property-owner/listings");
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.user]);
 
   return (
     <div className="flex min-h-screen w-full flex-col bg-white lg:flex-row">

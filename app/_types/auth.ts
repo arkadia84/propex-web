@@ -37,22 +37,6 @@ export interface IRequestRole {
   role: 1 | 2; // 1 = investor, 2 = owner
 }
 
-export interface DataUserInfo {
-  id: number;
-  username: string | null;
-  name: string | null;
-  email: string | null;
-  profilePicture: string | null;
-  authProvider: string | null;
-  role: null | 1 | 2;
-  baseAddress: string | null;
-  verified: boolean | null;
-  premium: boolean | null;
-  createdAt: Date;
-  updatedAt: Date;
-  wallets: Wallet[] | null;
-}
-
 export interface Wallet {
   id: number;
   network: string;
@@ -86,4 +70,21 @@ export interface IRequestProfile {
   name: string,
   profilePicture?: string,
   role: number
+}
+export interface DataUserInfo {
+  id:                number;
+  username:          string;
+  name:              string;
+  email:             string;
+  profilePicture:    string;
+  authProvider:      string;
+  role:              number;
+  baseAddress:       string;
+  verificationToken: null;
+  smartAccountId:    string;
+  aaEthereumId:      string;
+  verified:          boolean;
+  createdAt:         Date;
+  updatedAt:         Date;
+  wallets:           Wallet[];
 }

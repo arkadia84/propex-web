@@ -10,6 +10,7 @@ import dynamic from 'next/dynamic';
 import { getProperty } from '../../_services/property';
 import { DataProperty, PropertyParams } from '../../_types/property';
 import { DUMMY_PROPERTIES } from '@/app/_constants/properties';
+import PropertyCardSkeleton from '../../_components/home/PropertyCardSkeleton';
 
 const PropertyMap = dynamic(() => import("@/app/_components/home/PropertyMap"), { ssr: false })
 
@@ -216,7 +217,9 @@ export default function HomePage() {
           {/* Grid Card */}
           <div className={`max-h-screen pt-2 overflow-y-auto relative justify-items-center grid grid-cols-1 ${isMinimized ? "grid-cols-1" : "lg:grid-cols-3"} gap-x-4 gap-y-4 z-0`}>
             {isLoading ? (
-              <div>Loading...</div>
+              Array.from({ length: 3 }).map((_, idx) => (
+                <PropertyCardSkeleton key={idx} />
+              ))
             ) : (
               properties.map((property) => (
                 <PropertyCard key={property.id} property={property} />

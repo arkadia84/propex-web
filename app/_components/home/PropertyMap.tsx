@@ -210,13 +210,17 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
 
     // ResizeObserver untuk window resize
     const observer = new window.ResizeObserver(() => {
-      setTimeout(() => map.resize(), 50);
+      setTimeout(() => {
+        if (map) map?.resize();
+      }, 50);
     });
     observer.observe(containerRef.current);
 
     // Event transitionend untuk grid minimize/maximize
     const handleTransitionEnd = () => {
-      setTimeout(() => map.resize(), 50);
+      setTimeout(() => {
+        if (map) map?.resize();
+      }, 50);
     };
     const node = containerRef.current;
     node.addEventListener('transitionend', handleTransitionEnd);

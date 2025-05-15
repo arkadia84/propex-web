@@ -39,6 +39,11 @@ const PropertyPage = () => {
     title: "Success",
     description: "You have successfully bought the token"
   })
+  const [isMounted, setIsMounted] = useState(false)
+
+  useEffect(() => {
+    setIsMounted(true)
+  }, [])
 
   useEffect(() => {
     getDetailProperty(id as string)
@@ -66,6 +71,8 @@ const PropertyPage = () => {
     }
     return arr;
   };
+
+  if (!isMounted) return null
 
   return (
     <div className="min-h-screen">
