@@ -166,12 +166,13 @@ export const GlobalContextProvider: FC<PropsWithChildren> = (props) => {
   const role = state.user?.role ?? 1;
 
   useEffect(() => {
+    console.log(pathname);
     // If role is property owner and trying to access investor menu, redirect
-    if (role === 2 && menuInvestor.includes(pathname)) {
+    if (role === 2 && menuInvestor.some(path => pathname.startsWith(path))) {
       router.replace('/property-owner/listings');
     }
     // If role is investor and trying to access property owner menu, redirect
-    if (role === 1 && menuPropertyOwner.includes(pathname)) {
+    if (role === 1 && menuPropertyOwner.some(path => pathname.startsWith(path))) {
       router.replace('/home');
     }
     // Otherwise, allow

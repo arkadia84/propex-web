@@ -46,7 +46,7 @@ const NotifPurchase:FC<INotifPurchaseProps> = ({
           }
         }}
       >
-        <span className='flex items-center gap-2'>
+        <span className='flex items-center gap-1'>
           <span>View</span>
           <span className="max-md:hidden">Property</span>
         </span>
