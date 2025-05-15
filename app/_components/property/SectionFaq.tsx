@@ -119,9 +119,11 @@ export default function SectionFaq() {
               <div className="overflow-hidden">
                 <div className="px-8 pb-4">
                   {faq.answer && (
-                    <p className="text-[#6D6D6D] text-xs font-openSans">
-                      {faq.answer}
-                    </p>
+                    typeof faq.answer === 'string' ? (
+                      <p className="text-[#6D6D6D] text-xs">{faq.answer}</p>
+                    ) : (
+                      <div className="text-[#6D6D6D] text-xs">{faq.answer}</div>
+                    )
                   )}
                 </div>
               </div>

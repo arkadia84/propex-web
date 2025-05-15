@@ -4,6 +4,8 @@ import { JSONSchemaType, Schema } from "ajv";
 import { MinimizedStatePersistentConfig, useMinimizedState } from "../_helpers";
 import { DataUserInfo } from "../_types/auth";
 import { PropertyOwnerListingForm } from "../_types/property-owner-listing";
+import { usePathname, useRouter } from 'next/navigation';
+import { menuPropertyOwner, menuInvestor } from '../_constants/menu';
 
 export type LoginMethod = "wallet" | "google" | "email" | "none";
 
@@ -149,6 +151,8 @@ export const GlobalContextProvider: FC<PropsWithChildren> = (props) => {
     initialGlobalState,
     persistentStateConfig
   );
+  const pathname = usePathname();
+  const router = useRouter();
 
   useEffect(() => {
     dispatch({
@@ -157,6 +161,22 @@ export const GlobalContextProvider: FC<PropsWithChildren> = (props) => {
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Determine role (default to investor if not set)
+  const role = state.user?.role ?? 1;
+
+  useEffect(() => {
+    console.log(pathname);
+    // If role is property owner and trying to access investor menu, redirect
+    if (role === 2 && menuInvestor.some(path => pathname.startsWith(path))) {
+      router.replace('/property-owner/listings');
+    }
+    // If role is investor and trying to access property owner menu, redirect
+    if (role === 1 && menuPropertyOwner.some(path => pathname.startsWith(path))) {
+      router.replace('/home');
+    }
+    // Otherwise, allow
+  }, [pathname, role, router]);
 
   return (
     <GlobalContext.Provider value={{ state, dispatch }}>{props.children}</GlobalContext.Provider>

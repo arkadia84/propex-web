@@ -6,14 +6,82 @@ import { Button } from '../Button';
 import Image from 'next/image';
 import { DataUserInfo } from '@/app/_types/auth';
 import { shortenAddress } from '@/app/_libs/utils';
+import React, { useRef, useEffect } from 'react';
 
 interface ProfileCardProps {
     user: DataUserInfo;
     amount: number | undefined;
 }
 
-export default function ProfileCard({ user, amount }: ProfileCardProps) {
+// Custom 3D Card Wrapper with smooth lerp animation
+function ProfileCard3D({ children }: { children: React.ReactNode }) {
+    const cardRef = useRef<HTMLDivElement>(null);
+    const target = useRef({ x: 0, y: 0 });
+    const current = useRef({ x: 0, y: 0 });
+    const animationFrame = useRef<number | null>(null);
 
+    // Lerp function
+    const lerp = (a: number, b: number, n: number) => a + (b - a) * n;
+
+    const animate = () => {
+        current.current.x = lerp(current.current.x, target.current.x, 0.15);
+        current.current.y = lerp(current.current.y, target.current.y, 0.15);
+        const card = cardRef.current;
+        if (card) {
+            card.style.transform = `perspective(1000px) rotateX(${current.current.y}deg) rotateY(${current.current.x}deg) scale(1.03)`;
+        }
+        animationFrame.current = requestAnimationFrame(animate);
+    };
+
+    const handleMouseMove = (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
+        const card = cardRef.current;
+        if (!card) return;
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
+        // Target rotation
+        target.current.x = ((x - centerX) / centerX) * -10;
+        target.current.y = ((y - centerY) / centerY) * 10;
+        if (!animationFrame.current) {
+            animationFrame.current = requestAnimationFrame(animate);
+        }
+    };
+
+    const handleMouseLeave = () => {
+        target.current.x = 0;
+        target.current.y = 0;
+        if (!animationFrame.current) {
+            animationFrame.current = requestAnimationFrame(animate);
+        }
+    };
+
+    useEffect(() => {
+        return () => {
+            if (animationFrame.current) {
+                cancelAnimationFrame(animationFrame.current);
+                animationFrame.current = null;
+            }
+        };
+    }, []);
+
+    return (
+        <div
+            ref={cardRef}
+            onMouseMove={handleMouseMove}
+            onMouseLeave={handleMouseLeave}
+            className=""
+            style={{ willChange: 'transform' }}
+        >
+            <div className="transition-transform duration-300">
+                {children}
+            </div>
+        </div>
+    );
+}
+
+export default function ProfileCard({ user, amount }: ProfileCardProps) {
     const copyAddress = () => {
         navigator.clipboard.writeText(user.baseAddress || "");
     };
@@ -31,36 +99,38 @@ export default function ProfileCard({ user, amount }: ProfileCardProps) {
                     backgroundSize: "cover",
                     backgroundPosition: "center",
                 }}>
-                <div className="relative z-10 p-8 rounded-2xl bg-gradient-to-r from-white/50 to-white/0 backdrop-blur-lg border border-white/30 shadow-[8px_10px_18px_0px_rgba(0,0,0,0.05)]">
-                    <div className="flex items-center">
-                        <Image
-                            width={126}
-                            height={32}
-                            src="/images/LogoPropexInverted.png"
-                            alt="Propex Logo"
-                            className="h-7 w-auto"
-                        />
-                    </div>
-
-                    <h2 className="text-white text-2xl font-semibold mt-15">{user.name}</h2>
-
-                    <div className="flex justify-between items-end mt-6">
-                        <div className="flex flex-col gap-1">
-                            <p className="text-white text-xs font-medium">Balance</p>
-                            <p className="text-white text-base font-semibold">{amount || 0} USDC</p>
+                <ProfileCard3D>
+                    <div className="relative z-10 p-8 rounded-2xl bg-gradient-to-r from-white/50 to-white/0 backdrop-blur-lg border border-white/30 shadow-[8px_10px_18px_0px_rgba(0,0,0,0.05)]">
+                        <div className="flex items-center">
+                            <Image
+                                width={126}
+                                height={32}
+                                src="/images/LogoPropexInverted.png"
+                                alt="Propex Logo"
+                                className="h-7 w-auto"
+                            />
                         </div>
-                        <div className="flex flex-col text-right gap-1">
-                            <p className="text-white text-xs font-medium">Address</p>
-                            <button
-                                onClick={copyAddress}
-                                className="text-white text-base font-medium flex items-center cursor-pointer"
-                            >
-                                {shortenAddress(user.baseAddress || "")}
-                                <Copy className="ml-2 h-4 w-4 opacity-70" />
-                            </button>
+
+                        <h2 className="text-white text-2xl font-semibold mt-15">{user.name}</h2>
+
+                        <div className="flex justify-between items-end mt-6">
+                            <div className="flex flex-col gap-1">
+                                <p className="text-white text-xs font-medium">Balance</p>
+                                <p className="text-white text-base font-semibold">{amount || 0} USDC</p>
+                            </div>
+                            <div className="flex flex-col text-right gap-1">
+                                <p className="text-white text-xs font-medium">Address</p>
+                                <button
+                                    onClick={copyAddress}
+                                    className="text-white text-base font-medium flex items-center cursor-pointer"
+                                >
+                                    {shortenAddress(user.baseAddress || "")}
+                                    <Copy className="ml-2 h-4 w-4 opacity-70" />
+                                </button>
+                            </div>
                         </div>
                     </div>
-                </div>
+                </ProfileCard3D>
             </div>
 
             <div className="bg-white rounded-b-xl flex py-2">
