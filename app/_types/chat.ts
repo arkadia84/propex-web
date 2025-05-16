@@ -18,4 +18,5 @@ export type Message = {
   threadId: string;
   content: string;
   role: string;
+  error?: string;
 };

@@ -7,6 +7,7 @@ import { FiSend } from "react-icons/fi";
 import { useRouter } from "next/navigation";
 import { useChat } from "@/app/_hooks/useChat";
 
+
 export default function InputTextAnimation() {
   const placeholders = [
     "“Find me 3-bed homes in Canggu under $500K near the beach”",
@@ -41,7 +42,8 @@ export default function InputTextAnimation() {
   }, [placeholders.length]);
 
   // Handle submit
-  const handleSubmit = () => {
+  const handleSubmit = async (e?: React.FormEvent) => {
+    e?.preventDefault();
     if (!value || animating) return;
     if (!isConnected || !threadId) return;
 
@@ -62,7 +64,7 @@ export default function InputTextAnimation() {
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') {
+    if (e.key === "Enter") {
       handleSubmit();
     }
   };

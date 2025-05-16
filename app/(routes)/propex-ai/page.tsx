@@ -4,7 +4,8 @@ import IconThreeStars from "@/app/_assets/svg/IconThreeStars";
 import InputTextAnimation from "@/app/_components/propexAI/InputTextAnimation";
 import { SparklesText } from "@/app/_components/ui/SparklesText";
 import { useChat } from "@/app/_hooks/useChat";
-import { usePathname } from "next/navigation";
+import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
+import { useRouter } from "next/navigation";
 import React, { useEffect } from "react";
 
 const features = [
@@ -41,16 +42,22 @@ const features = [
 ];
 
 export default function PropexAIPage() {
-  const pathname = usePathname();
+  const { state } = useGlobalContext();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (state?.token === null) {
+      router.replace("/login");
+    }
+  }, [state?.token]);
 
   const {
     initializeSocket,
   } = useChat();
 
   useEffect(() => {
-    if (pathname !== "/propex-ai") return;
-    initializeSocket();
-  }, [pathname]);
+    if (state?.token) initializeSocket();
+  }, [state?.token]);
 
   return (
     <div className="min-h-screen bg-white flex flex-col items-center justify-start py-16 px-4">

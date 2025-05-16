@@ -36,21 +36,33 @@ export default function InputTextNoAnimation() {
     isConnected,
     threadId,
     sendMessage,
+    initializeSocket,
   } = useChat();
 
-  // Handle submit
-  const handleSubmit = () => {
-    if (!value) return;
-    if (!isConnected || !threadId) return;
+  useEffect(() => {
+    if (threadId && !isConnected) {
+      initializeSocket();
+    }
+  }, [threadId]);
 
-    // Send message first
+  // Handle submit
+  const handleSubmit = async () => {
+    if (!value) return;
+    if (!threadId) {
+      return;
+    }
+
+    if (!isConnected) {
+      await initializeSocket();
+      if (!isConnected) {
+        return;
+      }
+    }
+
     sendMessage(value);
     setAnimating(true);
-
-    // Clear input and set animation
     setValue("");
 
-    // Reset animating after timeout
     setTimeout(() => {
       setAnimating(false);
     }, 800);
@@ -93,7 +105,7 @@ export default function InputTextNoAnimation() {
 
         {/* Submit Button */}
         <motion.button
-          // disabled={!value || animating}
+          disabled={!threadId || !isConnected}
           transition={{ duration: 0.2 }}
           className={cn(
             "absolute right-2 top-1/2 -translate-y-1/2",
