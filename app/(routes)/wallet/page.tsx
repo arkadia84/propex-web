@@ -2,6 +2,8 @@
 
 import ProfileCard from '@/app/_components/wallet/ProfileCard';
 import PropertyCard from '@/app/_components/wallet/PropertyCard';
+import ReceiveTokenDialog from '@/app/_components/wallet/ReceiveTokenDialog';
+import SendTokenDialog from '@/app/_components/wallet/SendTokenDialog';
 import TabNavigation from '@/app/_components/wallet/TabNavigation';
 import TokenCard from '@/app/_components/wallet/TokenCard';
 import TransactionCard from '@/app/_components/wallet/TransactionCard';
@@ -42,6 +44,9 @@ const Wallet = () => {
   const [transactions, setTransactions] = useState<ITransaction[] | undefined>()
   const [balance, setBalance] = useState<number | undefined>();
 
+  const [showSendDialog, setShowSendDialog] = useState(false);
+  const [showReceiveDialog, setShowReceiveDialog] = useState(false);
+
   useEffect(() => {
     const fetchWallets = async () => {
       try {
@@ -81,13 +86,13 @@ const Wallet = () => {
 
 
   return (
-    <div className="min-h-screen bg-[#F8F8F7]">
+    <div className="bg-[#F8F8F7]">
       <div className="max-w-[1120px] mx-auto p-6">
         {/* Property List */}
         <div className="space-y-4">
           <div className="flex flex-col items-center">
             <div className="w-full max-w-lg mt-4">
-              {userInfo && (<ProfileCard user={userInfo} amount={balance} />)}
+              {userInfo && (<ProfileCard user={userInfo} amount={balance} onSendClick={() => setShowSendDialog(true)} onReceiveClick={() => setShowReceiveDialog(true)} />)}
               <div className="mt-8">
                 <TabNavigation activeTab={activeTab} setActiveTab={setActiveTab} />
                 <div className="mt-6">
@@ -110,7 +115,7 @@ const Wallet = () => {
                       ) : (
                         // Empty State
                         <div className="flex flex-col items-center justify-center py-8">
-                          <h3 className="text-sm mb-1 text-gray-500">You don{"'"}t have any tokens</h3>
+                          <h3 className="text-sm mb-1 text-gray-500">You don{"'"}t have any tokens.</h3>
                         </div>
                       )}
                     </div>
@@ -136,7 +141,7 @@ const Wallet = () => {
                         ) : (
                           // Empty State
                           <div className="flex flex-col items-center justify-center py-8">
-                            <h3 className="text-sm mb-1 text-gray-500">You don{"'"}t have any properties</h3>
+                            <h3 className="text-sm mb-1 text-gray-500">You don{"'"}t have any NFTs.</h3>
                           </div>
                         )}
                       </div>
@@ -161,7 +166,7 @@ const Wallet = () => {
                       ) : (
                         // Empty State
                         <div className="flex flex-col items-center justify-center py-8">
-                          <h3 className="text-sm mb-1 text-gray-500">You don{"'"}t have any transactions</h3>
+                          <h3 className="text-sm mb-1 text-gray-500">You don{"'"}t have any transactions.</h3>
                         </div>
                       )}
                     </div>
@@ -172,6 +177,16 @@ const Wallet = () => {
           </div>
         </div>
       </div>
+      <SendTokenDialog
+        open={showSendDialog}
+        onOpenChange={setShowSendDialog}
+        balance={balance}
+        token={wallets || []}
+      />
+      <ReceiveTokenDialog
+        open={showReceiveDialog}
+        onOpenChange={setShowReceiveDialog}
+      />
     </div>
   );
 };

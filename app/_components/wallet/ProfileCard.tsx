@@ -11,6 +11,8 @@ import React, { useRef, useEffect } from 'react';
 interface ProfileCardProps {
     user: DataUserInfo;
     amount: number | undefined;
+    onSendClick?: () => void;
+    onReceiveClick?: () => void;
 }
 
 // Custom 3D Card Wrapper with smooth lerp animation
@@ -81,7 +83,7 @@ function ProfileCard3D({ children }: { children: React.ReactNode }) {
     );
 }
 
-export default function ProfileCard({ user, amount }: ProfileCardProps) {
+export default function ProfileCard({ user, amount, onSendClick, onReceiveClick }: ProfileCardProps) {
     const copyAddress = () => {
         navigator.clipboard.writeText(user.baseAddress || "");
     };
@@ -137,6 +139,7 @@ export default function ProfileCard({ user, amount }: ProfileCardProps) {
                 <Button
                     variant="ghost"
                     className="flex-1 rounded-none py-6 border-r border-[#D9DFDF] text-[#00272C] text-base"
+                    onClick={onReceiveClick}
                 >
                     <ArrowDownLeft className="mr-2 h-5 w-5 color-[#00272C]" />
                     Receive
@@ -144,6 +147,7 @@ export default function ProfileCard({ user, amount }: ProfileCardProps) {
                 <Button
                     variant="ghost"
                     className="flex-1 rounded-none py-6 text-[#00272C] text-base"
+                    onClick={onSendClick}
                 >
                     <ArrowUpRight className="mr-2 h-5 w-5" />
                     Send Token

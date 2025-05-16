@@ -43,7 +43,7 @@ function TabItem({ label, isActive, onClick }: TabItemProps) {
         <button
             onClick={onClick}
             className={cn(
-                "py-3 px-1 border-b-2 text-sm transition-colors duration-200",
+                "py-3 px-1 border-b-2 text-sm transition-colors duration-200 cursor-pointer",
                 isActive
                     ? "border-[#00272C] text-[#00272C] font-semibold"
                     : "border-transparent font-medium text-gray-500 hover:text-gray-700 hover:border-gray-300"
