@@ -170,7 +170,12 @@ const validateDocuments = (form: PropertyOwnerListingForm): ValidationError[] =>
   const errors: ValidationError[] = [];
 
   // Documents
-  if (!form.documents || !form.documents.length || form.documents.every(doc => !doc || !doc.trim())) {
+  if (!form.documents || !form.documents.length || form.documents.every(doc => {
+    if (!doc) return true;
+    if (typeof doc === 'string') return !doc.trim();
+    if (typeof doc === 'object' && 'url' in doc) return !doc.url || !doc.url.trim();
+    return true;
+  })) {
     errors.push({
       field: 'documents',
       message: 'At least one document is required'
