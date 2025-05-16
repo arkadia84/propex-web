@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from 'react'
 import { Label } from '../../Label'
 import { Input } from '../../Input'
-import { PropertyOwnerListingForm } from '@/app/_types/property-owner-listing';
+import { DocumentType, PropertyOwnerListingForm } from '@/app/_types/property-owner-listing';
 import { FaRegFolder, FaRegTrashAlt } from 'react-icons/fa';
 import IconLink from '@/app/_assets/svg/IconLink';
 import { FiPlus } from 'react-icons/fi';
@@ -18,9 +18,10 @@ interface SectionDocumentsProps {
   setForm: (form: PropertyOwnerListingForm) => void;
   onPrev: () => void;
   onNext: (form: PropertyOwnerListingForm) => void;
+  onRemoveDocumentWithId?: (id: number | string) => void;
 }
 
-export default function SectionDocuments({ form, setForm, onPrev, onNext }: SectionDocumentsProps) {
+export default function SectionDocuments({ form, setForm, onPrev, onNext, onRemoveDocumentWithId }: SectionDocumentsProps) {
   const [docInfos, setDocInfos] = useState<DocumentInfo[]>([]);
   const [errors, setErrors] = useState<string[]>([]);
 
@@ -71,13 +72,17 @@ export default function SectionDocuments({ form, setForm, onPrev, onNext }: Sect
 
   // Add new document
   const handleAddDocument = () => {
-    const newDocs = [...form.documents, ""];
+    const newDocs: DocumentType[] = [...(form.documents as DocumentType[]), { url: '' }];
     setForm({ ...form, documents: newDocs });
     setDocInfos([...docInfos, { url: '', name: '', type: '' }]);
   };
 
   // Remove document by index
   const handleRemoveDocument = (idx: number) => {
+    const doc = form.documents[idx] as { id?: number|string, url?: string };
+    if (doc && typeof doc === 'object' && 'id' in doc && doc.id && onRemoveDocumentWithId) {
+      onRemoveDocumentWithId(doc.id);
+    }
     const newDocs = form.documents.filter((_, i) => i !== idx);
     const newDocInfos = docInfos.filter((_, i) => i !== idx);
     setForm({ ...form, documents: newDocs });
@@ -88,8 +93,13 @@ export default function SectionDocuments({ form, setForm, onPrev, onNext }: Sect
 
   // Update document link
   const handleDocumentChange = async (idx: number, value: string) => {
-    const newDocs = [...form.documents];
-    newDocs[idx] = value;
+    const newDocs: DocumentType[] = [...(form.documents as DocumentType[])];
+    const prevDoc = newDocs[idx] as { id?: number|string, url?: string };
+    if (prevDoc && typeof prevDoc === 'object' && 'id' in prevDoc && prevDoc.id) {
+      newDocs[idx] = { id: prevDoc.id, url: value };
+    } else {
+      newDocs[idx] = { url: value };
+    }
     setForm({ ...form, documents: newDocs });
 
     // Clear error when user types
@@ -136,8 +146,9 @@ export default function SectionDocuments({ form, setForm, onPrev, onNext }: Sect
 
   useEffect(() => {
     if (form.documents.length > 0 && docInfos.length === 0) {
-      const tempParsedDocInfos = form.documents.map(async (doc) => {
-        return parseGoogleDriveLink(doc);
+      const tempParsedDocInfos = (form.documents as DocumentType[]).map(async (doc) => {
+        const url = typeof doc === 'string' ? doc : doc?.url || '';
+        return parseGoogleDriveLink(url);
       })
       Promise.all(tempParsedDocInfos).then((parsedDocInfos) => {
         const newDocInfos = parsedDocInfos.map((docInfo) => {
@@ -156,7 +167,9 @@ export default function SectionDocuments({ form, setForm, onPrev, onNext }: Sect
       <h2 className="text-xl font-semibold mb-4">Documents</h2>
       {form.documents.length > 0 && (
         <div className="grid grid-cols-1 gap-4">
-          {form.documents.map((doc, idx) => (
+          {(form.documents as DocumentType[]).map((doc, idx) => {
+            const url = typeof doc === 'string' ? doc : doc?.url || '';
+            return (
             <div key={idx} className="bg-[#F2F2F280] rounded-lg p-3">
               <div className="flex items-center justify-between">
                 <Label className="text-[#222222] text-xs font-semibold mb-2">{`Document ${idx + 1}`} <span className="text-red-500">*</span></Label>
@@ -174,14 +187,14 @@ export default function SectionDocuments({ form, setForm, onPrev, onNext }: Sect
                     id={`document-link-${idx}`}
                     name={`document-link-${idx}`}
                     placeholder="Input Google Drive Link"
-                    value={doc || ''}
+                    value={url}
                     onChange={e => handleDocumentChange(idx, e.target.value)}
                     className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
                   />
                 </div>
               </div>
               {errors[idx] && <p className="text-sm text-red-500 mt-1">{errors[idx]}</p>}
-              {form.documents[idx] && docInfos[idx] && (
+              {url && docInfos[idx] && (
                 <div className={`border rounded-lg px-4 py-2 border-[#D9DFDF] flex items-center gap-[12px] bg-white col-span-2`}>
                   <div className="bg-[#00272C] rounded-lg p-2 w-[30px] h-[30px]">
                     <FaRegFolder className='text-white' size={14} />
@@ -193,7 +206,8 @@ export default function SectionDocuments({ form, setForm, onPrev, onNext }: Sect
                 </div>
               )}
             </div>
-          ))}
+            );
+          })}
         </div>
       )}
       <div className='flex'>

@@ -1,3 +1,4 @@
+export type DocumentType = string | { id?: number|string, url: string };
 export interface PropertyOwnerListingForm {
   propertyType: string;
   leaseType: string;
@@ -12,7 +13,7 @@ export interface PropertyOwnerListingForm {
   propertyManager: string;
   notary: string;
   realtor: string;
-  documents: string[];
+  documents: DocumentType[];
   perks: PerkProperty[];
   financingDuration: number;
   totalAmountNeeded: number;

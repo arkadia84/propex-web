@@ -18,8 +18,15 @@ import { getListCountries, getListProvinces, getListCities, getListSubDistrict }
 import { DataCity, DataCountry, DataProvice, DataSubDistrict } from '@/app/_types/locations';
 // import { getPropertyOwnerListingById, updatePropertyOwnerListing } from '@/app/_services/property';
 import ModalNotif from '@/app/_components/property-owner/listings/ModalNotif';
-import { getPropertyOwnerById } from '@/app/_services/property';
+import { getPropertyOwnerById, updatePropertyOwnerListing } from '@/app/_services/property';
 import { useParams } from 'next/navigation';
+import { PropertyOwnerListingForm as OriginalPropertyOwnerListingForm } from '@/app/_types/property-owner-listing';
+import { FaArrowLeft } from 'react-icons/fa';
+import { useRouter } from 'next/navigation';
+import ModalConfirmation from '@/app/_components/property-owner/listings/ModalConfirmation';
+
+// Helper to get comma-separated IDs
+const getCommaSeparatedIds = (arr: (number | string)[]) => arr.filter(Boolean).join(',');
 
 const STEPS = [
   { id: 1, name: "About Property" },
@@ -31,9 +38,16 @@ const STEPS = [
   { id: 7, name: "Review & Submit" }
 ];
 
+type DocumentType = string | { id?: number|string, url: string };
+
+interface EditPropertyOwnerListingForm extends Omit<OriginalPropertyOwnerListingForm, 'documents'> {
+  documents: DocumentType[];
+}
+
 export default function EditListingPage() {
   const params = useParams();
   const { state, dispatch } = useGlobalContext();
+  const router = useRouter();
   const [activeStep, setActiveStep] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [visibleModalSubmitListing, setVisibleModalSubmitListing] = useState(false);
@@ -43,14 +57,17 @@ export default function EditListingPage() {
     description: "Your property listing has been updated. You can view the changes in My Portfolio page."
   });
   const [visibleModalNotif, setVisibleModalNotif] = useState(false);
-  const [form, setForm] = useState<PropertyOwnerListingForm>({
+  const [deletedDocumentIds, setDeletedDocumentIds] = useState<(number | string)[]>([]);
+  const [deletedMediaIds] = useState<(number | string)[]>([]);
+  const [deletedPerkIds] = useState<(number | string)[]>([]);
+  const [form, setForm] = useState<EditPropertyOwnerListingForm>({
     ...state.listingForm,
     photos: state.listingForm?.photos ?? Array(7).fill(null),
     location: {
       lat: state.listingForm?.location?.lat ?? DEFAULT_LAT,
       lng: state.listingForm?.location?.lng ?? DEFAULT_LNG,
     },
-    documents: state.listingForm?.documents ?? [""],
+    documents: (state.listingForm?.documents as DocumentType[]) ?? [""],
     perks: state.listingForm?.perks ?? [
       {
         minimumToken: 0,
@@ -59,6 +76,7 @@ export default function EditListingPage() {
       },
     ],
   });
+  const [showBackConfirmation, setShowBackConfirmation] = useState(false);
 
   useEffect(() => {
     const fetchPropertyData = async () => {
@@ -122,7 +140,7 @@ export default function EditListingPage() {
     status: index < activeStep ? "complete" : index === activeStep ? "current" : "upcoming"
   }));
 
-  const handleNext = (updatedForm?: PropertyOwnerListingForm) => {
+  const handleNext = (updatedForm?: EditPropertyOwnerListingForm) => {
     const formToValidate = updatedForm || form;
     const errors = validatePropertyListing(formToValidate, activeStep);
     if (errors.length > 0) {
@@ -132,6 +150,21 @@ export default function EditListingPage() {
 
     dispatch({ listingForm: formToValidate });
     setActiveStep(prev => prev + 1);
+  };
+
+  const handleBack = () => {
+    setShowBackConfirmation(true);
+  };
+
+  const handleConfirmBack = () => {
+    // Clear localStorage
+    for (let i = 0; i < 7; i++) {
+      localStorage.removeItem(`property_photo_${i}`);
+    }
+    // Clear form data from context
+    dispatch({ listingForm: undefined });
+    // Navigate back
+    router.back();
   };
 
   const handleSubmit = async () => {
@@ -158,11 +191,13 @@ export default function EditListingPage() {
     const formData = new FormData();
     
     // Add basic property information
+    formData.append('id', params.id as string);
     formData.append('name', form.propertyName);
     formData.append('description', form.description);
     formData.append('type', form.propertyType === "house" ? "2" : form.propertyType === "apartment" ? "3" : "1");
     formData.append('leaseType', form.leaseType === "leasehold" ? "2" : "1");
     formData.append('leaseDuration', isNaN(Number(form.leaseDuration)) ? "0" : String(form.leaseDuration));
+    formData.append('airbnbListingLink', form.airbnbLink);
     formData.append('address', form.address);
     formData.append('countryId', String(countryId));
     formData.append('subdistrictId', String(subdistrictId));
@@ -178,45 +213,80 @@ export default function EditListingPage() {
     formData.append('financingDuration', String(form.financingDuration));
     formData.append('minPurchase', String(form.minPurchase));
 
-    // Add documents
-    form.documents.forEach((document, index) => {
-      formData.append(`documents.${index}`, document);
+    // Add documents (edit/create logic)
+    form.documents.forEach((document: { id?: number|string, url?: string } | string, index: number) => {
+      // If document is an object with id, it's an edit
+      if (document && typeof document === 'object' && 'id' in document && document.id) {
+        formData.append(`documents.${index}.id`, String(document.id));
+        formData.append(`documents.${index}.url`, document.url || '');
+      } else if (typeof document === 'string') {
+        // New document (create)
+        formData.append(`documents.${index}.url`, document);
+      }
     });
+    if (deletedDocumentIds.length > 0) {
+      formData.append('deletedDocumentId', getCommaSeparatedIds(deletedDocumentIds));
+    }
 
-    // Add perks
-    form.perks.forEach((perk, index) => {
+    // Add perks (edit/create logic)
+    form.perks.forEach((perk: { id?: number|string, minToken: number, maxToken: number, description: string }, index: number) => {
+      if (perk && 'id' in perk && perk.id) {
+        formData.append(`perks.${index}.id`, String(perk.id));
+      }
       formData.append(`perks.${index}.minToken`, String(perk.minToken));
       formData.append(`perks.${index}.maxToken`, String(perk.maxToken));
       formData.append(`perks.${index}.description`, perk.description);
     });
+    if (deletedPerkIds.length > 0) {
+      formData.append('deletedPerkId', getCommaSeparatedIds(deletedPerkIds));
+    }
 
-    // Add photos
-    form.photos.forEach((photo, index) => {
+    // Add photos (edit/create logic)
+    form.photos.forEach((photo: { id?: number|string, url?: string } | string | File | null, index: number) => {
+      if (!photo) return;
       if (photo instanceof File) {
         formData.append(`photos.${index}`, photo);
+      } else if (photo && typeof photo === 'object' && 'id' in photo && photo.id) {
+        // Existing photo, just send id if needed
+        formData.append(`photos.${index}.id`, String(photo.id));
+        if (photo.url) formData.append(`photos.${index}.url`, photo.url);
       } else if (typeof photo === 'string') {
-        const byteCharacters = atob(photo.split(',')[1]);
-        const byteArrays = [];
-        for (let i = 0; i < byteCharacters.length; i++) {
-          byteArrays.push(byteCharacters.charCodeAt(i));
+        // Check if it's a base64 data URL
+        if (photo.startsWith('data:image')) {
+          try {
+            const byteCharacters = atob(photo.split(',')[1]);
+            const byteArrays = [];
+            for (let i = 0; i < byteCharacters.length; i++) {
+              byteArrays.push(byteCharacters.charCodeAt(i));
+            }
+            const byteArray = new Uint8Array(byteArrays);
+            const blob = new Blob([byteArray], { type: 'image/jpeg' });
+            const file = new File([blob], `photo_${index}.jpg`, { type: 'image/jpeg' });
+            formData.append(`photos.${index}`, file);
+          } catch (e) {
+            // If base64 decode fails, skip or handle error
+            console.error('Failed to decode base64 photo', e);
+          }
+        } else if (photo.startsWith('http://') || photo.startsWith('https://')) {
+          // If it's a URL, just send the URL
+          formData.append(`photos.${index}.url`, photo);
         }
-        const byteArray = new Uint8Array(byteArrays);
-        const blob = new Blob([byteArray], { type: 'image/jpeg' });
-        const file = new File([blob], `photo_${index}.jpg`, { type: 'image/jpeg' });
-        formData.append(`photos.${index}`, file);
       }
     });
+    if (deletedMediaIds.length > 0) {
+      formData.append('deletedMediaId', getCommaSeparatedIds(deletedMediaIds));
+    }
 
     try {
-      // const response = await updatePropertyOwnerListing(params.id as string, formData);
-      // if (response) {
-      //   setVisibleModalNotif(true);
-      //   setDataNotif({
-      //     type: "success",
-          // title: "Property listing updated successfully",
-          // description: "Your property listing has been updated. You can view the changes in My Portfolio page."
-      //   });
-      // }
+      const response = await updatePropertyOwnerListing(formData);
+      if (response) {
+        setVisibleModalNotif(true);
+        setDataNotif({
+          type: "success",
+          title: "Property listing updated successfully",
+          description: "Your property listing has been updated. You can view the changes in My Portfolio page."
+        });
+      }
     } catch (error) {
       console.error('Error updating property:', error);
       toast.error('Failed to update property listing. Please try again.');
@@ -230,7 +300,7 @@ export default function EditListingPage() {
   if (isLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center">
-        <div className="text-center">
+        <div className="text-center flex flex-col items-center">
           <div className="mb-4 h-12 w-12 animate-spin rounded-full border-4 border-t-4 border-gray-200 border-t-[#00272C]"></div>
           <p className="text-gray-600">Loading property data...</p>
         </div>
@@ -240,6 +310,13 @@ export default function EditListingPage() {
 
   return (
     <div className="container mx-auto py-8">
+      <button
+        onClick={handleBack}
+        className="flex items-center text-black mb-4 border border-[#D9DFDF] text-sm rounded-xl px-[15px] py-[6.5px] cursor-pointer"
+      >
+        <FaArrowLeft />
+        <span className="ml-2.25">Back</span>
+      </button>
       <div className="grid grid-cols-12 gap-8">
         <div className="col-span-3 max-md:hidden">
           <Steps steps={steps} />
@@ -276,6 +353,7 @@ export default function EditListingPage() {
               setForm={setForm}
               onPrev={() => setActiveStep(2)}
               onNext={handleNext}
+              onRemoveDocumentWithId={(id) => setDeletedDocumentIds(prev => [...prev, id])}
             />
           )}
           {activeStep === 4 && (
@@ -316,6 +394,13 @@ export default function EditListingPage() {
         onClose={() => setVisibleModalNotif(false)}
         form={form}
         data={dataNotif}
+      />
+      <ModalConfirmation
+        isOpen={showBackConfirmation}
+        onClose={() => setShowBackConfirmation(false)}
+        onConfirm={handleConfirmBack}
+        title="Leave this page?"
+        description="If you leave this page, your unsaved changes will be lost. Are you sure you want to continue?"
       />
     </div>
   );

@@ -1,9 +1,11 @@
 import Image from "next/image";
-import React from "react";
+import React, { useEffect } from "react";
 import { IModalNotif } from "@/app/_types/modalNotif";
 import Modal from "@/app/_components/Modal";
 import { PropertyOwnerListingForm } from "@/app/_types/property-owner-listing";
 import { useRouter } from "next/navigation";
+import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
+
 interface ModalNotifProps {
   isOpen: boolean;
   onClose: (visible: boolean) => void;
@@ -18,8 +20,43 @@ const ModalNotif: React.FC<ModalNotifProps> = ({
   data
 }) => {
   const router = useRouter();
+  const { dispatch } = useGlobalContext();
+
+  const cleanup = () => {
+    // Clear localStorage
+    for (let i = 0; i < 7; i++) {
+      localStorage.removeItem(`property_photo_${i}`);
+    }
+    // Clear form data from context
+    dispatch({ listingForm: undefined });
+  };
+
+  useEffect(() => {
+    // No longer auto-cleanup on open, only on close or button click
+  }, []);
+
+  const handleClose = () => {
+    if (data.type === "success") {
+      cleanup();
+      onClose(false);
+      router.push("/property-owner/listings");
+    } else {
+      onClose(false);
+    }
+  };
+
+  const handleButtonClick = () => {
+    if (data.type === "success") {
+      cleanup();
+      router.push("/property-owner/listings");
+    } else {
+      // router.push("/contact");
+      console.log("todo");
+    }
+  };
+
   return (
-    <Modal isOpen={isOpen} onClose={() => onClose(false)} title="">
+    <Modal isOpen={isOpen} onClose={handleClose} title="">
       <div className="flex flex-col px-5 pt-5 pb-0">
         {/* Green Image/Illustration */}
         <div className="w-full rounded-2xl overflow-hidden mb-5">
@@ -30,7 +67,7 @@ const ModalNotif: React.FC<ModalNotifProps> = ({
               width={600}
               height={229}
               className="w-full h-[229px] object-cover"
-            priority
+              priority
             />
           ) : (
             <Image
@@ -95,14 +132,7 @@ const ModalNotif: React.FC<ModalNotifProps> = ({
         <div className="w-full flex flex-col sm:flex-row items-center justify-between p-4 border-t border-[#D9DFDF]">
           <div className="w-full flex gap-4 justify-end">
             <button
-              onClick={() => {
-                if (data.type === "success") {
-                  router.push("/property-owner/listings");
-                } else {
-                  console.log("todo")
-                  // router.push("/contact");
-                }
-              }}
+              onClick={handleButtonClick}
               className={`px-6 py-2 rounded-lg text-white font-semibold bg-[#00272C] hover:bg-[#001a1e] cursor-pointer`}
             >
               {data.type === "success" ? "Go to My Portfolio" : "Contact Us"}

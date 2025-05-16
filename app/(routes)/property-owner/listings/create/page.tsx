@@ -1,7 +1,7 @@
 "use client"
 import React, { useState } from 'react';
 import SectionAboutProperty from '@/app/_components/property-owner/listings/SectionAboutProperty';
-import { PropertyOwnerListingForm } from '@/app/_types/property-owner-listing';
+import { DocumentType, PropertyOwnerListingForm } from '@/app/_types/property-owner-listing';
 import SectionContacts from '@/app/_components/property-owner/listings/SectionContacts';
 import SectionDocuments from '@/app/_components/property-owner/listings/SectionDocuments';
 import SectionPerks from '@/app/_components/property-owner/listings/SectionPerks';
@@ -18,6 +18,9 @@ import { getListCountries, getListProvinces, getListCities, getListSubDistrict }
 import { DataCity, DataCountry, DataProvice, DataSubDistrict } from '@/app/_types/locations';
 import { createPropertyOwnerListing } from '@/app/_services/property';
 import ModalNotif from '@/app/_components/property-owner/listings/ModalNotif';
+import { FaArrowLeft } from 'react-icons/fa';
+import { useRouter } from 'next/navigation';
+import ModalConfirmation from '@/app/_components/property-owner/listings/ModalConfirmation';
 
 const STEPS = [
   { id: 1, name: "About Property" },
@@ -31,6 +34,7 @@ const STEPS = [
 
 export default function CreateListingPage() {
   const { state, dispatch } = useGlobalContext();
+  const router = useRouter();
   const [activeStep, setActiveStep] = useState(0);
   const [visibleModalSubmitListing, setVisibleModalSubmitListing] = useState(false)
   const [dataNotif, setDataNotif] = useState<IModalNotif>({
@@ -39,14 +43,14 @@ export default function CreateListingPage() {
     description: "This property will be reviewed by our team. Please check your listing status in My Portfolio page to monitor submission process."
   })
   const [visibleModalNotif, setVisibleModalNotif] = useState(false)
-  const [form, setForm] = useState<PropertyOwnerListingForm>({
+  const [form, setForm] = useState<PropertyOwnerListingForm & { documents: DocumentType[] }>({
     ...state.listingForm,
     photos: state.listingForm?.photos ?? Array(7).fill(null),
     location: {
       lat: state.listingForm?.location?.lat ?? DEFAULT_LAT,
       lng: state.listingForm?.location?.lng ?? DEFAULT_LNG,
     },
-    documents: state.listingForm?.documents ?? [""],
+    documents: (state.listingForm?.documents as DocumentType[]) ?? [""],
     perks: state.listingForm?.perks ?? [
       {
         minimumToken: 0,
@@ -55,6 +59,7 @@ export default function CreateListingPage() {
       },
     ],
   });
+  const [showBackConfirmation, setShowBackConfirmation] = useState(false);
 
   const steps: Step[] = STEPS.map((step, index) => ({
     ...step,
@@ -74,6 +79,21 @@ export default function CreateListingPage() {
     // Save to localStorage via dispatch
     dispatch({ listingForm: formToValidate });
     setActiveStep(prev => prev + 1);
+  };
+
+  const handleBack = () => {
+    setShowBackConfirmation(true);
+  };
+
+  const handleConfirmBack = () => {
+    // Clear localStorage
+    for (let i = 0; i < 7; i++) {
+      localStorage.removeItem(`property_photo_${i}`);
+    }
+    // Clear form data from context
+    dispatch({ listingForm: undefined });
+    // Navigate back
+    router.back();
   };
 
   const handleSubmit = async () => {
@@ -117,6 +137,7 @@ export default function CreateListingPage() {
     formData.append('type', form.propertyType === "house" ? "2" : form.propertyType === "apartment" ? "3" : "1");
     formData.append('leaseType', form.leaseType === "leasehold" ? "2" : "1");
     formData.append('leaseDuration', isNaN(Number(form.leaseDuration)) ? "0" : String(form.leaseDuration));
+    formData.append('airbnbListingLink', form.airbnbLink);
     formData.append('address', form.address);
     formData.append('countryId', String(countryId));
     formData.append('subdistrictId', String(subdistrictId));
@@ -133,19 +154,21 @@ export default function CreateListingPage() {
     formData.append('minPurchase', String(form.minPurchase));
 
     // Add documents
-    form.documents.forEach((document, index) => {
-      formData.append(`documents.${index}`, document);
+    (form.documents as DocumentType[]).forEach((document: DocumentType, index: number) => {
+      const url = typeof document === 'string' ? document : document.url;
+      formData.append(`documents.${index}`, url);
     });
 
     // Add perks
-    form.perks.forEach((perk, index) => {
+    form.perks.forEach((perk: { minToken: number; maxToken: number; description: string }, index: number) => {
       formData.append(`perks.${index}.minToken`, String(perk.minToken));
       formData.append(`perks.${index}.maxToken`, String(perk.maxToken));
       formData.append(`perks.${index}.description`, perk.description);
     });
 
     // Add photos
-    form.photos.forEach((photo, index) => {
+    form.photos.forEach((photo: string | File | null, index: number) => {
+      if (!photo) return;
       if (photo instanceof File) {
         formData.append(`photos.${index}`, photo);
       } else if (typeof photo === 'string') {
@@ -171,10 +194,6 @@ export default function CreateListingPage() {
           title: "Property listing submitted for review",
           description: "This property will be reviewed by our team. Please check your listing status in My Portfolio page to monitor submission process."
         })
-        // Clear localStorage after successful submission
-        for (let i = 0; i < 7; i++) {
-          localStorage.removeItem(`property_photo_${i}`);
-        }
       }
     } catch (error) {
       console.error('Error submitting property:', error);
@@ -188,6 +207,13 @@ export default function CreateListingPage() {
 
   return (
     <div className="container mx-auto py-8">
+      <button
+        onClick={handleBack}
+        className="flex items-center text-black mb-4 border border-[#D9DFDF] text-sm rounded-xl px-[15px] py-[6.5px] cursor-pointer"
+      >
+        <FaArrowLeft />
+        <span className="ml-2.25">Back</span>
+      </button>
       <div className="grid grid-cols-12 gap-8">
         <div className="col-span-3 max-md:hidden">
           <Steps steps={steps} />
@@ -264,6 +290,13 @@ export default function CreateListingPage() {
         onClose={() => setVisibleModalNotif(false)}
         form={form}
         data={dataNotif}
+      />
+      <ModalConfirmation
+        isOpen={showBackConfirmation}
+        onClose={() => setShowBackConfirmation(false)}
+        onConfirm={handleConfirmBack}
+        title="Leave this page?"
+        description="If you leave this page, your unsaved changes will be lost. Are you sure you want to continue?"
       />
     </div>
   );
