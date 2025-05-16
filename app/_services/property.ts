@@ -21,4 +21,11 @@ export const createPropertyOwnerListing = async (data: FormData) =>
     },
   }).then((res) => res.data);
 
+export const updatePropertyOwnerListing = async (data: FormData) =>
+  await propexAPI.put(`/property`, data, {
+    headers: {
+      'Content-Type': 'multipart/form-data',
+    },
+  }).then((res) => res.data);
+
 export const sendNotification = async (payload: IRequestSendNotification) => await propexPublicAPI.post<IResponseData<IResponseSendNotification>>("/test/notification/send", payload).then((res) => res.data);

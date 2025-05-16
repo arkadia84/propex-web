@@ -1,10 +1,10 @@
-import { IDocument } from '@/app/_types/property';
+import { DocumentType } from '@/app/_types/property-owner-listing';
 import Link from 'next/link';
 import React, { useEffect, useState } from 'react'
 import { FiFileText } from 'react-icons/fi';
 
 interface SectionDocumentsProps {
-  documents: string[] | IDocument[];
+  documents: DocumentType[];
 }
 
 interface DocumentInfo {
