@@ -2,7 +2,7 @@ import React from 'react';
 import Image from 'next/image';
 import { FiUsers } from "react-icons/fi";
 import { IoMdPricetags } from 'react-icons/io';
-
+import { useRouter } from 'next/navigation';
 interface PropertyStatus {
   title: string;
   icon?: React.ReactNode;
@@ -29,6 +29,7 @@ interface Property {
 }
 
 const PopupCardMap = ({ property }: { property: Property }) => {
+  const router = useRouter();
   return (
     <div className="relative bg-white rounded-xl w-[580px] max-w-full p-2">
       {property.status.title && (
@@ -95,8 +96,8 @@ const PopupCardMap = ({ property }: { property: Property }) => {
           {/* Progress Bar */}
           <div className="mb-4">
             <div className="flex justify-between mb-1">
-              <span className="text-xs text-gray-500">{property.soldPercentage}%</span>
-              <span className="text-xs text-gray-500">{property.soldAmount}/{property.totalTokens} Token</span>
+              <span className="text-xs text-gray-500">{property?.soldPercentage || 0}%</span>
+              <span className="text-xs text-gray-500">{property?.soldAmount || 0}/{property?.totalTokens || 0} Token</span>
             </div>
             <div className="w-full bg-gray-200 h-2 rounded-full">
               <div
@@ -107,7 +108,7 @@ const PopupCardMap = ({ property }: { property: Property }) => {
           </div>
           
           {/* Avatars and CTA */}
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <div className="flex items-center -space-x-[10px]">
               {(property.avatars).map((avatar: string, index: number) => (
                 <Image
@@ -125,7 +126,12 @@ const PopupCardMap = ({ property }: { property: Property }) => {
               </div>
             </div>
             
-            <button className="bg-[#00272C] text-white font-medium py-2 px-6 rounded-lg text-sm cursor-pointer">
+            <button
+              className="bg-[#00272C] text-white font-medium py-2 px-6 rounded-lg text-sm cursor-pointer whitespace-nowrap"
+              onClick={() => {
+                router.push(`/property/${property.id}`);
+              }}
+            >
               Buy Now
             </button>
           </div>
