@@ -406,7 +406,7 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
     setInvestorOption("");
     setPriceRange([20000, 900000]);
     setInvestorRange([50, 500]);
-    setLandArea({ min: "", max: "320" });
+    setLandArea({ min: "0", max: "1250" });
     setSelectedTypes([]);
     setLocation({
       province: null,

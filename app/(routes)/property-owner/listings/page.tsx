@@ -191,7 +191,7 @@ const MyListings = () => {
                           </button>
                           <button
                             className="border border-[#00272C] text-black px-4 py-[9.5px] rounded-[10px] flex items-center gap-2 text-sm font-semibold cursor-pointer"
-                            onClick={() => router.push(`/property-owner/listings/fractionalize/${listing.id}`)}
+                            onClick={() => router.push(`/property-owner/listings/payment/${listing.id}`)}
                           >
                             <AiOutlinePieChart size={16} /> Fractionalize
                           </button>

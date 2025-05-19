@@ -248,8 +248,9 @@ export default function EditListingPage() {
         formData.append(`photos.${index}`, photo);
       } else if (photo && typeof photo === 'object' && 'id' in photo && photo.id) {
         // Existing photo, just send id if needed
-        formData.append(`photos.${index}.id`, String(photo.id));
-        if (photo.url) formData.append(`photos.${index}.url`, photo.url);
+
+        // formData.append(`photos.${index}.id`, String(photo.id));
+        // if (photo.url) formData.append(`photos.${index}.url`, photo.url);
       } else if (typeof photo === 'string') {
         // Check if it's a base64 data URL
         if (photo.startsWith('data:image')) {
@@ -269,7 +270,7 @@ export default function EditListingPage() {
           }
         } else if (photo.startsWith('http://') || photo.startsWith('https://')) {
           // If it's a URL, just send the URL
-          formData.append(`photos.${index}.url`, photo);
+          // formData.append(`photos.${index}.url`, photo);
         }
       }
     });

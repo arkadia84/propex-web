@@ -9,7 +9,6 @@ import FilterModal from '@/app/_components/home/FilterModal';
 import dynamic from 'next/dynamic';
 import { getProperty } from '../../_services/property';
 import { DataProperty, PropertyParams } from '../../_types/property';
-import { DUMMY_PROPERTIES } from '@/app/_constants/properties';
 import PropertyCardSkeleton from '../../_components/home/PropertyCardSkeleton';
 
 const PropertyMap = dynamic(() => import("@/app/_components/home/PropertyMap"), { ssr: false })
@@ -51,7 +50,7 @@ export default function HomePage() {
     page: 1,
     limit: 25,
     orderBy: "id:desc,createdAt:desc",
-    filterValues: "102,true,200,250",
+    filterValues: "102,true,0,1250",
     filterOperators: "=,=,>=,<=",
     filterKeys: "countryId,isHotDeal,landArea,landArea"
   });
@@ -81,7 +80,7 @@ export default function HomePage() {
         totalTokens: property.tokenTotal,
         type: (property.type === 1 ? "resort" : property.type === 2 ? "house" : "apartment") as "resort" | "house" | "apartment"
       })) as Property[];
-      setProperties([...mappedProperties, ...DUMMY_PROPERTIES as Property[]]);
+      setProperties(mappedProperties);
     } catch (error) {
       console.error('Error fetching properties:', error);
     } finally {
