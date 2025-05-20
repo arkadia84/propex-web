@@ -200,7 +200,9 @@ export default function EditListingPage() {
       formData.append('type', form.propertyType === "house" ? "2" : form.propertyType === "apartment" ? "3" : "1");
       formData.append('leaseType', form.leaseType === "leasehold" ? "2" : "1");
       formData.append('leaseDuration', isNaN(Number(form.leaseDuration)) ? "0" : String(form.leaseDuration));
-      formData.append('airbnbListingLink', form.airbnbLink);
+      if (form.airbnbLink) {
+        formData.append('airbnbListingLink', form.airbnbLink);
+      }
       formData.append('address', form.address);
       formData.append('countryId', String(countryId));
       formData.append('subdistrictId', String(subdistrictId));

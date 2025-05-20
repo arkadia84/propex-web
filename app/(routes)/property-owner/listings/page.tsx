@@ -4,8 +4,9 @@ import Image from 'next/image';
 import { AiOutlinePieChart } from 'react-icons/ai';
 import { LuPen } from 'react-icons/lu';
 import { getListPropertyOwner } from '@/app/_services/property';
-import { DataPropertyOwner } from '@/app/_types/property';
+import { DataPropertyOwner, PropertyStatus } from '@/app/_types/property';
 import { useRouter } from 'next/navigation';
+import WalletIcon from "@/app/_assets/svg/wallet-icon.svg";
 
 // Data untuk tab
 const tabs = [
@@ -27,9 +28,9 @@ const MyListings = () => {
           setListings(response.data.data);
           
           // Update tab counts based on status
-          const activeCount = response.data.data.filter(item => item.status === 1).length;
-          const pendingCount = response.data.data.filter(item => item.status === 2).length;
-          const rejectedCount = response.data.data.filter(item => item.status === 3).length;
+          const activeCount = response.data.data.filter(item => item.status === PropertyStatus.PUBLISHED).length;
+          const pendingCount = response.data.data.filter(item => item.status === PropertyStatus.PENDING).length;
+          const rejectedCount = response.data.data.filter(item => item.status === PropertyStatus.REJECTED).length;
           
           setTabCounts([
             { ...tabs[0], count: activeCount },
@@ -49,22 +50,34 @@ const MyListings = () => {
 
   const getStatusBadge = (status: number) => {
     switch (status) {
-      case 1:
-        return (
-          <div className="text-xs rounded-full font-semibold bg-green-100 text-green-800 px-3 py-1 rounded inline-block">
-            ACTIVE
-          </div>
-        );
-      case 2:
+      case PropertyStatus.PENDING:
         return (
           <div className="text-xs rounded-full font-semibold bg-yellow-100 text-yellow-800 px-3 py-1 rounded inline-block">
             PENDING
           </div>
         );
-      case 3:
+      case PropertyStatus.APPROVED:
+        return (
+          <div className="text-xs rounded-full font-semibold bg-yellow-100 text-yellow-800 px-3 py-1 rounded inline-block">
+            PENDING
+          </div>
+        );
+      case PropertyStatus.REJECTED:
         return (
           <div className="text-xs rounded-full font-semibold bg-red-100 text-red-800 px-3 py-1 rounded inline-block">
             REJECTED
+          </div>
+        );
+      case PropertyStatus.PAID:
+        return (
+          <div className="text-xs rounded-full font-semibold bg-green-100 text-green-800 px-3 py-1 rounded inline-block">
+            PAID
+          </div>
+        );
+      case PropertyStatus.PUBLISHED:
+        return (
+          <div className="text-xs rounded-full font-semibold bg-green-100 text-green-800 px-3 py-1 rounded inline-block">
+            ACTIVE
           </div>
         );
       default:
@@ -147,7 +160,13 @@ const MyListings = () => {
                     <div className='flex gap-3 items-center mb-3'>
                       {getStatusBadge(listing.status)}
                       <div className="text-xs font-semibold text-[#6D6D6D]">
-                        {listing.status === 1 ? `LISTED (${new Date(listing.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })})` : ''}
+                        {
+                          listing.status === PropertyStatus.PUBLISHED ? (
+                            listing.isNFTCreated ? `LISTED (ERC-1155)` : 'UNLISTED (ERC-721)'
+                          ) : (
+                            ''
+                          )
+                        }
                       </div>
                     </div>
 
@@ -166,7 +185,7 @@ const MyListings = () => {
                       </div>
 
                       {/* Tokenization if active */}
-                      {listing.status === 1 && (
+                      {listing.status === PropertyStatus.PUBLISHED && (
                         <div className='border-r border-[#D9DFDF] pr-3'>
                           <p className="text-xs text-[#6D6D6D]">Tokenization</p>
                           <p className="font-semibold text-sm text-[#222222]">{listing.tokenTotal} Tokens</p>
@@ -181,7 +200,7 @@ const MyListings = () => {
                     </div>
                     <div>
                       {/* Action Buttons */}
-                      {(listing.status === 1 || listing.status === 2) && (
+                      {(listing.status === PropertyStatus.PENDING) && (
                         <div className="flex space-x-2">
                           <button
                             className="border border-[#00272C] text-black px-4 py-[9.5px] rounded-[10px] flex items-center gap-2 text-sm font-semibold cursor-pointer"
@@ -189,15 +208,26 @@ const MyListings = () => {
                           >
                             <LuPen size={16} /> Edit
                           </button>
+                        </div>
+                      )}
+                      {(listing.status === PropertyStatus.APPROVED) && (
                           <button
                             className="border border-[#00272C] text-black px-4 py-[9.5px] rounded-[10px] flex items-center gap-2 text-sm font-semibold cursor-pointer"
                             onClick={() => router.push(`/property-owner/listings/payment/${listing.id}`)}
                           >
                             <AiOutlinePieChart size={16} /> Fractionalize
                           </button>
-                        </div>
+                        )
+                      }
+                      {(listing.status === PropertyStatus.PUBLISHED) && (
+                        <button
+                          className="border border-[#00272C] text-black px-4 py-[9.5px] rounded-[10px] flex items-center gap-2 text-sm font-semibold cursor-pointer"
+                          onClick={() => router.push(`/wallet`)}
+                        >
+                          <Image src={WalletIcon} alt="wallet-icon" className="w-4 h-4" /> View Wallet
+                        </button>
                       )}
-                      {listing.status === 3 && (
+                      {(listing.status === PropertyStatus.REJECTED) && (
                         <button
                           className="border border-[#00272C] text-black px-4 py-[9.5px] rounded-[10px] flex items-center gap-2 text-sm font-semibold cursor-pointer"
                           onClick={() => router.push(`/property-owner/listings/edit/${listing.id}`)}

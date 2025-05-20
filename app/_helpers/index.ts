@@ -95,6 +95,9 @@ export const useDebounce = <T extends Array<any>>(
 };
 
 export const updateValuePrice = (value: number) => {
-  if (value === 0) return "$0.00";
-  return Number(value).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+  if (value !== undefined || value !== null) {
+    if (value === 0) return "$0.00";
+    return Number(value).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+  }
+  return "$0.00";
 };

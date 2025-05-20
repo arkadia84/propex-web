@@ -90,7 +90,16 @@ const Header = () => {
       {/* Three-column layout for desktop */}
       <div className="flex w-full items-center justify-between">
         {/* Left: Logo */}
-        <div className="flex items-center gap-3 min-w-[180px]">
+        <div
+          className="flex items-center gap-3 min-w-[180px] cursor-pointer"
+          onClick={() => {
+            if (userInfo?.role === 2) {
+              router.push("/property-owner/listings");
+            } else {
+              router.push("/home");
+            }
+          }}
+        >
           <Image
             width={100}
             height={24}

@@ -198,6 +198,7 @@ export interface DataPropertyOwner {
   subdistrict:            Subdistrict;
   documents:              IDocument[];
   perks:                  Perk[];
+  isNFTCreated:           boolean;
 }
 export interface Media {
   id:         number;
@@ -251,4 +252,12 @@ export interface IResponseSendNotification {
     province: Province;
     country: Country;
   }
+}
+
+export enum PropertyStatus {
+  PENDING = 1,
+  APPROVED = 2,
+  REJECTED = 3,
+  PAID = 4,
+  PUBLISHED = 5,
 }
