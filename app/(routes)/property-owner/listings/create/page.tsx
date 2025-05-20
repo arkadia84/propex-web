@@ -8,7 +8,7 @@ import SectionPerks from '@/app/_components/property-owner/listings/SectionPerks
 import SectionListingInfo from '@/app/_components/property-owner/listings/SectionListingInfo';
 import SectionReview from '@/app/_components/property-owner/listings/SectionReview';
 import { DEFAULT_LNG, DEFAULT_LAT, useGlobalContext } from '@/app/_providers/GlobalContextProvider';
-// import { validatePropertyListing } from '@/app/_utils/validation';
+import { validatePropertyListing } from '@/app/_utils/validation';
 import { toast } from 'react-hot-toast';
 import SectionLocation from '@/app/_components/property-owner/listings/SectionLocation';
 import { Steps, Step } from '@/app/_components/property-owner/listings/Steps';
@@ -69,12 +69,12 @@ export default function CreateListingPage() {
   const handleNext = (updatedForm?: PropertyOwnerListingForm) => {
     // Use the updated form if provided, otherwise use the current form
     const formToValidate = updatedForm || form;
-    // const errors = validatePropertyListing(formToValidate, activeStep);
-    // console.log(errors, "errors")
-    // if (errors.length > 0) {
-    //   errors.forEach(error => toast.error(error.message));
-    //   return;
-    // }
+    const errors = validatePropertyListing(formToValidate, activeStep);
+    console.log(errors, "errors")
+    if (errors.length > 0) {
+      errors.forEach(error => toast.error(error.message));
+      return;
+    }
 
     // Save to localStorage via dispatch
     dispatch({ listingForm: formToValidate });
@@ -83,6 +83,27 @@ export default function CreateListingPage() {
 
   const handleBack = () => {
     setShowBackConfirmation(true);
+  };
+
+  const handleStepClick = (targetStep: number) => {
+    // Don't allow clicking forward beyond the next available step
+    // if (targetStep > activeStep + 1) {
+    //   toast.error("Please complete the current step first");
+    //   return;
+    // }
+
+    // Validate current step before allowing navigation
+    const errors = validatePropertyListing(form, activeStep);
+    if (targetStep > activeStep && errors && errors.length > 0) {
+      errors.forEach((error: { message: string }) => toast.error(error.message));
+      return;
+    }
+
+    // Save current form state to localStorage
+    dispatch({ listingForm: form });
+    
+    // Update active step
+    setActiveStep(targetStep);
   };
 
   const handleConfirmBack = () => {
@@ -99,12 +120,12 @@ export default function CreateListingPage() {
   const handleSubmit = async () => {
     console.log(form, "hello form")
     setVisibleModalSubmitListing(false)
-    // const errors = validatePropertyListing(form);
-    // if (errors.length > 0) {
-    //   console.log(errors, "errors")
-    //   errors.forEach(error => toast.error(error.message));
-    //   return;
-    // }
+    const errors = validatePropertyListing(form);
+    if (errors.length > 0) {
+      console.log(errors, "errors")
+      errors.forEach(error => toast.error(error.message));
+      return;
+    }
 
     // Save final form to localStorage before submission
     dispatch({ listingForm: form });
@@ -223,7 +244,10 @@ export default function CreateListingPage() {
       </button>
       <div className="grid grid-cols-12 gap-8">
         <div className="col-span-3 max-md:hidden">
-          <Steps steps={steps} />
+          <Steps
+            steps={steps}
+            onStepClick={handleStepClick}
+          />
         </div>
         <div className="col-span-9 max-md:col-span-12 max-md:px-4">
           {activeStep === 0 && (
