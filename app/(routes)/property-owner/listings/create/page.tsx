@@ -99,12 +99,6 @@ export default function CreateListingPage() {
   const handleSubmit = async () => {
     console.log(form, "hello form")
     setVisibleModalSubmitListing(false)
-    setVisibleModalNotif(true)
-    setDataNotif({
-      type: "success",
-      title: "Property listing submitted for review",
-      description: "This property will be reviewed by our team. Please check your listing status in My Portfolio page to monitor submission process."
-    })
     // const errors = validatePropertyListing(form);
     // if (errors.length > 0) {
     //   console.log(errors, "errors")
@@ -198,6 +192,12 @@ export default function CreateListingPage() {
     } catch (error) {
       console.error('Error submitting property:', error);
       toast.error('Failed to submit property listing. Please try again.');
+      setVisibleModalNotif(true)
+      setDataNotif({
+        type: "error",
+        title: "Property listing submission failed",
+        description: "Please try again. If the problem persists, please contact support."
+      })
     }
   };
 
