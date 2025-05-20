@@ -93,3 +93,8 @@ export const useDebounce = <T extends Array<any>>(
 
   useEffect(listener, [...args]);
 };
+
+export const updateValuePrice = (value: number) => {
+  if (value === 0) return "$0.00";
+  return Number(value).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+};

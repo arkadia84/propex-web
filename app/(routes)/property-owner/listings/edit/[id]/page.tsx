@@ -173,112 +173,114 @@ export default function EditListingPage() {
       errors.forEach(error => toast.error(error.message));
       return;
     }
-
     dispatch({ listingForm: form });
 
-    const responseCountry = await getListCountries();
-    const countryId = responseCountry.data.find((country: DataCountry) => country.name.toLowerCase() === form.country.toLowerCase())?.id;
-
-    const responseProvince = await getListProvinces(countryId as unknown as number);
-    const provinceId = responseProvince.data.find((province: DataProvice) => province.name.toLowerCase() === form.region.toLowerCase())?.id;
-
-    const responseCity = await getListCities(provinceId as unknown as number);
-    const cityId = responseCity.data.find((city: DataCity) => city.name.toLowerCase() === form.city.toLowerCase())?.id;
-
-    const responseSubdistrict = await getListSubDistrict(cityId as unknown as number);
-    const subdistrictId = responseSubdistrict.data.find((subdistrict: DataSubDistrict) => subdistrict.name.toLowerCase() === form.subdistrict.toLowerCase())?.id;
-
-    const formData = new FormData();
-    
-    // Add basic property information
-    formData.append('id', params.id as string);
-    formData.append('name', form.propertyName);
-    formData.append('description', form.description);
-    formData.append('type', form.propertyType === "house" ? "2" : form.propertyType === "apartment" ? "3" : "1");
-    formData.append('leaseType', form.leaseType === "leasehold" ? "2" : "1");
-    formData.append('leaseDuration', isNaN(Number(form.leaseDuration)) ? "0" : String(form.leaseDuration));
-    formData.append('airbnbListingLink', form.airbnbLink);
-    formData.append('address', form.address);
-    formData.append('countryId', String(countryId));
-    formData.append('subdistrictId', String(subdistrictId));
-    formData.append('latitude', String(form.location.lat));
-    formData.append('longitude', String(form.location.lng));
-    formData.append('bedroomCount', String(form.bedroom));
-    formData.append('bathroomCount', String(form.bathroom));
-    formData.append('landArea', String(form.area));
-    formData.append('propertyManagerContact', form.propertyManager);
-    formData.append('notaryContact', form.notary);
-    formData.append('realtorContact', form.realtor);
-    formData.append('value', String(form.totalAmountNeeded));
-    formData.append('financingDuration', String(form.financingDuration));
-    formData.append('minPurchase', String(form.minPurchase));
-
-    // Add documents (edit/create logic)
-    form.documents.forEach((document: { id?: number|string, url?: string } | string, index: number) => {
-      // If document is an object with id, it's an edit
-      if (document && typeof document === 'object' && 'id' in document && document.id) {
-        formData.append(`documents.${index}.id`, String(document.id));
-        formData.append(`documents.${index}.url`, document.url || '');
-      } else if (typeof document === 'string') {
-        // New document (create)
-        formData.append(`documents.${index}.url`, document);
-      }
-    });
-    if (deletedDocumentIds.length > 0) {
-      formData.append('deletedDocumentId', getCommaSeparatedIds(deletedDocumentIds));
-    }
-
-    // Add perks (edit/create logic)
-    form.perks.forEach((perk: { id?: number|string, minToken: number, maxToken: number, description: string }, index: number) => {
-      if (perk && 'id' in perk && perk.id) {
-        formData.append(`perks.${index}.id`, String(perk.id));
-      }
-      formData.append(`perks.${index}.minToken`, String(perk.minToken));
-      formData.append(`perks.${index}.maxToken`, String(perk.maxToken));
-      formData.append(`perks.${index}.description`, perk.description);
-    });
-    if (deletedPerkIds.length > 0) {
-      formData.append('deletedPerkId', getCommaSeparatedIds(deletedPerkIds));
-    }
-
-    // Add photos (edit/create logic)
-    form.photos.forEach((photo: { id?: number|string, url?: string } | string | File | null, index: number) => {
-      if (!photo) return;
-      if (photo instanceof File) {
-        formData.append(`photos.${index}`, photo);
-      } else if (photo && typeof photo === 'object' && 'id' in photo && photo.id) {
-        // Existing photo, just send id if needed
-
-        // formData.append(`photos.${index}.id`, String(photo.id));
-        // if (photo.url) formData.append(`photos.${index}.url`, photo.url);
-      } else if (typeof photo === 'string') {
-        // Check if it's a base64 data URL
-        if (photo.startsWith('data:image')) {
-          try {
-            const byteCharacters = atob(photo.split(',')[1]);
-            const byteArrays = [];
-            for (let i = 0; i < byteCharacters.length; i++) {
-              byteArrays.push(byteCharacters.charCodeAt(i));
-            }
-            const byteArray = new Uint8Array(byteArrays);
-            const blob = new Blob([byteArray], { type: 'image/jpeg' });
-            const file = new File([blob], `photo_${index}.jpg`, { type: 'image/jpeg' });
-            formData.append(`photos.${index}`, file);
-          } catch (e) {
-            // If base64 decode fails, skip or handle error
-            console.error('Failed to decode base64 photo', e);
-          }
-        } else if (photo.startsWith('http://') || photo.startsWith('https://')) {
-          // If it's a URL, just send the URL
-          // formData.append(`photos.${index}.url`, photo);
-        }
-      }
-    });
-    if (deletedMediaIds.length > 0) {
-      formData.append('deletedMediaId', getCommaSeparatedIds(deletedMediaIds));
-    }
-
     try {
+      const responseCountry = await getListCountries();
+      const countryId = responseCountry.data.find((country: DataCountry) => country.name.toLowerCase() === form.country.toLowerCase())?.id;
+
+      const responseProvince = await getListProvinces(countryId as unknown as number);
+      const provinceId = responseProvince.data.find((province: DataProvice) => province.name.toLowerCase() === form.region.toLowerCase())?.id;
+
+      const responseCity = await getListCities(provinceId as unknown as number);
+      let cityId = responseCity.data.find((city: DataCity) => city.name.toLowerCase() === form.city.toLowerCase())?.id
+      if (!cityId) {
+        cityId = responseCity.data.find((city: DataCity) => city.name.toLowerCase().includes(form.city.toLowerCase()))?.id
+      }
+
+      const responseSubdistrict = await getListSubDistrict(cityId as unknown as number);
+      const subdistrictId = responseSubdistrict.data.find((subdistrict: DataSubDistrict) => subdistrict.name.toLowerCase() === form.subdistrict.toLowerCase())?.id;
+
+      const formData = new FormData();
+      
+      // Add basic property information
+      formData.append('id', params.id as string);
+      formData.append('name', form.propertyName);
+      formData.append('description', form.description);
+      formData.append('type', form.propertyType === "house" ? "2" : form.propertyType === "apartment" ? "3" : "1");
+      formData.append('leaseType', form.leaseType === "leasehold" ? "2" : "1");
+      formData.append('leaseDuration', isNaN(Number(form.leaseDuration)) ? "0" : String(form.leaseDuration));
+      formData.append('airbnbListingLink', form.airbnbLink);
+      formData.append('address', form.address);
+      formData.append('countryId', String(countryId));
+      formData.append('subdistrictId', String(subdistrictId));
+      formData.append('latitude', String(form.location.lat));
+      formData.append('longitude', String(form.location.lng));
+      formData.append('bedroomCount', String(form.bedroom));
+      formData.append('bathroomCount', String(form.bathroom));
+      formData.append('landArea', String(form.area));
+      formData.append('propertyManagerContact', form.propertyManager);
+      formData.append('notaryContact', form.notary);
+      formData.append('realtorContact', form.realtor);
+      formData.append('value', String(form.totalAmountNeeded));
+      formData.append('financingDuration', String(form.financingDuration));
+      formData.append('minPurchase', String(form.minPurchase));
+
+      // Add documents (edit/create logic)
+      form.documents.forEach((document: { id?: number|string, url?: string } | string, index: number) => {
+        // If document is an object with id, it's an edit
+        if (document && typeof document === 'object' && 'id' in document && document.id) {
+          formData.append(`documents.${index}.id`, String(document.id));
+          formData.append(`documents.${index}.url`, document.url || '');
+        } else if (typeof document === 'string') {
+          // New document (create)
+          formData.append(`documents.${index}.url`, document);
+        }
+      });
+      if (deletedDocumentIds.length > 0) {
+        formData.append('deletedDocumentId', getCommaSeparatedIds(deletedDocumentIds));
+      }
+
+      // Add perks (edit/create logic)
+      form.perks.forEach((perk: { id?: number|string, minToken: number, maxToken: number, description: string }, index: number) => {
+        if (perk && 'id' in perk && perk.id) {
+          formData.append(`perks.${index}.id`, String(perk.id));
+        }
+        formData.append(`perks.${index}.minToken`, String(perk.minToken));
+        formData.append(`perks.${index}.maxToken`, String(perk.maxToken));
+        formData.append(`perks.${index}.description`, perk.description);
+      });
+      if (deletedPerkIds.length > 0) {
+        formData.append('deletedPerkId', getCommaSeparatedIds(deletedPerkIds));
+      }
+
+      // Add photos (edit/create logic)
+      form.photos.forEach((photo: { id?: number|string, url?: string } | string | File | null, index: number) => {
+        if (!photo) return;
+        if (photo instanceof File) {
+          formData.append(`photos.${index}`, photo);
+        } else if (photo && typeof photo === 'object' && 'id' in photo && photo.id) {
+          // Existing photo, just send id if needed
+
+          // formData.append(`photos.${index}.id`, String(photo.id));
+          // if (photo.url) formData.append(`photos.${index}.url`, photo.url);
+        } else if (typeof photo === 'string') {
+          // Check if it's a base64 data URL
+          if (photo.startsWith('data:image')) {
+            try {
+              const byteCharacters = atob(photo.split(',')[1]);
+              const byteArrays = [];
+              for (let i = 0; i < byteCharacters.length; i++) {
+                byteArrays.push(byteCharacters.charCodeAt(i));
+              }
+              const byteArray = new Uint8Array(byteArrays);
+              const blob = new Blob([byteArray], { type: 'image/jpeg' });
+              const file = new File([blob], `photo_${index}.jpg`, { type: 'image/jpeg' });
+              formData.append(`photos.${index}`, file);
+            } catch (e) {
+              // If base64 decode fails, skip or handle error
+              console.error('Failed to decode base64 photo', e);
+            }
+          } else if (photo.startsWith('http://') || photo.startsWith('https://')) {
+            // If it's a URL, just send the URL
+            // formData.append(`photos.${index}.url`, photo);
+          }
+        }
+      });
+      if (deletedMediaIds.length > 0) {
+        formData.append('deletedMediaId', getCommaSeparatedIds(deletedMediaIds));
+      }
+
       const response = await updatePropertyOwnerListing(formData);
       if (response) {
         setVisibleModalNotif(true);
@@ -287,10 +289,20 @@ export default function EditListingPage() {
           title: "Property listing updated successfully",
           description: "Your property listing has been updated. You can view the changes in My Portfolio page."
         });
+      }// eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } catch (error: any) {
+      console.error('Error submitting property:', error);
+      if (error?.response?.data?.message) {
+        toast.error(error.response.data.message);
+      } else {
+        toast.error('Failed to update property listing. Please try again.');
       }
-    } catch (error) {
-      console.error('Error updating property:', error);
-      toast.error('Failed to update property listing. Please try again.');
+      setVisibleModalNotif(true)
+      setDataNotif({
+        type: "error",
+        title: "Failed to update property listing. Please try again.",
+        description: "Please try again. If the problem persists, please contact support."
+      })
     }
   };
 

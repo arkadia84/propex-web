@@ -108,78 +108,78 @@ export default function CreateListingPage() {
 
     // Save final form to localStorage before submission
     dispatch({ listingForm: form });
-
-    const responseCountry = await getListCountries()
-    const countryId = responseCountry.data.find((country: DataCountry) => country.name.toLowerCase() === form.country.toLowerCase())?.id
-
-    const responseProvince = await getListProvinces(countryId as unknown as number)
-    const provinceId = responseProvince.data.find((province: DataProvice) => province.name.toLowerCase() === form.region.toLowerCase())?.id
-
-    const responseCity = await getListCities(provinceId as unknown as number)
-    const cityId = responseCity.data.find((city: DataCity) => city.name.toLowerCase() === form.city.toLowerCase())?.id
-
-    const responseSubdistrict = await getListSubDistrict(cityId as unknown as number)
-    const subdistrictId = responseSubdistrict.data.find((subdistrict: DataSubDistrict) => subdistrict.name.toLowerCase() === form.subdistrict.toLowerCase())?.id
-
-    console.log(countryId, "countryId")
-    
-    const formData = new FormData();
-    
-    // Add basic property information
-    formData.append('name', form.propertyName);
-    formData.append('description', form.description);
-    formData.append('type', form.propertyType === "house" ? "2" : form.propertyType === "apartment" ? "3" : "1");
-    formData.append('leaseType', form.leaseType === "leasehold" ? "2" : "1");
-    formData.append('leaseDuration', isNaN(Number(form.leaseDuration)) ? "0" : String(form.leaseDuration));
-    formData.append('airbnbListingLink', form.airbnbLink);
-    formData.append('address', form.address);
-    formData.append('countryId', String(countryId));
-    formData.append('subdistrictId', String(subdistrictId));
-    formData.append('latitude', String(form.location.lat));
-    formData.append('longitude', String(form.location.lng));
-    formData.append('bedroomCount', String(form.bedroom));
-    formData.append('bathroomCount', String(form.bathroom));
-    formData.append('landArea', String(form.area));
-    formData.append('propertyManagerContact', form.propertyManager);
-    formData.append('notaryContact', form.notary);
-    formData.append('realtorContact', form.realtor);
-    formData.append('value', String(form.totalAmountNeeded));
-    formData.append('financingDuration', String(form.financingDuration));
-    formData.append('minPurchase', String(form.minPurchase));
-
-    // Add documents
-    (form.documents as DocumentType[]).forEach((document: DocumentType, index: number) => {
-      const url = typeof document === 'string' ? document : document.url;
-      formData.append(`documents.${index}`, url);
-    });
-
-    // Add perks
-    form.perks.forEach((perk: { minToken: number; maxToken: number; description: string }, index: number) => {
-      formData.append(`perks.${index}.minToken`, String(perk.minToken));
-      formData.append(`perks.${index}.maxToken`, String(perk.maxToken));
-      formData.append(`perks.${index}.description`, perk.description);
-    });
-
-    // Add photos
-    form.photos.forEach((photo: string | File | null, index: number) => {
-      if (!photo) return;
-      if (photo instanceof File) {
-        formData.append(`photos.${index}`, photo);
-      } else if (typeof photo === 'string') {
-        // If photo is a base64 string from localStorage
-        const byteCharacters = atob(photo.split(',')[1]);
-        const byteArrays = [];
-        for (let i = 0; i < byteCharacters.length; i++) {
-          byteArrays.push(byteCharacters.charCodeAt(i));
-        }
-        const byteArray = new Uint8Array(byteArrays);
-        const blob = new Blob([byteArray], { type: 'image/jpeg' });
-        const file = new File([blob], `photo_${index}.jpg`, { type: 'image/jpeg' });
-        formData.append(`photos.${index}`, file);
-      }
-    });
-
     try {
+      const responseCountry = await getListCountries()
+      const countryId = responseCountry.data.find((country: DataCountry) => country.name.toLowerCase() === form.country.toLowerCase())?.id
+
+      const responseProvince = await getListProvinces(countryId as unknown as number)
+      const provinceId = responseProvince.data.find((province: DataProvice) => province.name.toLowerCase() === form.region.toLowerCase())?.id
+
+      const responseCity = await getListCities(provinceId as unknown as number)
+      let cityId = responseCity.data.find((city: DataCity) => city.name.toLowerCase() === form.city.toLowerCase())?.id
+      if (!cityId) {
+        cityId = responseCity.data.find((city: DataCity) => city.name.toLowerCase().includes(form.city.toLowerCase()))?.id
+      }
+      const responseSubdistrict = await getListSubDistrict(cityId as unknown as number)
+      const subdistrictId = responseSubdistrict.data.find((subdistrict: DataSubDistrict) => subdistrict.name.toLowerCase() === form.subdistrict.toLowerCase())?.id
+      
+      const formData = new FormData();
+      
+      // Add basic property information
+      formData.append('name', form.propertyName);
+      formData.append('description', form.description);
+      formData.append('type', form.propertyType === "house" ? "2" : form.propertyType === "apartment" ? "3" : "1");
+      formData.append('leaseType', form.leaseType === "leasehold" ? "2" : "1");
+      formData.append('leaseDuration', isNaN(Number(form.leaseDuration)) ? "0" : String(form.leaseDuration));
+      formData.append('airbnbListingLink', form.airbnbLink);
+      formData.append('address', form.address);
+      formData.append('countryId', String(countryId));
+      formData.append('subdistrictId', String(subdistrictId));
+      formData.append('latitude', String(form.location.lat));
+      formData.append('longitude', String(form.location.lng));
+      formData.append('bedroomCount', String(form.bedroom));
+      formData.append('bathroomCount', String(form.bathroom));
+      formData.append('landArea', String(form.area));
+      formData.append('propertyManagerContact', form.propertyManager);
+      formData.append('notaryContact', form.notary);
+      formData.append('realtorContact', form.realtor);
+      formData.append('value', String(form.totalAmountNeeded));
+      formData.append('financingDuration', String(form.financingDuration));
+      formData.append('minPurchase', String(form.minPurchase));
+
+      // Add documents
+      (form.documents as DocumentType[]).forEach((document: DocumentType, index: number) => {
+        const url = typeof document === 'string' ? document : document.url;
+        formData.append(`documents.${index}`, url);
+      });
+
+      // Add perks
+      form.perks.forEach((perk: { minToken: number; maxToken: number; description: string }, index: number) => {
+        formData.append(`perks.${index}.minToken`, String(perk.minToken));
+        formData.append(`perks.${index}.maxToken`, String(perk.maxToken));
+        formData.append(`perks.${index}.description`, perk.description);
+      });
+
+      // Add photos
+      form.photos.forEach((photo: string | File | null, index: number) => {
+        if (!photo) return;
+        if (photo instanceof File) {
+          formData.append(`photos.${index}`, photo);
+        } else if (typeof photo === 'string') {
+          // If photo is a base64 string from localStorage
+          const byteCharacters = atob(photo.split(',')[1]);
+          const byteArrays = [];
+          for (let i = 0; i < byteCharacters.length; i++) {
+            byteArrays.push(byteCharacters.charCodeAt(i));
+          }
+          const byteArray = new Uint8Array(byteArrays);
+          const blob = new Blob([byteArray], { type: 'image/jpeg' });
+          const file = new File([blob], `photo_${index}.jpg`, { type: 'image/jpeg' });
+          formData.append(`photos.${index}`, file);
+        }
+      });
+
+    
       const response = await createPropertyOwnerListing(formData);
       if (response) {
         setVisibleModalNotif(true)
@@ -189,9 +189,14 @@ export default function CreateListingPage() {
           description: "This property will be reviewed by our team. Please check your listing status in My Portfolio page to monitor submission process."
         })
       }
-    } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } catch (error: any) {
       console.error('Error submitting property:', error);
-      toast.error('Failed to submit property listing. Please try again.');
+      if (error?.response?.data?.message) {
+        toast.error(error.response.data.message);
+      } else {
+        toast.error('Failed to submit property listing. Please try again.');
+      }
       setVisibleModalNotif(true)
       setDataNotif({
         type: "error",
