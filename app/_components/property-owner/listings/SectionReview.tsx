@@ -12,6 +12,7 @@ import SectionContacts from '@/app/_components/property/SectionContacts';
 import SectionDocuments from '@/app/_components/property/SectionDocuments';
 import { PropertyOwnerListingForm } from '@/app/_types/property-owner-listing';
 import Link from 'next/link';
+import { updateValuePrice } from '@/app/_helpers';
 
 const MapBoxLocation = dynamic(() => import("@/app/_components/property/MapboxLocation"), { ssr: false })
 
@@ -119,7 +120,7 @@ const SectionReview = ({
             <div className='bg-[#F7F9FB] w-full p-3 rounded-lg flex flex-col gap-3'>
               <div className='flex justify-between items-center'>
                 <p className='text-xs'>Value</p>
-                <p className='text-sm font-semibold'>{form?.totalAmountNeeded?.toLocaleString('en-US', { style: 'currency', currency: 'USD' })}</p>
+                <p className='text-sm font-semibold'>{updateValuePrice(form?.totalAmountNeeded)}</p>
               </div>
               <div className='flex justify-between items-center'>
                 <p className='text-xs'>Fundraising Duration</p>
