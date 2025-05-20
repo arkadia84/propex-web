@@ -1,5 +1,5 @@
 "use client"
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import ImageGallery from '@/app/_components/property/ImageGallery';
 import { FaBed, FaBath } from "react-icons/fa";
 import { PiRuler } from "react-icons/pi";
@@ -25,6 +25,16 @@ import { IModalNotif } from '@/app/_types/modalNotif';
 
 const MapBoxLocation = dynamic(() => import("@/app/_components/property/MapboxLocation"), { ssr: false })
 
+const TAB_LIST = [
+  { key: 'about', label: 'About' },
+  { key: 'location', label: 'Location' },
+  { key: 'contacts', label: 'Contacts' },
+  { key: 'documents', label: 'Documents' },
+  { key: 'links', label: 'Links' },
+  { key: 'financials', label: 'Financials' },
+  { key: 'recommendation', label: 'Recommendation' },
+];
+
 const PropertyPage = () => {
   const router = useRouter()
   const { id } = useParams()
@@ -40,6 +50,59 @@ const PropertyPage = () => {
     description: "You have successfully bought the token"
   })
   const [isMounted, setIsMounted] = useState(false)
+  const [activeTab, setActiveTab] = useState('about');
+
+  // Section refs
+  const aboutRef = useRef<HTMLDivElement | null>(null);
+  const locationRef = useRef<HTMLDivElement | null>(null);
+  const contactsRef = useRef<HTMLDivElement | null>(null);
+  const documentsRef = useRef<HTMLDivElement | null>(null);
+  const linksRef = useRef<HTMLDivElement | null>(null);
+  const financialsRef = useRef<HTMLDivElement | null>(null);
+  const recommendationRef = useRef<HTMLDivElement | null>(null);
+
+  // Map tab key to ref
+  const sectionRefs: Record<string, React.RefObject<HTMLDivElement | null>> = {
+    about: aboutRef,
+    location: locationRef,
+    contacts: contactsRef,
+    documents: documentsRef,
+    links: linksRef,
+    financials: financialsRef,
+    recommendation: recommendationRef,
+  };
+
+  // Scroll to section on tab click
+  const handleTabClick = (key: string) => {
+    setActiveTab(key);
+    const ref = sectionRefs[key];
+    if (ref && ref.current) {
+      ref.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  // Update active tab on scroll
+  useEffect(() => {
+    const handleScroll = () => {
+      const offsets = TAB_LIST.map(({ key }) => {
+        const ref = sectionRefs[key];
+        if (ref && ref.current) {
+          const rect = ref.current.getBoundingClientRect();
+          return { key, top: rect.top };
+        }
+        return { key, top: Infinity };
+      });
+      // Find the last section whose top is less than 120px from the top (header height + margin)
+      const visible = offsets.filter(o => o.top < 120);
+      if (visible.length > 0) {
+        setActiveTab(visible[visible.length - 1].key);
+      } else {
+        setActiveTab(TAB_LIST[0].key);
+      }
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   useEffect(() => {
     setIsMounted(true)
@@ -117,16 +180,22 @@ const PropertyPage = () => {
             </div>
             {/* Tabs */}
             <div className="flex gap-6 border-b border-[#E7E7E7] mb-6 text-sm font-semibold w-full max-w-full overflow-x-auto">
-              <button className="pb-2 border-b-2 border-[#00272C] text-[#00272C]">About</button>
-              <button className="pb-2 text-[#6D6D6D]">Location</button>
-              <button className="pb-2 text-[#6D6D6D]">Contacts</button>
-              <button className="pb-2 text-[#6D6D6D]">Documents</button>
-              <button className="pb-2 text-[#6D6D6D]">Links</button>
-              <button className="pb-2 text-[#6D6D6D]">Financials</button>
-              <button className="pb-2 text-[#6D6D6D]">Recommendation</button>
+              {TAB_LIST.map(tab => (
+                <button
+                  key={tab.key}
+                  className={
+                    activeTab === tab.key
+                      ? "pb-2 border-b-2 border-[#00272C] text-[#00272C] cursor-pointer"
+                      : "pb-2 text-[#6D6D6D] cursor-pointer"
+                  }
+                  onClick={() => handleTabClick(tab.key)}
+                >
+                  {tab.label}
+                </button>
+              ))}
             </div>
             {/* About Section */}
-            <div className="mb-6 border-b border-[#D9DFDF] pb-6">
+            <div ref={aboutRef} className="mb-6 border-b border-[#D9DFDF] pb-6 scroll-mt-32">
               <h2 className="font-semibold mb-4 text-lg">About the property</h2>
               <p className="text-[#222] text-sm mb-4">
                 {property?.description}
@@ -136,7 +205,7 @@ const PropertyPage = () => {
               </button>
             </div>
             {/* Location Section */}
-            <div className="mb-4">
+            <div ref={locationRef} className="mb-4 scroll-mt-32">
               <h2 className="font-semibold mb-4 text-lg">Location</h2>
               <div className="rounded-xl overflow-hidden border border-[#E7E7E7] w-full h-[240px] mb-4">
                 <MapBoxLocation lng={115.1731} lat={-8.8182} />
@@ -148,34 +217,44 @@ const PropertyPage = () => {
 
             <hr className="my-6 border-[#E7E7E7]" />
 
-            <SectionPerks
-              perks={property?.perks || []}
-            />
+            <div ref={financialsRef} className="scroll-mt-32">
+              <SectionPerks
+                perks={property?.perks || []}
+              />
+            </div>
 
             <hr className="my-6 border-[#E7E7E7]" />
 
-            <SectionContacts
-              realtorContact={property?.realtorContact || ""}
-              notaryContact={property?.notaryContact || ""}
-              propertyManagerContact={property?.propertyManagerContact || ""}
-            />
+            <div ref={contactsRef} className="scroll-mt-32">
+              <SectionContacts
+                realtorContact={property?.realtorContact || ""}
+                notaryContact={property?.notaryContact || ""}
+                propertyManagerContact={property?.propertyManagerContact || ""}
+              />
+            </div>
 
             <hr className="my-6 border-[#E7E7E7]" />
 
-            <SectionDocuments
-              documents={property?.documents || []}
-            />
+            <div ref={documentsRef} className="scroll-mt-32">
+              <SectionDocuments
+                documents={property?.documents || []}
+              />
+            </div>
 
             <hr className="my-6 border-[#E7E7E7]" />
 
-            <PropertyExtraContent
-              links={property?.Links || []}
-              marketDatas={property?.marketDatas || []}
-            />
+            <div ref={linksRef} className="scroll-mt-32">
+              <PropertyExtraContent
+                links={property?.Links || []}
+                marketDatas={property?.marketDatas || []}
+              />
+            </div>
 
             <hr className="my-6 border-[#E7E7E7]" />
 
-            <SectionRecommendation />
+            <div ref={recommendationRef} className="scroll-mt-32">
+              <SectionRecommendation />
+            </div>
 
             <hr className="my-6 border-[#E7E7E7]" />
 
