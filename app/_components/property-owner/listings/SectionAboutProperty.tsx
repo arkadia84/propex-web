@@ -207,7 +207,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setFo
           <IconHouse color="#6D6D6D" />
         </div>
         <div className="w-full flex-1">
-          <Label className="text-[#6D6D6D] text-xs" htmlFor="propertyType">Property Type</Label>
+          <Label className="text-[#6D6D6D] text-xs" htmlFor="propertyType">Property Type <span className="text-red-500">*</span></Label>
           <Select
             value={form.propertyType}
             onChange={(value: string | number) => {
@@ -232,7 +232,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setFo
         <div>
           <div className={`border rounded-lg px-4 py-2 ${errors.leaseType ? 'border-red-500' : 'border-[#D9DFDF]'} flex items-center gap-4 bg-white relative w-full`}>
             <div className="w-full flex-1">
-              <Label className="text-[#6D6D6D] text-xs" htmlFor="leaseType">Lease Type</Label>
+              <Label className="text-[#6D6D6D] text-xs" htmlFor="leaseType">Lease Type <span className="text-red-500">*</span></Label>
               <Select
                 value={form.leaseType}
                 onChange={(value: string | number) => {
@@ -287,7 +287,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setFo
         <div className="col-span-2">
           <div className={`border rounded-lg px-4 py-2 ${errors.propertyName ? 'border-red-500' : 'border-[#D9DFDF]'} flex items-center gap-4 bg-white`}>
             <div className="w-full flex-1">
-              <Label className="text-[#6D6D6D] text-xs" htmlFor="propertyName">Property Name</Label>
+              <Label className="text-[#6D6D6D] text-xs" htmlFor="propertyName">Property Name <span className="text-red-500">*</span></Label>
               <Input
                 id="propertyName"
                 name="propertyName"
@@ -303,7 +303,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setFo
         <div className="col-span-2">
           <div className={`border rounded-lg px-4 py-2 ${errors.description ? 'border-red-500' : 'border-[#D9DFDF]'} flex items-center gap-4 bg-white`}>
             <div className="w-full flex-1">
-              <Label className="text-[#6D6D6D] text-xs" htmlFor="description">Description</Label>
+              <Label className="text-[#6D6D6D] text-xs" htmlFor="description">Description <span className="text-red-500">*</span></Label>
               <TextArea
                 id="description"
                 name="description"
@@ -325,7 +325,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setFo
               <IoBedOutline color="#6D6D6D" size={18} />
             </div>
             <div className="w-full flex-1">
-              <Label className="text-[#6D6D6D] text-xs" htmlFor="bedroom">Bedroom</Label>
+              <Label className="text-[#6D6D6D] text-xs" htmlFor="bedroom">Bedroom <span className="text-red-500">*</span></Label>
               <InputNumber
                 id="bedroom"
                 name="bedroom"
@@ -361,7 +361,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setFo
               <LuBath color="#6D6D6D" size={18} />
             </div>
             <div className="w-full flex-1">
-              <Label className="text-[#6D6D6D] text-xs" htmlFor="bathroom">Bathroom</Label>
+              <Label className="text-[#6D6D6D] text-xs" htmlFor="bathroom">Bathroom <span className="text-red-500">*</span></Label>
               <InputNumber
                 id="bathroom"
                 name="bathroom"
@@ -397,7 +397,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setFo
               <IconArea />
             </div>
             <div className="w-full flex-1">
-              <Label className="text-[#6D6D6D] text-xs" htmlFor="area">Area (m²)</Label>
+              <Label className="text-[#6D6D6D] text-xs" htmlFor="area">Area (m²) <span className="text-red-500">*</span></Label>
               <InputNumber
                 id="area"
                 name="area"

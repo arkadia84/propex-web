@@ -77,7 +77,7 @@ export default function SectionPerks({ form, setForm, onPrev, onNext }: SectionP
           {form.perks.map((perk, idx) => (
             <div key={idx} className="bg-[#F2F2F280] rounded-lg p-3 grid grid-cols-2 gap-4">
               <div className="flex items-center justify-between col-span-2">
-                <Label className="text-[#222222] text-xs font-semibold mb-2">{`Perks ${idx + 1}`}</Label>
+                <Label className="text-[#222222] text-xs font-semibold mb-2">{`Perks ${idx + 1}`} <span className="text-red-500">*</span></Label>
                 <button type="button" className="cursor-pointer" onClick={() => handleRemovePerk(idx)}>
                   <FaRegTrashAlt className="text-[#FF4C0D] text-sm" size={14} />
                 </button>
