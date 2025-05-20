@@ -124,7 +124,7 @@ const SectionReview = ({
               </div>
               <div className='flex justify-between items-center'>
                 <p className='text-xs'>Fundraising Duration</p>
-                <p className='text-sm font-semibold'>{form?.financingDuration} days</p>
+                <p className='text-sm font-semibold'>{form?.financingDuration} Days</p>
               </div>
             </div>
 

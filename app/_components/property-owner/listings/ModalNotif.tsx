@@ -5,6 +5,7 @@ import Modal from "@/app/_components/Modal";
 import { PropertyOwnerListingForm } from "@/app/_types/property-owner-listing";
 import { useRouter } from "next/navigation";
 import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
+import { updateValuePrice } from "@/app/_helpers";
 
 interface ModalNotifProps {
   isOpen: boolean;
@@ -117,7 +118,7 @@ const ModalNotif: React.FC<ModalNotifProps> = ({
               <div className={`flex gap-3 bg-[#F7F9FB] py-2 px-3 rounded-lg`}>
                 {/* Value */}
                 <div className='border-r border-[#D9DFDF] pr-3'>
-                  <p className="font-semibold text-sm text-[#222222]">${form.totalAmountNeeded?.toLocaleString('en-US', { style: 'currency', currency: 'USD' })}</p>
+                  <p className="font-semibold text-sm text-[#222222]">{updateValuePrice(form.totalAmountNeeded)}</p>
                 </div>
 
                 {/* Fundraising Duration */}
