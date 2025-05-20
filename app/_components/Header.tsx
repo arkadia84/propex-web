@@ -87,57 +87,45 @@ const Header = () => {
 
   return (
     <header className="flex items-center justify-between border-b border-[#E7E7E7] bg-white p-4">
-      {/* Logo */}
-      <div className="flex items-center gap-3">
-        <Image
-          width={100}
-          height={24}
-          src="/images/LogoPropex.png"
-          alt="Propex Logo"
-          className="h-6 w-auto"
-        />
-        {userInfo?.role === 2 && (
-          <>
-            <div className="w-[1px] h-[20px] bg-[#D9DFDF]"></div>
-            <div className="text-sm text-black">Property Owner</div>
-          </>
+      {/* Three-column layout for desktop */}
+      <div className="flex w-full items-center justify-between">
+        {/* Left: Logo */}
+        <div className="flex items-center gap-3 min-w-[180px]">
+          <Image
+            width={100}
+            height={24}
+            src="/images/LogoPropex.png"
+            alt="Propex Logo"
+            className="h-6 w-auto"
+          />
+          {userInfo?.role === 2 && (
+            <>
+              <div className="w-[1px] h-[20px] bg-[#D9DFDF]"></div>
+              <div className="text-sm text-black">Property Owner</div>
+            </>
+          )}
+        </div>
+
+        {/* Center: Desktop Navigation only show when user role is not property owner */}
+        {userInfo?.role !== 2 && (
+          <nav className="hidden sm:flex flex-1 justify-center items-center">
+            {listMenu.map((menu) => (
+              <button
+                onClick={() => {
+                  if (!menu.isDisabled) router.push(menu.href);
+                }}
+                className={`flex cursor-pointer items-center rounded-lg px-4 py-[10px] text-sm text-gray-700 hover:text-gray-900 ${pathname === menu.href ? "font-openSans bg-[#F7F9FB] font-semibold text-[#00272C]" : ""} ${menu.isDisabled ? "!cursor-not-allowed text-[#999999] opacity-50" : ""}`}
+                key={menu.title}
+              >
+                <div className="mr-3 h-5 w-5">{menu.icon}</div>
+                {menu.title}
+              </button>
+            ))}
+          </nav>
         )}
-      </div>
 
-      {/* Hamburger Menu for Mobile */}
-      <div
-        className={`flex items-center gap-1 md:justify-between ${!state.token ? "gap-1" : "md:gap-10"}`}
-      >
-        <button
-          className="p-2 sm:hidden"
-          onClick={() => setIsDrawerOpen(true)}
-          aria-label="Open menu"
-        >
-          <FiMenu size={24} className="text-[#00272C]" />
-        </button>
-
-        {/* Desktop Navigation only show when user role is not property owner */}
-        {
-          userInfo?.role !== 2 && (
-            <nav className="hidden items-center sm:flex">
-              {listMenu.map((menu) => (
-                <button
-                  onClick={() => {
-                    if (!menu.isDisabled) router.push(menu.href);
-                  }}
-                  className={`flex cursor-pointer items-center rounded-lg px-4 py-[10px] text-sm text-gray-700 hover:text-gray-900 ${pathname === menu.href ? "font-openSans bg-[#F7F9FB] font-semibold text-[#00272C]" : ""} ${menu.isDisabled ? "!cursor-not-allowed text-[#999999] opacity-50" : ""}`}
-                  key={menu.title}
-                >
-                  <div className="mr-3 h-5 w-5">{menu.icon}</div>
-                  {menu.title}
-                </button>
-              ))}
-            </nav>
-          )
-        }
-
-        {/* User Profile & Wallet (Desktop) */}
-        <div className="flex items-center gap-2">
+        {/* Right: User Profile & Wallet (Desktop) */}
+        <div className="flex items-center gap-2 min-w-[180px] justify-end">
           {/* Wallet Address or Connect Wallet Button */}
           {userInfo && (
             <button
@@ -147,8 +135,7 @@ const Header = () => {
               <PiWalletLight size={18} className="text-[#00272C] max-md:hidden" />
               <span className="text-sm">{shortenAddress(userInfo?.baseAddress || "")}</span>
             </button>
-          )
-          }
+          )}
 
           {/* User Profile or Login Button */}
           {state?.token ? (
@@ -217,7 +204,19 @@ const Header = () => {
             </button>
           )}
         </div>
+      </div>
 
+      {/* Hamburger Menu for Mobile */}
+      <div
+        className={`flex items-center gap-1 md:justify-between ${!state.token ? "gap-1" : "md:gap-10"}`}
+      >
+        <button
+          className="p-2 sm:hidden"
+          onClick={() => setIsDrawerOpen(true)}
+          aria-label="Open menu"
+        >
+          <FiMenu size={24} className="text-[#00272C]" />
+        </button>
         {/* Mobile Drawer Menu */}
         <AnimatePresence>
           {isDrawerOpen && (
