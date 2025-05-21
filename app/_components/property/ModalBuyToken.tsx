@@ -20,7 +20,7 @@ const ModalBuyToken: FC<IModalBuyTokenProps> = ({
   setDataBuyToken,
 }) => {
   // State
-  const [tokenCount, setTokenCount] = useState(property?.minPurchase || 0);
+  const [tokenCount, setTokenCount] = useState<number | string>(property?.minPurchase || 0);
   const [sliderValue, setSliderValue] = useState(0);
   const [agreed, setAgreed] = useState(true);
 
@@ -29,11 +29,11 @@ const ModalBuyToken: FC<IModalBuyTokenProps> = ({
 
   // Calculate ownership percentage
   const ownershipPercentage = property
-    ? ((tokenCount / property.tokenTotal) * 100).toFixed(2)
+    ? ((Number(tokenCount) / property.tokenTotal) * 100).toFixed(2)
     : "0";
 
   // Calculate total price
-  const totalPrice = property ? property.tokenPrice * tokenCount : 0;
+  const totalPrice = property ? property.tokenPrice * Number(tokenCount) : 0;
 
   // Calculate sold percentage
   const soldPercentage = property
@@ -44,10 +44,15 @@ const ModalBuyToken: FC<IModalBuyTokenProps> = ({
   const handleTokenInput = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!property) return;
 
-    const val = Math.max(
-      property.minPurchase,
-      Math.min(maxAvailableTokens, Number(e.target.value) || property.minPurchase)
-    );
+    // Check if the input is empty
+    if (e.target.value === "") {
+      setTokenCount("");
+      setSliderValue(0);
+      return;
+    }
+
+    // Remove minimum purchase constraint, only keep maximum constraint
+    const val = Math.min(maxAvailableTokens, Number(e.target.value));
 
     setTokenCount(val);
     // Update slider value as percentage of total tokens
@@ -69,7 +74,7 @@ const ModalBuyToken: FC<IModalBuyTokenProps> = ({
   // Increment token count
   const incrementToken = () => {
     if (!property) return;
-    const newCount = Math.min(maxAvailableTokens, tokenCount + 1);
+    const newCount = Math.min(maxAvailableTokens, Number(tokenCount) + 1);
     setTokenCount(newCount);
     // Update slider when incrementing
     setSliderValue((newCount / property.tokenTotal) * 100);
@@ -78,7 +83,9 @@ const ModalBuyToken: FC<IModalBuyTokenProps> = ({
   // Decrement token count
   const decrementToken = () => {
     if (!property) return;
-    const newCount = Math.max(property.minPurchase, tokenCount - 1);
+    // Allow decrementing to zero by removing the Math.max with minPurchase
+    // const newCount = Math.max(property.minPurchase, tokenCount - 1);
+    const newCount = Math.max(0, Number(tokenCount) - 1);
     setTokenCount(newCount);
     // Update slider when decrementing
     setSliderValue((newCount / property.tokenTotal) * 100);
@@ -96,9 +103,9 @@ const ModalBuyToken: FC<IModalBuyTokenProps> = ({
     if (!property) return;
 
     setDataBuyToken({
-      tokenCount,
-      shares: (tokenCount / property.tokenTotal) * 100,
-      price: property.tokenPrice * tokenCount,
+      tokenCount: Number(tokenCount),
+      shares: (Number(tokenCount) / property.tokenTotal) * 100,
+      price: property.tokenPrice * Number(tokenCount),
     });
   }, [tokenCount, property, setDataBuyToken]);
 
@@ -114,11 +121,10 @@ const ModalBuyToken: FC<IModalBuyTokenProps> = ({
 
           {/* Token Counter */}
           <TokenCounter
-            tokenCount={tokenCount}
+            tokenCount={Number(tokenCount)}
             onDecrement={decrementToken}
             onIncrement={incrementToken}
             onChange={handleTokenInput}
-            minPurchase={property?.minPurchase || 0}
             maxAvailable={maxAvailableTokens}
           />
 
@@ -139,6 +145,7 @@ const ModalBuyToken: FC<IModalBuyTokenProps> = ({
       <FooterActions
         agreed={agreed}
         setAgreed={setAgreed}
+        tokenCount={Number(tokenCount)}
         onBuyClick={() => setVisibleModalProceedPayment(true)}
       />
     </Modal>
@@ -205,20 +212,19 @@ const TokenCounter: FC<{
   onDecrement: () => void;
   onIncrement: () => void;
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  minPurchase: number;
   maxAvailable: number;
-}> = ({ tokenCount, onDecrement, onIncrement, onChange, minPurchase, maxAvailable }) => (
+}> = ({ tokenCount, onDecrement, onIncrement, onChange, maxAvailable }) => (
   <div className="mb-4 flex items-center justify-center gap-12 rounded-xl border border-[#D9DFDF] bg-white px-6 py-4">
     <button
       onClick={onDecrement}
-      disabled={tokenCount <= minPurchase}
+      disabled={tokenCount <= 0}
       className="flex h-8 w-8 items-center justify-center rounded-full border border-[#D9DFDF] text-[#00272C] hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-60"
     >
       <FiMinus size={20} />
     </button>
     <input
       type="number"
-      value={tokenCount}
+      value={tokenCount === 0 ? "" : tokenCount}
       onChange={onChange}
       className="font-openSans w-24 border-none bg-transparent text-center text-3xl font-bold outline-none"
       style={{ appearance: "textfield" }}
@@ -293,7 +299,8 @@ const FooterActions: FC<{
   agreed: boolean;
   setAgreed: (value: boolean) => void;
   onBuyClick: () => void;
-}> = ({ agreed, setAgreed, onBuyClick }) => (
+  tokenCount: number;
+}> = ({ agreed, setAgreed, onBuyClick, tokenCount }) => (
   <div className="box-shadow-footer-modal-buy-token flex w-full flex-col items-center justify-between gap-3 px-5 py-4 md:flex-row">
     <label className="flex cursor-pointer items-center gap-2 select-none">
       <span
@@ -316,7 +323,7 @@ const FooterActions: FC<{
     </label>
     <button
       className="cursor-pointer rounded-xl bg-[#00272C] px-8 py-3 text-base font-semibold text-white transition-colors disabled:opacity-60"
-      disabled={!agreed}
+      disabled={!agreed || tokenCount <= 0}
       onClick={onBuyClick}
     >
       Buy Token
