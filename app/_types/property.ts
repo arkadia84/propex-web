@@ -77,7 +77,8 @@ export interface DataProperty {
   notaryContact: string;
   propertyManagerContact: string;
   Links: ILink[]
-  marketDatas: IMarketData[]
+  marketDatas: IMarketData[]  
+  airbnbListingLink:      string;
 }
 
 export interface ILink {

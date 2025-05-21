@@ -1,192 +1,327 @@
 import Image from "next/image";
 import { FC, useEffect, useState } from "react";
 import { FiMinus, FiPlus, FiCheck } from "react-icons/fi";
-import Modal from '../Modal';
+import Modal from "../Modal";
 import { DataProperty, IDataBuyToken, LeaseType } from "@/app/_types/property";
+
 interface IModalBuyTokenProps {
-  visible: boolean,
+  visible: boolean;
   setVisible: (visible: boolean) => void;
   setVisibleModalProceedPayment: (visible: boolean) => void;
-  property: DataProperty,
+  property: DataProperty;
   setDataBuyToken: (data: IDataBuyToken) => void;
 }
-const maxPercent = 100;
 
 const ModalBuyToken: FC<IModalBuyTokenProps> = ({
   visible,
   setVisible,
   setVisibleModalProceedPayment,
   property,
-  setDataBuyToken
+  setDataBuyToken,
 }) => {
-  // Dummy data
-  // const price = 500.123;
-  // const percent = 65;
-
   // State
   const [tokenCount, setTokenCount] = useState(property?.minPurchase || 0);
   const [sliderValue, setSliderValue] = useState(0);
   const [agreed, setAgreed] = useState(true);
 
-  useEffect(() => {
-    setDataBuyToken({
-      tokenCount: tokenCount,
-      shares: tokenCount / property?.tokenTotal * 100,
-      price: property?.tokenPrice * tokenCount
-    })
-  }, [tokenCount])
+  // Calculate max token available for purchase
+  const maxAvailableTokens = property?.tokenTotal - property?.tokenPurchased || 0;
 
-  // Update token count and slider in sync
+  // Calculate ownership percentage
+  const ownershipPercentage = property
+    ? ((tokenCount / property.tokenTotal) * 100).toFixed(2)
+    : "0";
+
+  // Calculate total price
+  const totalPrice = property ? property.tokenPrice * tokenCount : 0;
+
+  // Calculate sold percentage
+  const soldPercentage = property
+    ? (((property.tokenPurchased || 0) / (property.tokenTotal || 1)) * 100).toFixed(2)
+    : "0";
+
+  // Handle token input change
   const handleTokenInput = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const val = Math.max(property.minPurchase, Number(e.target.value) || property.minPurchase);
+    if (!property) return;
+
+    const val = Math.max(
+      property.minPurchase,
+      Math.min(maxAvailableTokens, Number(e.target.value) || property.minPurchase)
+    );
+
     setTokenCount(val);
-    setSliderValue(val * 100 / property.tokenTotal);
-    // Optional: Update sliderValue if you want them to be linked
-    // setSliderValue(val); // Only if slider and token are always in sync
+    // Update slider value as percentage of total tokens
+    setSliderValue((val / property.tokenTotal) * 100);
   };
 
+  // Handle slider change
   const handleSliderChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!property) return;
+
     const val = Number(e.target.value);
     setSliderValue(val);
-    setTokenCount(val * property.tokenTotal / 100); 
-    // Optional: Update tokenCount if you want them to be linked
-    // setTokenCount(val); // Only if slider and token are always in sync
+
+    // Convert percentage to token count
+    const newTokenCount = Math.floor((val * property.tokenTotal) / 100);
+    setTokenCount(Math.max(property.minPurchase, Math.min(maxAvailableTokens, newTokenCount)));
   };
 
+  // Increment token count
+  const incrementToken = () => {
+    if (!property) return;
+    const newCount = Math.min(maxAvailableTokens, tokenCount + 1);
+    setTokenCount(newCount);
+    // Update slider when incrementing
+    setSliderValue((newCount / property.tokenTotal) * 100);
+  };
+
+  // Decrement token count
+  const decrementToken = () => {
+    if (!property) return;
+    const newCount = Math.max(property.minPurchase, tokenCount - 1);
+    setTokenCount(newCount);
+    // Update slider when decrementing
+    setSliderValue((newCount / property.tokenTotal) * 100);
+  };
+
+  // set initiate data
+  useEffect(() => {
+    if (!property) return;
+    setTokenCount(property.minPurchase);
+    setSliderValue((property.minPurchase / property.tokenTotal) * 100);
+  }, [property]);
+
+  // Update data when token count changes
+  useEffect(() => {
+    if (!property) return;
+
+    setDataBuyToken({
+      tokenCount,
+      shares: (tokenCount / property.tokenTotal) * 100,
+      price: property.tokenPrice * tokenCount,
+    });
+  }, [tokenCount, property, setDataBuyToken]);
+
   return (
-    <Modal
-      isOpen={visible}
-      onClose={() => setVisible(false)}
-      title="Buy Token"
-    >
-      <div className="py-6 px-5 pb-0">
+    <Modal isOpen={visible} onClose={() => setVisible(false)} title="Buy Token">
+      <div className="px-5 py-6 pb-0">
         {/* Property Card */}
-        <div className="flex items-center gap-4 bg-white rounded-xl shadow-md border border-[#F2F2F280] p-3 mb-6">
-          <div className="w-36.5 h-[107px] relative rounded-lg overflow-hidden flex-shrink-0">
-            <Image
-              src="/images/villa-ombak-biru.png"
-              alt="Villa Ombak Biru"
-              fill
-              className="object-cover"
-            />
-          </div>
-          <div className="flex-1">
-            <div className="font-bold text-base text-[#222]">{property?.name}</div>
-            <div className="text-[10px] text-[#6D6D6D]">
-              {property?.address} <span className="mx-1">|</span> {property?.leaseType === LeaseType.LEASEHOLD ? 'Leasehold' : 'Freehold'}
-            </div>
-            <div className="flex items-center gap-2 mt-1 text-sm">
-              <span className="flex items-center gap-1 font-bold text-[#00272C] text-base">
-                <Image src="https://assets.coingecko.com/coins/images/6319/standard/usdc.png?1696506694" alt="usdc" width={16} height={16} />
-                {property?.tokenPrice} USDC
-              </span>
-              <span className="text-[#6D6D6D]">/Token</span>
-              <span className="mx-2 text-[#6D6D6D]">•</span>
-              <span className="text-[#6D6D6D]">Minimum {property?.minPurchase} Token</span>
-            </div>
-            {/* Progress Bar */}
-            <div className="mt-2">
-              <div className="flex items-center justify-between text-xs text-[#6D6D6D]">
-                <span>{((property?.tokenPurchased || 0) / (property?.tokenTotal || 0) * 100).toFixed(2) }%</span>
-                <span>{property?.tokenPurchased}/{property?.tokenTotal} Token</span>
-              </div>
-              <div className="w-full bg-[#E7E7E7] h-2 rounded-full mt-1">
-                <div
-                  className="bg-[#00272C] h-2 rounded-full"
-                  style={{ width: `${((property?.tokenPurchased || 0) / (property?.tokenTotal || 0) * 100).toFixed(2)}%` }}
-                ></div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <PropertyCard property={property} soldPercentage={soldPercentage} />
 
         {/* Buy Ownership Token */}
         <div className="mb-4">
-          <div className="font-semibold text-[#222] mb-2">Buy Ownership Token</div>
-          <div className="flex items-center justify-center gap-12 bg-white border border-[#D9DFDF] rounded-xl px-6 py-4 mb-4">
-            <button
-              onClick={() => setTokenCount((prev) => Math.max(property.minPurchase, prev - 1))}
-              className="w-8 h-8 flex items-center justify-center rounded-full border border-[#D9DFDF] text-[#00272C] hover:bg-gray-100"
-            >
-              <FiMinus size={20} />
-            </button>
-            <input
-              type="number"
-              min={property?.minPurchase || 0}
-              value={tokenCount}
-              onChange={handleTokenInput}
-              className="text-3xl font-bold font-openSans text-center w-24 outline-none border-none bg-transparent"
-              style={{ appearance: 'textfield' }}
-            />
-            <button
-              onClick={() => setTokenCount((prev) => prev + 1)}
-              className="w-8 h-8 flex items-center justify-center rounded-full border border-[#D9DFDF] text-[#00272C] hover:bg-gray-100"
-            >
-              <FiPlus size={20} />
-            </button>
-          </div>
+          <div className="mb-2 font-semibold text-[#222]">Buy Ownership Token</div>
+
+          {/* Token Counter */}
+          <TokenCounter
+            tokenCount={tokenCount}
+            onDecrement={decrementToken}
+            onIncrement={incrementToken}
+            onChange={handleTokenInput}
+            minPurchase={property?.minPurchase || 0}
+            maxAvailable={maxAvailableTokens}
+          />
 
           {/* Slider */}
-          <div className="flex items-center justify-between text-xs mb-2">
-            <span className="text-[#6D6D6D]">Min {0}%</span>
-            <span className="font-semibold text-[#222] bg-white px-3 py-1 rounded-full border border-[#D9DFDF] shadow text-sm">{sliderValue}%</span>
-            <span className="text-[#6D6D6D]">Max {maxPercent}%</span>
-          </div>
-          <div className="w-full flex items-center">
-            <input
-              type="range"
-              min={0}
-              max={property?.tokenTotal - property?.tokenPurchased || 0 }
-              step={0.01}
-              value={sliderValue}
-              onChange={handleSliderChange}
-              className="w-full accent-[#00272C] h-[14px]"
-              style={{ accentColor: "#00272C" }}
-            />
-          </div>
+          <TokenSlider
+            sliderValue={sliderValue}
+            onChange={handleSliderChange}
+            maxAvailable={maxAvailableTokens}
+            minPurchase={property?.minPurchase || 0}
+          />
         </div>
 
-        {/* Price & Shares */}
-        <div className="bg-[#F5F5F4] rounded-lg px-5 py-4 flex flex-col gap-2">
-          <div className="flex justify-between items-center text-xs">
-            <span className="text-[#222222]">Price in USDC</span>
-            <span className="flex items-center gap-1 font-semibold text-[#222222]">
-              <Image src="https://assets.coingecko.com/coins/images/6319/standard/usdc.png?1696506694" alt="usdc" width={16} height={16} />
-              {property?.tokenPrice * tokenCount} USDC
-            </span>
-          </div>
-          <div className="flex justify-between items-center text-xs">
-            <span className="text-[#222222]">Shares</span>
-            <span className="font-semibold text-[#222222]">{tokenCount / property?.tokenTotal * 100}%</span>
-          </div>
-        </div>
+        {/* Price & Shares Summary */}
+        <PriceSummary totalPrice={totalPrice} ownershipPercentage={ownershipPercentage} />
       </div>
+
       {/* Terms & Buy Button */}
-      <div className="box-shadow-footer-modal-buy-token w-full flex flex-col md:flex-row items-center justify-between gap-3 px-5 py-4">
-        <label className="flex items-center gap-2 cursor-pointer select-none">
-          <span className={`w-5 h-5 flex items-center justify-center rounded border-2 ${agreed ? 'bg-[#00272C] border-[#00272C]' : 'border-[#D9DFDF] bg-white'}`}>
-            {agreed && <FiCheck className="text-white" size={16} />}
-          </span>
-          <span className="text-sm text-[#222]">
-            I have agreed to <a href="#" className="underline text-[#00272C]">Terms & Conditions</a>
-          </span>
-          <input
-            type="checkbox"
-            checked={agreed}
-            onChange={() => setAgreed((prev) => !prev)}
-            className="hidden"
-          />
-        </label>
-        <button
-          className="bg-[#00272C] text-white px-8 py-3 rounded-xl font-semibold text-base disabled:opacity-60 transition-colors cursor-pointer"
-          disabled={!agreed}
-          onClick={() => setVisibleModalProceedPayment(true)}
-        >
-          Buy Token
-        </button>
-      </div>
+      <FooterActions
+        agreed={agreed}
+        setAgreed={setAgreed}
+        onBuyClick={() => setVisibleModalProceedPayment(true)}
+      />
     </Modal>
   );
 };
+
+// Property Card Component
+const PropertyCard: FC<{ property: DataProperty; soldPercentage: string }> = ({
+  property,
+  soldPercentage,
+}) => (
+  <div className="mb-6 flex items-center gap-4 rounded-xl border border-[#F2F2F280] bg-white p-3 shadow-md">
+    <div className="relative h-[107px] w-36.5 flex-shrink-0 overflow-hidden rounded-lg">
+      <Image
+        src="/images/villa-ombak-biru.png"
+        alt={property?.name || "Property"}
+        fill
+        className="object-cover"
+      />
+    </div>
+    <div className="flex-1">
+      <div className="text-base font-bold text-[#222]">{property?.name}</div>
+      <div className="text-[10px] text-[#6D6D6D]">
+        {property?.address} <span className="mx-1">|</span>{" "}
+        {property?.leaseType === LeaseType.LEASEHOLD ? "Leasehold" : "Freehold"}
+      </div>
+      <div className="mt-1 flex items-center gap-2 text-sm">
+        <span className="flex items-center gap-1 text-base font-bold text-[#00272C]">
+          <Image
+            src="https://assets.coingecko.com/coins/images/6319/standard/usdc.png?1696506694"
+            alt="usdc"
+            width={16}
+            height={16}
+          />
+          {property?.tokenPrice} USDC
+        </span>
+        <span className="text-[#6D6D6D]">/Token</span>
+        <span className="mx-2 text-[#6D6D6D]">•</span>
+        <span className="text-[#6D6D6D]">Minimum {property?.minPurchase} Token</span>
+      </div>
+
+      {/* Progress Bar */}
+      <div className="mt-2">
+        <div className="flex items-center justify-between text-xs text-[#6D6D6D]">
+          <span>{soldPercentage}%</span>
+          <span>
+            {property?.tokenPurchased}/{property?.tokenTotal} Token
+          </span>
+        </div>
+        <div className="mt-1 h-2 w-full rounded-full bg-[#E7E7E7]">
+          <div
+            className="h-2 rounded-full bg-[#00272C]"
+            style={{ width: `${soldPercentage}%` }}
+          ></div>
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
+// Token Counter Component
+const TokenCounter: FC<{
+  tokenCount: number;
+  onDecrement: () => void;
+  onIncrement: () => void;
+  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  minPurchase: number;
+  maxAvailable: number;
+}> = ({ tokenCount, onDecrement, onIncrement, onChange, minPurchase, maxAvailable }) => (
+  <div className="mb-4 flex items-center justify-center gap-12 rounded-xl border border-[#D9DFDF] bg-white px-6 py-4">
+    <button
+      onClick={onDecrement}
+      disabled={tokenCount <= minPurchase}
+      className="flex h-8 w-8 items-center justify-center rounded-full border border-[#D9DFDF] text-[#00272C] hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-60"
+    >
+      <FiMinus size={20} />
+    </button>
+    <input
+      type="number"
+      value={tokenCount}
+      onChange={onChange}
+      className="font-openSans w-24 border-none bg-transparent text-center text-3xl font-bold outline-none"
+      style={{ appearance: "textfield" }}
+    />
+    <button
+      onClick={onIncrement}
+      disabled={tokenCount >= maxAvailable}
+      className="flex h-8 w-8 items-center justify-center rounded-full border border-[#D9DFDF] text-[#00272C] hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-60"
+    >
+      <FiPlus size={20} />
+    </button>
+  </div>
+);
+
+// Token Slider Component
+const TokenSlider: FC<{
+  sliderValue: number;
+  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  maxAvailable: number;
+  minPurchase: number;
+}> = ({ sliderValue, onChange, maxAvailable, minPurchase }) => (
+  <>
+    <div className="mb-2 flex items-center justify-between text-xs">
+      <span className="text-[#6D6D6D]">Min {((minPurchase / maxAvailable) * 100).toFixed(2)}%</span>
+      <span className="rounded-full border border-[#D9DFDF] bg-white px-3 py-1 text-sm font-semibold text-[#222] shadow">
+        {sliderValue.toFixed(2)}%
+      </span>
+      <span className="text-[#6D6D6D]">Max 100%</span>
+    </div>
+    <div className="flex w-full items-center">
+      <input
+        type="range"
+        min={0}
+        max={100}
+        step={0.01}
+        value={sliderValue}
+        onChange={onChange}
+        className="h-[14px] w-full accent-[#00272C]"
+        style={{ accentColor: "#00272C" }}
+      />
+    </div>
+  </>
+);
+
+// Price Summary Component
+const PriceSummary: FC<{
+  totalPrice: number;
+  ownershipPercentage: string;
+}> = ({ totalPrice, ownershipPercentage }) => (
+  <div className="flex flex-col gap-2 rounded-lg bg-[#F5F5F4] px-5 py-4">
+    <div className="flex items-center justify-between text-xs">
+      <span className="text-[#222222]">Price in USDC</span>
+      <span className="flex items-center gap-1 font-semibold text-[#222222]">
+        <Image
+          src="https://assets.coingecko.com/coins/images/6319/standard/usdc.png?1696506694"
+          alt="usdc"
+          width={16}
+          height={16}
+        />
+        {totalPrice.toFixed(2)} USDC
+      </span>
+    </div>
+    <div className="flex items-center justify-between text-xs">
+      <span className="text-[#222222]">Shares</span>
+      <span className="font-semibold text-[#222222]">{ownershipPercentage}%</span>
+    </div>
+  </div>
+);
+
+// Footer Actions Component
+const FooterActions: FC<{
+  agreed: boolean;
+  setAgreed: (value: boolean) => void;
+  onBuyClick: () => void;
+}> = ({ agreed, setAgreed, onBuyClick }) => (
+  <div className="box-shadow-footer-modal-buy-token flex w-full flex-col items-center justify-between gap-3 px-5 py-4 md:flex-row">
+    <label className="flex cursor-pointer items-center gap-2 select-none">
+      <span
+        className={`flex h-5 w-5 items-center justify-center rounded border-2 ${agreed ? "border-[#00272C] bg-[#00272C]" : "border-[#D9DFDF] bg-white"}`}
+      >
+        {agreed && <FiCheck className="text-white" size={16} />}
+      </span>
+      <span className="text-sm text-[#222]">
+        I have agreed to{" "}
+        <a href="#" className="text-[#00272C] underline">
+          Terms & Conditions
+        </a>
+      </span>
+      <input
+        type="checkbox"
+        checked={agreed}
+        onChange={() => setAgreed(!agreed)}
+        className="hidden"
+      />
+    </label>
+    <button
+      className="cursor-pointer rounded-xl bg-[#00272C] px-8 py-3 text-base font-semibold text-white transition-colors disabled:opacity-60"
+      disabled={!agreed}
+      onClick={onBuyClick}
+    >
+      Buy Token
+    </button>
+  </div>
+);
 
 export default ModalBuyToken;
