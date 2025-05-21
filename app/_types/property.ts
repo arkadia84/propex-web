@@ -262,3 +262,20 @@ export enum PropertyStatus {
   PAID = 4,
   PUBLISHED = 5,
 }
+
+export interface IRequestCreatePaymentInquiry {
+  id: number;
+  promoCode: string | null;
+}
+
+export interface ExtendedDataProperty extends DataProperty {
+  paymentHash: string | null;
+}
+
+export interface IResponseCreatePaymentInquiry {
+  property: ExtendedDataProperty;
+  promoCode: string;
+  subtotal: number;
+  discount: number;
+  total: number;
+}

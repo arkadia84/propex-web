@@ -6,7 +6,9 @@ import {
   DataPropertyOwner,
   IRequestSendNotification,
   PropertyParams,
-  IResponseSendNotification
+  IResponseSendNotification,
+  IRequestCreatePaymentInquiry,
+  IResponseCreatePaymentInquiry
 } from "../_types/property";
 
 export const getProperty = async (params: PropertyParams) => await propexPublicAPI.get<IResponseList<DataProperty>>("/property", { params }).then((res) => res.data);
@@ -20,6 +22,9 @@ export const createPropertyOwnerListing = async (data: FormData) =>
       'Content-Type': 'multipart/form-data',
     },
   }).then((res) => res.data);
+
+export const createPaymentInquiry = async (data: IRequestCreatePaymentInquiry) =>
+  await propexAPI.post<IResponseData<IResponseCreatePaymentInquiry>>("/property/payment/inquiry", data).then((res) => res.data);
 
 export const updatePropertyOwnerListing = async (data: FormData) =>
   await propexAPI.put(`/property`, data, {

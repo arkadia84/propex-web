@@ -26,3 +26,9 @@ export interface ITransaction {
   createdAt: string;
   updatedAt: string;
 }
+
+export interface ITransferFunds {
+  walletId: number;
+  to: string;
+  amount: number;
+}
