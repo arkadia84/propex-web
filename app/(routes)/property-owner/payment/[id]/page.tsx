@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Input } from '@/app/_components/Input';
 import { IoBedOutline } from 'react-icons/io5';
 import { LuBath } from 'react-icons/lu';
@@ -12,6 +12,11 @@ import ModalProceedPayment from '@/app/_components/property-owner/payment/ModalP
 import ModalNotif from '@/app/_components/property-owner/payment/ModalNotif';
 import { IModalNotif } from '@/app/_types/modalNotif';
 import ModalFractionalizeProperty from '@/app/_components/property-owner/payment/ModalFractionalizeProperty';
+import { createPaymentInquiry, getPropertyOwnerById } from '@/app/_services/property';
+import { DataPropertyOwner, IRequestCreatePaymentInquiry, LeaseType } from '@/app/_types/property';
+import { useParams } from 'next/navigation';
+import toast from 'react-hot-toast';
+
 function USDCIcon() {
   return (
     <Image
@@ -24,32 +29,53 @@ function USDCIcon() {
   );
 }
 
+const getPropertyTypeString = (type: number): string => {
+  switch (type) {
+    case 1:
+      return "Apartment";
+    case 2:
+      return "Hotel";
+    case 3:
+      return "Land";
+    default:
+      return "Unknown";
+  }
+};
+
 export default function PaymentPage() {
-  // Dummy data, replace with fetch if needed
-  const property = {
-    image: '/images/villa-ombak-biru.png',
-    title: 'Villa Ombak Biru',
-    subtitle: 'House in Canggu, Indonesia | Leasehold (20 Years)',
-    price: '$123.060',
-    bedroom: 4,
-    bathroom: 2,
-    area: 240,
-  };
+  const { id } = useParams();
+  const [property, setProperty] = useState<DataPropertyOwner>();
+  const [isLoading, setIsLoading] = useState(true);
   const [promo, setPromo] = useState('');
   const [promoStatus, setPromoStatus] = useState<'idle' | 'valid' | 'invalid' | 'checking'>('idle');
   const [promoInfo, setPromoInfo] = useState<{ name: string; percent: number } | null>(null);
   const [promoError, setPromoError] = useState('');
-  const [listingFee] = useState(5000.123);
+  const [listingFee] = useState(1500);
   const [promoValue, setPromoValue] = useState(0);
   const total = listingFee - promoValue;
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isModalNotifOpen, setIsModalNotifOpen] = useState(true);
+  const [isModalNotifOpen, setIsModalNotifOpen] = useState(false);
   const [modalNotifData, setModalNotifData] = useState<IModalNotif>({
     type: 'success',
     title: 'Your payment has been received',
     description: 'An ERC-721 Token of your property has been successfully minted to your wallet. You need to fractionalized the token to ERC-1155 token to start listing your property in Propex.',
   });
   const [isModalFractionalizeOpen, setIsModalFractionalizeOpen] = useState(false);
+
+  useEffect(() => {
+    const fetchProperty = async () => {
+      try {
+        const response = await getPropertyOwnerById(id as string);
+        setProperty(response.data);
+      } catch (error) {
+        console.error('Error fetching property:', error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchProperty();
+  }, [id]);
 
   // Dummy API call for promo validation
   const validatePromo = async (code: string) => {
@@ -59,10 +85,10 @@ export default function PaymentPage() {
     setPromoValue(0);
     // Simulate API delay
     await new Promise((res) => setTimeout(res, 600));
-    if (code.trim().toUpperCase() === 'PROP123') {
+    if (code.trim().toUpperCase() === 'DISC50PROPEX') {
       setPromoStatus('valid');
-      setPromoInfo({ name: 'PROP123', percent: 30 });
-      const discount = Math.round(listingFee * 0.3 * 1000) / 1000;
+      setPromoInfo({ name: 'DISC50PROPEX', percent: 30 });
+      const discount = Math.round(listingFee * 0.5 * 1000) / 1000;
       setPromoValue(discount);
     } else {
       setPromoStatus('invalid');
@@ -83,8 +109,18 @@ export default function PaymentPage() {
     validatePromo(promo);
   };
 
-  const handleProceedPayment = () => {
+  const handleProceedPayment = async () => {
+    if (!property) {
+      toast.error('Property not found');
+      return;
+    }
+    const data: IRequestCreatePaymentInquiry = {
+      id: property.id as number,
+      promoCode: promo ? promo : null ,
+    };
+    const response = await createPaymentInquiry(data);
     setIsModalOpen(true);
+    console.log(response);
   };
 
   const handleCloseModal = () => {
@@ -107,6 +143,14 @@ export default function PaymentPage() {
     setIsModalNotifOpen(false);
   };
 
+  if (isLoading) {
+    return <div className="min-h-screen bg-white py-8 flex items-center justify-center">Loading...</div>;
+  }
+
+  if (!property) {
+    return <div className="min-h-screen bg-white py-8 flex items-center justify-center">Property not found</div>;
+  }
+
   return (
     <div className="min-h-screen bg-white py-8">
       <h1 className="text-2xl font-bold text-center mb-8">Payment</h1>
@@ -116,34 +160,36 @@ export default function PaymentPage() {
           {/* Property Info */}
           <div className="flex w-full gap-3 items-center mb-4 payment-card-property-active p-2 rounded-xl">
             <Image
-              src={property.image}
-              alt="property"
+              src={property.medias?.[0]?.url || '/images/placeholder.png'}
+              alt={property.name}
               className="min-w-[146px] h-[111px] object-cover rounded-lg"
               width={146}
               height={111}
             />
             <div className="w-full">
-              <div className="font-bold text-sm">{property.title}</div>
-              <div className="text-[10px] text-[#6D6D6D] mb-2">{property.subtitle}</div>
-              <div className="text-base font-bold mb-2">{property.price}</div>
+              <div className="font-bold text-sm">{property.name}</div>
+              <div className="text-[10px] text-[#6D6D6D] mb-2">
+                {getPropertyTypeString(property.type)} in {property.city?.name}, {property.country?.name} | {property.leaseType === LeaseType.FREEHOLD ? "Freehold" : "Leasehold"}
+              </div>
+              <div className="text-base font-bold mb-2">${property.value?.toLocaleString()}</div>
               <div className="w-full flex gap-2 text-xs text-[#222]">
                 <div className="flex items-center justify-center gap-1 bg-[#F5F5F4] rounded-lg px-3 py-2">
                   <div className="w-4 h-4">
                      <IoBedOutline />
                   </div>
-                  {property.bedroom}
+                  {property.bedroomCount}
                 </div>
                 <div className="flex items-center justify-center gap-1 bg-[#F5F5F4] rounded-lg px-3 py-2">
                   <div className="w-4 h-4">
                     <LuBath />
                   </div>
-                  {property.bathroom}
+                  {property.bathroomCount}
                 </div>
                 <div className="flex items-center justify-center gap-1 bg-[#F5F5F4] rounded-lg px-3 py-2">
                   <div className="w-4 h-4">
                     <IconArea />
                   </div>
-                  {property.area} m2
+                  {property.landArea} m2
                 </div>
               </div>
             </div>
@@ -198,7 +244,7 @@ export default function PaymentPage() {
           </div>
           <button
             onClick={handleProceedPayment}
-            className="w-full bg-[#00272C] text-white py-[10px] rounded-xl font-semibold text-base mt-2 hover:bg-[#00363d] transition"
+            className="w-full bg-[#00272C] text-white py-[10px] rounded-xl font-semibold text-base mt-2 hover:bg-[#00363d] transition cursor-pointer"
           >
             Proceed Payment
           </button>
@@ -242,7 +288,7 @@ export default function PaymentPage() {
         onFractionalize={handleFractionalize}
         price={total}
         address={"0x123...1sa1"}
-        propertyName={property.title}
+        propertyName={property.name}
       />
     </div>
   );

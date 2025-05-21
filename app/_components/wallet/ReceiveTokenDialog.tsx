@@ -5,6 +5,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/app/_compone
 // import { useToast } from '@/hooks/use-toast';
 import { Button } from '../Button';
 import { useUnifiedAuth } from '@/app/_providers/UnifiedAuthProvider';
+import QRCode from "react-qr-code";
+import React, { useState } from 'react';
 
 interface ReceiveTokenDialogProps {
     open: boolean;
@@ -14,13 +16,12 @@ interface ReceiveTokenDialogProps {
 export default function ReceiveTokenDialog({ open, onOpenChange }: ReceiveTokenDialogProps) {
     // const { toast } = useToast();
     const { userInfo } = useUnifiedAuth();
+    const [copied, setCopied] = useState(false);
 
     const handleCopyAddress = () => {
         navigator.clipboard.writeText(userInfo?.baseAddress || "");
-        // toast({
-        //     description: "Address copied to clipboard",
-        //     duration: 2000,
-        // });
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
     };
 
     return (
@@ -29,7 +30,7 @@ export default function ReceiveTokenDialog({ open, onOpenChange }: ReceiveTokenD
                 <div className="border-b border-b-[#D9DFDF] w-full relative flex items-center justify-center py-4">
                     <button
                         onClick={() => onOpenChange(false)}
-                        className="absolute left-4 rounded-sm opacity-70 transition-opacity hover:opacity-100"
+                        className="absolute left-4 rounded-sm opacity-70 transition-opacity hover:opacity-100 cursor-pointer"
                     >
                         <X className="h-4 w-4" />
                         <span className="sr-only">Close</span>
@@ -44,6 +45,11 @@ export default function ReceiveTokenDialog({ open, onOpenChange }: ReceiveTokenD
                     <div className="mb-6">
                         <h3 className="text-base font-medium text-center mb-2">Your QR Code</h3>
                         <div className="p-4 bg-white rounded-lg">
+                            <QRCode
+                                value={userInfo?.baseAddress || ""}
+                                size={200}
+                                level="H"
+                            />
                             {/* TO DO  
                             <QRCodeSVG
                                 value={address}
@@ -71,10 +77,11 @@ export default function ReceiveTokenDialog({ open, onOpenChange }: ReceiveTokenD
                 <div className="border-t border-t-[#D9DFDF] w-full relative flex items-center justify-center py-4">
                     <Button
                         onClick={handleCopyAddress}
-                        className="w-full bg-[#00272C] rounded-xl text-white hover:bg-emerald-700 mx-6"
+                        className="w-full bg-[#00272C] rounded-xl text-white hover:bg-emerald-700 mx-6 cursor-pointer"
+                        disabled={copied}
                     >
                         <Copy className="mx-2 h-4 w-4" />
-                        Copy Address
+                        {copied ? 'Success Copied' : 'Copy Address'}
                     </Button>
                 </div>
             </DialogContent>

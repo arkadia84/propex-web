@@ -180,7 +180,6 @@ const Wallet = () => {
       <SendTokenDialog
         open={showSendDialog}
         onOpenChange={setShowSendDialog}
-        balance={balance}
         token={wallets || []}
       />
       <ReceiveTokenDialog

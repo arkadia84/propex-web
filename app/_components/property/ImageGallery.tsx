@@ -166,7 +166,7 @@ const ImageGallery = ({
                 alt={`Enlarged Property Photo ${activeIndex + 1}`}
                 fill
                 className="object-contain rounded-lg"
-                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 80vw, 800px"
+                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 556px"
                 onError={() => setModalImageError(true)}
               />
             )}
