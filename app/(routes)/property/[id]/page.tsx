@@ -121,6 +121,7 @@ const PropertyPage = () => {
       });
   }, [id]);
 
+
   const extendToFive = (arr: Media[]) => {
     const length = arr.length;
 
@@ -322,7 +323,7 @@ const PropertyPage = () => {
 
             <div ref={linksRef} className="scroll-mt-32">
               <PropertyExtraContent
-                links={property?.Links || []}
+                links={property?.links || []}
                 marketDatas={property?.marketDatas || []}
               />
             </div>

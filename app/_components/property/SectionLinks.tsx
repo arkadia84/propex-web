@@ -1,9 +1,9 @@
 "use client";
-import React from 'react';
-import Image from 'next/image';
-import Carousel from '../Carousel';
-import { ILink, IMarketData } from '@/app/_types/property';
-import { useLinkPreview } from '@/app/_hooks/useLinkPreview';
+import React from "react";
+import Image from "next/image";
+import Carousel from "../Carousel";
+import { ILink, IMarketData } from "@/app/_types/property";
+import { useLinkPreview } from "@/app/_hooks/useLinkPreview";
 
 // Dummy data for Links section
 // const linkItems = [
@@ -73,45 +73,49 @@ import { useLinkPreview } from '@/app/_hooks/useLinkPreview';
 
 const LinkItem = ({ url }: { url: string }) => {
   const { title, image, siteName, isLoading, error } = useLinkPreview(url);
-  
+
   if (isLoading) {
-    return <div className="bg-white rounded-xl border border-[#E7E7E7] p-3 h-full animate-pulse">
-      <div className="h-8 bg-gray-200 rounded mb-3"></div>
-      <div className="h-36 bg-gray-200 rounded mb-3"></div>
-      <div className="h-4 bg-gray-200 rounded"></div>
-    </div>;
+    return (
+      <div className="h-full animate-pulse rounded-xl border border-[#E7E7E7] bg-white p-3">
+        <div className="mb-3 h-8 rounded bg-gray-200"></div>
+        <div className="mb-3 h-36 rounded bg-gray-200"></div>
+        <div className="h-4 rounded bg-gray-200"></div>
+      </div>
+    );
   }
-  
+
   if (error) {
-    return <div className="bg-white rounded-xl border border-[#E7E7E7] p-3 h-full">
-      <p>Tidak dapat memuat preview untuk {url}</p>
-    </div>;
+    return (
+      <div className="h-full rounded-xl border border-[#E7E7E7] bg-white p-3">
+        <p className="text-xs text-[#6D6D6D]">Tidak dapat memuat preview untuk {url}</p>
+      </div>
+    );
   }
 
   // Ekstrak domain untuk URL
-  const domain = new URL(url).hostname.replace('www.', '');
-  
+  const domain = new URL(url).hostname.replace("www.", "");
+
   // Gambar fallback jika tidak ada og:image
   const fallbackImage = "https://via.placeholder.com/300x200?text=No+Image";
-  
+
   return (
-    <div className="bg-white rounded-xl border border-[#E7E7E7] overflow-hidden shadow-sm h-full p-3">
-      <div className="flex items-center mb-3">
-        <div className="w-8 h-8 mr-3 bg-gray-200 rounded-full flex items-center justify-center">
+    <div className="h-full overflow-hidden rounded-xl border border-[#E7E7E7] bg-white p-3 shadow-sm">
+      <div className="mb-3 flex items-center">
+        <div className="mr-3 flex h-8 w-8 items-center justify-center rounded-full bg-gray-200">
           {siteName ? siteName.charAt(0) : domain.charAt(0)}
         </div>
         <div>
           <div className="font-semibold">{siteName || domain}</div>
-          <div className="text-[#6D6D6D] text-xs">{domain}</div>
+          <div className="text-xs text-[#6D6D6D]">{domain}</div>
         </div>
       </div>
-      <div className="h-36 relative mb-3">
-        <Image 
-          src={image || fallbackImage} 
-          alt={title} 
-          fill 
-          style={{objectFit: 'cover'}}
-          className='rounded-lg'
+      <div className="relative mb-3 h-36">
+        <Image
+          src={image || fallbackImage}
+          alt={title}
+          fill
+          style={{ objectFit: "cover" }}
+          className="rounded-lg"
           onError={(e) => {
             const target = e.target as HTMLImageElement;
             target.src = fallbackImage;
@@ -135,31 +139,36 @@ const LinksSection = ({ links }: { links: ILink[] }) => {
   );
 };
 
-
 const MarketDataSection = ({ marketDatas }: { marketDatas: IMarketData[] }) => {
   /* eslint-disable  @typescript-eslint/no-explicit-any */
   const renderMarketItem = (item: IMarketData) => (
-    <div className="bg-white rounded-lg border border-[#D9DFDF] overflow-hidden shadow-sm h-full p-3">
-      <div className='mb-2'>
+    <div className="h-full overflow-hidden rounded-lg border border-[#D9DFDF] bg-white p-3 shadow-sm">
+      <div className="mb-2">
         <div className="font-semibold">{item.description}</div>
-        <div className="text-[#6D6D6D] text-xs">{item.source}</div>
+        <div className="text-xs text-[#6D6D6D]">{item.source}</div>
       </div>
-      <div className="h-30 relative">
-        <Image src={item.imageUrl} alt={item.description} fill style={{objectFit: 'cover'}} className='rounded-lg' />
+      <div className="relative h-30">
+        <Image
+          src={item.imageUrl}
+          alt={item.description}
+          fill
+          style={{ objectFit: "cover" }}
+          className="rounded-lg"
+        />
       </div>
     </div>
   );
 
-  return (
-    <Carousel
-      items={marketDatas}
-      renderItem={renderMarketItem}
-      title="Market Data"
-    />
-  );
+  return <Carousel items={marketDatas} renderItem={renderMarketItem} title="Market Data" />;
 };
 
-export default function PropertyExtraContent({ links, marketDatas }: { links: ILink[], marketDatas: IMarketData[] }) {
+export default function PropertyExtraContent({
+  links,
+  marketDatas,
+}: {
+  links: ILink[];
+  marketDatas: IMarketData[];
+}) {
   return (
     <div className="w-full max-w-[614px]">
       <LinksSection links={links} />
