@@ -3,6 +3,7 @@ import { FC, useEffect, useState } from "react";
 import { FiMinus, FiPlus, FiCheck } from "react-icons/fi";
 import Modal from "../Modal";
 import { DataProperty, IDataBuyToken, LeaseType } from "@/app/_types/property";
+import { safePercent } from "@/app/_helpers";
 
 interface IModalBuyTokenProps {
   visible: boolean;
@@ -29,16 +30,16 @@ const ModalBuyToken: FC<IModalBuyTokenProps> = ({
 
   // Calculate ownership percentage
   const ownershipPercentage = property
-    ? ((Number(tokenCount) / property.tokenTotal) * 100).toFixed(2)
-    : "0";
+    ? safePercent(Number(tokenCount), property.tokenTotal)
+    : "0.00";
 
   // Calculate total price
   const totalPrice = property ? property.tokenPrice * Number(tokenCount) : 0;
 
   // Calculate sold percentage
   const soldPercentage = property
-    ? (((property.tokenPurchased || 0) / (property.tokenTotal || 1)) * 100).toFixed(2)
-    : "0";
+    ? safePercent(property.tokenPurchased || 0, property.tokenTotal || 1)
+    : "0.00";
 
   // Handle token input change
   const handleTokenInput = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -146,7 +147,10 @@ const ModalBuyToken: FC<IModalBuyTokenProps> = ({
         agreed={agreed}
         setAgreed={setAgreed}
         tokenCount={Number(tokenCount)}
-        onBuyClick={() => setVisibleModalProceedPayment(true)}
+        onBuyClick={() => {
+          setVisibleModalProceedPayment(true)
+          setVisible(false)
+        }}
       />
     </Modal>
   );
@@ -248,9 +252,9 @@ const TokenSlider: FC<{
 }> = ({ sliderValue, onChange, maxAvailable, minPurchase }) => (
   <>
     <div className="mb-2 flex items-center justify-between text-xs">
-      <span className="text-[#6D6D6D]">Min {((minPurchase / maxAvailable) * 100).toFixed(2)}%</span>
+      <span className="text-[#6D6D6D]">Min {safePercent(minPurchase, maxAvailable)}%</span>
       <span className="rounded-full border border-[#D9DFDF] bg-white px-3 py-1 text-sm font-semibold text-[#222] shadow">
-        {sliderValue.toFixed(2)}%
+        {isFinite(sliderValue) && !isNaN(sliderValue) ? sliderValue.toFixed(2) : '0.00'}%
       </span>
       <span className="text-[#6D6D6D]">Max 100%</span>
     </div>
@@ -260,7 +264,7 @@ const TokenSlider: FC<{
         min={0}
         max={100}
         step={0.01}
-        value={sliderValue}
+        value={isFinite(sliderValue) && !isNaN(sliderValue) ? sliderValue : 0}
         onChange={onChange}
         className="h-[14px] w-full accent-[#00272C]"
         style={{ accentColor: "#00272C" }}
@@ -284,12 +288,12 @@ const PriceSummary: FC<{
           width={16}
           height={16}
         />
-        {totalPrice.toFixed(2)} USDC
+        {isFinite(totalPrice) && !isNaN(totalPrice) ? totalPrice.toFixed(2) : '0.00'} USDC
       </span>
     </div>
     <div className="flex items-center justify-between text-xs">
       <span className="text-[#222222]">Shares</span>
-      <span className="font-semibold text-[#222222]">{ownershipPercentage}%</span>
+      <span className="font-semibold text-[#222222]">{isFinite(Number(ownershipPercentage)) && !isNaN(Number(ownershipPercentage)) ? ownershipPercentage : '0.00'}%</span>
     </div>
   </div>
 );

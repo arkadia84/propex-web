@@ -101,3 +101,10 @@ export const updateValuePrice = (value: number) => {
   }
   return "$0.00";
 };
+
+export const safePercent = (numerator: number, denominator: number, fractionDigits = 2) => {
+  if (!denominator || isNaN(numerator) || isNaN(denominator)) return "0.00";
+  const val = (numerator / denominator) * 100;
+  if (!isFinite(val)) return "0.00";
+  return val.toFixed(fractionDigits);
+}

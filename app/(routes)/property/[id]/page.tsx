@@ -23,6 +23,7 @@ import ModalProceedPayment from "@/app/_components/property/ModalProceedPayment"
 import ModalNotif from "@/app/_components/property/ModalNotif";
 import { IModalNotif } from "@/app/_types/modalNotif";
 import Link from "next/link";
+import { safePercent } from "@/app/_helpers";
 
 const MapBoxLocation = dynamic(() => import("@/app/_components/property/MapboxLocation"), {
   ssr: false,
@@ -248,18 +249,14 @@ const PropertyPage = () => {
                   <div className="mb-2 flex justify-between text-xs text-[#6D6D6D]">
                     <span>Total Raised</span>
                     <span>
-                      {(
-                        ((property?.tokenPurchased || 0) / (property?.tokenTotal || 0)) *
-                        100
-                      ).toFixed(2)}
-                      %
+                      {safePercent(property?.tokenPurchased || 0, property?.tokenTotal || 0)}%
                     </span>
                   </div>
                   <div className="h-2 w-full overflow-hidden rounded-full bg-[#E7E7E7]">
                     <div
                       className="h-2 rounded-full bg-[#00272C]"
                       style={{
-                        width: `${(((property?.tokenPurchased || 0) / (property?.tokenTotal || 0)) * 100).toFixed(2)}%`,
+                        width: `${safePercent(property?.tokenPurchased || 0, property?.tokenTotal || 0)}%`,
                       }}
                     ></div>
                   </div>
@@ -376,18 +373,14 @@ const PropertyPage = () => {
                 <div className="mb-2 flex justify-between text-xs text-[#6D6D6D]">
                   <span>Total Raised</span>
                   <span>
-                    {(
-                      ((property?.tokenPurchased || 0) / (property?.tokenTotal || 0)) *
-                      100
-                    ).toFixed(2)}
-                    %
+                    {safePercent(property?.tokenPurchased || 0, property?.tokenTotal || 0)}%
                   </span>
                 </div>
                 <div className="h-2 w-full overflow-hidden rounded-full bg-[#E7E7E7]">
                   <div
                     className="h-2 rounded-full bg-[#00272C]"
                     style={{
-                      width: `${(((property?.tokenPurchased || 0) / (property?.tokenTotal || 0)) * 100).toFixed(2)}%`,
+                      width: `${safePercent(property?.tokenPurchased || 0, property?.tokenTotal || 0)}%`,
                     }}
                   ></div>
                 </div>
@@ -422,6 +415,7 @@ const PropertyPage = () => {
         onClose={setVisibleModalNotif}
         property={property as DataProperty}
         data={dataNotif}
+        dataBuyToken={dataBuyToken}
       />
       <ModalBuyToken
         visible={visibleModalBuyToken}

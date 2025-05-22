@@ -3,15 +3,17 @@ import React from "react";
 import { IModalNotif } from "@/app/_types/modalNotif";
 import Modal from "../../Modal";
 import { VscPieChart } from "react-icons/vsc";
-
+import { useRouter } from "next/navigation";
 interface ModalNotifProps {
   isOpen: boolean;
   onClose: (visible: boolean) => void;
   data: IModalNotif;
   onFractionalize: () => void;
+  isFractionalize: boolean;
 }
 
-const ModalNotif: React.FC<ModalNotifProps> = ({ isOpen, onClose, data, onFractionalize }) => {
+const ModalNotif: React.FC<ModalNotifProps> = ({ isOpen, onClose, data, onFractionalize, isFractionalize }) => {
+  const router = useRouter();
   return (
     <Modal isOpen={isOpen} onClose={() => onClose(false)} title="">
       <div className="flex flex-col px-5 pt-5 pb-0">
@@ -45,18 +47,34 @@ const ModalNotif: React.FC<ModalNotifProps> = ({ isOpen, onClose, data, onFracti
         <div className="flex w-full flex-col items-center justify-between border-t border-[#D9DFDF] p-4 sm:flex-row">
           <div className="flex w-full justify-end gap-4">
             <button
-              onClick={() => console.log("todo")}
+              onClick={() => {
+                if (data.type === "success" && !isFractionalize) {
+                  router.push("/property-owner/listing");
+                } else {
+                  onClose(false);
+                }
+              }}
               className={`cursor-pointer rounded-lg bg-white border border-[#00272C] px-4 py-2 font-semibold text-[#00272C] flex items-center gap-2`}
             >
-              {data.type === "success" ? "I'll do it later" : "Close" }
+              {data.type === "success" && !isFractionalize ? "I'll do it later" : "Close" }
             </button>
-            <button
-              onClick={() => onFractionalize()}
-              className={`cursor-pointer rounded-lg bg-[#00272C] px-4 py-2 font-semibold text-white hover:bg-[#001a1e] flex items-center gap-2`}
-            >
-              {data.type === "success" ? <VscPieChart size={16} /> : null }
-              {data.type === "success" ? "Fractionalize & List" : "Contact Us"}
-            </button>
+            {
+              !isFractionalize && (
+                <button
+                  onClick={() => {
+                    if (data.type === "success") {
+                      onFractionalize()
+                    } else {
+                      console.log("todo")
+                    }
+                  }}
+                  className={`cursor-pointer rounded-lg bg-[#00272C] px-4 py-2 font-semibold text-white hover:bg-[#001a1e] flex items-center gap-2`}
+                >
+                  {data.type === "success" ? <VscPieChart size={16} /> : null }
+                  {data.type === "success" ? "Fractionalize & List" : "Contact Us"}
+                </button>
+              )
+            }
           </div>
         </div>
       </div>

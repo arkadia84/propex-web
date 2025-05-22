@@ -1,9 +1,12 @@
 import Image from "next/image";
-import { FC, useState } from "react";
+import { FC } from "react";
 import { FiCheck } from "react-icons/fi";
 import Modal from '../Modal';
 import { DataProperty, IDataBuyToken, LeaseType } from "@/app/_types/property";
 import { IModalNotif } from "@/app/_types/modalNotif";
+import { safePercent } from "@/app/_helpers";
+import { createInvestorPayment } from "@/app/_services/property";
+
 interface IModalProceedPaymentProps {
   visible: boolean,
   setVisible: (visible: boolean) => void;
@@ -21,26 +24,28 @@ const ModalProceedPayment: FC<IModalProceedPaymentProps> = ({
   setDataNotif,
   setVisibleModalNotif
 }) => {
-  const [isSuccess] = useState(true)
   
-  const handleConfirmPayment = () => {
-    if (isSuccess) {
-      setVisibleModalNotif(true)
+  const handleConfirmPayment = async () => {
+    try {
+      await createInvestorPayment({
+        id: property.id,
+        amount: dataBuyToken?.tokenCount || 0,
+      });
+      setVisibleModalNotif(true);
       setDataNotif({
         type: "success",
         title: "Token Purchase Success",
         description: "Your payment has been received. You can view your property in your portfolio page"
-      })
-    } else {
-      setVisibleModalNotif(true)
+      });
+    } catch {
+      setVisibleModalNotif(true);
       setDataNotif({
         type: "error",
         title: "Token Purchase Failed",
         description: "Something went wrong. Please contact us for payment guidance."
-      })
+      });
     }
-
-    setVisible(false)
+    setVisible(false);
   }
   return (
     <Modal
@@ -76,13 +81,13 @@ const ModalProceedPayment: FC<IModalProceedPaymentProps> = ({
             {/* Progress Bar */}
             <div className="mt-2">
               <div className="flex items-center justify-between text-xs text-[#6D6D6D]">
-                <span>{((property?.tokenPurchased || 0) / (property?.tokenTotal || 0) * 100).toFixed(2) }%</span>
+                <span>{safePercent(property?.tokenPurchased || 0, property?.tokenTotal || 0)}%</span>
                 <span>{property?.tokenPurchased}/{property?.tokenTotal} Token</span>
               </div>
               <div className="w-full bg-[#E7E7E7] h-2 rounded-full mt-1">
                 <div
                   className="bg-[#00272C] h-2 rounded-full"
-                  style={{ width: `${((property?.tokenPurchased || 0) / (property?.tokenTotal || 0) * 100).toFixed(2)}%` }}
+                  style={{ width: `${safePercent(property?.tokenPurchased || 0, property?.tokenTotal || 0)}%` }}
                 ></div>
               </div>
             </div>
@@ -106,7 +111,7 @@ const ModalProceedPayment: FC<IModalProceedPaymentProps> = ({
           </div>
           <div className="flex justify-between items-center text-xs">
             <span className="text-[#222222]">Shares</span>
-            <span className="font-semibold text-[#222222]">{dataBuyToken?.shares.toFixed(4)}%</span>
+            <span className="font-semibold text-[#222222]">{safePercent(dataBuyToken?.shares || 0, 1, 4)}%</span>
           </div>
         </div>
 

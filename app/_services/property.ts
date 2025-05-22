@@ -8,7 +8,10 @@ import {
   PropertyParams,
   IResponseSendNotification,
   IRequestCreatePaymentInquiry,
-  IResponseCreatePaymentInquiry
+  IResponseCreatePaymentInquiry,
+  IRequestCreateFractionalizeInquiry,
+  IResponseCreateFractionalizeInquiry,
+  IRequestCreateInvestorPayment
 } from "../_types/property";
 
 export const getProperty = async (params: PropertyParams) => await propexPublicAPI.get<IResponseList<DataProperty>>("/property", { params }).then((res) => res.data);
@@ -25,6 +28,18 @@ export const createPropertyOwnerListing = async (data: FormData) =>
 
 export const createPaymentInquiry = async (data: IRequestCreatePaymentInquiry) =>
   await propexAPI.post<IResponseData<IResponseCreatePaymentInquiry>>("/property/payment/inquiry", data).then((res) => res.data);
+
+export const createPayment = async (data: IRequestCreatePaymentInquiry) =>
+  await propexAPI.post<IResponseData<IResponseCreatePaymentInquiry>>("/property/payment/purchase", data).then((res) => res.data);
+
+export const createInvestorPayment = async (data: IRequestCreateInvestorPayment) =>
+  await propexAPI.post<IResponseData<null>>("/property/purchase", data).then((res) => res.data);
+
+export const createFractionalizeInquiry = async (data: IRequestCreateFractionalizeInquiry) =>
+  await propexAPI.post<IResponseData<IResponseCreateFractionalizeInquiry>>("/property/fractionalize/inquiry", data).then((res) => res.data);
+
+export const createFractionalizeExecute = async (data: IRequestCreateFractionalizeInquiry) =>
+  await propexAPI.post<IResponseData<IResponseCreateFractionalizeInquiry>>("/property/fractionalize/execute", data).then((res) => res.data);
 
 export const updatePropertyOwnerListing = async (data: FormData) =>
   await propexAPI.put(`/property`, data, {
