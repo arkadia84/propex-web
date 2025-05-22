@@ -3,11 +3,14 @@ import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { AiOutlinePieChart } from 'react-icons/ai';
 import { LuPen } from 'react-icons/lu';
-import { getListPropertyOwner } from '@/app/_services/property';
-import { DataPropertyOwner, PropertyStatus } from '@/app/_types/property';
+import { createFractionalizeExecute, createFractionalizeInquiry, getListPropertyOwner } from '@/app/_services/property';
+import { DataPropertyOwner, FractionalizeType, IRequestCreateFractionalizeInquiry, PropertyStatus } from '@/app/_types/property';
 import { useRouter } from 'next/navigation';
 import WalletIcon from "@/app/_assets/svg/wallet-icon.svg";
-
+import { MdPayment } from 'react-icons/md';
+import ModalNotif from '@/app/_components/property-owner/payment/ModalNotif';
+import ModalFractionalizeProperty from '@/app/_components/property-owner/payment/ModalFractionalizeProperty';
+import { IModalNotif } from '@/app/_types/modalNotif';
 // Data untuk tab
 const tabs = [
   { id: 'active', label: 'Active Listings', count: 0 },
@@ -16,10 +19,20 @@ const tabs = [
 ];
 
 const MyListings = () => {
+  const router = useRouter();
+
   const [listings, setListings] = useState<DataPropertyOwner[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [tabCounts, setTabCounts] = useState(tabs);
-  const router = useRouter();
+  const [isModalNotifOpen, setIsModalNotifOpen] = useState(false);
+  const [isModalFractionalizeOpen, setIsModalFractionalizeOpen] = useState(false);
+  const [modalNotifData, setModalNotifData] = useState<IModalNotif>({
+    type: 'success',
+    title: 'Your payment has been received',
+    description: 'An ERC-721 Token of your property has been successfully minted to your wallet. You need to fractionalized the token to ERC-1155 token to start listing your property in Propex.',
+  });
+  const [property, setProperty] = useState<DataPropertyOwner>({} as DataPropertyOwner);
+  
   useEffect(() => {
     const fetchListings = async () => {
       try {
@@ -58,8 +71,8 @@ const MyListings = () => {
         );
       case PropertyStatus.APPROVED:
         return (
-          <div className="text-xs rounded-full font-semibold bg-yellow-100 text-yellow-800 px-3 py-1 rounded inline-block">
-            PENDING
+          <div className="text-xs rounded-full font-semibold bg-blue-100 text-blue-800 px-3 py-1 rounded inline-block">
+            APPROVED
           </div>
         );
       case PropertyStatus.REJECTED:
@@ -92,6 +105,42 @@ const MyListings = () => {
       minimumFractionDigits: 0,
       maximumFractionDigits: 0
     }).format(value);
+  };
+
+  const handleOpenFractionalize = async (listing: DataPropertyOwner) => {
+    setIsModalFractionalizeOpen(true);
+    setProperty(listing);
+  };
+
+  const handleFractionalize = async (type: FractionalizeType) => {
+    try {
+      setIsModalFractionalizeOpen(false)
+      const data: IRequestCreateFractionalizeInquiry = {
+        id: property?.id as number,
+        fraction: type === FractionalizeType.FRACTIONALIZE_10 ? FractionalizeType.FRACTIONALIZE_10 : type === FractionalizeType.FRACTIONALIZE_100 ? FractionalizeType.FRACTIONALIZE_100 : FractionalizeType.FRACTIONALIZE_1000,
+      };
+      const response = await createFractionalizeInquiry(data);
+
+      await createFractionalizeExecute(data);
+      
+      setModalNotifData({
+        type: 'success',
+        title: 'Fractionalize Success',
+        description: `Your property has been successfully fractionalized ${response.data.tokenAmount} ERC-1155 tokens`,
+      });
+      setIsModalNotifOpen(true);
+    } catch (error) {
+      let message = 'Fractionalize failed';
+      if (typeof error === 'object' && error && 'response' in error && (error as { response?: { data?: { message?: string } } }).response?.data?.message) {
+        message = (error as { response?: { data?: { message?: string } } }).response?.data?.message as string;
+      }
+      setModalNotifData({
+        type: 'error',
+        title: 'Fractionalize Failed',
+        description: message,
+      });
+      setIsModalNotifOpen(true);
+    }
   };
 
   return (
@@ -215,6 +264,15 @@ const MyListings = () => {
                             className="border border-[#00272C] text-black px-4 py-[9.5px] rounded-[10px] flex items-center gap-2 text-sm font-semibold cursor-pointer"
                             onClick={() => router.push(`/property-owner/payment/${listing.id}`)}
                           >
+                            <MdPayment size={16} /> Payment
+                          </button>
+                        )
+                      }
+                      {(listing.status === PropertyStatus.PAID) && (
+                          <button
+                            className="border border-[#00272C] text-black px-4 py-[9.5px] rounded-[10px] flex items-center gap-2 text-sm font-semibold cursor-pointer"
+                            onClick={() => handleOpenFractionalize(listing)}
+                          >
                             <AiOutlinePieChart size={16} /> Fractionalize
                           </button>
                         )
@@ -264,6 +322,21 @@ const MyListings = () => {
           </div>
         )}
       </div>
+      <ModalNotif
+        isOpen={isModalNotifOpen}
+        onClose={() => setIsModalNotifOpen(false)}
+        data={modalNotifData}
+        onFractionalize={() => setIsModalNotifOpen(false)}
+        isFractionalize={true}
+      />
+      <ModalFractionalizeProperty
+        isOpen={isModalFractionalizeOpen}
+        onClose={() => setIsModalFractionalizeOpen(false)}
+        onFractionalize={handleFractionalize}
+        price={property.value}
+        address={"0x123...1sa1"}
+        propertyName={property.name}
+      />
     </div>
   );
 };

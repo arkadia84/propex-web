@@ -4,16 +4,20 @@ import Modal from "../Modal";
 import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
 import { DataProperty, LeaseType } from "@/app/_types/property";
 import { IModalNotif } from "@/app/_types/modalNotif";
-
+import { useRouter } from "next/navigation";
+import { IDataBuyToken } from "@/app/_types/property";
+import { updateValuePrice } from "@/app/_helpers";
 interface ModalNotifProps {
   isOpen: boolean;
   onClose: (visible: boolean) => void;
   property: DataProperty;
   data: IModalNotif;
+  dataBuyToken?: IDataBuyToken;
 }
 
-const ModalNotif: React.FC<ModalNotifProps> = ({ isOpen, onClose, property, data }) => {
+const ModalNotif: React.FC<ModalNotifProps> = ({ isOpen, onClose, property, data, dataBuyToken }) => {
   const { state } = useGlobalContext();
+  const router = useRouter();
   return (
     <Modal isOpen={isOpen} onClose={() => onClose(false)} title="">
       <div className="flex flex-col px-5 pt-5 pb-0">
@@ -105,16 +109,17 @@ const ModalNotif: React.FC<ModalNotifProps> = ({ isOpen, onClose, property, data
                 <div className="mt-1 flex items-center gap-2 rounded-lg bg-[#F7F9FB] px-3 py-2 text-sm">
                   <div className="flex items-center gap-2">
                     <Image
-                      src="https://assets.coingecko.com/coins/images/6319/standard/usdc.png?1696506694"
+                      src={state.user?.profilePicture || "/images/buyer-1.png"}
                       alt="usdc"
                       width={16}
                       height={16}
+                      className="rounded-full"
                     />
                     <span className="text-[#6D6D6D]">{state.user?.name}</span>
                   </div>
                   <div className="h-[19px] w-[1px] bg-[#D9DFDF]"></div>
                   <span className="text-sm font-semibold text-[#222222]">
-                    ${property?.value.toLocaleString()}
+                    {updateValuePrice(dataBuyToken?.tokenCount || 0)}
                   </span>
                   <div className="h-[19px] w-[1px] bg-[#D9DFDF]"></div>
                   <span className="text-sm font-semibold text-[#222222]">30 Days</span>
@@ -127,7 +132,13 @@ const ModalNotif: React.FC<ModalNotifProps> = ({ isOpen, onClose, property, data
         <div className="flex w-full flex-col items-center justify-between border-t border-[#D9DFDF] p-4 sm:flex-row">
           <div className="flex w-full justify-end gap-4">
             <button
-              onClick={() => console.log("todo")}
+              onClick={() => {
+                if (data.type === "success") {
+                  router.push(`/portfolio`);
+                } else {
+                  onClose(false);
+                }
+              }}
               className={`cursor-pointer rounded-lg bg-[#00272C] px-6 py-2 font-semibold text-white hover:bg-[#001a1e]`}
             >
               {data.type === "success" ? "View Property" : "Contact Us"}

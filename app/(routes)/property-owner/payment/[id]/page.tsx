@@ -12,8 +12,8 @@ import ModalProceedPayment from '@/app/_components/property-owner/payment/ModalP
 import ModalNotif from '@/app/_components/property-owner/payment/ModalNotif';
 import { IModalNotif } from '@/app/_types/modalNotif';
 import ModalFractionalizeProperty from '@/app/_components/property-owner/payment/ModalFractionalizeProperty';
-import { createPaymentInquiry, getPropertyOwnerById } from '@/app/_services/property';
-import { DataPropertyOwner, IRequestCreatePaymentInquiry, LeaseType } from '@/app/_types/property';
+import { createPaymentInquiry, getPropertyOwnerById, createPayment, createFractionalizeInquiry, createFractionalizeExecute } from '@/app/_services/property';
+import { DataPropertyOwner, FractionalizeType, IRequestCreateFractionalizeInquiry, IRequestCreatePaymentInquiry, LeaseType } from '@/app/_types/property';
 import { useParams } from 'next/navigation';
 import toast from 'react-hot-toast';
 
@@ -52,7 +52,7 @@ export default function PaymentPage() {
   const [promoError, setPromoError] = useState('');
   const [listingFee] = useState(1500);
   const [promoValue, setPromoValue] = useState(0);
-  const total = listingFee - promoValue;
+  const [total, setTotal] = useState(listingFee);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isModalNotifOpen, setIsModalNotifOpen] = useState(false);
   const [modalNotifData, setModalNotifData] = useState<IModalNotif>({
@@ -61,6 +61,7 @@ export default function PaymentPage() {
     description: 'An ERC-721 Token of your property has been successfully minted to your wallet. You need to fractionalized the token to ERC-1155 token to start listing your property in Propex.',
   });
   const [isModalFractionalizeOpen, setIsModalFractionalizeOpen] = useState(false);
+  const [isFractionalize, setIsFractionalize] = useState(false);
 
   useEffect(() => {
     const fetchProperty = async () => {
@@ -77,68 +78,154 @@ export default function PaymentPage() {
     fetchProperty();
   }, [id]);
 
-  // Dummy API call for promo validation
-  const validatePromo = async (code: string) => {
-    setPromoStatus('checking');
-    setPromoError('');
-    setPromoInfo(null);
-    setPromoValue(0);
-    // Simulate API delay
-    await new Promise((res) => setTimeout(res, 600));
-    if (code.trim().toUpperCase() === 'DISC50PROPEX') {
-      setPromoStatus('valid');
-      setPromoInfo({ name: 'DISC50PROPEX', percent: 30 });
-      const discount = Math.round(listingFee * 0.5 * 1000) / 1000;
-      setPromoValue(discount);
-    } else {
-      setPromoStatus('invalid');
-      setPromoError('Promo code is invalid or expired');
-      setPromoInfo(null);
-      setPromoValue(0);
-    }
-  };
-
-  const handlePromoBlur = () => {
+  const handlePromoBlur = async () => {
     if (promo.trim() === '') {
       setPromoStatus('idle');
       setPromoInfo(null);
       setPromoError('');
       setPromoValue(0);
+      setTotal(listingFee);
       return;
     }
-    validatePromo(promo);
+    setPromoStatus('checking');
+    setPromoError('');
+    setPromoInfo(null);
+    setPromoValue(0);
+    try {
+      const data: IRequestCreatePaymentInquiry = {
+        id: property?.id as number,
+        promoCode: promo,
+      };
+      const response = await createPaymentInquiry(data);
+      if (response && response.data) {
+        setPromoStatus(response.data.discount > 0 ? 'valid' : 'invalid');
+        setPromoValue(response.data.discount || 0);
+        if (isNaN(response.data.discount)) {
+          setTotal(listingFee);
+        } else {
+          setTotal(response.data.total);
+        }
+        if (response.data.discount > 0) {
+          setPromoInfo({ name: response.data.promoCode, percent: Math.round((response.data.discount / response.data.subtotal) * 100) });
+          setPromoError('');
+        } else {
+          setPromoInfo(null);
+          setPromoError('Promo code is invalid or expired');
+        }
+      } else {
+        setPromoStatus('invalid');
+        setPromoInfo(null);
+        setPromoError('Promo code is invalid or expired');
+        setPromoValue(0);
+        setTotal(listingFee);
+      }
+    } catch {
+      setPromoStatus('invalid');
+      setPromoInfo(null);
+      setPromoError('Promo code is invalid or expired');
+      setPromoValue(0);
+      setTotal(listingFee);
+    }
   };
 
   const handleProceedPayment = async () => {
-    if (!property) {
-      toast.error('Property not found');
-      return;
-    }
-    const data: IRequestCreatePaymentInquiry = {
-      id: property.id as number,
-      promoCode: promo ? promo : null ,
+    try {
+      if (!property) {
+        toast.error('Property not found');
+        return;
+      }
+      const data: IRequestCreatePaymentInquiry = {
+        id: property.id as number,
+        promoCode: promo ? promo : null ,
+      };
+      const response = await createPaymentInquiry(data);
+      if (isNaN(response.data.discount)) {
+        setTotal(listingFee);
+      } else {
+        setTotal(response.data.total);
+      }
+      setIsModalOpen(true);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } catch (error: any) {
+      if (error?.response?.data?.message) {
+        toast.error(error.response.data.message);
+      } else {
+        toast.error('Payment failed');
+      }
     };
-    const response = await createPaymentInquiry(data);
-    setIsModalOpen(true);
-    console.log(response);
   };
 
   const handleCloseModal = () => {
     setIsModalOpen(false);
   };
 
-  const handleConfirmPayment = () => {
-    // TODO: Implement payment logic here
-    setIsModalOpen(false);
-    setModalNotifData({
-      type: 'success',
-      title: 'Your payment has been received',
-      description: 'An ERC-721 Token of your property has been successfully minted to your wallet. You need to fractionalized the token to ERC-1155 token to start listing your property in Propex.',
-    });
-    setIsModalNotifOpen(true);
+  const handleConfirmPayment = async () => {
+    setIsFractionalize(false);
+    try {
+      if (!property) {
+        toast.error('Property not found');
+        return;
+      }
+      const data: IRequestCreatePaymentInquiry = {
+        id: property.id as number,
+        promoCode: promo ? promo : null,
+      };
+      await createPayment(data);
+      setIsModalOpen(false);
+      setModalNotifData({
+        type: 'success',
+        title: 'Your payment has been received',
+        description: 'An ERC-721 Token of your property has been successfully minted to your wallet. You need to fractionalized the token to ERC-1155 token to start listing your property in Propex.',
+      });
+      setIsModalNotifOpen(true);
+    } catch (error: unknown) {
+      setIsModalOpen(false);
+      let message = 'Payment failed';
+      if (typeof error === 'object' && error && 'response' in error && (error as { response?: { data?: { message?: string } } }).response?.data?.message) {
+        message = (error as { response?: { data?: { message?: string } } }).response?.data?.message as string;
+      }
+      setModalNotifData({
+        type: 'error',
+        title: 'Payment Failed',
+        description: message,
+      });
+      setIsModalNotifOpen(true);
+    }
   };
 
-  const handleFractionalize = () => {
+  const handleFractionalize = async (type: FractionalizeType) => {
+    setIsFractionalize(true);
+    try {
+      setIsModalFractionalizeOpen(false)
+      const data: IRequestCreateFractionalizeInquiry = {
+        id: property?.id as number,
+        fraction: type === FractionalizeType.FRACTIONALIZE_10 ? FractionalizeType.FRACTIONALIZE_10 : type === FractionalizeType.FRACTIONALIZE_100 ? FractionalizeType.FRACTIONALIZE_100 : FractionalizeType.FRACTIONALIZE_1000,
+      };
+      const response = await createFractionalizeInquiry(data);
+
+      await createFractionalizeExecute(data);
+      
+      setModalNotifData({
+        type: 'success',
+        title: 'Fractionalize Success',
+        description: `Your property has been successfully fractionalized ${response.data.tokenAmount} ERC-1155 tokens`,
+      });
+      setIsModalNotifOpen(true);
+    } catch (error) {
+      let message = 'Fractionalize failed';
+      if (typeof error === 'object' && error && 'response' in error && (error as { response?: { data?: { message?: string } } }).response?.data?.message) {
+        message = (error as { response?: { data?: { message?: string } } }).response?.data?.message as string;
+      }
+      setModalNotifData({
+        type: 'error',
+        title: 'Fractionalize Failed',
+        description: message,
+      });
+      setIsModalNotifOpen(true);
+    }
+  };
+
+  const handleOpenFractionalize = () => {
     setIsModalFractionalizeOpen(true);
     setIsModalNotifOpen(false);
   };
@@ -280,13 +367,14 @@ export default function PaymentPage() {
         isOpen={isModalNotifOpen}
         onClose={() => setIsModalNotifOpen(false)}
         data={modalNotifData}
-        onFractionalize={handleFractionalize}
+        onFractionalize={handleOpenFractionalize}
+        isFractionalize={isFractionalize}
       />
       <ModalFractionalizeProperty
         isOpen={isModalFractionalizeOpen}
         onClose={() => setIsModalFractionalizeOpen(false)}
         onFractionalize={handleFractionalize}
-        price={total}
+        price={property.value}
         address={"0x123...1sa1"}
         propertyName={property.name}
       />

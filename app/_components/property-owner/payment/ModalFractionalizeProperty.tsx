@@ -3,11 +3,11 @@ import Modal from "@/app/_components/Modal";
 import Image from "next/image";
 import { FaRegCopy } from "react-icons/fa";
 import { VscPieChart } from "react-icons/vsc";
-
+import { FractionalizeType } from "@/app/_types/property";
 interface ModalFractionalizePropertyProps {
   isOpen: boolean;
   onClose: () => void;
-  onFractionalize: () => void;
+  onFractionalize: (type: FractionalizeType) => void;
   price: number;
   address: string;
   propertyName: string;
@@ -24,16 +24,16 @@ const ModalFractionalizeProperty: React.FC<ModalFractionalizePropertyProps> = ({
   propertyName,
 }) => {
   const [selected, setSelected] = useState(1000);
+  const [copied, setCopied] = useState(false);
   const handleCopy = () => {
     navigator.clipboard.writeText(address);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   };
+
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Fractionalize property">
       <div className="flex flex-col pt-6 pb-0 w-full px-0">
-        {/* Avatar kanan atas */}
-        <div className="absolute right-6 top-6 z-10">
-          <div className="w-8 h-8 rounded-full bg-[#222] flex items-center justify-center text-white font-bold text-lg shadow-lg border-2 border-white">Y</div>
-        </div>
         {/* Fractionalize Option */}
         <div className="px-[20px] mb-6">
           <div className="text-base font-semibold mb-3">Fractionalize</div>
@@ -42,7 +42,7 @@ const ModalFractionalizeProperty: React.FC<ModalFractionalizePropertyProps> = ({
               <button
                 key={opt}
                 onClick={() => setSelected(opt)}
-                className={`flex-1 py-2 rounded-xl text-base border transition-all ${selected === opt ? 'bg-white border-2 border-[#222] shadow font-semibold' : 'bg-white border border-[#D9DFDF]'}`}
+                className={`cursor-pointer flex-1 py-2 rounded-xl text-base border transition-all ${selected === opt ? 'bg-white border-2 border-[#222] shadow font-semibold' : 'bg-white border border-[#D9DFDF]'}`}
               >
                 {opt} Token
               </button>
@@ -67,9 +67,10 @@ const ModalFractionalizeProperty: React.FC<ModalFractionalizePropertyProps> = ({
                 <div className="text-xs text-[#222222] font-semibold">{address}</div>
                 <button
                   onClick={handleCopy}
-                  className="border border-[#00272C] rounded-lg px-3 py-1 text-xs flex items-center gap-1 bg-white hover:bg-[#F5F5F4] transition text-xs text-[#00272C] font-semibold"
+                  className="border border-[#00272C] rounded-lg px-3 py-1 text-xs flex items-center gap-1 bg-white hover:bg-[#F5F5F4] transition text-xs text-[#00272C] font-semibold cursor-pointer"
+                  disabled={copied}
                 >
-                  <FaRegCopy className="text-[#222]" size={14} /> Copy
+                  <FaRegCopy className="text-[#222]" size={14} /> {copied ? 'Success Copied' : 'Copy'}
                 </button>
               </div>
             </div>
@@ -83,8 +84,8 @@ const ModalFractionalizeProperty: React.FC<ModalFractionalizePropertyProps> = ({
         {/* Button */}
         <div className="flex justify-end w-full gap-3 pb-6 px-[20px]">
           <button
-            onClick={onFractionalize}
-            className="flex items-center justify-center gap-2 bg-[#00272C] text-white py-[11px] px-4 rounded-xl font-semibold text-sm hover:bg-[#00363d] transition"
+            onClick={() => onFractionalize(selected)}
+            className="flex items-center justify-center gap-2 bg-[#00272C] text-white py-[11px] px-4 rounded-xl font-semibold text-sm hover:bg-[#00363d] transition cursor-pointer"
           >
             <VscPieChart size={18} /> Fractionalize & List
           </button>

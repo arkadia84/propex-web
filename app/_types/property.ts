@@ -279,3 +279,26 @@ export interface IResponseCreatePaymentInquiry {
   discount: number;
   total: number;
 }
+
+export enum FractionalizeType {
+  FRACTIONALIZE_10 = 1,
+  FRACTIONALIZE_100 = 2,
+  FRACTIONALIZE_1000 = 3,
+}
+
+export interface IRequestCreateFractionalizeInquiry {
+  id: number;
+  fraction: FractionalizeType;
+}
+
+export interface IResponseCreateFractionalizeInquiry {
+  property: ExtendedDataProperty;
+  propertyValue: number;
+  tokenAmount: number;
+  tokenPrice: number;
+}
+
+export interface IRequestCreateInvestorPayment {
+  id: number;
+  amount: number;
+}
