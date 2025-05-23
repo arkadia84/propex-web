@@ -23,7 +23,7 @@ import ModalProceedPayment from "@/app/_components/property/ModalProceedPayment"
 import ModalNotif from "@/app/_components/property/ModalNotif";
 import { IModalNotif } from "@/app/_types/modalNotif";
 import Link from "next/link";
-import { safePercent } from "@/app/_helpers";
+import { safePercent, toTitleCaseLocation } from "@/app/_helpers";
 
 const MapBoxLocation = dynamic(() => import("@/app/_components/property/MapboxLocation"), {
   ssr: false,
@@ -55,6 +55,7 @@ const PropertyPage = () => {
   });
   const [isMounted, setIsMounted] = useState(false);
   const [activeTab, setActiveTab] = useState("about");
+  const [showFullDescription, setShowFullDescription] = useState(false);
 
   // Section refs
   const aboutRef = useRef<HTMLDivElement | null>(null);
@@ -163,7 +164,7 @@ const PropertyPage = () => {
             {/* Title & Info */}
             <h1 className="mb-1 text-2xl font-bold">{property?.name}</h1>
             <div className="mb-3 text-sm text-[#6D6D6D]">
-              House in {property?.city?.name}, {property?.country?.name} |{" "}
+              House in {toTitleCaseLocation(property?.city?.name || '')}, {toTitleCaseLocation(property?.country?.name || '')} |{" "}
               {property?.leaseType === LeaseType.FREEHOLD ? "Freehold" : "Leasehold"}
             </div>
             {/* Property Info Badges */}
@@ -206,10 +207,20 @@ const PropertyPage = () => {
             {/* About Section */}
             <div ref={aboutRef} className="mb-6 scroll-mt-32 border-b border-[#D9DFDF] pb-6">
               <h2 className="mb-4 text-lg font-semibold">About the property</h2>
-              <p className="mb-4 text-sm text-[#222]">{property?.description}</p>
-              <button className="mt-4 flex cursor-pointer items-center gap-2 text-sm font-semibold text-[#00272C]">
-                View more <IoIosArrowDown />
-              </button>
+              <p
+                className={`mb-4 text-sm text-[#222] ${!showFullDescription ? 'line-clamp-3' : ''}`}
+                style={!showFullDescription ? { display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden', textOverflow: 'ellipsis' } : {}}
+              >
+                {property?.description}
+              </p>
+              {property?.description && property.description.length > 0 && (
+                <button
+                  className="mt-4 flex cursor-pointer items-center gap-2 text-sm font-semibold text-[#00272C]"
+                  onClick={() => setShowFullDescription((prev) => !prev)}
+                >
+                  {showFullDescription ? 'View less' : 'View more'} <IoIosArrowDown style={{ transform: showFullDescription ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }} />
+                </button>
+              )}
             </div>
             {/* Purchase card mobile */}
             <div className="w-full mb-6 flex-shrink-0 lg:hidden border-b border-[#D9DFDF] pb-6">

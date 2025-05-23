@@ -108,3 +108,14 @@ export const safePercent = (numerator: number, denominator: number, fractionDigi
   if (!isFinite(val)) return "0.00";
   return val.toFixed(fractionDigits);
 }
+
+export function toTitleCaseLocation(str: string = ""): string {
+  return str
+    .toLowerCase()
+    .replace(/_/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .split(' ')
+    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+}
