@@ -8,32 +8,9 @@ import TabNavigation from '@/app/_components/wallet/TabNavigation';
 import TokenCard from '@/app/_components/wallet/TokenCard';
 import TransactionCard from '@/app/_components/wallet/TransactionCard';
 import { useUnifiedAuth } from '@/app/_providers/UnifiedAuthProvider';
-import { getTransaction, getWallet } from '@/app/_services/wallet';
-import { ITransaction, IWallet } from '@/app/_types/wallet';
+import { getTransaction, getWallet, getListNFT } from '@/app/_services/wallet';
+import { ITransaction, IWallet, IResponseGetListNFT } from '@/app/_types/wallet';
 import React, { useEffect, useState } from 'react';
-
-const properties = [
-  {
-    id: 1,
-    name: 'Villa Ombak Biru',
-    image: 'https://images.pexels.com/photos/2476632/pexels-photo-2476632.jpeg',
-    code: 'ERC-1155',
-    leasehold: '20 Years',
-    location: 'House in Canggu, Indonesia',
-    value: 132000,
-    tokensOwned: 48
-  },
-  {
-    id: 2,
-    name: 'Villa Omah Agung',
-    image: 'https://images.pexels.com/photos/1396122/pexels-photo-1396122.jpeg',
-    code: 'ERC-1155',
-    leasehold: '20 Years',
-    location: 'House in Canggu, Indonesia',
-    value: 322000,
-    tokensOwned: 12
-  }
-];
 
 const Wallet = () => {
   const [activeTab, setActiveTab] = useState<'token' | 'nft' | 'transactions'>('token');
@@ -43,6 +20,7 @@ const Wallet = () => {
   const [wallets, setWallets] = useState<IWallet[] | undefined>()
   const [transactions, setTransactions] = useState<ITransaction[] | undefined>()
   const [balance, setBalance] = useState<number | undefined>();
+  const [nfts, setNfts] = useState<IResponseGetListNFT[] | undefined>();
 
   const [showSendDialog, setShowSendDialog] = useState(false);
   const [showReceiveDialog, setShowReceiveDialog] = useState(false);
@@ -84,6 +62,19 @@ const Wallet = () => {
     fetchTransactions();
   }, [])
 
+  useEffect(() => {
+    const fetchNFTs = async () => {
+      try {
+        const response = await getListNFT();
+        if (response.data && response.data.data) {
+          setNfts(response.data.data);
+        }
+      } catch (error) {
+        console.error("Error fetching NFTs:", error);
+      }
+    };
+    fetchNFTs();
+  }, []);
 
   return (
     <div className="bg-[#F8F8F7]">
@@ -122,21 +113,32 @@ const Wallet = () => {
                   )}
                   {activeTab === 'nft' &&
                     <div className="space-y-4">
-
                       <div className="space-y-4">
                         {isLoading ? (
                           <div className="flex justify-center items-center py-16">
                             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#00272C]"></div>
                           </div>
-                        ) : properties && properties.length > 0 ? (
+                        ) : nfts && nfts.length > 0 ? (
                           <div className="flex flex-col gap-4">
-                            {properties.map((property, index) => (
-                              <PropertyCard
-                                key={property.id}
-                                property={property}
-                                index={index}
-                              />
-                            ))}
+                            {nfts.map((nft, index) => {
+                              const property = nft.property;
+                              return (
+                                <PropertyCard
+                                  key={nft.id}
+                                  property={{
+                                    id: property.id,
+                                    name: property.name,
+                                    image: property.medias && property.medias.length > 0 ? property.medias[0].url : '/images/placeholder.png',
+                                    code: 'ERC-1155',
+                                    leasehold: property.leaseDuration ? `${property.leaseDuration} Years` : '-',
+                                    location: `House in ${property.city?.name || ''}, ${property.country?.name || ''}`,
+                                    value: property.tokenPrice,
+                                    tokensOwned: nft.amount,
+                                  }}
+                                  index={index}
+                                />
+                              );
+                            })}
                           </div>
                         ) : (
                           // Empty State
@@ -145,7 +147,6 @@ const Wallet = () => {
                           </div>
                         )}
                       </div>
-
                     </div>}
                   {activeTab === 'transactions' && (
                     <div className="space-y-4">
