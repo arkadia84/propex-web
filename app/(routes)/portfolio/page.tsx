@@ -170,12 +170,12 @@ const MyPortfolio = () => {
                 <Image
                   src="/images/icon-empty.png" 
                   alt="No listings" 
-                  width={189} 
+                  width={189}
                   height={221}
                   className='w-[189px] h-[221px] pointer-events-none'
                 />
               </div>
-              <h3 className="text-2xl font-semibold mb-1">You don{"'"}t have any properties</h3>
+              <h3 className="max-md:text-xl text-2xl font-semibold mb-1">You don{"'"}t have any properties</h3>
               <p className="text-base text-gray-500 mb-6">Start buying properties with PROPEX</p>
               <button
                 className="bg-[#00272C] text-white px-6 py-2 rounded-xl h-[48px] font-semibold cursor-pointer"

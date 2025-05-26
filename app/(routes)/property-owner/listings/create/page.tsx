@@ -237,7 +237,7 @@ export default function CreateListingPage() {
     <div className="container mx-auto py-8">
       <button
         onClick={handleBack}
-        className="flex items-center text-black mb-4 border border-[#D9DFDF] text-sm rounded-xl px-[15px] py-[6.5px] cursor-pointer"
+        className="flex items-center text-black max-md:ml-4 mb-4 border border-[#D9DFDF] text-sm rounded-xl px-[15px] py-[6.5px] cursor-pointer"
       >
         <FaArrowLeft />
         <span className="ml-2.25">Back</span>

@@ -180,10 +180,10 @@ export default function SectionPerks({ form, setForm, onPrev, onNext }: SectionP
       </div>
       <hr className="my-6 border-[#D9DFDF]" />
       <div className="flex justify-between mt-8">
-        <button type="button" className="border border-[#00272C] text-black px-6 py-2 rounded-xl font-semibold cursor-pointer" onClick={onPrev}>
+        <button type="button" className="border border-[#00272C] text-black px-6 py-2 rounded-xl font-semibold cursor-pointer max-md:text-xs" onClick={onPrev}>
           Previous
         </button>
-        <button type="button" className="bg-[#00272C] text-white px-6 py-2 rounded-xl font-semibold cursor-pointer" onClick={handleNext}>
+        <button type="button" className="bg-[#00272C] text-white px-6 py-2 rounded-xl font-semibold cursor-pointer max-md:text-xs" onClick={handleNext}>
           Next: Listing Info
         </button>
       </div>

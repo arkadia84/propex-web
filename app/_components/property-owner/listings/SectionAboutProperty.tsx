@@ -254,7 +254,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setFo
         <div>
           <div className={`border rounded-lg px-4 py-2 ${errors.leaseDuration ? 'border-red-500' : 'border-[#D9DFDF]'} flex items-center gap-4 bg-white`}>
             <div className="w-full flex-1">
-              <Label className="text-[#6D6D6D] text-xs" htmlFor="leaseDuration">Lease Duration (Years)</Label>
+              <Label className="text-[#6D6D6D] text-xs whitespace-nowrap" htmlFor="leaseDuration">Lease Duration (Years)</Label>
               <InputNumber
                 id="leaseDuration"
                 name="leaseDuration"
@@ -265,17 +265,17 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setFo
                 className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
               />
             </div>
-            <div className="flex flex-col justify-center gap-[3px]">
+            <div className="flex flex-col justify-center gap-[3px] max-md:hidden">
               <button
                 type="button"
-                className="w-full bg-[#F7F9FB] cursor-pointer px-[14px] py-[1.75px]"
+                className="w-full bg-[#F7F9FB] cursor-pointer px-[14px] py-[1.75px] max-md:px-0 max-md:bg-transparent max-md:py-0"
                 onClick={() => setForm({ ...form, leaseDuration: String(Number(form.leaseDuration ?? 0) + 1) })}
               >
                 <IoIosArrowUp className="w-4 h-4 text-[#6D6D6D]" />
               </button>
               <button
                 type="button"
-                className="w-full bg-[#F7F9FB] cursor-pointer px-[14px] py-[1.75px]"
+                className="w-full bg-[#F7F9FB] cursor-pointer px-[14px] py-[1.75px] max-md:px-0 max-md:bg-transparent max-md:py-0"
                 onClick={() => setForm({ ...form, leaseDuration: String(Math.max(0, Number(form.leaseDuration ?? 0) - 1)) })}
               >
                 <IoIosArrowDown className="w-4 h-4 text-[#6D6D6D]" />
@@ -318,9 +318,9 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setFo
           {errors.description && <p className="text-sm text-red-500 mt-1">{errors.description}</p>}
         </div>
       </div>
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
         <div>
-          <div className={`border rounded-lg px-4 py-2 ${errors.bedroom ? 'border-red-500' : 'border-[#D9DFDF]'} flex items-center gap-4 bg-white`}>
+          <div className={`border rounded-lg px-4 py-2 ${errors.bedroom ? 'border-red-500' : 'border-[#D9DFDF]'} flex items-center gap-4 max-md:gap-2 bg-white`}>
             <div className="w-5 h-5">
               <IoBedOutline color="#6D6D6D" size={18} />
             </div>
@@ -339,14 +339,14 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setFo
             <div className="flex flex-col justify-center gap-[3px]">
               <button
                 type="button"
-                className="w-full bg-[#F7F9FB] cursor-pointer px-[14px] py-[1.75px]"
+                className="w-full bg-[#F7F9FB] cursor-pointer px-[14px] py-[1.75px] max-md:px-0 max-md:bg-transparent max-md:py-0"
                 onClick={() => setForm({ ...form, bedroom: Number(form.bedroom ?? 0) + 1 })}
               >
                 <IoIosArrowUp className="w-4 h-4 text-[#6D6D6D]" />
               </button>
               <button
                 type="button"
-                className="w-full bg-[#F7F9FB] cursor-pointer px-[14px] py-[1.75px]"
+                className="w-full bg-[#F7F9FB] cursor-pointer px-[14px] py-[1.75px] max-md:px-0 max-md:bg-transparent max-md:py-0"
                 onClick={() => setForm({ ...form, bedroom: Math.max(0, Number(form.bedroom ?? 0) - 1) })}
               >
                 <IoIosArrowDown className="w-4 h-4 text-[#6D6D6D]" />
@@ -356,7 +356,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setFo
           {errors.bedroom && <p className="text-sm text-red-500 mt-1">{errors.bedroom}</p>}
         </div>
         <div>
-          <div className={`border rounded-lg px-4 py-2 ${errors.bathroom ? 'border-red-500' : 'border-[#D9DFDF]'} flex items-center gap-4 bg-white`}>
+          <div className={`border rounded-lg px-4 py-2 ${errors.bathroom ? 'border-red-500' : 'border-[#D9DFDF]'} flex items-center gap-4 max-md:gap-2 bg-white`}>
             <div className="w-5 h-5">
               <LuBath color="#6D6D6D" size={18} />
             </div>
@@ -375,14 +375,14 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setFo
             <div className="flex flex-col justify-center gap-[3px]">
               <button
                 type="button"
-                className="w-full bg-[#F7F9FB] cursor-pointer px-[14px] py-[1.75px]"
+                className="w-full bg-[#F7F9FB] cursor-pointer px-[14px] py-[1.75px] max-md:px-0 max-md:bg-transparent max-md:py-0"
                 onClick={() => setForm({ ...form, bathroom: Number(form.bathroom ?? 0) + 1 })}
               >
                 <IoIosArrowUp className="w-4 h-4 text-[#6D6D6D]" />
               </button>
               <button
                 type="button"
-                className="w-full bg-[#F7F9FB] cursor-pointer px-[14px] py-[1.75px]"
+                className="w-full bg-[#F7F9FB] cursor-pointer px-[14px] py-[1.75px] max-md:px-0 max-md:bg-transparent max-md:py-0"
                 onClick={() => setForm({ ...form, bathroom: Math.max(0, Number(form.bathroom ?? 0) - 1) })}
               >
                 <IoIosArrowDown className="w-4 h-4 text-[#6D6D6D]" />
@@ -391,7 +391,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setFo
           </div>
           {errors.bathroom && <p className="text-sm text-red-500 mt-1">{errors.bathroom}</p>}
         </div>
-        <div>
+        <div className="col-span-2 md:col-span-1">
           <div className={`border rounded-lg px-4 py-2 ${errors.area ? 'border-red-500' : 'border-[#D9DFDF]'} flex items-center gap-4 bg-white`}>
             <div className="w-5 h-5">
               <IconArea />
@@ -411,14 +411,14 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setFo
             <div className="flex flex-col justify-center gap-[3px]">
               <button
                 type="button"
-                className="w-full bg-[#F7F9FB] cursor-pointer px-[14px] py-[1.75px]"
+                className="w-full bg-[#F7F9FB] cursor-pointer px-[14px] py-[1.75px] max-md:px-0 max-md:bg-transparent max-md:py-0"
                 onClick={() => setForm({ ...form, area: Number(form.area ?? 0) + 1 })}
               >
                 <IoIosArrowUp className="w-4 h-4 text-[#6D6D6D]" />
               </button>
               <button
                 type="button"
-                className="w-full bg-[#F7F9FB] cursor-pointer px-[14px] py-[1.75px]"
+                className="w-full bg-[#F7F9FB] cursor-pointer px-[14px] py-[1.75px] max-md:px-0 max-md:bg-transparent max-md:py-0"
                 onClick={() => setForm({ ...form, area: Math.max(0, Number(form.area ?? 0) - 1) })}
               >
                 <IoIosArrowDown className="w-4 h-4 text-[#6D6D6D]" />
@@ -485,14 +485,14 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setFo
       <div className="flex justify-between mt-8">
         <button
           type="button"
-          className="border border-[#00272C] text-black px-6 py-2 rounded-xl font-semibold cursor-pointer"
+          className="border border-[#00272C] text-black px-6 py-2 rounded-xl font-semibold cursor-pointer max-md:text-xs"
           disabled
         >
           Previous
         </button>
         <button
           type="button"
-          className="bg-[#00272C] text-white px-6 py-2 rounded-xl font-semibold cursor-pointer"
+          className="bg-[#00272C] text-white px-6 py-2 rounded-xl font-semibold cursor-pointer max-md:text-xs"
           onClick={handleNext}
         >
           Next: Location
