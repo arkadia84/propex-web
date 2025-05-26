@@ -16,11 +16,16 @@ const loginSchema = z.object({
   email: z.string().email("Email tidak valid"),
 });
 
+const whatsappSchema = z.object({
+  phoneNumber: z.string().min(10, "Nomor telepon tidak valid"),
+});
+
 const otpSchema = z.object({
   otp: z.string().length(6, "OTP harus 6 digit"),
 });
 
 type LoginForm = z.infer<typeof loginSchema>;
+type WhatsappForm = z.infer<typeof whatsappSchema>;
 type OtpForm = z.infer<typeof otpSchema>;
 
 declare global {
@@ -33,14 +38,16 @@ declare global {
 export default function AuthPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [showOtp, setShowOtp] = useState(false);
+  const [loginMethod, setLoginMethod] = useState<'email' | 'whatsapp'>('email');
   const [timer, setTimer] = useState(15); // 15 seconds
   const [canResend, setCanResend] = useState(false);
   const [email, setEmail] = useState("");
+  const [phoneNumber, setPhoneNumber] = useState("");
   const [otpValues, setOtpValues] = useState(["", "", "", "", "", ""]);
   const [error, setError] = useState<string | null>(null);
   const otpInputs = useRef<(HTMLInputElement | null)[]>([]);
 
-  const { loginGoogle, handleRequestEmailOtp, loginEmail } = useUnifiedAuth();
+  const { loginGoogle, handleRequestEmailOtp, handleRequestWhatsappOtp, loginEmail, loginWhatsapp } = useUnifiedAuth();
   const { state } = useGlobalContext();
   const router = useRouter();
 
@@ -50,6 +57,14 @@ export default function AuthPage() {
     formState: { errors: emailErrors },
   } = useForm<LoginForm>({
     resolver: zodResolver(loginSchema),
+  });
+
+  const {
+    register: registerWhatsapp,
+    handleSubmit: handleSubmitWhatsapp,
+    formState: { errors: whatsappErrors },
+  } = useForm<WhatsappForm>({
+    resolver: zodResolver(whatsappSchema),
   });
 
   const {
@@ -101,6 +116,23 @@ export default function AuthPage() {
     }
   };
 
+  const handleWhatsappOtpRequest = async (data: WhatsappForm) => {
+    try {
+      setError(null);
+      setIsLoading(true);
+      await handleRequestWhatsappOtp(data.phoneNumber);
+      setPhoneNumber(data.phoneNumber);
+      setShowOtp(true);
+      setTimer(15);
+      setCanResend(false);
+    } catch (error) {
+      setError("Gagal mengirim OTP. Silakan coba lagi.");
+      console.error("Error requesting WhatsApp OTP:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   const handleOtpChange = (index: number, value: string) => {
     clearOtpErrors("otp");
     const newValue = value.replace(/[^0-9]/g, "");
@@ -136,7 +168,11 @@ export default function AuthPage() {
     try {
       setError(null);
       setIsLoading(true);
-      await loginEmail(formData.otp);
+      if (loginMethod === 'email') {
+        await loginEmail(formData.otp);
+      } else {
+        await loginWhatsapp(formData.otp);
+      }
       
       // Reset form after successful verification
       setOtpValues(["", "", "", "", "", ""]);
@@ -159,7 +195,11 @@ export default function AuthPage() {
     try {
       setError(null);
       setIsLoading(true);
-      await handleRequestEmailOtp(email);
+      if (loginMethod === 'email') {
+        await handleRequestEmailOtp(email);
+      } else {
+        await handleRequestWhatsappOtp(phoneNumber);
+      }
       setTimer(15);
       setCanResend(false);
     } catch (error) {
@@ -216,29 +256,75 @@ export default function AuthPage() {
           </div>
 
           {!showOtp ? (
-            // Email Input Form
-            <form onSubmit={handleSubmitEmail(handleRequestOtp)}>
-              <div className="mb-4">
-                <label className="mb-2 block text-sm font-semibold text-[#222]">Email</label>
-                <input
-                  type="email"
-                  placeholder="Enter your Email"
-                  className="w-full rounded-lg border border-[#D9DFDF] px-4 py-3 text-sm transition focus:border-[#00272C] focus:outline-none"
-                  {...registerEmail("email")}
-                />
-                {emailErrors.email && (
-                  <p className="mt-1 text-sm text-red-600">{emailErrors.email.message}</p>
-                )}
-              </div>
+            loginMethod === 'email' ? (
+              // Email Input Form
+              <form onSubmit={handleSubmitEmail(handleRequestOtp)}>
+                <div className="mb-4">
+                  <label className="mb-2 block text-sm font-semibold text-[#222]">Email</label>
+                  <input
+                    type="email"
+                    placeholder="Enter your Email"
+                    className="w-full rounded-lg border border-[#D9DFDF] px-4 py-3 text-sm transition focus:border-[#00272C] focus:outline-none"
+                    {...registerEmail("email")}
+                  />
+                  {emailErrors.email && (
+                    <p className="mt-1 text-sm text-red-600">{emailErrors.email.message}</p>
+                  )}
+                </div>
 
-              <button
-                type="submit"
-                className="mb-4 flex w-full items-center justify-center rounded-lg bg-[#00272C] py-3 text-base font-semibold text-white transition hover:bg-[#004851] disabled:cursor-not-allowed disabled:opacity-50"
-                disabled={isLoading}
-              >
-                {isLoading ? "Loading..." : "Continue"}
-              </button>
-            </form>
+                <button
+                  type="submit"
+                  className="mb-4 flex w-full cursor-pointer items-center justify-center rounded-lg bg-[#00272C] py-3 text-base font-semibold text-white transition hover:bg-[#004851] disabled:cursor-not-allowed disabled:opacity-50"
+                  disabled={isLoading}
+                >
+                  {isLoading ? "Loading..." : "Continue"}
+                </button>
+
+                <p className="text-center text-sm text-gray-500 mb-4">
+                  <button
+                    type="button"
+                    onClick={() => setLoginMethod('whatsapp')}
+                    className="text-[#004851] hover:underline cursor-pointer"
+                  >
+                    Login with WhatsApp
+                  </button>
+                </p>
+              </form>
+            ) : (
+              // WhatsApp Input Form
+              <form onSubmit={handleSubmitWhatsapp(handleWhatsappOtpRequest)}>
+                <div className="mb-4">
+                  <label className="mb-2 block text-sm font-semibold text-[#222]">Whatsapp Number</label>
+                  <input
+                    type="tel"
+                    placeholder="Whatsapp Number: ex 6281234567890"
+                    className="w-full rounded-lg border border-[#D9DFDF] px-4 py-3 text-sm transition focus:border-[#00272C] focus:outline-none"
+                    {...registerWhatsapp("phoneNumber")}
+                  />
+                  {whatsappErrors.phoneNumber && (
+                    <p className="mt-1 text-sm text-red-600">{whatsappErrors.phoneNumber.message}</p>
+                  )}
+                </div>
+
+                <button
+                  type="submit"
+                  className="mb-4 flex w-full cursor-pointer items-center justify-center rounded-lg bg-[#00272C] py-3 text-base font-semibold text-white transition hover:bg-[#004851] disabled:cursor-not-allowed disabled:opacity-50"
+                  disabled={isLoading}
+                >
+                  {isLoading ? "Loading..." : "Continue"}
+                </button>
+
+                <p className="text-center text-sm text-gray-500 mb-4">
+                  <button
+                    type="button"
+                    onClick={() => setLoginMethod('email')}
+                    className="text-[#004851] hover:underline cursor-pointer"
+                  >
+                    Login with Email
+                  </button>
+                </p>
+              </form>
+            )
           ) : (
             // OTP Input Form
             <form onSubmit={handleSubmitOtp(handleVerifyOtp)}>
@@ -252,7 +338,7 @@ export default function AuthPage() {
                 </button>
                 <label className="mb-2 block text-sm font-semibold text-[#222]">Enter OTP</label>
                 <p className="mb-2 text-sm text-gray-500">
-                  We&apos;ve sent a verification code to {email}
+                  We&apos;ve sent a verification code to {loginMethod === 'email' ? email : phoneNumber}
                 </p>
                 {error && (
                   <p className="mb-2 text-sm text-red-600">{error}</p>

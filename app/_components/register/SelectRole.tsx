@@ -5,7 +5,7 @@ import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
 import { postSelectRole, updateProfile } from "@/app/_services/auth";
 import { FcGoogle } from "react-icons/fc";
 import { MdOutlineMailOutline } from "react-icons/md";
-
+import { FaWhatsapp } from "react-icons/fa";
 type FormData = {
   role: string;
   email: string;
@@ -50,7 +50,9 @@ export function SelectRole({ formData, updateFormData, onNext, onPrevious }: Sel
       {/* Telegram Connection Status */}
       <div className="mb-8 flex items-center gap-3 rounded-xl bg-[#F7F9FB] px-6 py-2">
         <div className="h-6 w-6">
-          {state.loginMethod === "email" ? <MdOutlineMailOutline size={24} /> : <FcGoogle size={24} />}
+          {state.loginMethod === "email" ? <MdOutlineMailOutline size={24} /> :
+          state.loginMethod === "google" ? <FcGoogle size={24} /> :
+          state.loginMethod === "whatsapp" ? <FaWhatsapp size={24} /> : null}
         </div>
         <div className="flex flex-col">
           <span className="font-semibold text-[#222222]">Connected with {state.loginMethod}</span>

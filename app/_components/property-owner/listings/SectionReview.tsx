@@ -1,5 +1,5 @@
 "use client"
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import ImageGallery from '@/app/_components/property/ImageGallery';
 import { FaBed, FaBath } from "react-icons/fa";
 import { PiRuler } from "react-icons/pi";
@@ -22,11 +22,75 @@ interface SectionReviewProps {
   form: PropertyOwnerListingForm;
 }
 
+const TAB_LIST = [
+  { key: "about", label: "About" },
+  { key: "location", label: "Location" },
+  { key: "contacts", label: "Contacts" },
+  { key: "documents", label: "Documents" },
+  { key: "links", label: "Links" },
+  { key: "financials", label: "Financials" },
+  { key: "recommendation", label: "Recommendation" },
+];
+
 const SectionReview = ({
   handleSubmit,
   onPrev,
   form
 }: SectionReviewProps) => {
+  // Section refs
+  const aboutRef = useRef<HTMLDivElement | null>(null);
+  const locationRef = useRef<HTMLDivElement | null>(null);
+  const contactsRef = useRef<HTMLDivElement | null>(null);
+  const documentsRef = useRef<HTMLDivElement | null>(null);
+  const linksRef = useRef<HTMLDivElement | null>(null);
+  const financialsRef = useRef<HTMLDivElement | null>(null);
+  const recommendationRef = useRef<HTMLDivElement | null>(null);
+
+  // Map tab key to ref
+  const sectionRefs: Record<string, React.RefObject<HTMLDivElement | null>> = {
+    about: aboutRef,
+    location: locationRef,
+    contacts: contactsRef,
+    documents: documentsRef,
+    links: linksRef,
+    financials: financialsRef,
+    recommendation: recommendationRef,
+  };
+
+  const [activeTab, setActiveTab] = React.useState("about");
+  const [showFullDescription, setShowFullDescription] = React.useState(false);
+
+  // Update active tab on scroll
+  useEffect(() => {
+    const handleScroll = () => {
+      const offsets = TAB_LIST.map(({ key }) => {
+        const ref = sectionRefs[key];
+        if (ref && ref.current) {
+          const rect = ref.current.getBoundingClientRect();
+          return { key, top: rect.top };
+        }
+        return { key, top: Infinity };
+      });
+      // Find the last section whose top is less than 120px from the top (header height + margin)
+      const visible = offsets.filter((o) => o.top < 120);
+      if (visible.length > 0) {
+        setActiveTab(visible[visible.length - 1].key);
+      } else {
+        setActiveTab(TAB_LIST[0].key);
+      }
+    };
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  // Scroll to section on tab click
+  const handleTabClick = (key: string) => {
+    setActiveTab(key);
+    const ref = sectionRefs[key];
+    if (ref && ref.current) {
+      ref.current.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
 
   return (
     <div className="min-h-screen">
@@ -66,26 +130,40 @@ const SectionReview = ({
             </div>
             {/* Tabs */}
             <div className="flex gap-6 border-b border-[#E7E7E7] mb-6 text-sm font-semibold w-full max-w-full overflow-x-auto">
-              <button className="pb-2 border-b-2 border-[#00272C] text-[#00272C]">About</button>
-              <button className="pb-2 text-[#6D6D6D]">Location</button>
-              <button className="pb-2 text-[#6D6D6D]">Contacts</button>
-              <button className="pb-2 text-[#6D6D6D]">Documents</button>
-              <button className="pb-2 text-[#6D6D6D]">Links</button>
-              <button className="pb-2 text-[#6D6D6D]">Financials</button>
-              <button className="pb-2 text-[#6D6D6D]">Recommendation</button>
+              {TAB_LIST.map((tab) => (
+                <button
+                  key={tab.key}
+                  className={
+                    activeTab === tab.key
+                      ? "pb-2 border-b-2 border-[#00272C] text-[#00272C]"
+                      : "pb-2 text-[#6D6D6D]"
+                  }
+                  onClick={() => handleTabClick(tab.key)}
+                >
+                  {tab.label}
+                </button>
+              ))}
             </div>
             {/* About Section */}
-            <div className="mb-6 border-b border-[#D9DFDF] pb-6">
+            <div ref={aboutRef} className="mb-6 border-b border-[#D9DFDF] pb-6">
               <h2 className="font-semibold mb-4 text-lg">About the property</h2>
-              <p className="text-[#222] text-sm mb-4">
+              <p
+                className={`mb-4 text-sm text-[#222] ${!showFullDescription ? 'line-clamp-3' : ''}`}
+                style={!showFullDescription ? { display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden', textOverflow: 'ellipsis' } : {}}
+              >
                 {form?.description}
               </p>
-              <button className="text-[#00272C] font-semibold mt-4 text-sm flex gap-2 items-center cursor-pointer">
-                View more <IoIosArrowDown />
-              </button>
+              {form?.description && form.description.length > 0 && (
+                <button
+                  className="mt-4 flex cursor-pointer items-center gap-2 text-sm font-semibold text-[#00272C]"
+                  onClick={() => setShowFullDescription((prev) => !prev)}
+                >
+                  {showFullDescription ? 'View less' : 'View more'} <IoIosArrowDown style={{ transform: showFullDescription ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }} />
+                </button>
+              )}
             </div>
             {/* Location Section */}
-            <div className="mb-4">
+            <div ref={locationRef} className="mb-4">
               <h2 className="font-semibold mb-4 text-lg">Location</h2>
               <div className="rounded-xl overflow-hidden border border-[#E7E7E7] w-full h-[240px] mb-4">
                 <MapBoxLocation lng={form?.location?.lng} lat={form?.location?.lat} />
@@ -96,24 +174,30 @@ const SectionReview = ({
             </div>
 
             <hr className="my-6 border-[#E7E7E7]" />
-
-            <SectionPerks
-              perks={form?.perks || []}
-            />
-
-            <hr className="my-6 border-[#E7E7E7]" />
-
-            <SectionContacts
-              realtorContact={form?.realtor || ""}
-              notaryContact={form?.notary || ""}
-              propertyManagerContact={form?.propertyManager || ""}
-            />
+            
+            <div ref={financialsRef} className="scroll-mt-32">
+              <SectionPerks
+                perks={form?.perks || []}
+              />
+            </div>
 
             <hr className="my-6 border-[#E7E7E7]" />
 
-            <SectionDocuments
-              documents={form.documents}
-            />
+            <div ref={contactsRef} className="scroll-mt-32">
+              <SectionContacts
+                realtorContact={form?.realtor || ""}
+                notaryContact={form?.notary || ""}
+                propertyManagerContact={form?.propertyManager || ""}
+              />
+            </div>
+
+            <hr className="my-6 border-[#E7E7E7]" />
+
+            <div ref={documentsRef} className="scroll-mt-32">
+              <SectionDocuments
+                documents={form.documents}
+              />
+            </div>
 
             <hr className="my-6 border-[#E7E7E7]" />
 
@@ -130,10 +214,10 @@ const SectionReview = ({
 
             <hr className="my-6 border-[#D9DFDF]" />
             <div className="flex justify-between mt-8">
-              <button type="button" className="border border-[#00272C] text-black px-6 py-2 rounded-xl font-semibold cursor-pointer" onClick={onPrev}>
+              <button type="button" className="border border-[#00272C] text-black px-6 py-2 rounded-xl font-semibold cursor-pointer max-md:text-xs" onClick={onPrev}>
                 Previous
               </button>
-              <button type="button" className="bg-[#00272C] text-white px-6 py-2 rounded-xl font-semibold flex items-center gap-2 cursor-pointer" onClick={handleSubmit}>
+              <button type="button" className="bg-[#00272C] text-white px-6 py-2 rounded-xl font-semibold flex items-center gap-2 cursor-pointer max-md:text-xs" onClick={handleSubmit}>
                 <FaCheck /> Submit Listing
               </button>
             </div>

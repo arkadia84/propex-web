@@ -7,7 +7,8 @@ import {
   IRequestRole,
   IResponseAuth,
   IResponseNonce,
-  IRequestProfile
+  IRequestProfile,
+  IRequestWhatsapp
 } from "../_types/auth";
 import { IResponseData } from "../_types/global";
 
@@ -30,6 +31,11 @@ export const generateNonce = async () =>
 export const requestEmailOtp = async (data: IRequestEmail) =>
   await propexPublicAPI
     .post<IRequestEmail, AxiosResponse<IResponseData<string>>>("/auth/request-otp", data)
+    .then((res) => res.data);
+
+export const requestWhatsappOtp = async (data: IRequestWhatsapp) =>
+  await propexPublicAPI
+    .post<IRequestWhatsapp, AxiosResponse<IResponseData<string>>>("/auth/request-whatsapp-otp", data)
     .then((res) => res.data);
 
 // User Info

@@ -7,7 +7,7 @@ import { PropertyOwnerListingForm } from "../_types/property-owner-listing";
 import { usePathname, useRouter } from 'next/navigation';
 import { menuPropertyOwner, menuInvestor } from '../_constants/menu';
 
-export type LoginMethod = "wallet" | "google" | "email" | "none";
+export type LoginMethod = "wallet" | "google" | "email" | "none" | "whatsapp";
 
 export const persistentStateConfig: MinimizedStatePersistentConfig<GlobalState> = {
   persistentName: "global-state",

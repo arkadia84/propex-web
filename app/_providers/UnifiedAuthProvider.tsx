@@ -5,7 +5,7 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { WalletProps } from "@/app/_libs/wallet-kit";
 import { useConnect, useAccount, useDisconnect, useChainId, useSignMessage } from "wagmi";
-import { authLogin, generateNonce, requestEmailOtp } from "@/app/_services/auth";
+import { authLogin, generateNonce, requestEmailOtp, requestWhatsappOtp } from "@/app/_services/auth";
 import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
 import { DataUserInfo, GoogleAuthResponse } from "@/app/_types/auth";
 import useSWR from "swr";
@@ -18,7 +18,9 @@ interface UnifiedAuthContextType {
   loginWallet: (wallet: WalletProps) => void;
   loginGoogle: (credential: GoogleAuthResponse) => void;
   loginEmail: (otp: string) => void;
+  loginWhatsapp: (otp: string) => void;
   handleRequestEmailOtp: (email: string) => void;
+  handleRequestWhatsappOtp: (phoneNumber: string) => void;
   logout: () => void;
   walletAddress?: string;
   userInfo?: DataUserInfo;
@@ -99,12 +101,41 @@ export const UnifiedAuthProvider = ({ children }: { children: React.ReactNode })
     }
   };
 
+  const loginWhatsapp = async (otp: string) => {
+    setIsLoading(true);
+    try {
+      const res = await authLogin({
+        provider: "whatsapp",
+        verificationToken: verificationToken || "",
+        otp,
+      });
+      setVerificationToken(null);
+      if (res.data.newUser) {
+        router.push("/register/profile");
+      }
+      dispatch({ token: res.data.token, loginMethod: "whatsapp" });
+    } catch (err) {
+      console.error("WhatsApp login failed:", err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   const handleRequestEmailOtp = async (email: string) => {
     try {
       const res = await requestEmailOtp({ email });
       setVerificationToken(res.data);
     } catch (err) {
       console.error("Email verification failed:", err);
+    }
+  };
+
+  const handleRequestWhatsappOtp = async (phoneNumber: string) => {
+    try {
+      const res = await requestWhatsappOtp({ phoneNumber });
+      setVerificationToken(res.data);
+    } catch (err) {
+      console.error("Whatsapp verification failed:", err);
     }
   };
 
@@ -185,7 +216,9 @@ export const UnifiedAuthProvider = ({ children }: { children: React.ReactNode })
         loginWallet,
         loginGoogle,
         loginEmail,
+        loginWhatsapp,
         handleRequestEmailOtp,
+        handleRequestWhatsappOtp,
         logout,
         walletAddress: address,
         userInfo: userInfo || undefined,

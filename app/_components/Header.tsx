@@ -7,11 +7,21 @@ import IconPropexAI from "../_assets/svg/IconPropexAI";
 import { usePathname, useRouter } from "next/navigation";
 import IconMarketplace from "../_assets/svg/IconMarketplace";
 import { PiWalletLight } from "react-icons/pi";
-import { FiMoreVertical, FiMenu, FiX } from "react-icons/fi";
+import { FiMoreVertical, FiMenu } from "react-icons/fi";
 import { motion, AnimatePresence } from "framer-motion";
 import { useGlobalContext } from "../_providers/GlobalContextProvider";
 import { useUnifiedAuth } from "../_providers/UnifiedAuthProvider";
 import { shortenAddress } from "../_libs/utils";
+
+// Function to get initials from name
+const getInitials = (name: string) => {
+  if (!name) return '';
+  return name
+    .split(' ')
+    .map(word => word[0])
+    .join('')
+    .toUpperCase();
+};
 
 const listMenu = [
   {
@@ -86,12 +96,12 @@ const Header = () => {
   if (!isMounted) return <></>;
 
   return (
-    <header className="flex items-center justify-between border-b border-[#E7E7E7] bg-white p-4">
+    <header className="flex items-center justify-between border-b border-[#E7E7E7] bg-white p-4 md:p-4 sm:p-2">
       {/* Three-column layout for desktop */}
       <div className="flex w-full items-center justify-between">
         {/* Left: Logo */}
         <div
-          className="flex items-center gap-3 min-w-[180px] cursor-pointer"
+          className="flex items-center gap-1 md:gap-3 min-w-[120px] sm:min-w-[180px] cursor-pointer"
           onClick={() => {
             if (userInfo?.role === 2) {
               router.push("/property-owner/listings");
@@ -101,8 +111,8 @@ const Header = () => {
           }}
         >
           <Image
-            width={100}
-            height={24}
+            width={120}
+            height={32}
             src="/images/LogoPropex.png"
             alt="Propex Logo"
             className="h-6 w-auto"
@@ -110,7 +120,7 @@ const Header = () => {
           {userInfo?.role === 2 && (
             <>
               <div className="w-[1px] h-[20px] bg-[#D9DFDF]"></div>
-              <div className="text-sm text-black">Property Owner</div>
+              <div className="text-xs sm:text-sm text-black">Property Owner</div>
             </>
           )}
         </div>
@@ -134,14 +144,14 @@ const Header = () => {
         )}
 
         {/* Right: User Profile & Wallet (Desktop) */}
-        <div className="flex items-center gap-2 min-w-[180px] justify-end">
+        <div className="flex items-center gap-2 min-w-[120px] sm:min-w-[180px] justify-end">
           {/* Wallet Address or Connect Wallet Button */}
           {userInfo && (
             <button
-              className="flex items-center gap-2 rounded-lg border border-[#D9DFDF] bg-white px-3 py-2 text-sm font-medium text-[#222] transition hover:bg-[#F7F9FB] max-md:hidden cursor-pointer"
+              className="hidden sm:flex items-center gap-2 rounded-lg border border-[#D9DFDF] bg-white px-3 py-2 text-sm font-medium text-[#222] transition hover:bg-[#F7F9FB] cursor-pointer"
               onClick={() => router.push("/wallet")}
             >
-              <PiWalletLight size={18} className="text-[#00272C] max-md:hidden" />
+              <PiWalletLight size={18} className="text-[#00272C]" />
               <span className="text-sm">{shortenAddress(userInfo?.baseAddress || "")}</span>
             </button>
           )}
@@ -162,7 +172,8 @@ const Header = () => {
                   height={20}
                   className="h-[20px] w-[20px] rounded-full object-cover"
                 />
-                <span className="text-sm font-semibold">{state.user?.name}</span>
+                <span className="text-sm font-semibold max-md:hidden">{state.user?.name}</span>
+                <span className="text-sm font-semibold md:hidden">{getInitials(state.user?.name || '')}</span>
                 <FiMoreVertical size={18} className="text-black max-md:hidden" />
               </button>
               {/* Dropdown */}
@@ -181,15 +192,6 @@ const Header = () => {
                     View Profile
                   </button>
                   <button
-                    className="w-full px-4 py-3 text-left text-[#222] transition hover:bg-[#F7F9FB]"
-                    onClick={() => {
-                      setOpen(false);
-                      // Change Password logic here
-                    }}
-                  >
-                    Change Password
-                  </button>
-                  <button
                     className="w-full rounded-b-xl px-4 py-3 text-left text-red-600 transition hover:bg-[#F7F9FB] cursor-pointer"
                     onClick={() => {
                       setOpen(false);
@@ -204,7 +206,7 @@ const Header = () => {
             </div>
           ) : (
             <button
-              className="flex items-center gap-2 rounded-xl border border-[#D9DFDF] bg-white px-3 py-2 text-sm font-medium text-[#222] transition hover:bg-[#F7F9FB] cursor-pointer"
+              className="flex items-center gap-2 rounded-xl border border-[#D9DFDF] bg-white px-2 py-2 text-sm font-medium text-[#222] transition hover:bg-[#F7F9FB] cursor-pointer"
               onClick={() => {
                 router.push("/login");
               }}
@@ -256,14 +258,11 @@ const Header = () => {
                     alt="Propex Logo"
                     className="h-8 w-auto"
                   />
-                  <button onClick={() => setIsDrawerOpen(false)} className="p-2">
-                    <FiX size={24} />
-                  </button>
                 </div>
                 <div className="flex h-full flex-col justify-between">
                   {/* Mobile Navigation */}
                   <nav className="flex flex-col gap-2">
-                    {listMenu.map((menu) => (
+                    {userInfo?.role !== 2 ? listMenu.map((menu) => (
                       <button
                         key={menu.title}
                         onClick={() => {
@@ -280,12 +279,28 @@ const Header = () => {
                         <div className="mr-3 !h-5 !w-5">{menu.icon}</div>
                         <div className="line-clamp-1">{menu.title}</div>
                       </button>
-                    ))}
+                    )) : (
+                      <button
+                        onClick={() => {
+                          router.push("/property-owner/listings");
+                          setIsDrawerOpen(false);
+                        }}
+                        className="flex items-center rounded-lg p-3 text-gray-700 hover:bg-gray-100"
+                      >
+                        <div className="mr-3 !h-5 !w-5">
+                          <IconHome />
+                        </div>
+                        <div className="line-clamp-1">Listings Property</div>
+                      </button>
+                    )}
                   </nav>
 
                   {/* Mobile Wallet/Login Buttons */}
                   {userInfo && (
-                    <button className="flex items-center gap-2 rounded-lg border border-[#D9DFDF] bg-white px-3 py-2 text-sm font-medium text-[#222] transition hover:bg-[#F7F9FB] cursor-pointer">
+                    <button
+                      className="flex items-center gap-2 rounded-lg border border-[#D9DFDF] bg-white px-3 py-2 text-sm font-medium text-[#222] transition hover:bg-[#F7F9FB] cursor-pointer"
+                      onClick={() => router.push("/wallet")}  
+                    >
                       <PiWalletLight size={18} className="text-[#00272C]" />
                       <span className="text-sm">{shortenAddress(userInfo?.baseAddress || "")}</span>
                     </button>

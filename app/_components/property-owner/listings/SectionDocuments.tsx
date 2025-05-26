@@ -213,7 +213,7 @@ export default function SectionDocuments({ form, setForm, onPrev, onNext, onRemo
       <div className='flex'>
         <button
           type='button'
-          className='flex items-center gap-2 text-[#00272C] text-sm font-semibold border border-[#00272C] rounded-lg px-4 py-2 w-auto cursor-pointer'
+          className='flex items-center gap-2 text-[#00272C] text-sm font-semibold border border-[#00272C] rounded-lg px-4 py-2 w-auto cursor-pointer max-md:text-xs'
           onClick={handleAddDocument}
         >
           <FiPlus size={14} />Add Document
@@ -221,10 +221,10 @@ export default function SectionDocuments({ form, setForm, onPrev, onNext, onRemo
       </div>
       <hr className="my-6 border-[#D9DFDF]" />
       <div className="flex justify-between mt-8">
-        <button type="button" className="border border-[#00272C] text-black px-6 py-2 rounded-xl font-semibold cursor-pointer" onClick={onPrev}>
+        <button type="button" className="border border-[#00272C] text-black px-6 py-2 rounded-xl font-semibold cursor-pointer max-md:text-xs" onClick={onPrev}>
           Previous
         </button>
-        <button type="button" className="bg-[#00272C] text-white px-6 py-2 rounded-xl font-semibold cursor-pointer" onClick={handleNext}>
+        <button type="button" className="bg-[#00272C] text-white px-6 py-2 rounded-xl font-semibold cursor-pointer max-md:text-xs" onClick={handleNext}>
           Next: Perks
         </button>
       </div>
