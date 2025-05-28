@@ -96,19 +96,19 @@ export default function HomePage() {
     const handleScroll = () => {
       // Mendapatkan posisi scroll saat ini
       const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
-      
+
       // Mendapatkan total tinggi scroll
       const scrollHeight = document.documentElement.scrollHeight;
-      
+
       // Mendapatkan tinggi viewport
       const clientHeight = document.documentElement.clientHeight;
-      
+
       // Menghitung jarak dari bottom
       const distanceFromBottom = scrollHeight - scrollTop - clientHeight;
-      
+
       // Mulai fade out ketika sudah mendekati 200px dari bottom
       const fadeStartDistance = 200;
-      
+
       if (distanceFromBottom < fadeStartDistance) {
         // Ubah opacity dari 1 ke 0 saat mendekati bottom
         const newOpacity = distanceFromBottom / fadeStartDistance;
@@ -120,7 +120,7 @@ export default function HomePage() {
 
     // Menambahkan event listener untuk scroll
     window.addEventListener('scroll', handleScroll);
-    
+
     // Clean up event listener saat komponen unmount
     return () => {
       window.removeEventListener('scroll', handleScroll);
@@ -214,15 +214,32 @@ export default function HomePage() {
           </div>
 
           {/* Grid Card */}
-          <div className={`max-h-screen pt-2 overflow-y-auto relative justify-items-center grid grid-cols-1 ${isMinimized ? "grid-cols-1" : "lg:grid-cols-3"} gap-x-4 gap-y-4 z-0`}>
+          <div
+            className={`max-h-screen pt-2 overflow-y-auto relative justify-items-center grid grid-cols-1 ${isMinimized ? "grid-cols-1" : "lg:grid-cols-3"} gap-x-4 gap-y-4 z-0`}
+          >
             {isLoading ? (
               Array.from({ length: 3 }).map((_, idx) => (
                 <PropertyCardSkeleton key={idx} />
               ))
-            ) : (
+            ) : properties.length !== 0 ? (
               properties.map((property) => (
                 <PropertyCard key={property.id} property={property} />
               ))
+            ) : (
+              <div className="flex flex-col items-center justify-center py-16 w-full h-full col-span-full mx-auto">
+                <div className="mb-6">
+                  <Image
+                    src="/images/icon-empty.png"
+                    alt="No listings"
+                    width={189}
+                    height={221}
+                    className="w-[189px] h-[221px] pointer-events-none"
+                  />
+                </div>
+                <p className="text-sm text-gray-500">
+                  Oops, nothing here. Try different filters.
+                </p>
+              </div>
             )}
           </div>
 
@@ -248,8 +265,8 @@ export default function HomePage() {
       </div>
 
       <FilterModal
-        isOpen={isModalOpen} 
-        onClose={() => setIsModalOpen(false)} 
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
         onFilterChange={handleFilterChange}
         currentParams={params}
       />
