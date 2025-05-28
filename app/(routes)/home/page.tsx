@@ -170,7 +170,7 @@ export default function HomePage() {
             <div className="px-4 flex-1 overflow-y-auto">
               <div className="mb-4 mt-4">
                 <p className="text-xs font-semibold text-[#222222]">
-                  Showing 130 Properties
+                  Showing {properties.length || 0} Properties
                 </p>
               </div>
 
@@ -210,6 +210,7 @@ export default function HomePage() {
               isMinimized={isMinimized}
               onFilterChange={handleFilterChange}
               currentParams={params}
+              countProperties={properties.length}
             />
           </div>
 

@@ -10,9 +10,10 @@ interface IFilterTabsProps {
   setIsModalOpen: (visible: boolean) => void;
   onFilterChange: (params: PropertyParams) => void;
   currentParams: PropertyParams;
+  countProperties?: number;
 }
 
-const FilterTabs: FC<IFilterTabsProps> = ({ isMinimized, setIsModalOpen, onFilterChange, currentParams }) => {
+const FilterTabs: FC<IFilterTabsProps> = ({ isMinimized, setIsModalOpen, onFilterChange, currentParams, countProperties }) => {
   const [selectedLocation, setSelectedLocation] = useState('All');
   const [countries, setCountries] = useState<DataCountry[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -106,7 +107,7 @@ const FilterTabs: FC<IFilterTabsProps> = ({ isMinimized, setIsModalOpen, onFilte
       </div>
       <p className={`text-[#222222] text-xs font-openSans font-semibold ${isMinimized ? "mr-8" : "mr-4 max-sm:mr-0"} max-md:hidden`}>
         <span>{isMinimized ? "" : "Showing"}</span>{" "}
-        130 Properties
+        {countProperties || 0} Properties
       </p>
     </div>
   );
