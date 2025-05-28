@@ -232,7 +232,7 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
   }, [map]);
 
   return (
-    <div ref={containerRef} className={`container-map-box relative w-full h-screen${isMinimized ? ' is-minimized' : ''}`}>
+    <div ref={containerRef} className={`container-map-box relative w-full h-full${isMinimized ? ' is-minimized' : ''}`}>
       {/* Notifikasi Pembelian */}
       {notifications.length > 0 && (
         <div className="absolute top-4 left-1/2 transform -translate-x-1/2 z-20 w-[80%] max-md:w-[95%] max-w-[550px]">

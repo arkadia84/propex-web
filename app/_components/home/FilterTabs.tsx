@@ -81,7 +81,7 @@ const FilterTabs: FC<IFilterTabsProps> = ({ isMinimized, setIsModalOpen, onFilte
       <div className="flex gap-4">
         <button
           onClick={() => setIsModalOpen(true)}
-          className="flex items-center gap-[10px] border border-[#D9DFDF] rounded-xl text-sm py-3 px-[15px] cursor-pointer text-black font-openSans font-semibold bg-white"
+          className="flex items-center gap-[10px] border border-[#D9DFDF] rounded-xl text-sm py-3 px-[15px] cursor-pointer text-black font-openSans font-semibold bg-white hover:bg-[#F7F9FB]"
         >
           <IconFilters />
           <span className="max-md:hidden">Filters</span>
