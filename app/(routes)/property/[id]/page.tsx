@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState, useRef, useMemo } from "react";
 import ImageGallery from "@/app/_components/property/ImageGallery";
 import { FaBed, FaBath } from "react-icons/fa";
 import { PiRuler } from "react-icons/pi";
@@ -141,6 +141,13 @@ const PropertyPage = () => {
     return arr;
   };
 
+  const propertyType = useMemo(() => {
+    if (property?.type === 1) return "Villa";
+    if (property?.type === 2) return "Apartment";
+    if (property?.type === 3) return "Hotel";
+    return "";
+  }, [property?.type]);
+
   if (!isMounted) return null;
 
   return (
@@ -164,7 +171,7 @@ const PropertyPage = () => {
             {/* Title & Info */}
             <h1 className="mb-1 text-2xl font-bold">{property?.name}</h1>
             <div className="mb-3 text-sm text-[#6D6D6D]">
-              House in {toTitleCaseLocation(property?.city?.name || '')}, {toTitleCaseLocation(property?.country?.name || '')} |{" "}
+              {propertyType} in {toTitleCaseLocation(property?.city?.name || '')}, {toTitleCaseLocation(property?.country?.name || '')} |{" "}
               {property?.leaseType === LeaseType.FREEHOLD ? "Freehold" : "Leasehold"}
             </div>
             {/* Property Info Badges */}

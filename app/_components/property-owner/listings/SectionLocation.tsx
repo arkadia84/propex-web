@@ -1,5 +1,5 @@
 "use client"
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { FiMapPin } from 'react-icons/fi';
 import { Label } from '@radix-ui/react-label';
 import { Input } from '../../Input';
@@ -18,6 +18,8 @@ interface MapboxFeature {
   place_type: string[];
   text: string;
   place_name: string;
+  center: number[];
+  id?: string;
   context?: {
     text: string;
     id: string;
@@ -32,8 +34,11 @@ const SectionLocation: React.FC<SectionLocationProps> = ({ onPrev, onNext, form,
   const [searchLocation, setSearchLocation] = useState('');
   // const [lat, setLat] = useState(DEFAULT_LAT);
   // const [lng, setLng] = useState(DEFAULT_LNG);
-  const [isLoading, setIsLoading] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
+  const [suggestions, setSuggestions] = useState<MapboxFeature[]>([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const debounceRef = useRef<NodeJS.Timeout | null>(null);
+  const wrapperRef = useRef<HTMLDivElement>(null);
 
   // Update lat/lng when user clicks on map or searches
   const handleMapChange = ({ lat, lng }: { lat: number; lng: number }) => {
@@ -44,7 +49,6 @@ const SectionLocation: React.FC<SectionLocationProps> = ({ onPrev, onNext, form,
   const handleSearch = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     if (!searchLocation) return;
-    setIsLoading(true);
     try {
       const res = await fetch(
         `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(searchLocation)}.json?access_token=${process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN}`
@@ -54,10 +58,36 @@ const SectionLocation: React.FC<SectionLocationProps> = ({ onPrev, onNext, form,
         const [lng, lat] = data.features[0].center;
         setForm({ ...form, location: { lat, lng } });
       }
-    } finally {
-      setIsLoading(false);
+    } catch {
+      // Handle error
     }
   };
+
+  // Fetch suggestions from Mapbox as user types (debounced)
+  useEffect(() => {
+    if (!searchLocation) {
+      setSuggestions([]);
+      setShowSuggestions(false);
+      return;
+    }
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    debounceRef.current = setTimeout(async () => {
+      try {
+        const res = await fetch(
+          `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(searchLocation)}.json?access_token=${process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN}`
+        );
+        const data: MapboxResponse = await res.json();
+        setSuggestions(data.features || []);
+        setShowSuggestions(true);
+      } catch {
+        setSuggestions([]);
+        setShowSuggestions(false);
+      }
+    }, 400);
+    return () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+    };
+  }, [searchLocation]);
 
   useEffect(() => {
     setIsMounted(true);
@@ -67,6 +97,17 @@ const SectionLocation: React.FC<SectionLocationProps> = ({ onPrev, onNext, form,
     // Reverse geocoding using Mapbox
     
   }, [form.location.lng, form.location.lat]);
+
+  // Close suggestions when clicking outside
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (wrapperRef.current && !wrapperRef.current.contains(event.target as Node)) {
+        setShowSuggestions(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   const getLocationDetails = async () => {
     try {
@@ -138,13 +179,21 @@ const SectionLocation: React.FC<SectionLocationProps> = ({ onPrev, onNext, form,
     }
   }
 
+  // Handle suggestion click
+  const handleSuggestionClick = (feature: MapboxFeature) => {
+    console.log(feature, "feature")
+    setSearchLocation(feature.place_name);
+    setForm({ ...form, location: { lat: feature.center[1], lng: feature.center[0] } });
+    setShowSuggestions(false);
+  };
+
   if (!isMounted) return <>loading..</>;
 
   return (
     <div className="space-y-6">
       <h2 className="text-xl font-semibold mb-4">Location</h2>
       <div>
-        <form onSubmit={handleSearch} className={`border rounded-lg px-4 py-2 border-[#D9DFDF] flex items-center gap-4 bg-white mb-4`}>
+        <form onSubmit={handleSearch} className={`border rounded-lg px-4 py-2 border-[#D9DFDF] flex items-center gap-4 bg-white mb-4 relative`}>
           <div className="w-5 h-5">
             <FiMapPin className="text-[#6D6D6D]" size={20} />
           </div>
@@ -156,15 +205,30 @@ const SectionLocation: React.FC<SectionLocationProps> = ({ onPrev, onNext, form,
                 name="selectLocation"
                 placeholder="Search for location or click on the map below"
                 value={searchLocation}
-                onChange={e => setSearchLocation(e.target.value)}
+                onChange={e => {
+                  setSearchLocation(e.target.value);
+                  setShowSuggestions(true);
+                }}
                 className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
                 onKeyDown={e => { if (e.key === 'Enter') handleSearch(); }}
+                autoComplete="off"
               />
             </div>
-            <button type="submit" className="px-4 py-2 bg-[#00272C] text-white rounded" disabled={isLoading}>
-              {isLoading ? 'Searching...' : 'Search'}
-            </button>
           </div>
+          {/* Suggestion dropdown */}
+          {showSuggestions && suggestions.length > 0 && (
+            <div className="absolute z-30 left-0 right-0 bottom-0 translate-y-full mt-1 bg-white border border-[#D9DFDF] rounded-lg shadow-lg max-h-60 overflow-y-auto" ref={wrapperRef}>
+              {suggestions.map((feature, idx) => (
+                <div
+                  key={feature.id ?? feature.place_name + idx}
+                  className="px-4 py-2 cursor-pointer hover:bg-gray-100 text-sm"
+                  onClick={() => handleSuggestionClick(feature)}
+                >
+                  {feature.place_name}
+                </div>
+              ))}
+            </div>
+          )}
         </form>
         <div className="rounded-xl overflow-hidden border border-[#D9DFDF] bg-white">
           <div className="w-full h-[320px] relative">

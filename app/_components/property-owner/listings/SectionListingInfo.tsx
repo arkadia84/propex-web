@@ -3,6 +3,8 @@ import { Label } from '../../Label'
 import { InputNumber } from '../../InputNumber';
 import { IoIosArrowDown, IoIosArrowUp } from 'react-icons/io';
 import { PropertyOwnerListingForm } from '@/app/_types/property-owner-listing';
+import { validateListingInfo } from '@/app/_utils/validation';
+import { formatNumber, parseFormattedNumber } from '@/app/_helpers';
 
 interface SectionListingInfoProps {
   form: PropertyOwnerListingForm;
@@ -15,43 +17,28 @@ export default function SectionListingInfo({ form, setForm, onPrev, onNext }: Se
   const [errors, setErrors] = useState({
     totalAmountNeeded: '',
     financingDuration: '',
-    minPurchase: ''
   });
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
-    setForm({ ...form, [name]: value });
-    // Clear error when user types
+    setForm({ ...form, [name]: parseFormattedNumber(value) });
     setErrors(prev => ({ ...prev, [name]: '' }));
   };
 
-  // const validateForm = () => {
-  //   const newErrors = {
-  //     totalAmountNeeded: !form.totalAmountNeeded || form.totalAmountNeeded <= 0 ? 'Total amount needed is required and must be greater than 0' : '',
-  //     financingDuration: !form.financingDuration || form.financingDuration <= 0 ? 'Financing duration is required and must be greater than 0' : '',
-  //     minPurchase: !form.minPurchase || form.minPurchase <= 0 ? 'Minimum purchase is required and must be greater than 0' : ''
-  //   };
-
-  //   setErrors(newErrors);
-  //   return !Object.values(newErrors).some(error => error);
-  // };
-
   const handleNext = () => {
-    // if (validateForm()) {
-      // Create a new form object with the current values
-      const updatedForm = {
-        ...form,
-        totalAmountNeeded: form.totalAmountNeeded || 0,
-        financingDuration: form.financingDuration || 0,
-        minPurchase: form.minPurchase || 0
-      };
-      
-      // Update the form state
-      setForm(updatedForm);
-      
-      // Pass the updated form to onNext
-      onNext(updatedForm);
-    // }
+    const result = validateListingInfo(form);
+    if (!result.success) {
+      setErrors({
+        totalAmountNeeded: result.errors.totalAmountNeeded || '',
+        financingDuration: result.errors.financingDuration || '',
+      });
+      return;
+    }
+    setErrors({
+      totalAmountNeeded: '',
+      financingDuration: '',
+    });
+    onNext(form);
   };
 
   return (
@@ -66,7 +53,7 @@ export default function SectionListingInfo({ form, setForm, onPrev, onNext }: Se
                 id="totalAmountNeeded"
                 name="totalAmountNeeded"
                 placeholder="0"
-                value={form.totalAmountNeeded || 0}
+                value={formatNumber(parseFormattedNumber(String(form.totalAmountNeeded))) || 0}
                 onChange={handleInputChange}
                 min={0}
                 className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
@@ -123,39 +110,6 @@ export default function SectionListingInfo({ form, setForm, onPrev, onNext }: Se
             </div>
           </div>
           {errors.financingDuration && <p className="text-sm text-red-500 mt-1">{errors.financingDuration}</p>}
-        </div>
-        <div>
-          <div className={`border rounded-lg px-4 py-2 ${errors.minPurchase ? 'border-red-500' : 'border-[#D9DFDF]'} flex items-center gap-4 bg-white`}>
-            <div className="w-full flex-1">
-              <Label className="text-[#6D6D6D] text-xs" htmlFor="minPurchase">Minimum Purchase <span className="text-red-500">*</span></Label>
-              <InputNumber
-                id="minPurchase"
-                name="minPurchase"
-                placeholder="0"
-                value={form.minPurchase || 0}
-                onChange={handleInputChange}
-                min={0}
-                className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
-              />
-            </div>
-            <div className="flex flex-col justify-center gap-[3px]">
-              <button
-                type="button"
-                className="w-full bg-[#F7F9FB] cursor-pointer px-[14px] py-[1.75px]"
-                onClick={() => setForm({ ...form, minPurchase: Number(form.minPurchase ?? 0) + 1 })}
-              >
-                <IoIosArrowUp className="w-4 h-4 text-[#6D6D6D]" />
-              </button>
-              <button
-                type="button"
-                className="w-full bg-[#F7F9FB] cursor-pointer px-[14px] py-[1.75px]"
-                onClick={() => setForm({ ...form, minPurchase: Math.max(0, Number(form.minPurchase ?? 0) - 1) })}
-              >
-                <IoIosArrowDown className="w-4 h-4 text-[#6D6D6D]" />
-              </button>
-            </div>
-          </div>
-          {errors.minPurchase && <p className="text-sm text-red-500 mt-1">{errors.minPurchase}</p>}
         </div>
       </div>
       <hr className="my-6 border-[#D9DFDF]" />

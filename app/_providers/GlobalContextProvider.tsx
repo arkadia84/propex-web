@@ -66,7 +66,7 @@ export const initialGlobalState: GlobalState = {
   tokenGoogle: null,
   loginMethod: "none",
   listingForm: {
-    propertyType: "",
+    propertyType: 0,
     leaseType: "",
     leaseDuration: "",
     propertyName: "",
@@ -79,7 +79,13 @@ export const initialGlobalState: GlobalState = {
     notary: "",
     realtor: "",
     photos: Array(7).fill(""),
-    documents: [""],
+    documents: [
+      {
+        id: "",
+        url: "",
+        title: ""
+      }
+    ],
     perks: [{
       minToken: 0,
       maxToken: 0,
@@ -101,7 +107,7 @@ export const initialGlobalState: GlobalState = {
 };
 
 export const initialListingForm: PropertyOwnerListingForm = {
-  propertyType: "",
+  propertyType: 0,
   leaseType: "",
   leaseDuration: "",
   propertyName: "",
@@ -114,7 +120,11 @@ export const initialListingForm: PropertyOwnerListingForm = {
   notary: "",
   realtor: "",
   photos: Array(7).fill(""),
-  documents: [""],
+  documents: [{
+    id: "",
+    url: "",
+    title: ""
+  }],
   perks: [{
     minToken: 0,
     maxToken: 0,

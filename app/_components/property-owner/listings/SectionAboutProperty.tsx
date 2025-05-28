@@ -13,6 +13,7 @@ import IconArea from '@/app/_assets/svg/IconArea';
 import { useDropzone } from 'react-dropzone';
 import { SectionAboutPropertyProps } from '@/app/_types/property-owner-listing';
 import dynamic from 'next/dynamic';
+import { validateAboutProperty } from '@/app/_utils/validation';
 
 const Select = dynamic(() => import('@/app/_components/Select'), { ssr: false });
 
@@ -58,48 +59,50 @@ const PhotoDropzone = ({
   const photoUrl = getPhotoUrl(photo);
 
   return (
-    <div
-      {...getRootProps()}
-      draggable={!!photo}
-      onDragStart={() => handleDragStart(idx)}
-      onDrop={() => handleDropSlot(idx)}
-      onDragOver={(e) => e.preventDefault()}
-      className={`border border-dashed rounded-lg flex flex-col items-center justify-center h-[196px] cursor-pointer bg-white relative ${isDragActive ? 'bg-gray-100' : ''} ${showError && idx < 3 ? 'border-red-500' : 'border-[#CFD3D4]'}`}
-      style={{ opacity: draggedPhotoIdx === idx ? 0.5 : 1 }}
-    >
-      <input {...getInputProps()} />
-      <label htmlFor={`photo-${idx}`} className="flex flex-col items-center justify-center w-full h-full cursor-pointer">
-        {photoUrl ? (
-          <img src={photoUrl} alt={`Photo ${idx + 1}`} className="object-cover w-full h-full rounded-lg" />
-        ) : (
-          <>
-            <LuImagePlus className="text-[#6D6D6D]" size={24} />
-            <span className="text-xs text-gray-400">{idx === 0 ? 'Main Photo' : idx < 3 ? `Photo ${idx + 1}` : `Photo ${idx + 1}`}</span>
-            <span className="text-xs text-gray-400">{idx === 0 ? '(Required)' : idx < 3 ? `(Required)` : ""}</span>
-          </>
-        )}
-      </label>
+    <div className="flex flex-col gap-2">
+      <div
+        {...getRootProps()}
+        draggable={!!photo}
+        onDragStart={() => handleDragStart(idx)}
+        onDrop={() => handleDropSlot(idx)}
+        onDragOver={(e) => e.preventDefault()}
+        className={`border border-dashed rounded-lg flex flex-col items-center justify-center h-[196px] cursor-pointer bg-white relative ${isDragActive ? 'bg-gray-100' : ''} ${showError && idx < 3 ? 'border-red-500' : 'border-[#CFD3D4]'}`}
+        style={{ opacity: draggedPhotoIdx === idx ? 0.5 : 1 }}
+      >
+        <input {...getInputProps()} />
+        <label htmlFor={`photo-${idx}`} className="flex flex-col items-center justify-center w-full h-full cursor-pointer">
+          {photoUrl ? (
+            <img src={photoUrl} alt={`Photo ${idx + 1}`} className="object-cover w-full h-full rounded-lg" />
+          ) : (
+            <>
+              <LuImagePlus className="text-[#6D6D6D]" size={24} />
+              <span className="text-xs text-gray-400">{idx === 0 ? 'Main Photo' : idx < 3 ? `Photo ${idx + 1}` : `Photo ${idx + 1}`}</span>
+              <span className="text-xs text-gray-400">{idx === 0 ? '(Required)' : idx < 3 ? `(Required)` : ""}</span>
+            </>
+          )}
+        </label>
+      </div>
+      {showError && idx < 3 && (
+        <span className="text-xs text-red-500 mt-1">
+          <span>{idx === 0 ? 'Main Photo' : idx < 3 ? `Photo ${idx + 1}` : `Photo ${idx + 1}`}</span>
+          {" "}is required
+        </span>
+      )}
     </div>
   );
 };
 
 const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setForm, draggedPhotoIdx, setDraggedPhotoIdx, onNext }) => {
-  const [errors, setErrors] = useState({
-    propertyType: '',
-    leaseType: '',
-    leaseDuration: '',
-    propertyName: '',
-    description: '',
-    bedroom: '',
-    bathroom: '',
-    area: '',
-    photos: ''
-  });
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
-    setForm({ ...form, [name]: value });
-    // Clear error when user types
+    const numberFields = ['bedroom', 'bathroom', 'area'];
+    if (numberFields.includes(name)) {
+      setForm({ ...form, [name]: Number(value) });
+    } else {
+      setForm({ ...form, [name]: value });
+    }
     setErrors(prev => ({ ...prev, [name]: '' }));
   };
 
@@ -145,27 +148,21 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setFo
     setDraggedPhotoIdx(null);
   };
 
-  // const validateForm = () => {
-  //   const newErrors = {
-  //     propertyType: !form.propertyType ? 'Property type is required' : '',
-  //     leaseType: !form.leaseType ? 'Lease type is required' : '',
-  //     leaseDuration: form.leaseType === 'leasehold' && !form.leaseDuration ? 'Lease duration is required for leasehold properties' : '',
-  //     propertyName: !form.propertyName ? 'Property name is required' : '',
-  //     description: !form.description ? 'Description is required' : '',
-  //     bedroom: !form.bedroom ? 'Number of bedrooms is required' : '',
-  //     bathroom: !form.bathroom ? 'Number of bathrooms is required' : '',
-  //     area: !form.area ? 'Property area is required' : '',
-  //     photos: !form.photos.slice(0, 3).every(photo => photo !== null) ? 'Main Photo, Photo 2 and Photo 3 are required' : ''
-  //   };
-
-  //   setErrors(newErrors);
-  //   return !Object.values(newErrors).some(error => error);
-  // };
+  const validateForm = () => {
+    console.log(form, "form")
+    const result = validateAboutProperty(form);
+    console.log(result, "result")
+    if (!result.success) {
+      setErrors(result.errors);
+      return false;
+    }
+    return true;
+  };
 
   const handleNext = () => {
-    // if (validateForm()) {
+    if (validateForm()) {
       onNext();
-    // }
+    }
   };
   
   const [ismounted, setIsmounted] = useState(false);
@@ -197,37 +194,43 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setFo
     loadPhotosFromStorage();
   }, []);
 
+  useEffect(() => {
+    console.log(errors, "errors")
+  }, [errors])
+
   if (!ismounted) return <>Loading...</>;
 
   return (
     <form className="space-y-6">
       <h2 className="text-xl font-semibold mb-4">About the property</h2>
-      <div className={`border rounded-lg px-4 py-2 ${errors.propertyType ? 'border-red-500' : 'border-[#D9DFDF]'} flex items-center gap-4 bg-white relative w-full`}>
-        <div className="w-5 h-5">
-          <IconHouse color="#6D6D6D" />
+      <div>
+        <div className={`border rounded-lg px-4 py-2 ${errors.propertyType ? 'border-red-500' : 'border-[#D9DFDF]'} flex items-center gap-4 bg-white relative w-full`}>
+          <div className="w-5 h-5">
+            <IconHouse color="#6D6D6D" />
+          </div>
+          <div className="w-full flex-1">
+            <Label className="text-[#6D6D6D] text-xs" htmlFor="propertyType">Property Type <span className="text-red-500">*</span></Label>
+            <Select
+              value={form.propertyType !== undefined && form.propertyType !== null ? String(form.propertyType) : undefined}
+              onChange={(value: string | number) => {
+                setForm({ ...form, propertyType: Number(value) });
+                setErrors(prev => ({ ...prev, propertyType: '' }));
+              }}
+              options={[
+                { value: '1', label: 'Villa' },
+                { value: '2', label: 'Apartment' },
+                { value: '3', label: 'Hotel' },
+                { value: '4', label: 'Yacht (Coming soon)', disabled: true },
+                { value: '5', label: 'Island (Coming soon)', disabled: true },
+              ]}
+              placeholder="Select Property Type"
+              classNameSelect="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
+              className="w-full"
+            />
+          </div>
         </div>
-        <div className="w-full flex-1">
-          <Label className="text-[#6D6D6D] text-xs" htmlFor="propertyType">Property Type <span className="text-red-500">*</span></Label>
-          <Select
-            value={form.propertyType}
-            onChange={(value: string | number) => {
-              setForm({ ...form, propertyType: value as string });
-              setErrors(prev => ({ ...prev, propertyType: '' }));
-            }}
-            options={[
-              { value: 'hotel', label: 'Hotel' },
-              { value: 'apartment', label: 'Apartment' },
-              { value: 'villa', label: 'Villa' },
-              { value: 'yacht', label: 'Yacht (Coming soon)', disabled: true },
-              { value: 'island', label: 'Island (Coming soon)', disabled: true },
-            ]}
-            placeholder="Select Property Type"
-            classNameSelect="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
-            className="w-full"
-          />
-        </div>
+        {errors.propertyType && <p className="text-sm text-red-500 mt-1">{errors.propertyType}</p>}
       </div>
-      {errors.propertyType && <p className="text-sm text-red-500 mt-1">{errors.propertyType}</p>}
       <div className="grid grid-cols-2 gap-4">
         <div>
           <div className={`border rounded-lg px-4 py-2 ${errors.leaseType ? 'border-red-500' : 'border-[#D9DFDF]'} flex items-center gap-4 bg-white relative w-full`}>
@@ -447,7 +450,6 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setFo
       <hr className="my-6 border-[#D9DFDF]" />
       <div>
         <label className="block text-sm font-medium mb-2">Photo</label>
-        {errors.photos && <p className="text-sm text-red-500 mb-4">{errors.photos}</p>}
         <div className="space-y-4">
           {/* First row: Main Photo, Photo 2, Photo 3 (required) */}
           <div className="grid grid-cols-3 gap-[10px]">
@@ -460,7 +462,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setFo
                 handleDropPhoto={handleDropPhoto}
                 handleDragStart={handleDragStart}
                 handleDropSlot={handleDropSlot}
-                showError={!!errors.photos}
+                showError={!!errors.photos && (!form.photos[idx] || form.photos[idx] === '')}
               />
             ))}
           </div>

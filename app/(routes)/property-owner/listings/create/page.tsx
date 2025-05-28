@@ -8,7 +8,7 @@ import SectionPerks from '@/app/_components/property-owner/listings/SectionPerks
 import SectionListingInfo from '@/app/_components/property-owner/listings/SectionListingInfo';
 import SectionReview from '@/app/_components/property-owner/listings/SectionReview';
 import { DEFAULT_LNG, DEFAULT_LAT, useGlobalContext } from '@/app/_providers/GlobalContextProvider';
-import { validatePropertyListing } from '@/app/_utils/validation';
+import { validatePropertyListing, validateAboutProperty, validateContacts, validateDocuments, validatePerks, validateListingInfo } from '@/app/_utils/validation';
 import { toast } from 'react-hot-toast';
 import SectionLocation from '@/app/_components/property-owner/listings/SectionLocation';
 import { Steps, Step } from '@/app/_components/property-owner/listings/Steps';
@@ -69,13 +69,7 @@ export default function CreateListingPage() {
   const handleNext = (updatedForm?: PropertyOwnerListingForm) => {
     // Use the updated form if provided, otherwise use the current form
     const formToValidate = updatedForm || form;
-    const errors = validatePropertyListing(formToValidate, activeStep);
-    console.log(errors, "errors")
-    if (errors.length > 0) {
-      errors.forEach(error => toast.error(error.message));
-      return;
-    }
-
+    
     // Save to localStorage via dispatch
     dispatch({ listingForm: formToValidate });
     setActiveStep(prev => prev + 1);
@@ -87,15 +81,7 @@ export default function CreateListingPage() {
 
   const handleStepClick = (targetStep: number) => {
     // Don't allow clicking forward beyond the next available step
-    // if (targetStep > activeStep + 1) {
-    //   toast.error("Please complete the current step first");
-    //   return;
-    // }
-
-    // Validate current step before allowing navigation
-    const errors = validatePropertyListing(form, activeStep);
-    if (targetStep > activeStep && errors && errors.length > 0) {
-      errors.forEach((error: { message: string }) => toast.error(error.message));
+    if (targetStep > activeStep + 1) {
       return;
     }
 
@@ -118,12 +104,39 @@ export default function CreateListingPage() {
   };
 
   const handleSubmit = async () => {
-    console.log(form, "hello form")
+    // Validasi semua section sebelum submit
+    const sectionValidators = [
+      validateAboutProperty,
+      () => {
+        return {
+          success: true,
+          errors: {}
+        }
+      },
+      // validateLocation,
+      validateContacts,
+      validateDocuments,
+      validatePerks,
+      validateListingInfo,
+    ];
+    // Urutan step: 0:About, 1:Location, 2:Contacts, 3:Documents, 4:Perks, 5:Listing Info
+    for (let i = 0; i < sectionValidators.length; i++) {
+      // Location section skip for now (jika ada, tambahkan validateLocation)
+      if (i === 1) continue;
+      const result = sectionValidators[i](form);
+      console.log(result, "result", i, "index")
+      if (!result.success) {
+        setActiveStep(i);
+        // Optionally show error toast
+        toast.error("Please fill in all required fields.");
+        return;
+      }
+    }
+    // Jika semua valid, lanjut submit
     setVisibleModalSubmitListing(false)
-    const errors = validatePropertyListing(form);
-    if (errors.length > 0) {
-      console.log(errors, "errors")
-      errors.forEach(error => toast.error(error.message));
+    const result = validatePropertyListing(form);
+    if (!result.success) {
+      Object.values(result.errors).forEach(error => toast.error(error));
       return;
     }
 
@@ -149,9 +162,11 @@ export default function CreateListingPage() {
       // Add basic property information
       formData.append('name', form.propertyName);
       formData.append('description', form.description);
-      formData.append('type', form.propertyType === "house" ? "2" : form.propertyType === "apartment" ? "3" : "1");
+      formData.append('type', String(form.propertyType));
       formData.append('leaseType', form.leaseType === "leasehold" ? "2" : "1");
-      formData.append('leaseDuration', isNaN(Number(form.leaseDuration)) ? "0" : String(form.leaseDuration));
+      if (form.leaseDuration) {
+        formData.append('leaseDuration', isNaN(Number(form.leaseDuration)) ? "0" : String(form.leaseDuration));
+      }
       if (form.airbnbLink) {
         formData.append('airbnbListingLink', form.airbnbLink);
       }
@@ -168,12 +183,12 @@ export default function CreateListingPage() {
       formData.append('realtorContact', form.realtor);
       formData.append('value', String(form.totalAmountNeeded));
       formData.append('financingDuration', String(form.financingDuration));
-      formData.append('minPurchase', String(form.minPurchase));
+      formData.append('minPurchase', String(1));
 
       // Add documents
       (form.documents as DocumentType[]).forEach((document: DocumentType, index: number) => {
-        const url = typeof document === 'string' ? document : document.url;
-        formData.append(`documents.${index}`, url);
+        formData.append(`documents.${index}.url`, document.url);
+        formData.append(`documents.${index}.title`, document.title);
       });
 
       // Add perks

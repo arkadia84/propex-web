@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { Label } from '../../Label'
 import { Input } from '../../Input'
 import { PropertyOwnerListingForm } from '@/app/_types/property-owner-listing';
+import { validateContacts } from '@/app/_utils/validation';
 
 interface SectionContactsProps {
   form: PropertyOwnerListingForm;
@@ -11,46 +12,21 @@ interface SectionContactsProps {
 }
 
 export default function SectionContacts({ form, setForm, onPrev, onNext }: SectionContactsProps) {
-  const [errors, setErrors] = useState({
-    propertyManager: '',
-    notary: '',
-    realtor: ''
-  });
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setForm({ ...form, [name]: value });
-    // Clear error when user types
     setErrors(prev => ({ ...prev, [name]: '' }));
   };
 
-  // const validateForm = () => {
-  //   const newErrors = {
-  //     propertyManager: !form.propertyManager ? 'Property manager is required' : '',
-  //     notary: !form.notary ? 'Notary is required' : '',
-  //     realtor: !form.realtor ? 'Realtor is required' : ''
-  //   };
-
-  //   setErrors(newErrors);
-  //   return !Object.values(newErrors).some(error => error);
-  // };
-
   const handleNext = () => {
-    // if (validateForm()) {
-      // Create a new form object with the current values
-      const updatedForm = {
-        ...form,
-        propertyManager: form.propertyManager || '',
-        notary: form.notary || '',
-        realtor: form.realtor || ''
-      };
-      
-      // Update the form state
-      setForm(updatedForm);
-      
-      // Pass the updated form to onNext
-      onNext(updatedForm);
-    // }
+    const result = validateContacts(form);
+    if (!result.success) {
+      setErrors(result.errors);
+      return;
+    }
+    onNext(form);
   };
 
   return (
