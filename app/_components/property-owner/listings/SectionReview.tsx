@@ -1,5 +1,5 @@
 "use client"
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import ImageGallery from '@/app/_components/property/ImageGallery';
 import { FaBed, FaBath } from "react-icons/fa";
 import { PiRuler } from "react-icons/pi";
@@ -27,8 +27,7 @@ const TAB_LIST = [
   { key: "location", label: "Location" },
   { key: "contacts", label: "Contacts" },
   { key: "documents", label: "Documents" },
-  { key: "links", label: "Links" },
-  { key: "financials", label: "Financials" },
+  { key: "perks", label: "Perks" },
   { key: "recommendation", label: "Recommendation" },
 ];
 
@@ -42,8 +41,7 @@ const SectionReview = ({
   const locationRef = useRef<HTMLDivElement | null>(null);
   const contactsRef = useRef<HTMLDivElement | null>(null);
   const documentsRef = useRef<HTMLDivElement | null>(null);
-  const linksRef = useRef<HTMLDivElement | null>(null);
-  const financialsRef = useRef<HTMLDivElement | null>(null);
+  const perksRef = useRef<HTMLDivElement | null>(null);
   const recommendationRef = useRef<HTMLDivElement | null>(null);
 
   // Map tab key to ref
@@ -52,8 +50,7 @@ const SectionReview = ({
     location: locationRef,
     contacts: contactsRef,
     documents: documentsRef,
-    links: linksRef,
-    financials: financialsRef,
+    perks: perksRef,
     recommendation: recommendationRef,
   };
 
@@ -92,6 +89,21 @@ const SectionReview = ({
     }
   };
 
+  const listPerks = useMemo(() => {
+    if (form?.perks.length > 0) {
+      const filtered = form.perks.filter((perk) => perk.description !== "" && perk.maxToken !== 0 && perk.minToken !== 0);
+      return filtered;
+    }
+    return [];
+  }, [form?.perks]);
+
+  const propertyType = useMemo(() => {
+    if (form?.propertyType === 1) return "Villa";
+    if (form?.propertyType === 2) return "Apartment";
+    if (form?.propertyType === 3) return "Hotel";
+    return "";
+  }, [form?.propertyType]);
+
   return (
     <div className="min-h-screen">
       <div className="bg-[#FFFFFF33] rounded-lg">
@@ -105,7 +117,7 @@ const SectionReview = ({
             <h1 className="text-2xl font-bold mb-1">{form?.propertyName}</h1>
             <div className="text-[#6D6D6D] text-sm mb-3">
               {/* {form?.propertyType} in {form?.location?.city}, {form?.location?.country} | {form?.leaseType === "freehold" ? "Freehold" : "Leasehold"} */}
-              {form?.propertyType} in {form?.city}, {form?.country} | {form?.leaseType === "freehold" ? "Freehold" : "Leasehold"}
+              {propertyType} in {form?.city}, {form?.country} | {form?.leaseType === "freehold" ? "Freehold" : "Leasehold"}
             </div>
             {/* Property Info Badges */}
             <div className="flex justify-between items-end flex-wrap gap-2 mb-6">
@@ -174,12 +186,14 @@ const SectionReview = ({
             </div>
 
             <hr className="my-6 border-[#E7E7E7]" />
-            
-            <div ref={financialsRef} className="scroll-mt-32">
-              <SectionPerks
-                perks={form?.perks || []}
-              />
-            </div>
+
+            {listPerks.length > 0 ? (
+              <div ref={perksRef} className="scroll-mt-32">
+                <SectionPerks
+                  perks={form?.perks || []}
+                />
+              </div>
+            ) : null}
 
             <hr className="my-6 border-[#E7E7E7]" />
 
