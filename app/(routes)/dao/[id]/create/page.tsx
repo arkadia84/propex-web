@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Input } from '@/app/_components/Input';
 import { InputNumber } from '@/app/_components/InputNumber';
 import { TextArea } from '@/app/_components/TextArea';
@@ -10,22 +10,38 @@ import ModalConfirmProposal from '@/app/_components/dao/ModalConfirmProposal';
 import ModalNotif from '@/app/_components/dao/ModalNotif';
 import { IModalNotif } from '@/app/_types/modalNotif';
 import { FaArrowLeft } from 'react-icons/fa';
-import { useRouter } from 'next/navigation';
+import { useRouter, useParams } from 'next/navigation';
+import { createProposal } from '@/app/_services/proposal';
+import { IRequestProposal } from '@/app/_types/proposal';
+import { useGlobalContext } from '@/app/_providers/GlobalContextProvider';
+import { getDetailProperty } from '@/app/_services/property';
+import { DataProperty } from '@/app/_types/property';
 
 export default function CreateDaoProposalPage() {
   const router = useRouter();
-  // Dummy property info, replace with fetch by id if needed
-  const propertyInfo = {
-    image: '/images/villa.jpg',
-    title: 'Villa Ombak Biru',
-    subtitle: 'House in Canggu, Indonesia | Leasehold (20 Years)',
-    value: '$132,000',
-    fractionalization: '48 Token',
-    fundraising: '30 Days',
-    ownershipToken: 60,
-    votingPeriod: 20,
-    threshold: 20,
-  };
+  const params = useParams();
+
+  const { state } = useGlobalContext();
+
+  const [propertyInfo, setPropertyInfo] = useState<DataProperty | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchProperty = async () => {
+      try {
+        const res = await getDetailProperty(params.id as string);
+        setPropertyInfo(res.data);
+      } catch (error) {
+        console.error('Failed to fetch property:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    if (params.id) {
+      fetchProperty();
+    }
+  }, [params.id]);
 
   const [form, setForm] = useState({
     title: '',
@@ -103,21 +119,42 @@ export default function CreateDaoProposalPage() {
     setShowModal(true);
   };
 
-  const handleConfirmSubmit = () => {
+  const handleConfirmSubmit = async () => {
     setShowModal(false);
-    setNotifData({
-      type: "success",
-      title: "Proposal Submission Success",
-      description: "Your proposal has been submitted."
-    });
-    setProposalData({
-      image: propertyInfo?.image ? propertyInfo.image : "/images/summer-breeze-resort.png",
-      title: form.title || 'Proposal Title',
-      submitter: "John Doe",
-      votingPeriod: form.votingPeriod ? `${form.votingPeriod} Days` : '-',
-      threshold: form.threshold ? `${form.threshold} Token` : '-',
-    });
-    setShowNotifModal(true);
+    try {
+      const proposalData: IRequestProposal = {
+        propertyId: Number(params.id),
+        title: form.title,
+        description: form.description,
+        votingPeriod: Number(form.votingPeriod),
+        treshold: Number(form.threshold),
+        choices: form.choices.map(choice => choice.description)
+      };
+
+      await createProposal(proposalData);
+
+      setNotifData({
+        type: "success",
+        title: "Proposal Submission Success",
+        description: "Your proposal has been submitted successfully."
+      });
+      setProposalData({
+        image: propertyInfo?.medias?.[0]?.url || "/images/summer-breeze-resort.png",
+        title: form.title || 'Proposal Title',
+        submitter: state.user?.name || '',
+        votingPeriod: form.votingPeriod ? `${form.votingPeriod} Days` : '-',
+        threshold: form.threshold ? `${form.threshold} Token` : '-',
+      });
+      setShowNotifModal(true);
+    } catch (error) {
+      console.error('Failed to create proposal:', error);
+      setNotifData({
+        type: "error",
+        title: "Proposal Submission Failed",
+        description: "Failed to submit proposal. Please try again."
+      });
+      setShowNotifModal(true);
+    }
   };
 
   return (
@@ -131,29 +168,50 @@ export default function CreateDaoProposalPage() {
           <span className="ml-2.25 font-semibold">Back</span>
         </button>
         {/* Card Property Info */}
-        <div className="bg-white rounded-xl shadow p-4 mb-6">
-          <div className="flex gap-4 items-center mb-4">
-            <img src={propertyInfo.image} alt="property" className="w-24 h-20 object-cover rounded-lg" />
-            <div>
-              <div className="font-semibold text-lg">{propertyInfo.title}</div>
-              <div className="text-xs text-gray-500 mb-4">{propertyInfo.subtitle}</div>
-              <div className="flex justify-between text-xs text-gray-700 bg-[#F7F9FB] gap-3 py-2 px-3 rounded-lg">
-                <div className="border-r border-[#D9DFDF] pr-3">
-                  <div className="font-bold">Value</div>
-                  <div>{propertyInfo.value}</div>
-                </div>
-                <div className='border-r border-[#D9DFDF] pr-3'>
-                  <div className="font-bold">Fractionalization</div>
-                  <div>{propertyInfo.fractionalization}</div>
-                </div>
-                <div>
-                  <div className="font-bold">Fundraising Duration</div>
-                  <div>{propertyInfo.fundraising}</div>
+        {loading ? (
+          <div className="bg-white rounded-xl shadow p-4 mb-6">
+            <div className="animate-pulse">
+              <div className="flex gap-4 items-center mb-4">
+                <div className="w-24 h-20 bg-gray-200 rounded-lg"></div>
+                <div className="flex-1">
+                  <div className="h-6 bg-gray-200 rounded w-3/4 mb-2"></div>
+                  <div className="h-4 bg-gray-200 rounded w-1/2 mb-4"></div>
+                  <div className="h-12 bg-gray-200 rounded"></div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
+        ) : propertyInfo ? (
+          <div className="bg-white rounded-xl shadow p-4 mb-6">
+            <div className="flex gap-4 items-center mb-4">
+              <img src={propertyInfo.medias?.[0]?.url || '/images/villa.jpg'} alt="property" className="w-24 h-20 object-cover rounded-lg" />
+              <div>
+                <div className="font-semibold text-lg">{propertyInfo.name}</div>
+                <div className="text-xs text-gray-500 mb-4">
+                  {propertyInfo.city?.name}, {propertyInfo.country?.name} | {propertyInfo.leaseType === 1 ? 'Freehold' : 'Leasehold'}
+                </div>
+                <div className="flex justify-between text-xs text-gray-700 bg-[#F7F9FB] gap-3 py-2 px-3 rounded-lg">
+                  <div className="border-r border-[#D9DFDF] pr-3">
+                    <div className="font-bold">Value</div>
+                    <div>${propertyInfo.value?.toLocaleString()}</div>
+                  </div>
+                  <div className='border-r border-[#D9DFDF] pr-3'>
+                    <div className="font-bold">Fractionalization</div>
+                    <div>{propertyInfo.tokenTotal} Token</div>
+                  </div>
+                  <div>
+                    <div className="font-bold">Fundraising Duration</div>
+                    <div>{propertyInfo.leaseDuration} Days</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="bg-white rounded-xl shadow p-4 mb-6">
+            <div className="text-center text-gray-500">Property not found</div>
+          </div>
+        )}
         {/* Proposal Form */}
         <form className="bg-white rounded-xl shadow p-6" onSubmit={handleSubmit}>
           <h2 className="text-xl font-semibold mb-4">New Proposal</h2>
@@ -304,15 +362,15 @@ export default function CreateDaoProposalPage() {
         <div className="bg-white rounded-xl shadow p-6 sticky top-8">
           <div className="mb-4">
             <div className="text-sm text-gray-500">Ownership Token</div>
-            <div className="text-2xl font-bold mb-2">{propertyInfo.ownershipToken} Ownership Token</div>
+            <div className="text-2xl font-bold mb-2">{propertyInfo?.tokenPrice || 0} Ownership Token</div>
             <div className="flex justify-between text-xs text-gray-700">
               <div>
                 <div className="font-bold">Voting Period</div>
-                <div>{propertyInfo.votingPeriod} Days</div>
+                <div>{form.votingPeriod || '-'} Days</div>
               </div>
               <div>
                 <div className="font-bold">Threshold</div>
-                <div>{propertyInfo.threshold} Token</div>
+                <div>{form.threshold || '-'} Token</div>
               </div>
             </div>
           </div>
@@ -329,9 +387,9 @@ export default function CreateDaoProposalPage() {
         isOpen={showModal}
         onClose={() => setShowModal(false)}
         onSubmit={handleConfirmSubmit}
-        image={propertyInfo?.image ? propertyInfo.image : "/images/summer-breeze-resort.png"}
+        image={propertyInfo?.medias?.[0]?.url || "/images/summer-breeze-resort.png"}
         title={form.title || 'Proposal Title'}
-        submitter="John Doe"
+        submitter={state.user?.name || ''}
         votingPeriod={form.votingPeriod ? `${form.votingPeriod} Days` : '-'}
         threshold={form.threshold ? `${form.threshold} Token` : '-'}
       />
