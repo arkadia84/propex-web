@@ -68,6 +68,10 @@ export interface PortfolioItem {
   createdAt: string;
   updatedAt: string;
   property: PortfolioProperty;
+  tokenPrice: number;
+  tokenPurchased: number;
+  tokenTotal: number;
+  totalInvestors: number;
 }
 
 export interface IResponsePortfolioStats {
