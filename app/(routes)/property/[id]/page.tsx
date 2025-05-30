@@ -56,9 +56,11 @@ const PropertyPage = () => {
   const [isMounted, setIsMounted] = useState(false);
   const [activeTab, setActiveTab] = useState("about");
   const [showFullDescription, setShowFullDescription] = useState(false);
+  const [isOverflowing, setIsOverflowing] = useState(false);
 
   // Section refs
   const aboutRef = useRef<HTMLDivElement | null>(null);
+  const paragraphRef = useRef<HTMLDivElement | null>(null);
   const locationRef = useRef<HTMLDivElement | null>(null);
   const contactsRef = useRef<HTMLDivElement | null>(null);
   const documentsRef = useRef<HTMLDivElement | null>(null);
@@ -123,6 +125,17 @@ const PropertyPage = () => {
       });
   }, [id]);
 
+  useEffect(() => {
+    const el = paragraphRef.current;
+    if (el) {
+      const lineHeight = parseFloat(getComputedStyle(el).lineHeight);
+      const maxLines = 2;
+      const maxHeight = lineHeight * maxLines;
+      if (el.scrollHeight > maxHeight) {
+        setIsOverflowing(true);
+      }
+    }
+  }, [property?.description]);
 
   const extendToFive = (arr: Media[]) => {
     const length = arr.length;
@@ -208,17 +221,35 @@ const PropertyPage = () => {
             <div ref={aboutRef} className="mb-6 scroll-mt-32 border-b border-[#D9DFDF] pb-6">
               <h2 className="mb-4 text-lg font-semibold">About the property</h2>
               <p
+                ref={paragraphRef}
                 className={`mb-4 text-sm text-[#222] ${!showFullDescription ? 'line-clamp-3' : ''}`}
-                style={!showFullDescription ? { display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden', textOverflow: 'ellipsis' } : {}}
+                style={
+                  !showFullDescription
+                    ? {
+                      display: '-webkit-box',
+                      WebkitLineClamp: 3,
+                      WebkitBoxOrient: 'vertical',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                    }
+                    : {}
+                }
               >
                 {property?.description}
               </p>
-              {property?.description && property.description.length > 0 && (
+
+              {isOverflowing && (
                 <button
                   className="mt-4 flex cursor-pointer items-center gap-2 text-sm font-semibold text-[#00272C]"
                   onClick={() => setShowFullDescription((prev) => !prev)}
                 >
-                  {showFullDescription ? 'View less' : 'View more'} <IoIosArrowDown style={{ transform: showFullDescription ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }} />
+                  {showFullDescription ? 'View less' : 'View more'}
+                  <IoIosArrowDown
+                    style={{
+                      transform: showFullDescription ? 'rotate(180deg)' : 'none',
+                      transition: 'transform 0.2s',
+                    }}
+                  />
                 </button>
               )}
             </div>
