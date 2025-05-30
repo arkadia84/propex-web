@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import Image from 'next/image';
-import { FiUsers } from "react-icons/fi";
+import { FiChevronLeft, FiChevronRight, FiUsers } from "react-icons/fi";
 import { IoMdPricetags } from 'react-icons/io';
 import { useRouter } from 'next/navigation';
+import { cn } from '@/app/_libs/utils';
 
 interface PropertyStatus {
   title: string;
@@ -26,10 +27,24 @@ interface Property {
 }
 
 const PropertyCard = ({ property }: { property: Property }) => {
-
   const router = useRouter()
 
   const [selectedImage, setSelectedImage] = useState(property?.image?.[0] || 'https://via.placeholder.com/300x200');
+  const [hovered, setHovered] = useState(false);
+
+  const handleNext = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const currentIndex = property.image.indexOf(selectedImage);
+    const nextIndex = (currentIndex + 1) % property.image.length;
+    setSelectedImage(property.image[nextIndex]);
+  };
+
+  const handlePrev = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const currentIndex = property.image.indexOf(selectedImage);
+    const prevIndex = (currentIndex - 1 + property.image.length) % property.image.length;
+    setSelectedImage(property.image[prevIndex]);
+  };
 
   return (
     <div
@@ -48,7 +63,10 @@ const PropertyCard = ({ property }: { property: Property }) => {
         </div>
       )}
       {/* Gambar Properti */}
-      <div className='relative'>
+      <div className='relative group'
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+      >
         <Image
           src={selectedImage || 'https://placehold.co/600x400'} // Dummy image jika tidak ada gambar
           alt={property.title}
@@ -56,15 +74,42 @@ const PropertyCard = ({ property }: { property: Property }) => {
           height={186}
           className="w-full h-[186px] object-cover rounded-xl"
         />
-        <div className="absolute bottom-2 right-2 flex items-center gap-1 mt-3 z-10">
-          {(property.image).map((image: string, idx: number) => (
+        {/* Navigation Buttons */}
+        {hovered && (
+          <>
+            <button
+              onClick={handlePrev}
+              className="cursor-pointer absolute left-2 top-1/2 -translate-y-1/2 bg-black/50 text-white p-1 rounded-full z-10"
+            >
+              <FiChevronLeft />
+            </button>
+            <button
+              onClick={handleNext}
+              className="cursor-pointer absolute right-2 top-1/2 -translate-y-1/2 bg-black/50 text-white p-1 rounded-full z-10"
+            >
+              <FiChevronRight />
+            </button>
+          </>
+        )}
+
+        {/* Dot Indicator */}
+        <div className="absolute bottom-2 right-2 flex items-center gap-1 z-10">
+          {property.image.map((image: string, idx: number) => (
             <button
               key={idx}
-              className={`${ image === selectedImage ? "bg-[#FFFFFF]" : "bg-[#FFFFFF99]"} ${idx === property.image.length - 1 ? "w-1 h-1" : "w-1.5 h-1.5"} rounded-full cursor-pointer`}
-              onClick={() => setSelectedImage(image)}
+              onClick={(e) => {
+                e.stopPropagation(); // prevent parent onClick
+                setSelectedImage(image);
+              }}
+              className={cn(
+                image === selectedImage ? "bg-white" : "bg-white/60",
+                idx === property.image.length - 1 ? "w-1 h-1" : "w-1.5 h-1.5",
+                "rounded-full cursor-pointer"
+              )}
             />
           ))}
         </div>
+
         {/* Avatars Pembeli */}
         <div className="absolute -bottom-2 left-2 flex items-center mt-3 -space-x-[10px]">
           {(property.avatars).map((avatar: string, index: number) => (
