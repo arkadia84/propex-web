@@ -144,7 +144,7 @@ const MyListings = () => {
   };
 
   return (
-    <div className="min-h-screen bg-white p-6">
+    <div className="bg-white p-6">
       <div className="max-w-[1120px] mx-auto">
         {/* Header with button */}
         <div className="mb-8 flex justify-between items-center">
@@ -301,7 +301,7 @@ const MyListings = () => {
           </div>
         ) : (
           // Empty State
-          <div className="flex flex-col items-center justify-center py-16 bg-gray-50 rounded-lg min-h-[70vh]">
+          <div className="flex flex-col items-center justify-center py-8 bg-gray-50 rounded-lg min-h-[50vh]">
             <div className="mb-6">
               <Image
                 src="/images/icon-empty.png" 
