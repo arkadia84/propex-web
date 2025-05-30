@@ -60,7 +60,7 @@ export default function PropexAIPage() {
   }, [state?.token]);
 
   return (
-    <div className="min-h-screen bg-white flex flex-col items-center justify-start py-16 px-4">
+    <div style={{ height: `calc(100vh - 72px)` }} className="bg-white flex flex-col items-center justify-start py-16 px-4">
       {/* Logo & Title */}
       <div className="flex flex-col items-center">
         <div className="flex items-center gap-2 mb-2">
