@@ -35,20 +35,46 @@ const FilterTabs: FC<IFilterTabsProps> = ({ isMinimized, setIsModalOpen, onFilte
     fetchCountries();
   }, []);
 
+  useEffect(() => {
+    const currentFilterKeys = currentParams.filterKeys.split(',');
+    const currentFilterValues = currentParams.filterValues.split(',');
+    const countryIndex = currentFilterKeys.indexOf('countryId');
+
+    if (countryIndex !== -1) {
+      const countryId = parseInt(currentFilterValues[countryIndex]);
+      setSelectedLocation(countries.find(p => p.id === countryId)?.name ?? "All")
+    } else {
+      setSelectedLocation("All")
+    }
+
+  }, [currentParams])
+
   const handleLocationChange = (location: string) => {
     setSelectedLocation(location);
     // Update filter params based on location
     const newParams = { ...currentParams };
-    
+
     if (location === 'All') {
       // Reset country filter
-      const filterValues = newParams.filterValues.split(',')?.filter(v => !v?.startsWith('102'));
-      const filterOperators = newParams.filterOperators.split(',')?.filter((_, i) => !newParams.filterValues?.split(',')[i]?.startsWith('102'));
-      const filterKeys = newParams.filterKeys.split(',')?.filter((_, i) => !newParams.filterValues?.split(',')[i]?.startsWith('102'));
-      
-      newParams.filterValues = filterValues.join(',');
-      newParams.filterOperators = filterOperators.join(',');
-      newParams.filterKeys = filterKeys.join(',');
+      const filterKeysArray = newParams.filterKeys.split(',');
+      const filterValuesArray = newParams.filterValues.split(',');
+      const filterOperatorsArray = newParams.filterOperators.split(',');
+
+      const newFilterKeys: string[] = [];
+      const newFilterValues: string[] = [];
+      const newFilterOperators: string[] = [];
+
+      for (let i = 0; i < filterKeysArray.length; i++) {
+        if (filterKeysArray[i] !== 'countryId') {
+          newFilterKeys.push(filterKeysArray[i]);
+          newFilterValues.push(filterValuesArray[i]);
+          newFilterOperators.push(filterOperatorsArray[i]);
+        }
+      }
+
+      newParams.filterKeys = newFilterKeys.join(',');
+      newParams.filterValues = newFilterValues.join(',');
+      newParams.filterOperators = newFilterOperators.join(',');
     } else {
       // Find country by name
       const country = countries.find(c => c.name === location);
@@ -70,7 +96,7 @@ const FilterTabs: FC<IFilterTabsProps> = ({ isMinimized, setIsModalOpen, onFilte
         }
       }
     }
-    
+
     onFilterChange(newParams);
   };
 
@@ -94,7 +120,7 @@ const FilterTabs: FC<IFilterTabsProps> = ({ isMinimized, setIsModalOpen, onFilte
             locations.map((location) => (
               <button
                 onClick={() => handleLocationChange(location)}
-                key={location} 
+                key={location}
                 className={`px-4 py-2 ${location === selectedLocation ? 'border border-[#D9DFDF] bg-white text-[#00272C]' : 'border border-transparent text-[#6D6D6D] !px-2'} rounded-full hover:text-[#00272C] text-xs cursor-pointer max-w-[250px]`}
               >
                 <p className={`line-clamp-1 ${location.length >= 10 ? "w-[80px]" : ""}`}>

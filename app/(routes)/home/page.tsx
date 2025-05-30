@@ -50,9 +50,9 @@ export default function HomePage() {
     page: 1,
     limit: 25,
     orderBy: "id:desc,createdAt:desc",
-    filterValues: "102,true,0,1250",
-    filterOperators: "=,=,>=,<=",
-    filterKeys: "countryId,isHotDeal,landArea,landArea"
+    filterValues: "true,0,1250",
+    filterOperators: "=,>=,<=",
+    filterKeys: "isHotDeal,landArea,landArea"
   });
 
   const getData = async (currentParams: PropertyParams) => {
