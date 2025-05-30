@@ -570,7 +570,7 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
             </label>
 
             {priceOption === "custom" && (
-              <div className="mt-4">
+              <div className="mt-4 mx-7">
                 <RangeSlider
                   min={20000}
                   max={900000}
@@ -669,7 +669,7 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
             </label>
 
             {investorOption === "customInvestor" && (
-              <div className="mt-4">
+              <div className="mt-4 mx-7">
                 <RangeSlider
                   min={0}
                   max={1000}
