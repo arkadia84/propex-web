@@ -27,7 +27,7 @@ interface Property {
   type: "resort" | "house" | "apartment"
 }
 
-const properties:Property[] = [
+const properties: Property[] = [
   {
     id: 3,
     title: 'Villa Ombak Biru',
@@ -149,10 +149,10 @@ const properties:Property[] = [
 export default function SectionRecommendation() {
   const renderLinkItem = (item: Property) => (
     <PropertyCard property={item} />
-  )
+  );
 
   return (
-    <section className="w-full max-w-[614px]">
+    <section className="w-full max-w-full px-4 md:px-0 md:max-w-[614px] mx-auto">
       <Carousel
         items={properties}
         renderItem={renderLinkItem}

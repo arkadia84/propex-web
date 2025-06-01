@@ -79,13 +79,13 @@ const PropertyCard = ({ property }: { property: Property }) => {
           <>
             <button
               onClick={handlePrev}
-              className="cursor-pointer absolute left-2 top-1/2 -translate-y-1/2 bg-black/50 text-white p-1 rounded-full z-10"
+              className="hidden md:flex cursor-pointer absolute left-2 top-1/2 -translate-y-1/2 bg-black/50 text-white p-1 rounded-full z-10"
             >
               <FiChevronLeft />
             </button>
             <button
               onClick={handleNext}
-              className="cursor-pointer absolute right-2 top-1/2 -translate-y-1/2 bg-black/50 text-white p-1 rounded-full z-10"
+              className="hidden md:flex cursor-pointer absolute right-2 top-1/2 -translate-y-1/2 bg-black/50 text-white p-1 rounded-full z-10"
             >
               <FiChevronRight />
             </button>

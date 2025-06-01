@@ -1,6 +1,6 @@
 import { DocumentType } from '@/app/_types/property-owner-listing';
 import Link from 'next/link';
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState } from 'react';
 import { FiFileText } from 'react-icons/fi';
 
 interface SectionDocumentsProps {
@@ -58,14 +58,14 @@ export default function SectionDocuments({ documents }: SectionDocumentsProps) {
         'image/jpeg': 'JPG',
         'image/png': 'PNG',
         'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'DOCX',
-        'application/msword': 'DOC'
+        'application/msword': 'DOC',
       };
       const fileType = mimeToExt[data.mimeType] || 'FILE';
 
       return {
         url,
         name: data.name,
-        type: fileType
+        type: fileType,
       };
     } catch (error) {
       console.error('Error parsing Google Drive link:', error);
@@ -82,39 +82,37 @@ export default function SectionDocuments({ documents }: SectionDocumentsProps) {
           return parseGoogleDriveLink(doc.url);
         }
       });
+
       Promise.all(tempParsedDocInfos).then((parsedDocInfos) => {
         const newDocInfos = parsedDocInfos.map((docInfo, idx) => {
-          if (docInfo) {
-            return docInfo;
-          }
-          return { url: typeof documents[idx] === "string" ? documents[idx] : documents[idx].url, name: 'Document', type: 'Other Documents' };
+          if (docInfo) return docInfo;
+          const fallbackUrl = typeof documents[idx] === 'string' ? documents[idx] : documents[idx].url;
+          return { url: fallbackUrl, name: 'Document', type: 'Other Documents' };
         });
         setDocInfos(newDocInfos);
-      })
+      });
     }
-  }, [documents])
-
-
+  }, [documents]);
 
   return (
     <section>
       <h2 className="font-semibold text-lg mb-4">Documents</h2>
-      <div className="flex flex-wrap gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
         {docInfos.map((doc, i) => (
           <Link
             href={doc?.url || ''}
             target="_blank"
             key={i}
-            className="bg-white border border-[#E7E7E7] rounded-xl px-3 py-3 max-w-[144px] flex flex-col items-start shadow-sm"
+            className="bg-white border border-[#E7E7E7] rounded-xl px-4 py-4 flex flex-col items-start shadow-sm hover:shadow-md transition max-w-full"
           >
             <div className="bg-[#00272C] rounded-lg p-2 mb-4">
               <FiFileText className="text-white" size={24} />
             </div>
-            <div className="font-semibold mb-1 text-[#222] text-sm max-w-[120px]">{doc.name}</div>
+            <div className="font-semibold mb-1 text-[#222] text-sm line-clamp-2">{doc.name}</div>
             <div className="text-xs text-[#6D6D6D]">{doc.type}</div>
           </Link>
         ))}
       </div>
     </section>
-  )
+  );
 }
