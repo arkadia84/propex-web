@@ -10,12 +10,16 @@ const InputNumber = React.forwardRef<HTMLInputElement, InputNumberProps>(
   ({ className, min, max, onChange, value, name, ...props }, ref) => {
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
       const val = e.target.value;
-      // Only allow numbers
-      if (/^\d*$/.test(val)) {
-        let num: string | number = val === '' ? '' : Number(val);
-        if (val !== '' && typeof num === 'number') {
-          if (min !== undefined && num < min) num = min;
-          if (max !== undefined && num > max) num = max;
+      // Allow numbers and commas
+      if (/^[\d,]*$/.test(val)) {
+        let numStr = val;
+        if (min !== undefined || max !== undefined) {
+          // Remove commas for min/max check
+          const num = Number(val.replace(/,/g, ''));
+          if (val !== '' && !isNaN(num)) {
+            if (min !== undefined && num < min) numStr = String(min);
+            if (max !== undefined && num > max) numStr = String(max);
+          }
         }
         if (onChange) {
           // Create a synthetic event with correct target.name and value
@@ -24,7 +28,7 @@ const InputNumber = React.forwardRef<HTMLInputElement, InputNumberProps>(
             target: {
               ...e.target,
               name: name,
-              value: num === '' ? '' : String(num),
+              value: numStr,
             },
           };
           onChange(event as React.ChangeEvent<HTMLInputElement>);

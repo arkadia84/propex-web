@@ -95,11 +95,11 @@ export const useDebounce = <T extends Array<any>>(
 };
 
 export const updateValuePrice = (value: number) => {
-  if (value !== undefined || value !== null) {
-    if (value === 0) return "$0.00";
-    return Number(value).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+  if (value !== undefined && value !== null) {
+    if (value === 0) return "$0";
+    return Number(value).toLocaleString('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 0, maximumFractionDigits: 0 });
   }
-  return "$0.00";
+  return "$0";
 };
 
 export const safePercent = (numerator: number, denominator: number, fractionDigits = 2) => {
@@ -119,3 +119,14 @@ export function toTitleCaseLocation(str: string = ""): string {
     .map(word => word.charAt(0).toUpperCase() + word.slice(1))
     .join(' ');
 }
+
+export const formatNumber = (value: number) => {
+  if (value === undefined || value === null) return "0";
+  return value.toLocaleString('en-US');
+};
+
+export const parseFormattedNumber = (value: string) => {
+  if (!value) return 0;
+  const num = Number(value.replace(/,/g, ''));
+  return isNaN(num) ? 0 : num;
+};

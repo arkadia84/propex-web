@@ -101,6 +101,7 @@ export interface IMarketData {
 }
 export interface IDocument {
   id: number;
+  title: string;
   name: string;
   type: string;
   url: string;

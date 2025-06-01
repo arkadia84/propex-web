@@ -74,7 +74,12 @@ const ModalNotif: React.FC<ModalNotifProps> = ({ isOpen, onClose, data, proposal
         <div className="flex w-full flex-col items-center justify-between border-t border-[#D9DFDF] p-4 sm:flex-row">
           <div className="flex w-full justify-end gap-4">
             <button
-              onClick={() => router.push("/dao/1")}
+              onClick={() => {
+                if (data.type === "success") {
+                  router.push("/dao/1")
+                }
+                console.log("Contact Us")
+              }}
               className={`cursor-pointer rounded-lg bg-[#00272C] px-4 py-2 font-semibold text-white hover:bg-[#001a1e] flex items-center gap-2`}
             >
               {data.type === "success" ? "View Proposal Page" : "Contact Us"}

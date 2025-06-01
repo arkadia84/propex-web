@@ -1,9 +1,10 @@
 import Image from "next/image";
-import { FC } from "react";
+import { FC, useMemo } from "react";
 import Modal from '@/app/_components/Modal';
 import { IModalNotif } from "@/app/_types/modalNotif";
 import { PropertyOwnerListingForm } from "@/app/_types/property-owner-listing";
 import { FaCheck } from "react-icons/fa6";
+import { updateValuePrice } from "@/app/_helpers";
 
 interface IModalSubmitListingProps {
   visible: boolean,
@@ -20,6 +21,14 @@ const ModalSubmitListing: FC<IModalSubmitListingProps> = ({
   form,
   handleSubmit
 }) => {
+
+  const propertyType = useMemo(() => {
+    if (form?.propertyType === 1) return "Villa";
+    if (form?.propertyType === 2) return "Apartment";
+    if (form?.propertyType === 3) return "Hotel";
+    return "";
+  }, [form?.propertyType]);
+
   return (
     <Modal
       isOpen={visible}
@@ -46,7 +55,7 @@ const ModalSubmitListing: FC<IModalSubmitListingProps> = ({
             <div className='mb-2'>
               <h2 className="font-semibold mb-1">{form.propertyName}</h2>
               <p className="text-xs text-[#6D6D6D]">
-                {form.propertyType} in {form.city}, {form.country} | {form.propertyType === "freehold" ? 'Freehold' : `Leasehold (${form.leaseDuration} Years)`}
+                {propertyType} in {form.city}, {form.country} | {form.leaseType === "freehold" ? 'Freehold' : `Leasehold (${form.leaseDuration} Years)`}
               </p>
             </div>
 
@@ -54,7 +63,7 @@ const ModalSubmitListing: FC<IModalSubmitListingProps> = ({
               <div className={`flex gap-3 bg-[#F7F9FB] py-2 px-3 rounded-lg`}>
                 {/* Value */}
                 <div className='border-r border-[#D9DFDF] pr-3'>
-                  <p className="font-semibold text-sm text-[#222222]">${form?.totalAmountNeeded?.toLocaleString('en-US', { style: 'currency', currency: 'USD' })}</p>
+                  <p className="font-semibold text-sm text-[#222222]">{updateValuePrice(form?.totalAmountNeeded)}</p>
                 </div>
 
                 {/* Fundraising Duration */}

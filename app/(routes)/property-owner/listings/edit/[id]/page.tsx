@@ -8,7 +8,7 @@ import SectionPerks from '@/app/_components/property-owner/listings/SectionPerks
 import SectionListingInfo from '@/app/_components/property-owner/listings/SectionListingInfo';
 import SectionReview from '@/app/_components/property-owner/listings/SectionReview';
 import { DEFAULT_LNG, DEFAULT_LAT, useGlobalContext } from '@/app/_providers/GlobalContextProvider';
-import { validatePropertyListing } from '@/app/_utils/validation';
+import { validatePropertyListing, validateAboutProperty, validateContacts, validateDocuments, validatePerks, validateListingInfo } from '@/app/_utils/validation';
 import { toast } from 'react-hot-toast';
 import SectionLocation from '@/app/_components/property-owner/listings/SectionLocation';
 import { Steps, Step } from '@/app/_components/property-owner/listings/Steps';
@@ -24,6 +24,7 @@ import { PropertyOwnerListingForm as OriginalPropertyOwnerListingForm } from '@/
 import { FaArrowLeft } from 'react-icons/fa';
 import { useRouter } from 'next/navigation';
 import ModalConfirmation from '@/app/_components/property-owner/listings/ModalConfirmation';
+import { DocumentType } from '@/app/_types/property-owner-listing';
 
 // Helper to get comma-separated IDs
 const getCommaSeparatedIds = (arr: (number | string)[]) => arr.filter(Boolean).join(',');
@@ -37,8 +38,6 @@ const STEPS = [
   { id: 6, name: "Listing Info" },
   { id: 7, name: "Review & Submit" }
 ];
-
-type DocumentType = string | { id?: number|string, url: string };
 
 interface EditPropertyOwnerListingForm extends Omit<OriginalPropertyOwnerListingForm, 'documents'> {
   documents: DocumentType[];
@@ -89,7 +88,7 @@ export default function EditListingPage() {
             airbnbLink: d.airbnbListingLink,
             propertyName: d.name,
             description: d.description,
-            propertyType: d.type === 2 ? "house" : d.type === 3 ? "apartment" : "land",
+            propertyType: d.type,
             leaseType: d.leaseType === 2 ? "leasehold" : "freehold",
             leaseDuration: String(d.leaseDuration ?? ""),
             address: d.address,
@@ -111,7 +110,7 @@ export default function EditListingPage() {
             financingDuration: d.financingDuration,
             minPurchase: d.minPurchase,
             photos: d.medias ? d.medias.map((m) => m.url) : [],
-            documents: d.documents ? d.documents.map((doc) => doc.url) : [],
+            documents: d.documents ? d.documents.map((doc) => ({ id: doc.id, url: doc.url, title: doc.title })) : [],
             perks: d.perks
               ? d.perks.map((perk) => ({
                   minToken: perk.minToken,
@@ -140,14 +139,36 @@ export default function EditListingPage() {
     status: index < activeStep ? "complete" : index === activeStep ? "current" : "upcoming"
   }));
 
-  const handleNext = (updatedForm?: EditPropertyOwnerListingForm) => {
-    const formToValidate = updatedForm || form;
-    const errors = validatePropertyListing(formToValidate, activeStep);
-    if (errors.length > 0) {
-      errors.forEach(error => toast.error(error.message));
+  const handleStepClick = (targetStep: number) => {
+    // Don't allow clicking forward beyond the next available step
+    if (targetStep > activeStep + 1) {
       return;
     }
+    // Save current form state to context
+    dispatch({ listingForm: form });
+    // Update active step
+    setActiveStep(targetStep);
+  };
 
+  const handleNext = (updatedForm?: EditPropertyOwnerListingForm) => {
+    const formToValidate = updatedForm || form;
+    const sectionValidators = [
+      validateAboutProperty,
+      () => ({ success: true, errors: {} }), // Location (skip for now)
+      validateContacts,
+      validateDocuments,
+      validatePerks,
+      validateListingInfo,
+    ];
+    for (let i = 0; i < sectionValidators.length; i++) {
+      if (i === 1) continue;
+      const result = sectionValidators[i](formToValidate);
+      if (!result.success) {
+        setActiveStep(i);
+        Object.values(result.errors).filter((e): e is string => typeof e === 'string').forEach(error => toast.error(error));
+        return;
+      }
+    }
     dispatch({ listingForm: formToValidate });
     setActiveStep(prev => prev + 1);
   };
@@ -168,9 +189,26 @@ export default function EditListingPage() {
   };
 
   const handleSubmit = async () => {
-    const errors = validatePropertyListing(form);
-    if (errors.length > 0) {
-      errors.forEach(error => toast.error(error.message));
+    const sectionValidators = [
+      validateAboutProperty,
+      () => ({ success: true, errors: {} }), // Location (skip for now)
+      validateContacts,
+      validateDocuments,
+      validatePerks,
+      validateListingInfo,
+    ];
+    for (let i = 0; i < sectionValidators.length; i++) {
+      if (i === 1) continue;
+      const result = sectionValidators[i](form);
+      if (!result.success) {
+        setActiveStep(i);
+        Object.values(result.errors).filter((e): e is string => typeof e === 'string').forEach(error => toast.error(error));
+        return;
+      }
+    }
+    const result = validatePropertyListing(form);
+    if (!result.success) {
+      Object.values(result.errors).filter((e): e is string => typeof e === 'string').forEach(error => toast.error(error));
       return;
     }
     dispatch({ listingForm: form });
@@ -197,7 +235,7 @@ export default function EditListingPage() {
       formData.append('id', params.id as string);
       formData.append('name', form.propertyName);
       formData.append('description', form.description);
-      formData.append('type', form.propertyType === "house" ? "2" : form.propertyType === "apartment" ? "3" : "1");
+      formData.append('type', String(form.propertyType));
       formData.append('leaseType', form.leaseType === "leasehold" ? "2" : "1");
       formData.append('leaseDuration', isNaN(Number(form.leaseDuration)) ? "0" : String(form.leaseDuration));
       if (form.airbnbLink) {
@@ -219,15 +257,12 @@ export default function EditListingPage() {
       formData.append('minPurchase', String(form.minPurchase));
 
       // Add documents (edit/create logic)
-      form.documents.forEach((document: { id?: number|string, url?: string } | string, index: number) => {
-        // If document is an object with id, it's an edit
-        if (document && typeof document === 'object' && 'id' in document && document.id) {
+      form.documents.forEach((document: DocumentType, index: number) => {
+        if (document && document.id) {
           formData.append(`documents.${index}.id`, String(document.id));
-          formData.append(`documents.${index}.url`, document.url || '');
-        } else if (typeof document === 'string') {
-          // New document (create)
-          formData.append(`documents.${index}.url`, document);
         }
+        formData.append(`documents.${index}.url`, document.url);
+        formData.append(`documents.${index}.title`, document.title);
       });
       if (deletedDocumentIds.length > 0) {
         formData.append('deletedDocumentId', getCommaSeparatedIds(deletedDocumentIds));
@@ -334,7 +369,7 @@ export default function EditListingPage() {
       </button>
       <div className="grid grid-cols-12 gap-8">
         <div className="col-span-3 max-md:hidden">
-          <Steps steps={steps} />
+          <Steps steps={steps} onStepClick={handleStepClick} />
         </div>
         <div className="col-span-9 max-md:col-span-12 max-md:px-4">
           {activeStep === 0 && (
