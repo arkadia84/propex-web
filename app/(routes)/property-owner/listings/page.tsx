@@ -144,7 +144,7 @@ const MyListings = () => {
   };
 
   return (
-    <div className="bg-white p-6">
+    <div style={{ height: `calc(100vh - 72px)` }} className="bg-white p-6">
       <div className="max-w-[1120px] mx-auto">
         {/* Header with button */}
         <div className="mb-8 flex justify-between items-center">
