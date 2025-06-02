@@ -301,7 +301,7 @@ const MyListings = () => {
           </div>
         ) : (
           // Empty State
-          <div className="flex flex-col items-center justify-center py-8 bg-gray-50 rounded-lg min-h-[50vh]">
+          <div className="flex flex-col items-center justify-center py-4 bg-gray-50 rounded-lg min-h-[45vh]">
             <div className="mb-6">
               <Image
                 src="/images/icon-empty.png" 
