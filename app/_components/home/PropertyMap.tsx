@@ -55,8 +55,8 @@ interface PropertyMapProps {
   isMinimized: boolean;
 }
 
-const PropertyMap: React.FC<PropertyMapProps> = ({ 
-  properties, 
+const PropertyMap: React.FC<PropertyMapProps> = ({
+  properties,
   selectedPropertyId,
   onPropertySelect,
   isMinimized
@@ -72,25 +72,25 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
 
   const mapRef = useRef<MapRef>(null);
   const [selectedProperty, setSelectedProperty] = useState<Property | null>(null);
-  
+
   // State untuk notifikasi pembelian
   const [notifications, setNotifications] = useState<PurchaseNotification[]>([]);
-  
+
   // State untuk animasi koin
-  const [activeAnimations, setActiveAnimations] = useState<{id: number, coordinates: number[]}[]>([]);
+  const [activeAnimations, setActiveAnimations] = useState<{ id: number, coordinates: number[] }[]>([]);
 
   const [map, setMap] = useState<MapRef | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-  
+
   // Token Mapbox
   const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN;
-  
+
   const propertiesRef = useRef<Property[]>(properties);
 
   useEffect(() => {
     propertiesRef.current = properties;
   }, [properties]);
-  
+
   // Effect untuk resize map
   // useEffect(() => {
   //   if (map) {
@@ -101,7 +101,7 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
   //     }, 200);
   //   }
   // }, [isMinimized, map]);
-  
+
   // Effect untuk selected property
   useEffect(() => {
     if (selectedPropertyId) {
@@ -140,15 +140,15 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
         // Pilih properti acak untuk dibeli
         const randomPropertyIndex = Math.floor(Math.random() * currentProperties.length);
         const property = currentProperties[randomPropertyIndex];
-        
+
         // Generate pembelian acak
         const tokens = Math.floor(Math.random() * 10) + 1;
         const percentage = (tokens / property.totalTokens * 100).toFixed(2);
-        
+
         // Generate nama pembeli acak
         const buyers = ["John Doe", "Jane Smith", "Alex Johnson", "Maria Garcia", "Sam Lee"];
         const buyer = buyers[Math.floor(Math.random() * buyers.length)];
-        
+
         // Buat notifikasi baru
         const newNotification: PurchaseNotification = {
           id: Date.now().toString(),
@@ -192,14 +192,14 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
     }, 10000); // Setiap 10 detik
     return () => clearInterval(interval);
   }, []); // dependency array kosong
-  
+
   // Effect untuk menghapus notifikasi setelah 5 detik
   useEffect(() => {
     if (notifications.length > 0) {
       const timeout = setTimeout(() => {
         setNotifications(prev => prev.slice(1));
       }, 5000);
-      
+
       return () => clearTimeout(timeout);
     }
   }, [notifications]);
@@ -232,7 +232,7 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
   }, [map]);
 
   return (
-    <div ref={containerRef} className={`container-map-box relative w-full h-screen${isMinimized ? ' is-minimized' : ''}`}>
+    <div ref={containerRef} className={`container-map-box relative w-full h-full${isMinimized ? ' is-minimized' : ''}`}>
       {/* Notifikasi Pembelian */}
       {notifications.length > 0 && (
         <div className="absolute top-4 left-1/2 transform -translate-x-1/2 z-20 w-[80%] max-md:w-[95%] max-w-[550px]">
@@ -256,10 +256,10 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
         style={{ width: '100%', height: '100%' }}
       >
         <NavigationControl position="top-right" />
-        
+
         {properties.map(property => (
           property.coordinates && (
-            <Marker 
+            <Marker
               key={property.id}
               longitude={property.coordinates[0]}
               latitude={property.coordinates[1]}
@@ -283,7 +283,7 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
                     />
                   </div>
                 )}
-                
+
                 {/* Marker properti */}
                 <div className={`flex gap-2 items-center justify-center rounded-full shadow-xl py-1 px-2 ${selectedProperty?.id === property.id ? 'bg-[#00272C] text-white' : 'bg-white text-[#00272C] border border-gray-200'}`}>
                   {typeProperty(property.id, property.type)}

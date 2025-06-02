@@ -96,7 +96,7 @@ const Header = () => {
   if (!isMounted) return <></>;
 
   return (
-    <header className="flex items-center justify-between border-b border-[#E7E7E7] bg-white p-4 md:p-4 sm:p-2">
+    <header className="flex items-center justify-between border-b border-[#E7E7E7] bg-white p-4 md:p-4 sm:p-2 max-h-[72px]">
       {/* Three-column layout for desktop */}
       <div className="flex w-full items-center justify-between">
         {/* Left: Logo */}
@@ -133,7 +133,7 @@ const Header = () => {
                 onClick={() => {
                   if (!menu.isDisabled) router.push(menu.href);
                 }}
-                className={`flex cursor-pointer items-center rounded-lg px-4 py-[10px] text-sm text-gray-700 hover:text-gray-900 ${pathname === menu.href ? "font-openSans bg-[#F7F9FB] font-semibold text-[#00272C]" : ""} ${menu.isDisabled ? "!cursor-not-allowed text-[#999999] opacity-50" : ""}`}
+                className={`flex cursor-pointer items-center rounded-lg px-4 py-[10px] text-sm text-gray-700 hover:text-gray-900 hover:bg-[#F7F9FB] ${pathname === menu.href ? "font-openSans bg-[#F7F9FB] font-semibold text-[#00272C]" : ""} ${menu.isDisabled ? "!cursor-not-allowed !text-[#999999] opacity-50 hover:bg-transparent !hover:text-[#999999]" : ""}`}
                 key={menu.title}
               >
                 <div className="mr-3 h-5 w-5">{menu.icon}</div>
@@ -160,7 +160,7 @@ const Header = () => {
           {state?.token ? (
             <div className="relative" ref={dropdownRef}>
               <button
-                className="flex items-center gap-2 rounded-xl border border-[#D9DFDF] bg-white px-3 py-2 text-sm font-medium text-[#222] transition hover:bg-[#F7F9FB]"
+                className="flex items-center gap-2 rounded-xl border border-[#D9DFDF] bg-white px-3 py-2 text-sm font-medium text-[#222] transition hover:bg-[#F7F9FB] cursor-pointer"
                 onClick={() => setOpen((v) => !v)}
                 aria-haspopup="true"
                 aria-expanded={open}
@@ -183,7 +183,7 @@ const Header = () => {
                   tabIndex={-1}
                 >
                   <button
-                    className="w-full rounded-t-xl px-4 py-3 text-left text-[#222] transition hover:bg-[#F7F9FB]"
+                    className="w-full rounded-t-xl px-4 py-3 text-left text-[#222] transition hover:bg-[#F7F9FB] cursor-pointer"
                     onClick={() => {
                       setOpen(false);
                       // View Profile logic here

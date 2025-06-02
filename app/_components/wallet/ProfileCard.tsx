@@ -1,12 +1,12 @@
 "use client";
 
-import { Copy, ArrowDownLeft, ArrowUpRight } from 'lucide-react';
+import { Copy, ArrowDownLeft, ArrowUpRight, Check } from 'lucide-react';
 import { motion } from 'motion/react';
 import { Button } from '../Button';
 import Image from 'next/image';
 import { DataUserInfo } from '@/app/_types/auth';
 import { shortenAddress } from '@/app/_libs/utils';
-import React, { useRef, useEffect } from 'react';
+import React, { useRef, useEffect, useState } from 'react';
 
 interface ProfileCardProps {
     user: DataUserInfo;
@@ -84,8 +84,15 @@ function ProfileCard3D({ children }: { children: React.ReactNode }) {
 }
 
 export default function ProfileCard({ user, amount, onSendClick, onReceiveClick }: ProfileCardProps) {
+    const [copied, setCopied] = useState(false);
+
     const copyAddress = () => {
-        navigator.clipboard.writeText(user.baseAddress || "");
+        if (!user.baseAddress) return;
+
+        navigator.clipboard.writeText(user.baseAddress).then(() => {
+            setCopied(true);
+            setTimeout(() => setCopied(false), 2000);
+        });
     };
 
     return (
@@ -124,10 +131,19 @@ export default function ProfileCard({ user, amount, onSendClick, onReceiveClick 
                                 <p className="text-white text-xs font-medium">Address</p>
                                 <button
                                     onClick={copyAddress}
-                                    className="text-white text-base font-medium flex items-center cursor-pointer"
+                                    className="text-white text-base font-medium flex items-center cursor-pointer relative"
                                 >
                                     {shortenAddress(user.baseAddress || "")}
-                                    <Copy className="ml-2 h-4 w-4 opacity-70" />
+                                    {copied ? (
+                                        <Check className="ml-2 h-4 w-4 text-green-300 transition-opacity" />
+                                    ) : (
+                                        <Copy className="ml-2 h-4 w-4 opacity-70" />
+                                    )}
+                                    {copied && (
+                                        <span className="absolute -top-6 right-0 text-xs bg-emerald-900 text-white px-2 py-0.5 rounded shadow-md">
+                                            Copied!
+                                        </span>
+                                    )}
                                 </button>
                             </div>
                         </div>

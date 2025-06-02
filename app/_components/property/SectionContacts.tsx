@@ -6,20 +6,20 @@ interface ISectionContacts {
   propertyManagerContact: string;
 }
 
-const SectionContacts:FC<ISectionContacts> = ({ realtorContact, notaryContact, propertyManagerContact }) => {
+const SectionContacts: FC<ISectionContacts> = ({ realtorContact, notaryContact, propertyManagerContact }) => {
   return (
     <section>
       <h2 className="font-semibold text-lg mb-4">Contacts</h2>
-      <div className="grid grid-cols-2 max-w-md">
+      <div className="grid grid-cols-2 md:max-w-md">
         <div className="space-y-2 text-[#222]">
-            <div className="text-sm">Realtor</div>
-            <div className="text-sm">Notary</div>
-            <div className="text-sm">Property Manager</div>
+          <div className="text-sm">Realtor</div>
+          <div className="text-sm">Notary</div>
+          <div className="text-sm">Property Manager</div>
         </div>
         <div className="space-y-2 text-[#222]">
-            <div className="text-sm">{realtorContact}</div>
-            <div className="text-sm">{notaryContact}</div>
-            <div className="text-sm">{propertyManagerContact}</div>
+          <div className="text-sm">{realtorContact}</div>
+          <div className="text-sm">{notaryContact}</div>
+          <div className="text-sm">{propertyManagerContact}</div>
         </div>
       </div>
     </section>

@@ -249,7 +249,7 @@ export default function CreateListingPage() {
   }
 
   return (
-    <div className="container mx-auto py-8">
+    <div className="container mx-auto py-8 px-4 md:px-16">
       <button
         onClick={handleBack}
         className="flex items-center text-black max-md:ml-4 mb-4 border border-[#D9DFDF] text-sm rounded-xl px-[15px] py-[6.5px] cursor-pointer"

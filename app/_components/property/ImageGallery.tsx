@@ -69,10 +69,30 @@ const ImageGallery = ({
 
   return (
     <>
-      <div className="grid grid-cols-1 md:grid-cols-[406px_1fr] lg:grid-cols-[556px_1fr] gap-4 mx-auto">
+      {/* Mobile View: Horizontal scrollable slider including main image */}
+      <div className="md:hidden flex gap-4 overflow-x-auto pb-2 -mx-4 px-4">
+        {allValidPhotos.map((url, index) => (
+          <div
+            key={index}
+            className="relative min-w-[273px] h-[196px] flex-shrink-0 cursor-pointer"
+            onClick={() => openModal(index)}
+          >
+            <Image
+              src={url}
+              alt={`Property Photo ${index + 1}`}
+              fill
+              className="object-cover rounded-lg"
+              sizes="100vw"
+            />
+          </div>
+        ))}
+      </div>
+
+      {/* Desktop View: Grid with main + additional photos */}
+      <div className="hidden md:grid md:grid-cols-[406px_1fr] lg:grid-cols-[556px_1fr] gap-4 mx-auto">
         {/* Main image */}
         <div
-          className={`relative h-full ${validPhotos.length === 1 ? 'col-span-full' : ''} ${classNameContainerMainImage}`}
+          className={`relative ${validPhotos.length === 1 ? 'col-span-full' : ''} ${classNameContainerMainImage}`}
           onClick={() => openModal(0)}
           style={{ cursor: 'pointer' }}
         >
@@ -80,58 +100,31 @@ const ImageGallery = ({
             src={validPhotos[0]}
             alt="Main Property Photo"
             fill
-            className="object-cover rounded-lg h-full"
+            className="object-cover rounded-lg"
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 556px"
             priority
           />
-          {validPhotos.length > 1 && (
-            <button
-              className="md:hidden absolute bottom-4 right-4 bg-white text-black px-[15px] py-[11px] rounded-xl text-sm flex gap-2.25 items-center font-openSans font-semibold border border-[#D9DFDF] cursor-pointer z-10"
-              onClick={e => { e.stopPropagation(); openModal(0); }}
-            >
-              <LuLayoutGrid size={16} />
-              View All Photos
-            </button>
-          )}
         </div>
 
         {/* Additional images */}
-        {validPhotos.length > 1 && (
-          <div className={`
-            ${validPhotos.length <= 3 ? 'flex flex-col' : 'flex flex-row max-w-full max-md:overflow-x-auto md:grid md:grid-cols-2'} 
-            gap-4 relative
-          `}>
-            {validPhotos.slice(1).map((url, index) => (
-              <div
-                key={index}
-                className={`
-                  relative 
-                  ${validPhotos.length <= 3 ? 'w-full' : 'max-md:min-w-[273px] md:w-full'} 
-                  h-[196px]
-                `}
-                onClick={() => openModal(index + 1)}
-                style={{ cursor: 'pointer' }}
-              >
-                <Image
-                  src={url}
-                  alt={`Property Photo ${index + 2}`}
-                  fill
-                  className="object-cover rounded-lg"
-                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                />
-              </div>
-            ))}
-            {validPhotos.length > 5 && (
-              <button
-                className="max-md:hidden absolute bottom-4 right-0 bg-white text-black px-[15px] py-[11px] rounded-xl text-sm flex gap-2.25 items-center font-openSans font-semibold border border-[#D9DFDF] cursor-pointer z-10"
-                onClick={e => { e.stopPropagation(); openModal(0); }}
-              >
-                <LuLayoutGrid size={16} />
-                View All Photos
-              </button>
-            )}
-          </div>
-        )}
+        <div className={`${validPhotos.length <= 3 ? 'flex flex-col' : 'grid grid-cols-2'
+          } gap-4`}>
+          {validPhotos.slice(1).map((url, index) => (
+            <div
+              key={index}
+              className="relative w-full h-[196px] cursor-pointer"
+              onClick={() => openModal(index + 1)}
+            >
+              <Image
+                src={url}
+                alt={`Property Photo ${index + 2}`}
+                fill
+                className="object-cover rounded-lg"
+                sizes="33vw"
+              />
+            </div>
+          ))}
+        </div>
       </div>
 
       {/* Modal Gallery */}

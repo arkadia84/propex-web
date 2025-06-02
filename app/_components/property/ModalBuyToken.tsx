@@ -21,7 +21,7 @@ const ModalBuyToken: FC<IModalBuyTokenProps> = ({
   setDataBuyToken,
 }) => {
   // State
-  const [tokenCount, setTokenCount] = useState<number | string>(property?.minPurchase || 0);
+  const [tokenCount, setTokenCount] = useState<number | string>(property?.minPurchase || 1);
   const [sliderValue, setSliderValue] = useState(0);
   const [agreed, setAgreed] = useState(true);
 
@@ -91,6 +91,11 @@ const ModalBuyToken: FC<IModalBuyTokenProps> = ({
     // Update slider when decrementing
     setSliderValue((newCount / property.tokenTotal) * 100);
   };
+
+  useEffect(() => {
+    setTokenCount(property?.minPurchase || 1);
+    setAgreed(false);
+  }, [visible])
 
   // set initiate data
   useEffect(() => {
