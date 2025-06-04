@@ -49,7 +49,11 @@ const PropertyPage = () => {
   const [visibleModalProceedPayment, setVisibleModalProceedPayment] = useState(false);
   const [visibleModalNotif, setVisibleModalNotif] = useState(false);
   const [property, setProperty] = useState<DataProperty | undefined>();
-  const [dataBuyToken, setDataBuyToken] = useState<IDataBuyToken | undefined>();
+  const [dataBuyToken, setDataBuyToken] = useState<IDataBuyToken | undefined>({
+    tokenCount: 0,
+    price: 0,
+    shares: 0
+  });
   const [dataNotif, setDataNotif] = useState<IModalNotif>({
     type: "success",
     title: "Success",
@@ -169,6 +173,12 @@ const PropertyPage = () => {
     }, 1500);
     return () => clearTimeout(timeout);
   }, [state.user, router]);
+
+  useEffect(() => {
+    if (!property) return;
+    console.log("dataBuyToken", dataBuyToken);
+  }, [dataBuyToken])
+  
 
   if (!state.user) return null;
 

@@ -93,7 +93,9 @@ const ModalBuyToken: FC<IModalBuyTokenProps> = ({
   };
 
   useEffect(() => {
-    setTokenCount(property?.minPurchase || 1);
+    if (visible) {
+      setTokenCount(property?.minPurchase || 1);
+    }
     setAgreed(false);
   }, [visible])
 
@@ -108,11 +110,13 @@ const ModalBuyToken: FC<IModalBuyTokenProps> = ({
   useEffect(() => {
     if (!property) return;
 
-    setDataBuyToken({
+    const tempDataBuyToken = {
       tokenCount: Number(tokenCount),
       shares: (Number(tokenCount) / property.tokenTotal) * 100,
       price: property.tokenPrice * Number(tokenCount),
-    });
+    }
+
+    setDataBuyToken(tempDataBuyToken);
   }, [tokenCount, property, setDataBuyToken]);
 
   return (
