@@ -150,7 +150,7 @@ export default function HomePage() {
         </div>
 
         {/* Bottom Sheet */}
-        <div className={`fixed bottom-0 left-0 right-0 bg-white rounded-t-[32px] transition-transform duration-300 ease-in-out transform ${isMobileExpanded ? 'h-[85vh]' : 'h-[50vh]'}`}>
+        <div className={`fixed bottom-0 left-0 right-0 bg-white rounded-t-[32px] transition-all duration-300 ease-in-out transform ${isMobileExpanded ? 'h-[85vh]' : 'h-[50vh]'}`}>
           <div className="relative flex flex-col h-full">
             {/* Handle */}
             <button

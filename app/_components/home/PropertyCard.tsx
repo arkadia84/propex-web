@@ -4,6 +4,7 @@ import { FiChevronLeft, FiChevronRight, FiUsers } from "react-icons/fi";
 import { IoMdPricetags } from 'react-icons/io';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/app/_libs/utils';
+import { motion, AnimatePresence } from 'framer-motion';
 
 interface PropertyStatus {
   title: string;
@@ -46,6 +47,11 @@ const PropertyCard = ({ property }: { property: Property }) => {
     setSelectedImage(property.image[prevIndex]);
   };
 
+  const handleDotClick = (image: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setSelectedImage(image);
+  };
+
   return (
     <div
       onClick={() => router.push("/property/" + property.id)}
@@ -63,44 +69,80 @@ const PropertyCard = ({ property }: { property: Property }) => {
         </div>
       )}
       {/* Gambar Properti */}
-      <div className='relative group'
+      <div className='relative group overflow-hidden rounded-xl'
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
       >
-        <Image
-          src={selectedImage || 'https://placehold.co/600x400'} // Dummy image jika tidak ada gambar
-          alt={property.title}
-          width={224}
-          height={186}
-          className="w-full h-[186px] object-cover rounded-xl"
-        />
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={selectedImage}
+            initial={{ 
+              opacity: 0,
+              scale: 0.95
+            }}
+            animate={{ 
+              opacity: 1,
+              scale: 1
+            }}
+            exit={{ 
+              opacity: 0,
+              scale: 1.05
+            }}
+            transition={{
+              duration: 0.3,
+              ease: "easeInOut"
+            }}
+            className="w-full h-[186px] relative"
+          >
+            <Image
+              src={selectedImage || 'https://placehold.co/600x400'}
+              alt={property.title}
+              fill
+              className="object-cover"
+              priority
+            />
+          </motion.div>
+        </AnimatePresence>
+
         {/* Navigation Buttons */}
         {hovered && (
           <>
-            <button
+            <motion.button
               onClick={handlePrev}
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.8 }}
+              whileHover={{ scale: 1.1, backgroundColor: "rgba(0,0,0,0.7)" }}
+              whileTap={{ scale: 0.9 }}
+              transition={{ duration: 0.2 }}
               className="hidden md:flex cursor-pointer absolute left-2 top-1/2 -translate-y-1/2 bg-black/50 text-white p-1 rounded-full z-10"
             >
               <FiChevronLeft />
-            </button>
-            <button
+            </motion.button>
+            <motion.button
               onClick={handleNext}
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.8 }}
+              whileHover={{ scale: 1.1, backgroundColor: "rgba(0,0,0,0.7)" }}
+              whileTap={{ scale: 0.9 }}
+              transition={{ duration: 0.2 }}
               className="hidden md:flex cursor-pointer absolute right-2 top-1/2 -translate-y-1/2 bg-black/50 text-white p-1 rounded-full z-10"
             >
               <FiChevronRight />
-            </button>
+            </motion.button>
           </>
         )}
 
         {/* Dot Indicator */}
         <div className="absolute bottom-2 right-2 flex items-center gap-1 z-10">
           {property.image.map((image: string, idx: number) => (
-            <button
+            <motion.button
               key={idx}
-              onClick={(e) => {
-                e.stopPropagation(); // prevent parent onClick
-                setSelectedImage(image);
-              }}
+              onClick={(e) => handleDotClick(image, e)}
+              whileHover={{ scale: 1.3 }}
+              whileTap={{ scale: 0.8 }}
+              transition={{ type: "spring", stiffness: 400, damping: 17 }}
               className={cn(
                 image === selectedImage ? "bg-white" : "bg-white/60",
                 idx === property.image.length - 1 ? "w-1 h-1" : "w-1.5 h-1.5",
