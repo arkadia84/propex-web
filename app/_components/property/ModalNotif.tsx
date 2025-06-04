@@ -119,7 +119,7 @@ const ModalNotif: React.FC<ModalNotifProps> = ({ isOpen, onClose, property, data
                   </div>
                   <div className="h-[19px] w-[1px] bg-[#D9DFDF]"></div>
                   <span className="text-sm font-semibold text-[#222222]">
-                    {updateValuePrice(dataBuyToken?.tokenCount || 0)}
+                    {updateValuePrice(dataBuyToken?.price || 0)}
                   </span>
                   <div className="h-[19px] w-[1px] bg-[#D9DFDF]"></div>
                   <span className="text-sm font-semibold text-[#222222]">30 Days</span>

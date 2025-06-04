@@ -47,6 +47,7 @@ const ModalProceedPayment: FC<IModalProceedPaymentProps> = ({
     }
     setVisible(false);
   }
+
   return (
     <Modal
       isOpen={visible}

@@ -180,7 +180,7 @@ export default function SendTokenDialog({ open, onOpenChange, token }: SendToken
                                         </div>
                                     </div>
 
-                                    <div className="flex justify-between text-sm text-gray-500 items-center">
+                                    <div className="flex justify-between text-sm text-gray-500 items-center max-md:flex-col max-md:gap-2 max-md:items-start">
                                         <span className="text-sm flex items-center gap-1"><LuWallet />{selectedToken?.balance} {selectedToken?.symbol}</span>
                                         <div className="space-x-2">
                                             {['25%', '50%', '75%', 'Max'].map((percent) => {
@@ -262,7 +262,7 @@ export default function SendTokenDialog({ open, onOpenChange, token }: SendToken
                                     </div>
                                 </div>
                                 <p className="text-[#344054] text-sm">
-                                    You&#39;re about to purchase 23 Token for Villa Ombak Biru. Do you want to proceed with the payment?
+                                    You&#39;re about to send {amount} {selectedToken?.symbol} to {address}. Do you want to proceed?
                                 </p>
                             </div>
                         </div>
