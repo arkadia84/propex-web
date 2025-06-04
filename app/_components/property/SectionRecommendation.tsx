@@ -1,6 +1,9 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Carousel from "../Carousel";
 import PropertyCard from "../home/PropertyCard";
+import { getRecommendationProperty } from "@/app/_services/property";
+import { DataProperty } from "@/app/_types/property";
+import IconSellingFast from "@/app/_assets/svg/IconSellingFast";
 
 interface PropertyStatus {
   title: string;
@@ -20,141 +23,95 @@ interface Property {
   image: string[];
   avatars: string[];
   extraBuyers: number;
-  // Untuk data koordinat pada peta
   coordinates?: number[]; // [longitude, latitude]
   soldAmount: number;
   totalTokens: number;
   type: "resort" | "house" | "apartment"
 }
 
-const properties: Property[] = [
-  {
-    id: 3,
-    title: 'Villa Ombak Biru',
-    location: 'Canggu, Indonesia',
-    ownership: 'Leasehold (20 Years)',
-    pricePerToken: 60,
-    value: 200000,
-    soldPercentage: 67,
-    minToken: 3,
-    status: {
-      title: ''
-    },
-    image: [
-      "/images/villa-ombak-biru.png",
-      "/images/summer-breeze-resort.png",
-      "/images/summer-breeze-resort3.png",
-      "/images/summer-breeze-resort4.png"
-    ],
-    avatars: [
-      '/images/buyer1.png',
-      '/images/buyer2.png',
-      '/images/buyer3.png',
-    ],
-    extraBuyers: 250,
-    coordinates: [115.1318, -8.6478],
-    soldAmount: 230,
-    totalTokens: 450,
-    type: "resort"
-  },
-  {
-    id: 4,
-    title: 'Villa Ombak Biru',
-    location: 'Canggu, Indonesia',
-    ownership: 'Leasehold (20 Years)',
-    pricePerToken: 60,
-    value: 40000000,
-    soldPercentage: 67,
-    minToken: 3,
-    status: {
-      title: ''
-    },
-    image: [
-      "/images/summer-breeze-resort2.png",
-      "/images/summer-breeze-resort.png",
-      "/images/summer-breeze-resort3.png",
-      "/images/summer-breeze-resort4.png"
-    ],
-    avatars: [
-      '/images/buyer1.png',
-      '/images/buyer2.png',
-      '/images/buyer3.png',
-    ],
-    extraBuyers: 250,
-    coordinates: [115.2625, -8.6953],
-    soldAmount: 230,
-    totalTokens: 450,
-    type: "resort"
-  },
-  {
-    id: 5,
-    title: 'Villa Ombak Biru',
-    location: 'Canggu, Indonesia',
-    ownership: 'Leasehold (20 Years)',
-    pricePerToken: 60,
-    value: 35000000,
-    soldPercentage: 67,
-    minToken: 3,
-    status: {
-      title: ''
-    },
-    image: [
-      "/images/summer-breeze-resort3.png",
-      "/images/summer-breeze-resort.png",
-      "/images/blue-lotus-villa.png",
-      "/images/summer-breeze-resort4.png"
-    ],
-    avatars: [
-      '/images/buyer1.png',
-      '/images/buyer2.png',
-      '/images/buyer3.png',
-    ],
-    extraBuyers: 250,
-    coordinates: [115.0920, -8.5859],
-    soldAmount: 230,
-    totalTokens: 450,
-    type: "house"
-  },
-  {
-    id: 6,
-    title: 'Villa Ombak Biru',
-    location: 'Canggu, Indonesia',
-    ownership: 'Leasehold (20 Years)',
-    pricePerToken: 60,
-    value: 60000000,
-    soldPercentage: 67,
-    minToken: 3,
-    status: {
-      title: ''
-    },
-    image: [
-      "/images/summer-breeze-resort4.png",
-      "/images/summer-breeze-resort.png",
-      "/images/blue-lotus-villa.png",
-      "/images/summer-breeze-resort3.png"
-    ],
-    avatars: [
-      '/images/buyer1.png',
-      '/images/buyer2.png',
-      '/images/buyer3.png',
-    ],
-    extraBuyers: 250,
-    coordinates: [115.1265, -8.5083],
-    soldAmount: 230,
-    totalTokens: 450,
-    type: "apartment"
-  },
-];
+interface SectionRecommendationProps {
+  propertyId: string;
+}
 
-export default function SectionRecommendation() {
+export default function SectionRecommendation({ propertyId }: SectionRecommendationProps) {
+  const [recommendations, setRecommendations] = useState<Property[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const fetchRecommendations = async () => {
+      try {
+        setIsLoading(true);
+        const response = await getRecommendationProperty(propertyId);
+        const mappedProperties = response.data.map((property: DataProperty) => ({
+          id: property.id,
+          title: property.name,
+          location: `${property.city?.name || ''}`,
+          ownership: property.leaseDuration ? `Leasehold (${property.leaseDuration} Years)` : 'Freehold',
+          pricePerToken: property.tokenPrice,
+          value: property.value,
+          soldPercentage: Math.round((property.tokenPurchased / property.tokenTotal) * 100),
+          minToken: property.minPurchase,
+          status: {
+            title: property.isHotDeal ? 'Hot Deal' : property.isSellingFast ? 'Selling Fast' : '',
+            icon: property.isHotDeal ? "🔥" : property.isSellingFast ? <IconSellingFast /> : undefined
+          },
+          image: property.medias.map(media => media.url),
+          avatars: ['/images/buyer1.png', '/images/buyer2.png', '/images/buyer3.png'],
+          extraBuyers: property.totalInvestors,
+          coordinates: property.latitude && property.longitude ? [property.longitude, property.latitude] : undefined,
+          soldAmount: property.tokenPurchased,
+          totalTokens: property.tokenTotal,
+          type: (property.type === 1 ? "resort" : property.type === 2 ? "house" : "apartment") as "resort" | "house" | "apartment"
+        })) as Property[];
+        setRecommendations(mappedProperties);
+        setError(null);
+      } catch (err) {
+        console.error('Error fetching recommendations:', err);
+        setError('Failed to load recommendations');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchRecommendations();
+  }, [propertyId]);
+
   const renderLinkItem = (item: Property) => (
     <PropertyCard property={item} />
   );
 
+  if (isLoading) {
+    return (
+      <section className="w-full max-w-[614px]">
+        <div className="animate-pulse">
+          <div className="h-6 w-48 bg-gray-200 rounded mb-4"></div>
+          <div className="flex gap-4">
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="w-[280px] h-[400px] bg-gray-200 rounded-lg"></div>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (error) {
+    return (
+      <section className="w-full max-w-[614px]">
+        <div className="text-red-500">{error}</div>
+      </section>
+    );
+  }
+
+  if (recommendations.length === 0) {
+    return null;
+  }
+
   return (
     <section className="w-full max-w-full px-4 md:px-0 md:max-w-[614px] mx-auto">
       <Carousel
-        items={properties}
+        items={recommendations}
         renderItem={renderLinkItem}
         title="Products you might like"
       />

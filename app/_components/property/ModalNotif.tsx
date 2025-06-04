@@ -136,7 +136,7 @@ const ModalNotif: React.FC<ModalNotifProps> = ({ isOpen, onClose, property, data
                 if (data.type === "success") {
                   router.push(`/portfolio`);
                 } else {
-                  onClose(false);
+                  window.location.href = "mailto:hello@propex.app";
                 }
               }}
               className={`cursor-pointer rounded-lg bg-[#00272C] px-6 py-2 font-semibold text-white hover:bg-[#001a1e]`}

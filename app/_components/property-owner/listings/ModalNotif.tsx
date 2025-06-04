@@ -51,8 +51,7 @@ const ModalNotif: React.FC<ModalNotifProps> = ({
       cleanup();
       router.push("/property-owner/listings");
     } else {
-      // router.push("/contact");
-      console.log("todo");
+      window.location.href = "mailto:hello@propex.app";
     }
   };
 

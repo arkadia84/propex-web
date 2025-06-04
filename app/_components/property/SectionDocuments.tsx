@@ -11,6 +11,7 @@ interface DocumentInfo {
   url: string;
   name: string;
   type: string;
+  title: string;
 }
 
 export default function SectionDocuments({ documents }: SectionDocumentsProps) {
@@ -66,6 +67,7 @@ export default function SectionDocuments({ documents }: SectionDocumentsProps) {
         url,
         name: data.name,
         type: fileType,
+        title: data.title
       };
     } catch (error) {
       console.error('Error parsing Google Drive link:', error);
@@ -74,6 +76,7 @@ export default function SectionDocuments({ documents }: SectionDocumentsProps) {
   };
 
   useEffect(() => {
+    console.log(documents, "ini documentes")
     if (documents?.length > 0 && docInfos.length === 0) {
       const tempParsedDocInfos = documents.map(async (doc) => {
         if (typeof doc === 'string') {
@@ -85,9 +88,11 @@ export default function SectionDocuments({ documents }: SectionDocumentsProps) {
 
       Promise.all(tempParsedDocInfos).then((parsedDocInfos) => {
         const newDocInfos = parsedDocInfos.map((docInfo, idx) => {
-          if (docInfo) return docInfo;
+          if (docInfo) {
+            return {...docInfo, title: documents[idx].title};
+          };
           const fallbackUrl = typeof documents[idx] === 'string' ? documents[idx] : documents[idx].url;
-          return { url: fallbackUrl, name: 'Document', type: 'Other Documents' };
+          return { url: fallbackUrl, name: 'Document', type: 'Other Documents', title: documents[idx].title };
         });
         setDocInfos(newDocInfos);
       });
@@ -103,12 +108,12 @@ export default function SectionDocuments({ documents }: SectionDocumentsProps) {
             href={doc?.url || ''}
             target="_blank"
             key={i}
-            className="bg-white border border-[#E7E7E7] rounded-xl px-4 py-4 flex flex-col items-start shadow-sm hover:shadow-md transition max-w-full"
+            className="bg-white border border-[#E7E7E7] rounded-xl px-3 py-3 min-w-[132px] max-w-[144px] flex flex-col items-start shadow-sm"
           >
             <div className="bg-[#00272C] rounded-lg p-2 mb-4">
               <FiFileText className="text-white" size={24} />
             </div>
-            <div className="font-semibold mb-1 text-[#222] text-sm line-clamp-2">{doc.name}</div>
+            <div className="font-semibold mb-1 text-[#222] text-sm max-w-[120px]">{doc.title}</div>
             <div className="text-xs text-[#6D6D6D]">{doc.type}</div>
           </Link>
         ))}

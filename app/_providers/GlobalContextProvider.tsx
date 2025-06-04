@@ -186,7 +186,7 @@ export const GlobalContextProvider: FC<PropsWithChildren> = (props) => {
         router.replace('/home');
       }
       // Otherwise, allow
-    }, 1000);
+    }, 2000);
     return () => clearTimeout(timeout);
   }, [pathname, role, router]);
 

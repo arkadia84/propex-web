@@ -55,13 +55,13 @@ const ModalConfirmProposal: React.FC<ModalConfirmProposalProps> = ({
         <div className="flex justify-end w-full gap-3 pb-4 px-[20px]">
           <button
             onClick={onClose}
-            className="border-2 border-[#00272C] text-[#00272C] py-[11px] px-4 rounded-xl font-semibold text-sm bg-white hover:bg-[#F7F9FB] transition"
+            className="border-2 border-[#00272C] text-[#00272C] py-[11px] px-4 rounded-xl font-semibold text-sm bg-white hover:bg-[#F7F9FB] transition cursor-pointer"
           >
             Cancel
           </button>
           <button
             onClick={onSubmit}
-            className="flex items-center justify-center gap-2 bg-[#00272C] text-white py-[11px] px-4 rounded-xl font-semibold text-sm hover:bg-[#00363d] transition"
+            className="flex items-center justify-center gap-2 bg-[#00272C] text-white py-[11px] px-4 rounded-xl font-semibold text-sm hover:bg-[#00363d] transition cursor-pointer"
           >
             Submit Proposal
           </button>

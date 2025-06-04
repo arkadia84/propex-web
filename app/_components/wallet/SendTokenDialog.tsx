@@ -216,7 +216,7 @@ export default function SendTokenDialog({ open, onOpenChange, token }: SendToken
                             </div>
                         </div>
                         <div className="flex justify-end p-5 border-t border-t-[#D9E1EC]">
-                            <Button onClick={handleSend} className="bg-[#00272C] rounded-xl text-white hover:bg-emerald-700">
+                            <Button onClick={handleSend} className="bg-[#00272C] rounded-xl text-white hover:bg-emerald-700 cursor-pointer">
                                 Send Token
                             </Button>
                         </div>
@@ -267,10 +267,10 @@ export default function SendTokenDialog({ open, onOpenChange, token }: SendToken
                             </div>
                         </div>
                         <div className="flex justify-end space-x-3 p-5 border-t border-t-[#D9E1EC]">
-                            <Button variant="outline" className="rounded-xl" onClick={() => setStep('input')}>
+                            <Button variant="outline" className="rounded-xl cursor-pointer" onClick={() => setStep('input')}>
                                 Cancel
                             </Button>
-                            <Button onClick={handleConfirm} className="bg-[#00272C] rounded-xl text-white hover:bg-emerald-700" disabled={loading}>
+                            <Button onClick={handleConfirm} className="bg-[#00272C] rounded-xl text-white hover:bg-emerald-700 cursor-pointer" disabled={loading}>
                                 {loading ? 'Processing...' : 'Send Token'}
                             </Button>
                         </div>
@@ -323,7 +323,7 @@ export default function SendTokenDialog({ open, onOpenChange, token }: SendToken
                             </div>
                         </div>
                         <div className="flex justify-end p-5 border-t border-t-[#D9E1EC]">
-                            <Button onClick={handleClose} className="bg-[#00272C] rounded-xl text-white hover:bg-emerald-700">
+                            <Button onClick={handleClose} className="bg-[#00272C] rounded-xl text-white hover:bg-emerald-700 cursor-pointer">
                                 Close
                             </Button>
                         </div>

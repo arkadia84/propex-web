@@ -332,7 +332,7 @@ export default function AuthPage() {
                 <button
                   type="button"
                   onClick={handleBack}
-                  className="mb-4 flex items-center text-[#00272C] hover:opacity-80"
+                  className="mb-4 flex items-center text-[#00272C] hover:opacity-80 cursor-pointer"
                 >
                   <IoChevronBack size={24} />
                 </button>
@@ -376,7 +376,7 @@ export default function AuthPage() {
 
               <button
                 type="submit"
-                className="mb-4 flex w-full items-center justify-center rounded-lg bg-[#00272C] py-3 text-base font-semibold text-white transition hover:bg-[#004851] disabled:cursor-not-allowed disabled:opacity-50"
+                className="mb-4 flex w-full items-center justify-center rounded-lg bg-[#00272C] py-3 text-base font-semibold text-white transition hover:bg-[#004851] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
                 disabled={isLoading}
               >
                 {isLoading ? "Loading..." : "Verify OTP"}

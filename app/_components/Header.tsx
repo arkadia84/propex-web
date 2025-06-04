@@ -222,7 +222,7 @@ const Header = () => {
         className={`flex items-center gap-1 md:justify-between ${!state.token ? "gap-1" : "md:gap-10"}`}
       >
         <button
-          className="p-2 sm:hidden"
+          className="p-2 sm:hidden cursor-pointer"
           onClick={() => setIsDrawerOpen(true)}
           aria-label="Open menu"
         >

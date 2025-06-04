@@ -154,7 +154,7 @@ export default function ProfileCard({ user, amount, onSendClick, onReceiveClick 
             <div className="bg-white rounded-b-xl flex py-2">
                 <Button
                     variant="ghost"
-                    className="flex-1 rounded-none py-6 border-r border-[#D9DFDF] text-[#00272C] text-base"
+                    className="flex-1 rounded-none py-6 border-r border-[#D9DFDF] text-[#00272C] text-base cursor-pointer"
                     onClick={onReceiveClick}
                 >
                     <ArrowDownLeft className="mr-2 h-5 w-5 color-[#00272C]" />
@@ -162,7 +162,7 @@ export default function ProfileCard({ user, amount, onSendClick, onReceiveClick 
                 </Button>
                 <Button
                     variant="ghost"
-                    className="flex-1 rounded-none py-6 text-[#00272C] text-base"
+                    className="flex-1 rounded-none py-6 text-[#00272C] text-base cursor-pointer"
                     onClick={onSendClick}
                 >
                     <ArrowUpRight className="mr-2 h-5 w-5" />
