@@ -4,7 +4,7 @@ import IconFilters from "../../_assets/svg/IconFilters";
 import { PropertyParams } from "../../_types/property";
 import { getListCountries } from "../../_services/locations";
 import { DataCountry } from "../../_types/locations";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 
 interface IFilterTabsProps {
   isMinimized: boolean;
@@ -104,6 +104,38 @@ const FilterTabs: FC<IFilterTabsProps> = ({ isMinimized, setIsModalOpen, onFilte
   // Get available locations from countries data
   const locations = ['All', ...countries.map(country => country.name)];
 
+  const containerVariants = {
+    hidden: { opacity: 0, x: -20 },
+    visible: { 
+      opacity: 1, 
+      x: 0,
+      transition: {
+        duration: 0.3,
+        staggerChildren: 0.1
+      }
+    }
+  };
+
+  const itemVariants = {
+    hidden: { opacity: 0, y: 20 },
+    visible: { 
+      opacity: 1, 
+      y: 0,
+      transition: {
+        type: "spring",
+        stiffness: 300,
+        damping: 24
+      }
+    },
+    exit: { 
+      opacity: 0, 
+      y: -20,
+      transition: {
+        duration: 0.2
+      }
+    }
+  };
+
   return (
     <div className="flex justify-between items-center w-full">
       <div className="flex gap-4">
@@ -128,28 +160,49 @@ const FilterTabs: FC<IFilterTabsProps> = ({ isMinimized, setIsModalOpen, onFilte
         </motion.button>
         <motion.div 
           className={`border border-[#D9DFDF] bg-[#F8F8F7] flex gap-3 p-1 rounded-full font-openSans font-semibold ${isMinimized ? 'hidden' : ''} max-w-[306px] max-md:max-w-[280px] overflow-x-auto scrollbar-hide`}
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.3 }}
+          variants={containerVariants}
+          initial="hidden"
+          animate="visible"
           style={{
-            msOverflowStyle: 'none',  /* IE and Edge */
-            scrollbarWidth: 'none',  /* Firefox */
+            msOverflowStyle: 'none',
+            scrollbarWidth: 'none',
           }}
         >
           {isLoading ? (
-            <div className="px-4 py-2">Loading...</div>
+            <motion.div 
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="px-4 py-2"
+            >
+              Loading...
+            </motion.div>
           ) : (
-            locations.map((location) => (
-              <button
-                onClick={() => handleLocationChange(location)}
-                key={location}
-                className={`px-4 py-2 ${location === selectedLocation ? 'border border-[#D9DFDF] bg-white text-[#00272C]' : 'border border-transparent text-[#6D6D6D] !px-2'} rounded-full hover:text-[#00272C] text-xs cursor-pointer max-w-[250px]`}
-              >
-                <p className={`line-clamp-1 ${location.length >= 10 ? "w-[80px]" : ""}`}>
-                  {location}
-                </p>
-              </button>
-            ))
+            <AnimatePresence mode="wait">
+              {locations.map((location) => (
+                <motion.button
+                  key={location}
+                  variants={itemVariants}
+                  initial="hidden"
+                  animate="visible"
+                  exit="exit"
+                  whileHover={{ 
+                    scale: 1.05,
+                    backgroundColor: location === selectedLocation ? "#ffffff" : "#f0f0f0",
+                    boxShadow: "0 2px 4px rgba(0,0,0,0.1)"
+                  }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={() => handleLocationChange(location)}
+                  className={`px-4 py-2 ${location === selectedLocation ? 'border border-[#D9DFDF] bg-white text-[#00272C]' : 'border border-transparent text-[#6D6D6D] !px-2'} rounded-full hover:text-[#00272C] text-xs cursor-pointer max-w-[250px] transition-all duration-200`}
+                >
+                  <motion.p 
+                    className={`line-clamp-1 ${location.length >= 10 ? "w-[80px]" : ""}`}
+                    whileHover={{ scale: 1.02 }}
+                  >
+                    {location}
+                  </motion.p>
+                </motion.button>
+              ))}
+            </AnimatePresence>
           )}
         </motion.div>
       </div>

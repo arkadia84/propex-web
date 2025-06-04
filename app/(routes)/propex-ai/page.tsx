@@ -75,9 +75,9 @@ export default function PropexAIPage() {
       </div>
 
       {/* Search Bar */}
-      <form className="w-full max-w-xl mx-auto mb-12">
+      <div className="w-full max-w-xl mx-auto mb-12">
         <InputTextAnimation />
-      </form>
+      </div>
 
       {/* Features */}
       <div className="w-full max-w-4xl grid grid-cols-1 md:grid-cols-3 gap-4">
