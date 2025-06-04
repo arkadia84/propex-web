@@ -24,6 +24,7 @@ import ModalNotif from "@/app/_components/property/ModalNotif";
 import { IModalNotif } from "@/app/_types/modalNotif";
 import Link from "next/link";
 import { safePercent, toTitleCaseLocation } from "@/app/_helpers";
+import { useGlobalContext } from '@/app/_providers/GlobalContextProvider';
 
 const MapBoxLocation = dynamic(() => import("@/app/_components/property/MapboxLocation"), {
   ssr: false,
@@ -42,6 +43,7 @@ const TAB_LIST = [
 const PropertyPage = () => {
   const router = useRouter();
   const { id } = useParams();
+  const { state } = useGlobalContext();
 
   const [visibleModalBuyToken, setVisibleModalBuyToken] = useState(false);
   const [visibleModalProceedPayment, setVisibleModalProceedPayment] = useState(false);
@@ -139,16 +141,13 @@ const PropertyPage = () => {
 
   const extendToFive = (arr: Media[]) => {
     const length = arr.length;
-
     if (length > 1 && length < 5) {
       const result = [...arr];
       let i = 0;
-
       while (result.length < 5) {
         result.push(arr[i % length]);
         i++;
       }
-
       return result;
     }
     return arr;
@@ -160,6 +159,18 @@ const PropertyPage = () => {
     if (property?.type === 3) return "Hotel";
     return "";
   }, [property?.type]);
+
+  // Redirect to login if not logged in
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      if (!state.user) {
+        router.replace('/login');
+      }
+    }, 1500);
+    return () => clearTimeout(timeout);
+  }, [state.user, router]);
+
+  if (!state.user) return null;
 
   if (!isMounted) return null;
 
@@ -377,7 +388,7 @@ const PropertyPage = () => {
             <hr className="my-6 border-[#E7E7E7]" />
 
             <div ref={recommendationRef} className="scroll-mt-32">
-              <SectionRecommendation />
+              <SectionRecommendation propertyId={id as string} />
             </div>
 
             <hr className="my-6 border-[#E7E7E7]" />

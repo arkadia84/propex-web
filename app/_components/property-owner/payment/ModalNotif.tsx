@@ -65,7 +65,7 @@ const ModalNotif: React.FC<ModalNotifProps> = ({ isOpen, onClose, data, onFracti
                     if (data.type === "success") {
                       onFractionalize()
                     } else {
-                      console.log("todo")
+                      window.location.href = "mailto:hello@propex.app";
                     }
                   }}
                   className={`cursor-pointer rounded-lg bg-[#00272C] px-4 py-2 font-semibold text-white hover:bg-[#001a1e] flex items-center gap-2`}

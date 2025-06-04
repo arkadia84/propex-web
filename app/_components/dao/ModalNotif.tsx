@@ -77,8 +77,9 @@ const ModalNotif: React.FC<ModalNotifProps> = ({ isOpen, onClose, data, proposal
               onClick={() => {
                 if (data.type === "success") {
                   router.push("/dao/1")
+                } else {
+                  window.location.href = "mailto:hello@propex.app";
                 }
-                console.log("Contact Us")
               }}
               className={`cursor-pointer rounded-lg bg-[#00272C] px-4 py-2 font-semibold text-white hover:bg-[#001a1e] flex items-center gap-2`}
             >

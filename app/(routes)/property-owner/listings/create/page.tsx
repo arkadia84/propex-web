@@ -1,5 +1,5 @@
 "use client"
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import SectionAboutProperty from '@/app/_components/property-owner/listings/SectionAboutProperty';
 import { DocumentType, PropertyOwnerListingForm } from '@/app/_types/property-owner-listing';
 import SectionContacts from '@/app/_components/property-owner/listings/SectionContacts';
@@ -60,6 +60,7 @@ export default function CreateListingPage() {
     ],
   });
   const [showBackConfirmation, setShowBackConfirmation] = useState(false);
+  const leaveConfirmedRef = useRef(false);
 
   const steps: Step[] = STEPS.map((step, index) => ({
     ...step,
@@ -99,6 +100,7 @@ export default function CreateListingPage() {
     }
     // Clear form data from context
     dispatch({ listingForm: undefined });
+    leaveConfirmedRef.current = true;
     // Navigate back
     router.back();
   };
@@ -247,6 +249,49 @@ export default function CreateListingPage() {
   const showModalSubmitListing = () => {
     setVisibleModalSubmitListing(true)
   }
+
+  // Warn user before closing tab/browser if not on last step
+  useEffect(() => {
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      // Only warn if not on the last step (review/submit)
+      if (activeStep < STEPS.length - 1 && !leaveConfirmedRef.current) {
+        e.preventDefault();
+        e.returnValue = '';
+        return '';
+      } else {
+        leaveConfirmedRef.current = true;
+      }
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+    };
+  }, [activeStep]);
+
+  useEffect(() => {
+    return () => {
+      for (let i = 0; i < 7; i++) {
+        localStorage.removeItem(`property_photo_${i}`);
+      }
+      dispatch({ listingForm: undefined });
+      setForm({
+        ...state.listingForm,
+        photos: state.listingForm?.photos ?? Array(7).fill(null),
+        location: {
+          lat: state.listingForm?.location?.lat ?? DEFAULT_LAT,
+          lng: state.listingForm?.location?.lng ?? DEFAULT_LNG,
+        },
+        documents: (state.listingForm?.documents as DocumentType[]) ?? [""],
+        perks: state.listingForm?.perks ?? [
+          {
+            minimumToken: 0,
+            maximumToken: 0,
+            description: "",
+          },
+        ],
+      })
+    }
+  }, []);
 
   return (
     <div className="container mx-auto py-8 px-4 md:px-16">

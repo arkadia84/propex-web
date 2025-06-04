@@ -349,7 +349,7 @@ export default function CreateDaoProposalPage() {
             {errors.choices && <p className="text-sm text-red-500 mt-1 mb-2">{errors.choices}</p>}
             <button
               type="button"
-              className="mt-4 flex items-center justify-center gap-2 border border-[#00272C] text-[#00272C] px-4 py-2 rounded-xl font-semibold w-full hover:bg-[#F7F9FB] transition"
+              className="mt-4 flex items-center justify-center gap-2 border border-[#00272C] text-[#00272C] px-4 py-2 rounded-xl font-semibold w-full hover:bg-[#F7F9FB] transition cursor-pointer"
               onClick={addChoice}
             >
               <span className="text-xl font-bold">+</span> Add Choice
@@ -375,7 +375,7 @@ export default function CreateDaoProposalPage() {
             </div>
           </div>
           <button
-            className="w-full bg-[#00272C] text-white py-3 rounded-xl font-semibold mt-4"
+            className="w-full bg-[#00272C] text-white py-3 rounded-xl font-semibold mt-4 cursor-pointer"
             onClick={handleSubmit}
           >
             Submit Proposal

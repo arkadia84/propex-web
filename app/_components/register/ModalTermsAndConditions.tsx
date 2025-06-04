@@ -146,14 +146,14 @@ const ModalTermsAndConditions: React.FC<ModalTermsAndConditionsProps> = ({
         <div className="flex gap-4">
           <button
             onClick={onClose}
-            className="px-6 py-2 border border-[#00272C] text-[#00272C] rounded-lg hover:bg-gray-50 font-semibold"
+            className="px-6 py-2 border border-[#00272C] text-[#00272C] rounded-lg hover:bg-gray-50 font-semibold cursor-pointer"
           >
             Cancel
           </button>
           <button
             onClick={handleCreateProfile}
             disabled={!agreed}
-            className={`px-6 py-2 rounded-lg text-white font-semibold ${
+            className={`px-6 py-2 rounded-lg text-white font-semibold cursor-pointer ${
               agreed ? 'bg-[#00272C] hover:bg-[#001a1e]' : 'bg-gray-400 cursor-not-allowed'
             }`}
           >

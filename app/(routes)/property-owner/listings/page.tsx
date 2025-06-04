@@ -152,7 +152,7 @@ const MyListings = () => {
         </div>
         
         {/* Listings Info */}
-        <div className="flex items-end justify-between mb-5">
+        <div className="flex max-md:flex-col max-md:items-start items-end justify-between mb-5">
           <div className="flex gap-6 py-3 px-6 bg-[#F7F9FB] rounded-xl">
             {tabCounts.map((tab, idx) => (
               <div
@@ -171,7 +171,7 @@ const MyListings = () => {
           {
             listings.length > 0 && (
               <button
-                className="bg-[#00272C] text-white px-6 py-2 rounded-xl h-[48px] font-semibold cursor-pointer"
+                className="bg-[#00272C] text-white px-6 py-2 rounded-xl h-[48px] font-semibold cursor-pointer max-md:mt-2"
                 onClick={() => router.push('/property-owner/listings/create')}
               >
                 List your Properties
@@ -186,11 +186,11 @@ const MyListings = () => {
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#00272C]"></div>
           </div>
         ) : listings.length > 0 ? (
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-4 pb-8">
             {listings.map((listing) => (
               <div
                 key={listing.id}
-                className="flex rounded-xl box-shadow-card-modal-buy-token p-2 gap-3 w-full h-full"
+                className="flex max-md:flex-col rounded-xl box-shadow-card-modal-buy-token p-2 gap-3 w-full h-full"
               >
                 {/* Property Image */}
                 <div className="max-md:w-[288px] w-[320px] h-[149px]">
@@ -225,7 +225,7 @@ const MyListings = () => {
                     </p>
                   </div>
 
-                  <div className="flex justify-between items-end">
+                  <div className="flex max-md:flex-col max-md:items-start justify-between items-end">
                     <div className={`flex gap-3 bg-[#F7F9FB] py-2 px-3 rounded-lg`}>
                       {/* Value */}
                       <div className='border-r border-[#D9DFDF] pr-3'>
@@ -247,7 +247,7 @@ const MyListings = () => {
                         <p className="font-semibold text-sm text-[#222222]">{listing.financingDuration} Days</p>
                       </div>
                     </div>
-                    <div>
+                    <div className='max-md:mt-2'>
                       {/* Action Buttons */}
                       {(listing.status === PropertyStatus.PENDING) && (
                         <div className="flex space-x-2">

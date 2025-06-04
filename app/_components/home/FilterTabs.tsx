@@ -4,6 +4,7 @@ import IconFilters from "../../_assets/svg/IconFilters";
 import { PropertyParams } from "../../_types/property";
 import { getListCountries } from "../../_services/locations";
 import { DataCountry } from "../../_types/locations";
+import { motion } from "framer-motion";
 
 interface IFilterTabsProps {
   isMinimized: boolean;
@@ -106,14 +107,35 @@ const FilterTabs: FC<IFilterTabsProps> = ({ isMinimized, setIsModalOpen, onFilte
   return (
     <div className="flex justify-between items-center w-full">
       <div className="flex gap-4">
-        <button
+        <motion.button
+          whileHover={{ 
+            scale: 1.02,
+            boxShadow: "0 4px 8px rgba(0,0,0,0.1)",
+            backgroundColor: "#f8f8f8"
+          }}
+          whileTap={{ scale: 0.98 }}
+          transition={{ type: "spring", stiffness: 400, damping: 17 }}
           onClick={() => setIsModalOpen(true)}
           className="flex items-center gap-[10px] border border-[#D9DFDF] rounded-xl text-sm py-3 px-[15px] cursor-pointer text-black font-openSans font-semibold bg-white hover:bg-[#F7F9FB]"
         >
-          <IconFilters />
+          <motion.div
+            whileHover={{ rotate: 15 }}
+            transition={{ type: "spring", stiffness: 400, damping: 10 }}
+          >
+            <IconFilters />
+          </motion.div>
           <span className="max-md:hidden">Filters</span>
-        </button>
-        <div className={`border border-[#D9DFDF] bg-[#F8F8F7] flex gap-3 p-1 rounded-full font-openSans font-semibold ${isMinimized ? 'hidden' : ''} max-w-[306px] max-md:max-w-[280px] overflow-x-auto`}>
+        </motion.button>
+        <motion.div 
+          className={`border border-[#D9DFDF] bg-[#F8F8F7] flex gap-3 p-1 rounded-full font-openSans font-semibold ${isMinimized ? 'hidden' : ''} max-w-[306px] max-md:max-w-[280px] overflow-x-auto scrollbar-hide`}
+          initial={{ opacity: 0, x: -20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.3 }}
+          style={{
+            msOverflowStyle: 'none',  /* IE and Edge */
+            scrollbarWidth: 'none',  /* Firefox */
+          }}
+        >
           {isLoading ? (
             <div className="px-4 py-2">Loading...</div>
           ) : (
@@ -129,12 +151,18 @@ const FilterTabs: FC<IFilterTabsProps> = ({ isMinimized, setIsModalOpen, onFilte
               </button>
             ))
           )}
-        </div>
+        </motion.div>
       </div>
-      <p className={`text-[#222222] text-xs font-openSans font-semibold ${isMinimized ? "mr-8" : "mr-4 max-sm:mr-0"} max-md:hidden`}>
+      <motion.p 
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.3 }}
+        whileHover={{ scale: 1.02, color: "#00272C" }}
+        className={`text-[#222222] text-xs font-openSans font-semibold ${isMinimized ? "mr-8" : "mr-4 max-sm:mr-0"} max-md:hidden cursor-default`}
+      >
         <span>{isMinimized ? "" : "Showing"}</span>{" "}
         {countProperties || 0} Properties
-      </p>
+      </motion.p>
     </div>
   );
 }

@@ -1,5 +1,5 @@
 "use client"
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import SectionAboutProperty from '@/app/_components/property-owner/listings/SectionAboutProperty';
 import { PropertyOwnerListingForm } from '@/app/_types/property-owner-listing';
 import SectionContacts from '@/app/_components/property-owner/listings/SectionContacts';
@@ -76,6 +76,7 @@ export default function EditListingPage() {
     ],
   });
   const [showBackConfirmation, setShowBackConfirmation] = useState(false);
+  const leaveConfirmedRef = useRef(false);
 
   useEffect(() => {
     const fetchPropertyData = async () => {
@@ -184,9 +185,32 @@ export default function EditListingPage() {
     }
     // Clear form data from context
     dispatch({ listingForm: undefined });
+    leaveConfirmedRef.current = true;
     // Navigate back
     router.back();
   };
+
+  // Warn user before closing tab/browser if not on last step
+  useEffect(() => {
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (activeStep < STEPS.length - 1) {
+        if (!leaveConfirmedRef.current) {
+          e.preventDefault();
+          e.returnValue = '';
+          return '';
+        } else {
+          for (let i = 0; i < 7; i++) {
+            localStorage.removeItem(`property_photo_${i}`);
+          }
+          dispatch({ listingForm: undefined });
+        }
+      }
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+    };
+  }, [activeStep, dispatch]);
 
   const handleSubmit = async () => {
     const sectionValidators = [

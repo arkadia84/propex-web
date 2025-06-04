@@ -227,7 +227,7 @@ const TokenCounter: FC<{
     <button
       onClick={onDecrement}
       disabled={tokenCount <= 0}
-      className="flex h-8 w-8 items-center justify-center rounded-full border border-[#D9DFDF] text-[#00272C] hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-60"
+      className="cursor-pointer flex h-8 w-8 items-center justify-center rounded-full border border-[#D9DFDF] text-[#00272C] hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-60"
     >
       <FiMinus size={20} />
     </button>
@@ -241,7 +241,7 @@ const TokenCounter: FC<{
     <button
       onClick={onIncrement}
       disabled={tokenCount >= maxAvailable}
-      className="flex h-8 w-8 items-center justify-center rounded-full border border-[#D9DFDF] text-[#00272C] hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-60"
+      className="cursor-pointer flex h-8 w-8 items-center justify-center rounded-full border border-[#D9DFDF] text-[#00272C] hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-60"
     >
       <FiPlus size={20} />
     </button>

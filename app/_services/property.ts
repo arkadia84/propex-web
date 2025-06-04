@@ -19,6 +19,8 @@ export const getDetailProperty = async (id: string) => await propexPublicAPI.get
 export const getListPropertyOwner = async () => await propexAPI.get<AxiosResponse<IResponseData<DataPropertyOwner[]>>>("/property/self").then((res) => res.data);
 export const getPropertyOwnerById = async (id: string) => await propexAPI.get<IResponseData<DataPropertyOwner>>(`/property/self/${id}`).then((res) => res.data);
 
+export const getRecommendationProperty = async (id: string) => await propexPublicAPI.get<IResponseData<DataProperty[]>>(`/property/${id}/recommendation`).then((res) => res.data);
+
 export const createPropertyOwnerListing = async (data: FormData) =>
   await propexAPI.post("/property", data, {
     headers: {
