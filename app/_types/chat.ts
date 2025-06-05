@@ -10,6 +10,8 @@ export type ChatContextType = {
   disconnectSocket: () => void;
   isLoading: boolean;
   setIsLoading: (val: boolean) => void;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  socket: any;
 };
 
 export type Message = {

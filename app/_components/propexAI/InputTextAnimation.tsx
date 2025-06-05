@@ -25,7 +25,9 @@ export default function InputTextAnimation() {
   const {
     isConnected,
     threadId,
+    socket,
     sendMessage,
+    initializeSocket
   } = useChat();
 
   // Animasi hanya untuk placeholder
@@ -68,6 +70,12 @@ export default function InputTextAnimation() {
       handleSubmit();
     }
   };
+
+  useEffect(() => {
+    if (!isConnected && socket) {
+      initializeSocket();
+    }
+  }, [socket]);
 
   return (
     <div className="w-full max-w-xl mx-auto mb-16">
