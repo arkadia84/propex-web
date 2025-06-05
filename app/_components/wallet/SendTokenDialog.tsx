@@ -90,6 +90,16 @@ export default function SendTokenDialog({ open, onOpenChange, token }: SendToken
         onOpenChange(false);
     };
 
+    const renderTokenImage = (tokenSymbol: string) => {
+        if (tokenSymbol === "USDC") {
+            return "/images/logo-token-usdc.png";
+        }
+        if (tokenSymbol === "USDT") {
+            return "https://assets.coingecko.com/coins/images/325/standard/Tether.png?1696501661";
+        }
+        return "/images/logo-token-eth.png";
+    }
+
     const renderContent = () => {
         switch (step) {
             case 'input':
@@ -118,7 +128,7 @@ export default function SendTokenDialog({ open, onOpenChange, token }: SendToken
                                                             <>
                                                                 <div className="relative w-8 h-8 rounded-full flex items-center justify-center mr-2">
                                                                     <Image
-                                                                        src={selectedToken.symbol === "USDC" ? "/images/logo-token-usdc.png" : "/images/logo-token-eth.png"}
+                                                                        src={renderTokenImage(selectedToken.symbol)}
                                                                         alt="token-logo"
                                                                         className="h-8 w-8"
                                                                         width={32}
@@ -153,7 +163,7 @@ export default function SendTokenDialog({ open, onOpenChange, token }: SendToken
                                                                 >
                                                                     <div className="relative w-8 h-8 rounded-full flex items-center justify-center mr-2">
                                                                         <Image
-                                                                            src={t.symbol === "USDC" ? "/images/logo-token-usdc.png" : "/images/logo-token-eth.png"}
+                                                                            src={renderTokenImage(t.symbol)}
                                                                             alt="token-logo"
                                                                             className="h-8 w-8"
                                                                             width={32}

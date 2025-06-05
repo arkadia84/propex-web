@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import { motion } from 'motion/react';
 import { IWallet } from '@/app/_types/wallet';
+import { useMemo } from 'react';
 
 interface TokenCardProps {
     token: IWallet;
@@ -10,6 +11,17 @@ interface TokenCardProps {
 }
 
 export default function TokenCard({ token, index }: TokenCardProps) {
+
+    const tokenImage = useMemo(() => {
+        if (token.symbol === "USDC") {
+            return "/images/logo-token-usdc.png";
+        }
+        if (token.symbol === "USDT") {
+            return "https://assets.coingecko.com/coins/images/325/standard/Tether.png?1696501661";
+        }
+        return "/images/logo-token-eth.png";
+    }, [token.symbol]);
+    
     return (
         <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -20,7 +32,7 @@ export default function TokenCard({ token, index }: TokenCardProps) {
             <div className="py-4 px-3 flex items-center justify-between">
                 <div className="flex items-center">
                     <div className="relative w-10 h-10 rounded-full flex items-center justify-center">
-                        <Image src={token.symbol === "USDC" ? "/images/logo-token-usdc.png" : "/images/logo-token-eth.png"} alt="token-logo" className="h-10 w-10" width={100} height={100} />
+                        <Image src={tokenImage} alt="token-logo" className="h-10 w-10" width={100} height={100} />
                         {token.network === "base" && (
                             <Image src="/images/logo-base.png" alt="overlay-token-logo" className="absolute bottom-0 right-0 h-3 w-3" width={100} height={100} />
                         )}

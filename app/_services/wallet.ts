@@ -5,6 +5,9 @@ import { ITransaction, IWallet, ITransferFunds, IResponseGetListNFT } from "../_
 export const getWallet = async () =>
   await propexAPI.get<IResponseData<IWallet[]>>("/wallet").then((res) => res.data);
 
+export const getWalletRefresh = async () =>
+  await propexAPI.get<IResponseData<IWallet[]>>("/wallet/refresh").then((res) => res.data);
+
 export const getTransaction = async () =>
   await propexAPI.get<IResponseList<ITransaction>>("/wallet/transactions").then((res) => res.data);
 

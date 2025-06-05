@@ -8,7 +8,7 @@ import TabNavigation from '@/app/_components/wallet/TabNavigation';
 import TokenCard from '@/app/_components/wallet/TokenCard';
 import TransactionCard from '@/app/_components/wallet/TransactionCard';
 import { useUnifiedAuth } from '@/app/_providers/UnifiedAuthProvider';
-import { getTransaction, getWallet, getListNFT } from '@/app/_services/wallet';
+import { getTransaction, getWallet, getListNFT, getWalletRefresh } from '@/app/_services/wallet';
 import { ITransaction, IWallet, IResponseGetListNFT } from '@/app/_types/wallet';
 import React, { useEffect, useState } from 'react';
 
@@ -28,6 +28,7 @@ const Wallet = () => {
   useEffect(() => {
     const fetchWallets = async () => {
       try {
+        await getWalletRefresh();
         const response = await getWallet();
         if (response.data) {
           setWallets(response.data);
