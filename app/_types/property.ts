@@ -253,6 +253,8 @@ export interface IResponseSendNotification {
     city: City;
     province: Province;
     country: Country;
+    long?: number;
+    lat?: number
   }
 }
 

@@ -10,6 +10,8 @@ import IconApartment from '@/app/_assets/svg/IconApartment';
 import NotifPurchase from './NotifPurchase';
 import { getNotificationSocket } from '@/app/_libs/socketNotification';
 import { IResponseSendNotification } from '@/app/_types/property';
+import Lottie from 'lottie-react';
+import coinAnimation from '@/app/_assets/lottieJson/coin-animation.json';
 
 // Interface untuk notifikasi pembelian
 interface PurchaseNotification {
@@ -75,7 +77,7 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
   // State untuk notifikasi pembelian
   const [notifications, setNotifications] = useState<PurchaseNotification[]>([]);
 
-  // const [activeAnimations, setActiveAnimations] = useState<{ id: number, coordinates: number[] }[]>([]);
+  const [activeAnimations, setActiveAnimations] = useState<{ id: number, coordinates: number[] }[]>([]);
 
   const [map, setMap] = useState<MapRef | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -124,7 +126,6 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
     const socket = getNotificationSocket();
     if (!socket) return;
     const handler = (data: {type: number, data: IResponseSendNotification}) => {
-
       setNotifications(prev => [
         {
           id: Date.now().toString(),
@@ -137,6 +138,23 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
         },
         ...prev
       ]);
+      // Aktifkan animasi koin jika propertyId dan koordinat valid
+      const propertyId = data.data.property.id;
+      const property = data.data.property;
+      let coordinates: number[] | undefined = undefined;
+      if (property) {
+        if (typeof property?.long === 'number' && typeof property?.lat === 'number') {
+          coordinates = [property.long, property.lat];
+        } else {
+          coordinates = [];
+        }
+      }
+      if (propertyId && coordinates) {
+        setActiveAnimations(prev => [...prev, { id: propertyId, coordinates }]);
+        setTimeout(() => {
+          setActiveAnimations(prev => prev.filter(a => a.id !== propertyId));
+        }, 3000);
+      }
     };
     socket.on("notification", handler);
     return () => {
@@ -298,14 +316,11 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
             >
               <div className={`cursor-pointer transition-all duration-300 ${selectedProperty?.id === property.id ? 'scale-125' : ''}`}>
                 {/* Koin animasi jika properti sedang dalam pembelian aktif */}
-                {/* {activeAnimations.some(a => a.id === property.id) && (
+                {activeAnimations.some(a => a.id === property.id) && (
                   <div className="absolute bottom-10 left-1/2 transform -translate-x-1/2 w-40 h-40 pointer-events-none">
-                    <Lottie
-                      animationData={coinAnimation}
-                      loop={true}
-                    />
+                    <Lottie animationData={coinAnimation} loop={true} />
                   </div>
-                )} */}
+                )}
 
                 {/* Marker properti */}
                 <div className={`flex gap-2 items-center justify-center rounded-full shadow-xl py-1 px-2 ${selectedProperty?.id === property.id ? 'bg-[#00272C] text-white' : 'bg-white text-[#00272C] border border-gray-200'}`}>
