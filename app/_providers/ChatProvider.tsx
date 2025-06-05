@@ -91,6 +91,7 @@ export const ChatProvider = ({
 
       if (!socket.connected) {
         socket.connect();
+        setThreadId(activeThreadId);
       } else {
         socket.emit("join", activeThreadId);
         setIsConnected(true);
@@ -178,6 +179,7 @@ export const ChatProvider = ({
         disconnectSocket,
         isLoading,
         setIsLoading,
+        socket,
       }}
     >
       {children}
