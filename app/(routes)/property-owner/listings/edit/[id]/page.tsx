@@ -8,7 +8,7 @@ import SectionPerks from '@/app/_components/property-owner/listings/SectionPerks
 import SectionListingInfo from '@/app/_components/property-owner/listings/SectionListingInfo';
 import SectionReview from '@/app/_components/property-owner/listings/SectionReview';
 import { DEFAULT_LNG, DEFAULT_LAT, useGlobalContext } from '@/app/_providers/GlobalContextProvider';
-import { validatePropertyListing, validateAboutProperty, validateContacts, validateDocuments, validatePerks, validateListingInfo } from '@/app/_utils/validation';
+import { validateAboutProperty, validateContacts, validateDocuments, validatePerks, validateListingInfo } from '@/app/_utils/validation';
 import { toast } from 'react-hot-toast';
 import SectionLocation from '@/app/_components/property-owner/listings/SectionLocation';
 import { Steps, Step } from '@/app/_components/property-owner/listings/Steps';
@@ -283,58 +283,65 @@ export default function EditListingPage() {
         return;
       }
     }
-    const result = validatePropertyListing(form);
-    if (!result.success) {
-      Object.values(result.errors).filter((e): e is string => typeof e === 'string').forEach(error => toast.error(error));
-      return;
-    }
-    dispatch({ listingForm: form });
+    // Ambil data lokasi terbaru dari Mapbox
+    const updatedFormRaw = await getLocationDetails(form);
+    // Pastikan semua field string
+    const updatedForm = {
+      ...updatedFormRaw,
+      country: updatedFormRaw.country || '',
+      region: updatedFormRaw.region || '',
+      city: updatedFormRaw.city || '',
+      subdistrict: updatedFormRaw.subdistrict || '',
+      address: updatedFormRaw.address || '',
+    };
+    setForm(updatedForm);
+    dispatch({ listingForm: updatedForm });
 
     try {
       const responseCountry = await getListCountries();
-      const countryId = responseCountry.data.find((country: DataCountry) => country.name.toLowerCase() === form.country.toLowerCase())?.id;
+      const countryId = responseCountry.data.find((country: DataCountry) => country.name.toLowerCase() === updatedForm.country.toLowerCase())?.id;
 
       const responseProvince = await getListProvinces(countryId as unknown as number);
-      const provinceId = responseProvince.data.find((province: DataProvice) => province.name.toLowerCase() === form.region.toLowerCase())?.id;
+      const provinceId = responseProvince.data.find((province: DataProvice) => province.name.toLowerCase() === updatedForm.region.toLowerCase())?.id;
 
       const responseCity = await getListCities(provinceId as unknown as number);
-      let cityId = responseCity.data.find((city: DataCity) => city.name.toLowerCase() === form.city.toLowerCase())?.id
+      let cityId = responseCity.data.find((city: DataCity) => city.name.toLowerCase() === updatedForm.city.toLowerCase())?.id
       if (!cityId) {
-        cityId = responseCity.data.find((city: DataCity) => city.name.toLowerCase().includes(form.city.toLowerCase()))?.id
+        cityId = responseCity.data.find((city: DataCity) => city.name.toLowerCase().includes(updatedForm.city.toLowerCase()))?.id
       }
 
       const responseSubdistrict = await getListSubDistrict(cityId as unknown as number);
-      const subdistrictId = responseSubdistrict.data.find((subdistrict: DataSubDistrict) => subdistrict.name.toLowerCase() === form.subdistrict.toLowerCase())?.id;
+      const subdistrictId = responseSubdistrict.data.find((subdistrict: DataSubDistrict) => subdistrict.name.toLowerCase() === updatedForm.subdistrict.toLowerCase())?.id;
 
       const formData = new FormData();
       
       // Add basic property information
       formData.append('id', params.id as string);
-      formData.append('name', form.propertyName);
-      formData.append('description', form.description);
-      formData.append('type', String(form.propertyType));
-      formData.append('leaseType', form.leaseType === "leasehold" ? "2" : "1");
-      formData.append('leaseDuration', isNaN(Number(form.leaseDuration)) ? "0" : String(form.leaseDuration));
-      if (form.airbnbLink) {
-        formData.append('airbnbListingLink', form.airbnbLink);
+      formData.append('name', updatedForm.propertyName);
+      formData.append('description', updatedForm.description);
+      formData.append('type', String(updatedForm.propertyType));
+      formData.append('leaseType', updatedForm.leaseType === "leasehold" ? "2" : "1");
+      formData.append('leaseDuration', isNaN(Number(updatedForm.leaseDuration)) ? "0" : String(updatedForm.leaseDuration));
+      if (updatedForm.airbnbLink) {
+        formData.append('airbnbListingLink', updatedForm.airbnbLink);
       }
-      formData.append('address', form.address);
+      formData.append('address', updatedForm.address);
       formData.append('countryId', String(countryId));
       formData.append('subdistrictId', String(subdistrictId));
-      formData.append('latitude', String(form.location.lat));
-      formData.append('longitude', String(form.location.lng));
-      formData.append('bedroomCount', String(form.bedroom));
-      formData.append('bathroomCount', String(form.bathroom));
-      formData.append('landArea', String(form.area));
-      formData.append('propertyManagerContact', form.propertyManager);
-      formData.append('notaryContact', form.notary);
-      formData.append('realtorContact', form.realtor);
-      formData.append('value', String(form.totalAmountNeeded));
-      formData.append('financingDuration', String(form.financingDuration));
-      formData.append('minPurchase', String(form.minPurchase));
+      formData.append('latitude', String(updatedForm.location.lat));
+      formData.append('longitude', String(updatedForm.location.lng));
+      formData.append('bedroomCount', String(updatedForm.bedroom));
+      formData.append('bathroomCount', String(updatedForm.bathroom));
+      formData.append('landArea', String(updatedForm.area));
+      formData.append('propertyManagerContact', updatedForm.propertyManager);
+      formData.append('notaryContact', updatedForm.notary);
+      formData.append('realtorContact', updatedForm.realtor);
+      formData.append('value', String(updatedForm.totalAmountNeeded));
+      formData.append('financingDuration', String(updatedForm.financingDuration));
+      formData.append('minPurchase', String(updatedForm.minPurchase));
 
       // Add documents (edit/create logic)
-      form.documents.forEach((document: DocumentType, index: number) => {
+      updatedForm.documents.forEach((document: DocumentType, index: number) => {
         if (document && document.id) {
           formData.append(`documents.${index}.id`, String(document.id));
         }
@@ -346,7 +353,7 @@ export default function EditListingPage() {
       }
 
       // Add perks (edit/create logic)
-      form.perks.forEach((perk: { id?: number|string, minToken: number, maxToken: number, description: string }, index: number) => {
+      updatedForm.perks.forEach((perk: { id?: number|string, minToken: number, maxToken: number, description: string }, index: number) => {
         if (perk && 'id' in perk && perk.id) {
           formData.append(`perks.${index}.id`, String(perk.id));
         }
@@ -359,7 +366,7 @@ export default function EditListingPage() {
       }
 
       // Add photos (edit/create logic)
-      form.photos.forEach((photo: { id?: number|string, url?: string } | string | File | null, index: number) => {
+      updatedForm.photos.forEach((photo: { id?: number|string, url?: string } | string | File | null, index: number) => {
         if (!photo) return;
         if (photo instanceof File) {
           formData.append(`photos.${index}`, photo);
