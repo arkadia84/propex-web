@@ -221,7 +221,12 @@ const SectionLocation: React.FC<SectionLocationProps> = ({ onPrev, onNext, form,
                   className="px-4 py-2 cursor-pointer hover:bg-gray-100 text-sm"
                   onClick={() => handleSuggestionClick(suggestion)}
                 >
-                  {suggestion.full_address || suggestion.name || suggestion.place_formatted}
+                  <div className="font-semibold text-black">
+                    {suggestion.name || suggestion.full_address || suggestion.place_formatted}
+                  </div>
+                  <div className="text-xs text-gray-500">
+                    {suggestion.full_address || suggestion.place_formatted || suggestion.name}
+                  </div>
                 </div>
               ))}
             </div>
