@@ -7,10 +7,9 @@ import PopupCardMap from './PopupCardMap';
 import IconResort from '@/app/_assets/svg/IconResort';
 import IconHouse from '@/app/_assets/svg/IconHouse';
 import IconApartment from '@/app/_assets/svg/IconApartment';
-import Lottie from 'lottie-react';
-import coinAnimation from '@/app/_assets/lottieJson/coin-animation.json';
 import NotifPurchase from './NotifPurchase';
-import { sendNotification } from '@/app/_services/property';
+import { getNotificationSocket } from '@/app/_libs/socketNotification';
+import { IResponseSendNotification } from '@/app/_types/property';
 
 // Interface untuk notifikasi pembelian
 interface PurchaseNotification {
@@ -76,8 +75,7 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
   // State untuk notifikasi pembelian
   const [notifications, setNotifications] = useState<PurchaseNotification[]>([]);
 
-  // State untuk animasi koin
-  const [activeAnimations, setActiveAnimations] = useState<{ id: number, coordinates: number[] }[]>([]);
+  // const [activeAnimations, setActiveAnimations] = useState<{ id: number, coordinates: number[] }[]>([]);
 
   const [map, setMap] = useState<MapRef | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -121,6 +119,31 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
     }
   }, [selectedPropertyId]);
 
+  // Tambahkan socket notification
+  useEffect(() => {
+    const socket = getNotificationSocket();
+    if (!socket) return;
+    const handler = (data: {type: number, data: IResponseSendNotification}) => {
+
+      setNotifications(prev => [
+        {
+          id: Date.now().toString(),
+          buyer: data.data.buyerName,
+          tokens: data.data.amount,
+          percentage: data.data.ownership,
+          property: data.data.property.name,
+          location: data.data.property.city?.name || '',
+          propertyId: data.data.property.id
+        },
+        ...prev
+      ]);
+    };
+    socket.on("notification", handler);
+    return () => {
+      socket.off("notification", handler);
+    };
+  }, []);
+
   // Function untuk icon properti
   const typeProperty = (id: number, type: "resort" | "house" | "apartment") => {
     if (type === "resort") {
@@ -133,65 +156,65 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
   };
 
   // Simulasikan pembelian acak setiap 10 detik
-  useEffect(() => {
-    const interval = setInterval(() => {
-      const currentProperties = propertiesRef.current;
-      if (currentProperties.length > 0) {
-        // Pilih properti acak untuk dibeli
-        const randomPropertyIndex = Math.floor(Math.random() * currentProperties.length);
-        const property = currentProperties[randomPropertyIndex];
+  // useEffect(() => {
+  //   const interval = setInterval(() => {
+  //     const currentProperties = propertiesRef.current;
+  //     if (currentProperties.length > 0) {
+  //       // Pilih properti acak untuk dibeli
+  //       const randomPropertyIndex = Math.floor(Math.random() * currentProperties.length);
+  //       const property = currentProperties[randomPropertyIndex];
 
-        // Generate pembelian acak
-        const tokens = Math.floor(Math.random() * 10) + 1;
-        const percentage = (tokens / property.totalTokens * 100).toFixed(2);
+  //       // Generate pembelian acak
+  //       const tokens = Math.floor(Math.random() * 10) + 1;
+  //       const percentage = (tokens / property.totalTokens * 100).toFixed(2);
 
-        // Generate nama pembeli acak
-        const buyers = ["John Doe", "Jane Smith", "Alex Johnson", "Maria Garcia", "Sam Lee"];
-        const buyer = buyers[Math.floor(Math.random() * buyers.length)];
+  //       // Generate nama pembeli acak
+  //       const buyers = ["John Doe", "Jane Smith", "Alex Johnson", "Maria Garcia", "Sam Lee"];
+  //       const buyer = buyers[Math.floor(Math.random() * buyers.length)];
 
-        // Buat notifikasi baru
-        const newNotification: PurchaseNotification = {
-          id: Date.now().toString(),
-          buyer,
-          tokens,
-          percentage: parseFloat(percentage),
-          property: property.title,
-          location: property.location,
-          propertyId: property.id
-        };
-        setNotifications(prev => [...prev, newNotification]);
+  //       // Buat notifikasi baru
+  //       const newNotification: PurchaseNotification = {
+  //         id: Date.now().toString(),
+  //         buyer,
+  //         tokens,
+  //         percentage: parseFloat(percentage),
+  //         property: property.title,
+  //         location: property.location,
+  //         propertyId: property.id
+  //       };
+  //       setNotifications(prev => [...prev, newNotification]);
 
-        // Kirim notifikasi ke backend
-        sendNotification({
-          type: 1,
-          data: {
-            buyerName: buyer,
-            amount: tokens,
-            ownership: parseFloat(percentage),
-            // propertyId: property.id
-            propertyId: 1
-          }
-        }).then(res => {
-          console.log('Notification sent!', res);
-        }).catch(err => {
-          console.error('Failed to send notification', err);
-        });
+  //       // Kirim notifikasi ke backend
+  //       // sendNotification({
+  //       //   type: 1,
+  //       //   data: {
+  //       //     buyerName: buyer,
+  //       //     amount: tokens,
+  //       //     ownership: parseFloat(percentage),
+  //       //     // propertyId: property.id
+  //       //     propertyId: 1
+  //       //   }
+  //       // }).then(res => {
+  //       //   console.log('Notification sent!', res);
+  //       // }).catch(err => {
+  //       //   console.error('Failed to send notification', err);
+  //       // });
 
-        // Tambahkan animasi koin
-        if (property.coordinates) {
-          setActiveAnimations(prev => [...prev, {
-            id: property.id,
-            coordinates: property.coordinates || [0, 0]
-          }]);
-          // Hapus animasi setelah 3 detik
-          setTimeout(() => {
-            setActiveAnimations(prev => prev.filter(a => a.id !== property.id));
-          }, 3000);
-        }
-      }
-    }, 10000); // Setiap 10 detik
-    return () => clearInterval(interval);
-  }, []); // dependency array kosong
+  //       // Tambahkan animasi koin
+  //       if (property.coordinates) {
+  //         setActiveAnimations(prev => [...prev, {
+  //           id: property.id,
+  //           coordinates: property.coordinates || [0, 0]
+  //         }]);
+  //         // Hapus animasi setelah 3 detik
+  //         setTimeout(() => {
+  //           setActiveAnimations(prev => prev.filter(a => a.id !== property.id));
+  //         }, 3000);
+  //       }
+  //     }
+  //   }, 10000); // Setiap 10 detik
+  //   return () => clearInterval(interval);
+  // }, []); // dependency array kosong
 
   // Effect untuk menghapus notifikasi setelah 5 detik
   useEffect(() => {
@@ -275,14 +298,14 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
             >
               <div className={`cursor-pointer transition-all duration-300 ${selectedProperty?.id === property.id ? 'scale-125' : ''}`}>
                 {/* Koin animasi jika properti sedang dalam pembelian aktif */}
-                {activeAnimations.some(a => a.id === property.id) && (
+                {/* {activeAnimations.some(a => a.id === property.id) && (
                   <div className="absolute bottom-10 left-1/2 transform -translate-x-1/2 w-40 h-40 pointer-events-none">
                     <Lottie
                       animationData={coinAnimation}
                       loop={true}
                     />
                   </div>
-                )}
+                )} */}
 
                 {/* Marker properti */}
                 <div className={`flex gap-2 items-center justify-center rounded-full shadow-xl py-1 px-2 ${selectedProperty?.id === property.id ? 'bg-[#00272C] text-white' : 'bg-white text-[#00272C] border border-gray-200'}`}>
