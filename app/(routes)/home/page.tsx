@@ -1,17 +1,22 @@
-"use client"
-import React, { useEffect, useState } from 'react'
-import Image from 'next/image';
-import { MdKeyboardDoubleArrowDown, MdKeyboardDoubleArrowLeft, MdKeyboardDoubleArrowRight, MdKeyboardDoubleArrowUp } from "react-icons/md";
-import PropertyCard from '../../_components/home/PropertyCard'
-import FilterTabs from '../../_components/home/FilterTabs';
-import IconSellingFast from '@/app/_assets/svg/IconSellingFast';
-import FilterModal from '@/app/_components/home/FilterModal';
-import dynamic from 'next/dynamic';
-import { getProperty } from '../../_services/property';
-import { DataProperty, PropertyParams } from '../../_types/property';
-import PropertyCardSkeleton from '../../_components/home/PropertyCardSkeleton';
+"use client";
+import React, { useEffect, useState } from "react";
+import Image from "next/image";
+import {
+  MdKeyboardDoubleArrowDown,
+  MdKeyboardDoubleArrowLeft,
+  MdKeyboardDoubleArrowRight,
+  MdKeyboardDoubleArrowUp,
+} from "react-icons/md";
+import PropertyCard from "../../_components/home/PropertyCard";
+import FilterTabs from "../../_components/home/FilterTabs";
+import IconSellingFast from "@/app/_assets/svg/IconSellingFast";
+import FilterModal from "@/app/_components/home/FilterModal";
+import dynamic from "next/dynamic";
+import { getProperty } from "../../_services/property";
+import { DataProperty, PropertyParams } from "../../_types/property";
+import PropertyCardSkeleton from "../../_components/home/PropertyCardSkeleton";
 
-const PropertyMap = dynamic(() => import("@/app/_components/home/PropertyMap"), { ssr: false })
+const PropertyMap = dynamic(() => import("@/app/_components/home/PropertyMap"), { ssr: false });
 
 interface PropertyStatus {
   title: string;
@@ -34,7 +39,7 @@ interface Property {
   coordinates?: number[]; // [longitude, latitude]
   soldAmount: number;
   totalTokens: number;
-  type: "resort" | "house" | "apartment"
+  type: "resort" | "house" | "apartment";
 }
 
 export default function HomePage() {
@@ -47,12 +52,12 @@ export default function HomePage() {
   const [isMobileExpanded, setIsMobileExpanded] = useState(false);
 
   const [params, setParams] = useState<PropertyParams>({
+    filterKeys: "",
+    filterOperators: "",
+    filterValues: "",
+    orderBy: "",
     page: 1,
     limit: 25,
-    orderBy: "id:desc,createdAt:desc",
-    filterValues: "true,0,1250",
-    filterOperators: "=,>=,<=",
-    filterKeys: "isHotDeal,landArea,landArea"
   });
 
   const getData = async (currentParams: PropertyParams) => {
@@ -62,27 +67,39 @@ export default function HomePage() {
       const mappedProperties = response.data.data.map((property: DataProperty) => ({
         id: property.id,
         title: property.name,
-        location: `${property.city?.name || ''}`,
-        ownership: property.leaseDuration ? `Leasehold (${property.leaseDuration} Years)` : 'Freehold',
+        location: `${property.city?.name || ""}`,
+        ownership: property.leaseDuration
+          ? `Leasehold (${property.leaseDuration} Years)`
+          : "Freehold",
         pricePerToken: property.tokenPrice,
         value: property.value,
         soldPercentage: Math.round((property.tokenPurchased / property.tokenTotal) * 100),
         minToken: property.minPurchase,
         status: {
-          title: property.isHotDeal ? 'Hot Deal' : property.isSellingFast ? 'Selling Fast' : '',
-          icon: property.isHotDeal ? "🔥" : property.isSellingFast ? <IconSellingFast /> : undefined
+          title: property.isHotDeal ? "Hot Deal" : property.isSellingFast ? "Selling Fast" : "",
+          icon: property.isHotDeal ? (
+            "🔥"
+          ) : property.isSellingFast ? (
+            <IconSellingFast />
+          ) : undefined,
         },
-        image: property.medias.map(media => media.url),
-        avatars: ['/images/buyer1.png', '/images/buyer2.png', '/images/buyer3.png'],
+        image: property.medias.map((media) => media.url),
+        avatars: ["/images/buyer1.png", "/images/buyer2.png", "/images/buyer3.png"],
         extraBuyers: property.totalInvestors,
-        coordinates: property.latitude && property.longitude ? [property.longitude, property.latitude] : undefined,
+        coordinates:
+          property.latitude && property.longitude
+            ? [property.longitude, property.latitude]
+            : undefined,
         soldAmount: property.tokenPurchased,
         totalTokens: property.tokenTotal,
-        type: (property.type === 1 ? "resort" : property.type === 2 ? "house" : "apartment") as "resort" | "house" | "apartment"
+        type: (property.type === 1 ? "resort" : property.type === 2 ? "house" : "apartment") as
+          | "resort"
+          | "house"
+          | "apartment",
       })) as Property[];
       setProperties(mappedProperties);
     } catch (error) {
-      console.error('Error fetching properties:', error);
+      console.error("Error fetching properties:", error);
     } finally {
       setIsLoading(false);
     }
@@ -119,11 +136,11 @@ export default function HomePage() {
     };
 
     // Menambahkan event listener untuk scroll
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener("scroll", handleScroll);
 
     // Clean up event listener saat komponen unmount
     return () => {
-      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener("scroll", handleScroll);
     };
   }, []);
 
@@ -136,11 +153,11 @@ export default function HomePage() {
   };
 
   return (
-    <div className='relative w-full'>
+    <div className="relative w-full">
       {/* Mobile View */}
-      <div className="md:hidden relative h-screen flex flex-col">
+      <div className="relative flex h-screen flex-col md:hidden">
         {/* Map */}
-        <div className="flex-1 relative">
+        <div className="relative flex-1">
           <PropertyMap
             properties={properties}
             selectedPropertyId={selectedPropertyId}
@@ -150,14 +167,20 @@ export default function HomePage() {
         </div>
 
         {/* Bottom Sheet */}
-        <div className={`fixed bottom-0 left-0 right-0 bg-white rounded-t-[32px] transition-all duration-300 ease-in-out transform ${isMobileExpanded ? 'h-[85vh]' : 'h-[50vh]'}`}>
-          <div className="relative flex flex-col h-full">
+        <div
+          className={`fixed right-0 bottom-0 left-0 transform rounded-t-[32px] bg-white transition-all duration-300 ease-in-out ${isMobileExpanded ? "h-[85vh]" : "h-[50vh]"}`}
+        >
+          <div className="relative flex h-full flex-col">
             {/* Handle */}
             <button
               onClick={toggleMobileExpand}
-              className={`absolute -top-5 right-5 z-20 rounded-full bg-[#F6FFDC] p-3 cursor-pointer`}
+              className={`absolute -top-5 right-5 z-20 cursor-pointer rounded-full bg-[#F6FFDC] p-3`}
             >
-              {isMobileExpanded ? <MdKeyboardDoubleArrowDown size={24} /> : <MdKeyboardDoubleArrowUp size={24} />}
+              {isMobileExpanded ? (
+                <MdKeyboardDoubleArrowDown size={24} />
+              ) : (
+                <MdKeyboardDoubleArrowUp size={24} />
+              )}
             </button>
             {/* <button 
               onClick={toggleMobileExpand}
@@ -167,8 +190,8 @@ export default function HomePage() {
             </button> */}
 
             {/* Content */}
-            <div className="px-4 flex-1 overflow-y-auto">
-              <div className="mb-4 mt-4">
+            <div className="flex-1 overflow-y-auto px-4">
+              <div className="mt-4 mb-4">
                 <p className="text-xs font-semibold text-[#222222]">
                   Showing {properties.length || 0} Properties
                 </p>
@@ -193,14 +216,21 @@ export default function HomePage() {
 
       {/* Desktop View */}
       {/* <div className={`bg-white rounded-2xl p-3 grid ${isMinimized ? "grid-cols-1 md:grid-cols-[272px_auto]" : "grid-cols-1 max-sm:grid-cols-1 max-lg:grid-cols-[522px_auto] lg:grid-cols-[784px_auto]"} gap-4 bg-[#D9E0EC33] max-md:hidden`}></div> */}
-      <div style={{ height: `calc(100vh - 72px)` }} className={`hidden md:grid transition-all duration-500 ${isMinimized ? "grid-cols-1 md:grid-cols-[272px_auto]" : "grid-cols-1 max-sm:grid-cols-1 max-lg:grid-cols-[522px_1fr] lg:grid-cols-[784px_1fr]"} gap-y-4 bg-[#D9E0EC33]`}>
+      <div
+        style={{ height: `calc(100vh - 72px)` }}
+        className={`hidden transition-all duration-500 md:grid ${isMinimized ? "grid-cols-1 md:grid-cols-[272px_auto]" : "grid-cols-1 max-lg:grid-cols-[522px_1fr] max-sm:grid-cols-1 lg:grid-cols-[784px_1fr]"} gap-y-4 bg-[#D9E0EC33]`}
+      >
         {/* Left Section */}
-        <div className={`w-full relative px-4 ${isMinimized ? 'pt-6' : 'mt-6'} mb-4`}>
+        <div className={`relative w-full px-4 ${isMinimized ? "pt-6" : "mt-6"} mb-4`}>
           <button
             onClick={() => setIsMinimized(!isMinimized)}
-            className={`absolute top-0 ${isMinimized ? "-right-[15%]" : "-right-[5%]"} z-20 rounded-full bg-[#F6FFDC] p-3 cursor-pointer`}
+            className={`absolute top-0 ${isMinimized ? "-right-[15%]" : "-right-[5%]"} z-20 cursor-pointer rounded-full bg-[#F6FFDC] p-3`}
           >
-            {isMinimized ? <MdKeyboardDoubleArrowRight size={24} /> : <MdKeyboardDoubleArrowLeft size={24} />}
+            {isMinimized ? (
+              <MdKeyboardDoubleArrowRight size={24} />
+            ) : (
+              <MdKeyboardDoubleArrowLeft size={24} />
+            )}
           </button>
 
           {/* Filter Tabs */}
@@ -216,46 +246,40 @@ export default function HomePage() {
 
           {/* Grid Card */}
           <div
-            className={`max-h-screen pt-2 overflow-y-auto relative justify-items-center grid grid-cols-1 ${isMinimized ? "grid-cols-1" : "lg:grid-cols-3"} gap-x-4 gap-y-4 z-0`}
+            className={`relative grid max-h-screen grid-cols-1 justify-items-center overflow-y-auto pt-2 ${isMinimized ? "grid-cols-1" : "lg:grid-cols-3"} z-0 gap-x-4 gap-y-4`}
           >
             {isLoading ? (
-              Array.from({ length: 3 }).map((_, idx) => (
-                <PropertyCardSkeleton key={idx} />
-              ))
+              Array.from({ length: 3 }).map((_, idx) => <PropertyCardSkeleton key={idx} />)
             ) : properties.length !== 0 ? (
-              properties.map((property) => (
-                <PropertyCard key={property.id} property={property} />
-              ))
+              properties.map((property) => <PropertyCard key={property.id} property={property} />)
             ) : (
-              <div className="flex flex-col items-center justify-center py-16 w-full h-full col-span-full mx-auto">
+              <div className="col-span-full mx-auto flex h-full w-full flex-col items-center justify-center py-16">
                 <div className="mb-6">
                   <Image
                     src="/images/icon-empty.png"
                     alt="No listings"
                     width={189}
                     height={221}
-                    className="w-[189px] h-[221px] pointer-events-none"
+                    className="pointer-events-none h-[221px] w-[189px]"
                   />
                 </div>
-                <p className="text-sm text-gray-500">
-                  Oops, nothing here. Try different filters.
-                </p>
+                <p className="text-sm text-gray-500">Oops, nothing here. Try different filters.</p>
               </div>
             )}
           </div>
 
           <Image
             src="/images/blur-effect.png"
-            alt='blur-effect'
+            alt="blur-effect"
             width={0}
             height={100}
-            className={`fixed bottom-0 left-0 ${isMinimized ? "max-lg:w-[272px] lg:w-[272px]" : "max-lg:w-[522px] lg:w-[784px]"} h-auto object-cover z-10 transition-opacity duration-300 pointer-events-none`}
+            className={`fixed bottom-0 left-0 ${isMinimized ? "max-lg:w-[272px] lg:w-[272px]" : "max-lg:w-[522px] lg:w-[784px]"} pointer-events-none z-10 h-auto object-cover transition-opacity duration-300`}
             style={{ opacity: blurOpacity }}
           />
         </div>
 
         {/* Right Section */}
-        <div className="w-full h-full">
+        <div className="h-full w-full">
           <PropertyMap
             properties={properties}
             selectedPropertyId={selectedPropertyId}
@@ -272,5 +296,5 @@ export default function HomePage() {
         currentParams={params}
       />
     </div>
-  )
+  );
 }
