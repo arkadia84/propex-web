@@ -36,6 +36,7 @@ export default function CreateListingPage() {
   const { state, dispatch } = useGlobalContext();
   const router = useRouter();
   const [activeStep, setActiveStep] = useState(0);
+  const [isLoading, setIsLoading] = useState(false)
   const [visibleModalSubmitListing, setVisibleModalSubmitListing] = useState(false)
   const [dataNotif, setDataNotif] = useState<IModalNotif>({
     type: "success",
@@ -135,7 +136,7 @@ export default function CreateListingPage() {
       }
     }
     // Jika semua valid, lanjut submit
-    setVisibleModalSubmitListing(false)
+    // setVisibleModalSubmitListing(false)
     const result = validatePropertyListing(form);
     if (!result.success) {
       Object.values(result.errors).forEach(error => toast.error(error));
@@ -145,6 +146,7 @@ export default function CreateListingPage() {
     // Save final form to localStorage before submission
     dispatch({ listingForm: form });
     try {
+      setIsLoading(true)
       const responseCountry = await getListCountries()
       const countryId = responseCountry.data.find((country: DataCountry) => country.name.toLowerCase() === form.country.toLowerCase())?.id
 
@@ -243,6 +245,9 @@ export default function CreateListingPage() {
         title: "Property listing submission failed",
         description: "Please try again. If the problem persists, please contact support."
       })
+    } finally {
+      setVisibleModalSubmitListing(false)
+      setIsLoading(false)
     }
   };
 
@@ -375,6 +380,7 @@ export default function CreateListingPage() {
         setDataNotif={setDataNotif}
         setVisibleModalNotif={setVisibleModalNotif}
         handleSubmit={handleSubmit}
+        isLoading={isLoading}
       />
       <ModalNotif
         isOpen={visibleModalNotif}

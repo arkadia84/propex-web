@@ -4,9 +4,10 @@ import Image from 'next/image';
 import { motion } from 'motion/react';
 import { IWallet } from '@/app/_types/wallet';
 import { useMemo } from 'react';
+import { IMultiSigWallet } from '@/app/_types/property';
 
 interface TokenCardProps {
-    token: IWallet;
+    token: IWallet | IMultiSigWallet;
     index: number;
 }
 

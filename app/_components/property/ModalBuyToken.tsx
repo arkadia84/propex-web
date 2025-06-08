@@ -97,7 +97,7 @@ const ModalBuyToken: FC<IModalBuyTokenProps> = ({
       setTokenCount(property?.minPurchase || 1);
     }
     setAgreed(false);
-  }, [visible])
+  }, [visible]);
 
   // set initiate data
   useEffect(() => {
@@ -114,7 +114,7 @@ const ModalBuyToken: FC<IModalBuyTokenProps> = ({
       tokenCount: Number(tokenCount),
       shares: (Number(tokenCount) / property.tokenTotal) * 100,
       price: property.tokenPrice * Number(tokenCount),
-    }
+    };
 
     setDataBuyToken(tempDataBuyToken);
   }, [tokenCount, property, setDataBuyToken]);
@@ -135,12 +135,14 @@ const ModalBuyToken: FC<IModalBuyTokenProps> = ({
             onDecrement={decrementToken}
             onIncrement={incrementToken}
             onChange={handleTokenInput}
+            minPurchase={property?.minPurchase || 0}
             maxAvailable={maxAvailableTokens}
           />
 
           {/* Slider */}
           <TokenSlider
             sliderValue={sliderValue}
+            soldPercentage={soldPercentage}
             onChange={handleSliderChange}
             maxAvailable={maxAvailableTokens}
             minPurchase={property?.minPurchase || 0}
@@ -157,8 +159,8 @@ const ModalBuyToken: FC<IModalBuyTokenProps> = ({
         setAgreed={setAgreed}
         tokenCount={Number(tokenCount)}
         onBuyClick={() => {
-          setVisibleModalProceedPayment(true)
-          setVisible(false)
+          setVisibleModalProceedPayment(true);
+          setVisible(false);
         }}
       />
     </Modal>
@@ -170,8 +172,8 @@ const PropertyCard: FC<{ property: DataProperty; soldPercentage: string }> = ({
   property,
   soldPercentage,
 }) => (
-  <div className="mb-6 flex items-center gap-4 rounded-xl border border-[#F2F2F280] bg-white p-3 shadow-md">
-    <div className="relative h-[107px] w-36.5 flex-shrink-0 overflow-hidden rounded-lg">
+  <div className="mb-6 flex gap-4 rounded-xl border border-[#F2F2F280] bg-white p-3 shadow-md max-lg:flex-col lg:items-center">
+    <div className="relative h-[150px] w-full flex-shrink-0 overflow-hidden rounded-lg lg:h-[107px] lg:w-36.5">
       <Image
         src="/images/villa-ombak-biru.png"
         alt={property?.name || "Property"}
@@ -226,12 +228,13 @@ const TokenCounter: FC<{
   onIncrement: () => void;
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   maxAvailable: number;
-}> = ({ tokenCount, onDecrement, onIncrement, onChange, maxAvailable }) => (
+  minPurchase: number;
+}> = ({ tokenCount, onDecrement, onIncrement, onChange, maxAvailable, minPurchase }) => (
   <div className="mb-4 flex items-center justify-center gap-12 rounded-xl border border-[#D9DFDF] bg-white px-6 py-4">
     <button
       onClick={onDecrement}
-      disabled={tokenCount <= 0}
-      className="cursor-pointer flex h-8 w-8 items-center justify-center rounded-full border border-[#D9DFDF] text-[#00272C] hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-60"
+      disabled={minPurchase === tokenCount}
+      className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#D9DFDF] text-[#00272C] hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-60"
     >
       <FiMinus size={20} />
     </button>
@@ -245,7 +248,7 @@ const TokenCounter: FC<{
     <button
       onClick={onIncrement}
       disabled={tokenCount >= maxAvailable}
-      className="cursor-pointer flex h-8 w-8 items-center justify-center rounded-full border border-[#D9DFDF] text-[#00272C] hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-60"
+      className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#D9DFDF] text-[#00272C] hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-60"
     >
       <FiPlus size={20} />
     </button>
@@ -258,20 +261,21 @@ const TokenSlider: FC<{
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   maxAvailable: number;
   minPurchase: number;
-}> = ({ sliderValue, onChange, maxAvailable, minPurchase }) => (
+  soldPercentage: string;
+}> = ({ sliderValue, onChange, maxAvailable, minPurchase, soldPercentage }) => (
   <>
     <div className="mb-2 flex items-center justify-between text-xs">
       <span className="text-[#6D6D6D]">Min {safePercent(minPurchase, maxAvailable)}%</span>
       <span className="rounded-full border border-[#D9DFDF] bg-white px-3 py-1 text-sm font-semibold text-[#222] shadow">
-        {isFinite(sliderValue) && !isNaN(sliderValue) ? sliderValue.toFixed(2) : '0.00'}%
+        {isFinite(sliderValue) && !isNaN(sliderValue) ? sliderValue.toFixed(2) : "0.00"}%
       </span>
-      <span className="text-[#6D6D6D]">Max 100%</span>
+      <span className="text-[#6D6D6D]">Max {(100 - Number(soldPercentage)).toFixed(2)}%</span>
     </div>
     <div className="flex w-full items-center">
       <input
         type="range"
-        min={0}
-        max={100}
+        min={Number(safePercent(minPurchase, maxAvailable))}
+        max={100 - Number(soldPercentage)}
         step={0.01}
         value={isFinite(sliderValue) && !isNaN(sliderValue) ? sliderValue : 0}
         onChange={onChange}
@@ -297,12 +301,17 @@ const PriceSummary: FC<{
           width={16}
           height={16}
         />
-        {isFinite(totalPrice) && !isNaN(totalPrice) ? totalPrice.toFixed(2) : '0.00'} USDC
+        {isFinite(totalPrice) && !isNaN(totalPrice) ? totalPrice.toFixed(2) : "0.00"} USDC
       </span>
     </div>
     <div className="flex items-center justify-between text-xs">
       <span className="text-[#222222]">Shares</span>
-      <span className="font-semibold text-[#222222]">{isFinite(Number(ownershipPercentage)) && !isNaN(Number(ownershipPercentage)) ? ownershipPercentage : '0.00'}%</span>
+      <span className="font-semibold text-[#222222]">
+        {isFinite(Number(ownershipPercentage)) && !isNaN(Number(ownershipPercentage))
+          ? ownershipPercentage
+          : "0.00"}
+        %
+      </span>
     </div>
   </div>
 );

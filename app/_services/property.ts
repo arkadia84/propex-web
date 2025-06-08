@@ -11,13 +11,18 @@ import {
   IResponseCreatePaymentInquiry,
   IRequestCreateFractionalizeInquiry,
   IResponseCreateFractionalizeInquiry,
-  IRequestCreateInvestorPayment
+  IRequestCreateInvestorPayment,
+  IMultiSigWallet,
+  IRequestMultisigTransferFunds
 } from "../_types/property";
 
 export const getProperty = async (params: PropertyParams) => await propexPublicAPI.get<IResponseList<DataProperty>>("/property", { params }).then((res) => res.data);
 export const getDetailProperty = async (id: string) => await propexPublicAPI.get<IResponseData<DataProperty>>("/property/" + id).then((res) => res.data);
 export const getListPropertyOwner = async () => await propexAPI.get<AxiosResponse<IResponseData<DataPropertyOwner[]>>>("/property/self").then((res) => res.data);
 export const getPropertyOwnerById = async (id: string) => await propexAPI.get<IResponseData<DataPropertyOwner>>(`/property/self/${id}`).then((res) => res.data);
+
+export const getMultiSigWallet = async (id: string) => await propexAPI.get<IResponseData<IMultiSigWallet[]>>(`/property/wallet/${id}`).then((res) => res.data);
+export const postMultisigTransferFunds = async (data: IRequestMultisigTransferFunds) => await propexAPI.post<IResponseData<null>>("/property/wallet/send-token", data).then((res) => res.data);
 
 export const getRecommendationProperty = async (id: string) => await propexPublicAPI.get<IResponseData<DataProperty[]>>(`/property/${id}/recommendation`).then((res) => res.data);
 

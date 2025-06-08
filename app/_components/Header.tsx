@@ -119,8 +119,8 @@ const Header = () => {
           />
           {userInfo?.role === 2 && (
             <>
-              <div className="w-[1px] h-[20px] bg-[#D9DFDF]"></div>
-              <div className="text-xs sm:text-sm text-black">Property Owner</div>
+              <div className="w-[1px] h-[20px] bg-[#D9DFDF] max-lg:hidden"></div>
+              <div className="text-xs sm:text-sm text-black max-lg:hidden">Property Owner</div>
             </>
           )}
         </div>

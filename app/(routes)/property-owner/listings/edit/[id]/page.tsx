@@ -97,6 +97,7 @@ export default function EditListingPage() {
   const router = useRouter();
   const [activeStep, setActiveStep] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
+  const [isLoadingSubmit, setIsLoadingSubmit] = useState(false);
   const [visibleModalSubmitListing, setVisibleModalSubmitListing] = useState(false);
   const [dataNotif, setDataNotif] = useState<IModalNotif>({
     type: "success",
@@ -298,6 +299,7 @@ export default function EditListingPage() {
     dispatch({ listingForm: updatedForm });
 
     try {
+      setIsLoadingSubmit(true)
       const responseCountry = await getListCountries();
       const countryId = responseCountry.data.find((country: DataCountry) => country.name.toLowerCase() === updatedForm.country.toLowerCase())?.id;
 
@@ -424,6 +426,9 @@ export default function EditListingPage() {
         title: "Failed to update property listing. Please try again.",
         description: "Please try again. If the problem persists, please contact support."
       })
+    } finally {
+      setIsLoadingSubmit(false)
+      setVisibleModalSubmitListing(false)
     }
   };
 
@@ -522,6 +527,7 @@ export default function EditListingPage() {
         setDataNotif={setDataNotif}
         setVisibleModalNotif={setVisibleModalNotif}
         handleSubmit={handleSubmit}
+        isLoading={isLoadingSubmit}
       />
       <ModalNotif
         isOpen={visibleModalNotif}

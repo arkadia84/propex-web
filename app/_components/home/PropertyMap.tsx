@@ -54,13 +54,15 @@ interface PropertyMapProps {
   selectedPropertyId?: number;
   onPropertySelect?: (id: number) => void;
   isMinimized: boolean;
+  setIsHidePropList?: (isHide: boolean) => void;
 }
 
 const PropertyMap: React.FC<PropertyMapProps> = ({
   properties,
   selectedPropertyId,
   onPropertySelect,
-  isMinimized
+  isMinimized,
+  setIsHidePropList
 }) => {
   // State untuk view dan referensi map (sama seperti sebelumnya)
   const [viewState, setViewState] = useState({
@@ -308,6 +310,7 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
               onClick={e => {
                 e.originalEvent.stopPropagation();
                 setSelectedProperty(property);
+                setIsHidePropList?.(true);
                 if (onPropertySelect) {
                   onPropertySelect(property.id);
                 }
@@ -339,9 +342,12 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
       </Map>
       {/* Card property fix di bawah map */}
       {selectedProperty && (
-        <div className={`max-md:hidden absolute ${!isMinimized ? 'left-0 right-0 bottom-0' : 'left-1/2 transform -translate-x-1/2 bottom-0'} z-30 px-4 pb-4 flex justify-center pointer-events-none`}>
+        <div className={`absolute ${!isMinimized ? 'left-0 right-0 bottom-0' : 'left-1/2 transform -translate-x-1/2 bottom-0'} z-30 px-4 pb-4 flex justify-center pointer-events-none`}>
           <div className={`w-full ${isMinimized ? '' : 'max-w-[500px]'} pointer-events-auto`}>
-            <PopupCardMap property={selectedProperty} />
+            <PopupCardMap onClose={() => {
+              setSelectedProperty(null);
+              setIsHidePropList?.(false);
+            }} property={selectedProperty} />
           </div>
         </div>
       )}

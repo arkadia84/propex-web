@@ -50,6 +50,7 @@ export default function HomePage() {
   const [properties, setProperties] = useState<Property[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isMobileExpanded, setIsMobileExpanded] = useState(false);
+  const [isHidePropList, setIsHidePropList] = useState(false);
 
   const [params, setParams] = useState<PropertyParams>({
     filterKeys: "",
@@ -84,7 +85,7 @@ export default function HomePage() {
           ) : undefined,
         },
         image: property.medias.map((media) => media.url),
-        avatars: ["/images/buyer1.png", "/images/buyer2.png", "/images/buyer3.png"],
+        avatars: property.ownerships.map((o) => o.user.profilePicture || "/images/buyer1.png"),
         extraBuyers: property.totalInvestors,
         coordinates:
           property.latitude && property.longitude
@@ -155,20 +156,21 @@ export default function HomePage() {
   return (
     <div className="relative w-full">
       {/* Mobile View */}
-      <div className="relative flex h-screen flex-col md:hidden">
+      <div className="relative flex h-[calc(100vh-72px)] flex-col md:hidden">
         {/* Map */}
-        <div className="relative flex-1">
+        <div className="relative flex-1  h-[calc(100vh-72px)]">
           <PropertyMap
             properties={properties}
             selectedPropertyId={selectedPropertyId}
             onPropertySelect={(id) => setSelectedPropertyId(id)}
             isMinimized={false}
+            setIsHidePropList={setIsHidePropList}
           />
         </div>
 
         {/* Bottom Sheet */}
         <div
-          className={`fixed right-0 bottom-0 left-0 transform rounded-t-[32px] bg-white transition-all duration-300 ease-in-out ${isMobileExpanded ? "h-[85vh]" : "h-[50vh]"}`}
+          className={`fixed right-0 bottom-0 left-0 transform rounded-t-[32px] bg-white transition-all duration-300 ease-in-out ${isMobileExpanded ? "h-[85vh]" : "h-[50vh]"} ${isHidePropList ? "hidden" : "block"}`}
         >
           <div className="relative flex h-full flex-col">
             {/* Handle */}
@@ -218,13 +220,13 @@ export default function HomePage() {
       {/* <div className={`bg-white rounded-2xl p-3 grid ${isMinimized ? "grid-cols-1 md:grid-cols-[272px_auto]" : "grid-cols-1 max-sm:grid-cols-1 max-lg:grid-cols-[522px_auto] lg:grid-cols-[784px_auto]"} gap-4 bg-[#D9E0EC33] max-md:hidden`}></div> */}
       <div
         style={{ height: `calc(100vh - 72px)` }}
-        className={`hidden transition-all duration-500 md:grid ${isMinimized ? "grid-cols-1 md:grid-cols-[272px_auto]" : "grid-cols-1 max-lg:grid-cols-[522px_1fr] max-sm:grid-cols-1 lg:grid-cols-[784px_1fr]"} gap-y-4 bg-[#D9E0EC33]`}
+        className={`hidden overflow-hidden transition-all duration-500 md:grid ${isMinimized ? "grid-cols-1 md:grid-cols-[272px_auto]" : "grid-cols-1 max-lg:grid-cols-[522px_1fr] max-sm:grid-cols-1 lg:grid-cols-[784px_1fr]"} gap-y-4 bg-[#D9E0EC33]`}
       >
         {/* Left Section */}
-        <div className={`relative w-full px-4 ${isMinimized ? "pt-6" : "mt-6"} mb-4`}>
+        <div className={`relative w-full px-4 ${isMinimized ? "mt-6" : "mt-6"} mb-4`}>
           <button
             onClick={() => setIsMinimized(!isMinimized)}
-            className={`absolute top-0 ${isMinimized ? "-right-[15%]" : "-right-[5%]"} z-20 cursor-pointer rounded-full bg-[#F6FFDC] p-3`}
+            className={`absolute top-0 ${isMinimized ? "-right-[24px]" : "-right-[24px]"} z-20 cursor-pointer rounded-full bg-[#F6FFDC] p-3 shadow-md`}
           >
             {isMinimized ? (
               <MdKeyboardDoubleArrowRight size={24} />
@@ -279,7 +281,7 @@ export default function HomePage() {
         </div>
 
         {/* Right Section */}
-        <div className="h-full w-full">
+        <div className="h-[calc(100vh-72px)] w-full">
           <PropertyMap
             properties={properties}
             selectedPropertyId={selectedPropertyId}

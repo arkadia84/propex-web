@@ -13,13 +13,15 @@ interface IModalSubmitListingProps {
   setDataNotif: (data: IModalNotif) => void;
   setVisibleModalNotif: (visible: boolean) => void;
   handleSubmit: () => void;
+  isLoading: boolean;
 }
 
 const ModalSubmitListing: FC<IModalSubmitListingProps> = ({
   visible,
   setVisible,
   form,
-  handleSubmit
+  handleSubmit,
+  isLoading
 }) => {
 
   const propertyType = useMemo(() => {
@@ -87,9 +89,19 @@ const ModalSubmitListing: FC<IModalSubmitListingProps> = ({
         </button>
         <button
           onClick={() => handleSubmit()}
-          className="bg-[#00272C] text-white px-8 py-3 rounded-xl font-semibold text-sm disabled:opacity-60 transition-colors cursor-pointer flex items-center gap-2"
+          disabled={isLoading}
+          className="bg-[#00272C] disabled:opacity-60 text-white px-8 py-3 rounded-xl font-semibold text-sm transition-colors cursor-pointer flex items-center gap-2"
         >
-          <FaCheck size={16} /> Submit for Review
+          {isLoading ? (
+            <>
+              <div className="h-[14px] w-[14px] animate-spin rounded-full border-b-1 border-white" />{" "}
+              Submitting...
+            </>
+          ) : (
+            <>
+              <FaCheck size={16} /> Submit for Review
+            </>
+          )}
         </button>
       </div>
     </Modal>

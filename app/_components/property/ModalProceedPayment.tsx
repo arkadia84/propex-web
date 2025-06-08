@@ -56,8 +56,8 @@ const ModalProceedPayment: FC<IModalProceedPaymentProps> = ({
     >
       <div className="py-6 px-5 pb-0">
         {/* Property Card */}
-        <div className="flex items-center gap-4 bg-white rounded-xl shadow-md border border-[#F2F2F280] p-3 mb-6">
-          <div className="w-36.5 h-[107px] relative rounded-lg overflow-hidden flex-shrink-0">
+        <div className="flex max-lg:flex-col lg:items-center gap-4 bg-white rounded-xl shadow-md border border-[#F2F2F280] p-3 mb-6">
+          <div className="w-36.5 h-[107px] max-lg:h-[150px] max-lg:w-full relative rounded-lg overflow-hidden flex-shrink-0">
             <Image
               src="/images/villa-ombak-biru.png"
               alt="Villa Ombak Biru"
@@ -123,7 +123,7 @@ const ModalProceedPayment: FC<IModalProceedPaymentProps> = ({
         </div>
       </div>
       {/* Terms & Buy Button */}
-      <div className="box-shadow-footer-modal-buy-token w-full flex flex-row justify-end gap-3 px-5 py-4">
+      <div className="box-shadow-footer-modal-buy-token w-full flex flex-row justify-center lg:justify-end gap-3 px-5 py-4">
         <button
           onClick={() => setVisible(false)}
           className="bg-white text-black border border-[#00272C] px-8 py-3 rounded-xl font-semibold text-sm disabled:opacity-60 transition-colors cursor-pointer flex items-center gap-2"

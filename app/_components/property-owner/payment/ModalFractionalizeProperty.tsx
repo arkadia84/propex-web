@@ -4,6 +4,7 @@ import Image from "next/image";
 import { FaRegCopy } from "react-icons/fa";
 import { VscPieChart } from "react-icons/vsc";
 import { FractionalizeType } from "@/app/_types/property";
+import { shortenAddress } from "@/app/_libs/utils";
 interface ModalFractionalizePropertyProps {
   isOpen: boolean;
   onClose: () => void;
@@ -11,6 +12,7 @@ interface ModalFractionalizePropertyProps {
   price: number;
   address: string;
   propertyName: string;
+  isLoading: boolean;
 }
 
 const tokenOptions = [1000, 100, 10];
@@ -22,6 +24,7 @@ const ModalFractionalizeProperty: React.FC<ModalFractionalizePropertyProps> = ({
   price,
   address,
   propertyName,
+  isLoading,
 }) => {
   const [selected, setSelected] = useState(1000);
   const [copied, setCopied] = useState(false);
@@ -64,7 +67,7 @@ const ModalFractionalizeProperty: React.FC<ModalFractionalizePropertyProps> = ({
             <div className="flex justify-between items-center gap-2">
               <div className="text-xs text-[#6D6D6D]">To</div>
               <div className="flex gap-2 items-center justify-center">
-                <div className="text-xs text-[#222222] font-semibold">{address}</div>
+                <div className="text-xs text-[#222222] font-semibold">{shortenAddress(address)}</div>
                 <button
                   onClick={handleCopy}
                   className="border border-[#00272C] rounded-lg px-3 py-1 text-xs flex items-center gap-1 bg-white hover:bg-[#F5F5F4] transition text-xs text-[#00272C] font-semibold cursor-pointer"
@@ -85,9 +88,19 @@ const ModalFractionalizeProperty: React.FC<ModalFractionalizePropertyProps> = ({
         <div className="flex justify-end w-full gap-3 pb-6 px-[20px]">
           <button
             onClick={() => onFractionalize(selected)}
-            className="flex items-center justify-center gap-2 bg-[#00272C] text-white py-[11px] px-4 rounded-xl font-semibold text-sm hover:bg-[#00363d] transition cursor-pointer"
+            disabled={isLoading}
+            className="flex items-center justify-center gap-2 bg-[#00272C] disabled:opacity-60 text-white py-[11px] px-4 rounded-xl font-semibold text-sm hover:bg-[#00363d] transition cursor-pointer"
           >
-            <VscPieChart size={18} /> Fractionalize & List
+            {isLoading ? (
+              <>
+                <div className="h-[14px] w-[14px] animate-spin rounded-full border-b-1 border-white" />{" "}
+                Proceeding...
+              </>
+            ) : (
+              <>
+                <VscPieChart size={18} /> Proceed to listing
+              </>
+            )}
           </button>
         </div>
       </div>

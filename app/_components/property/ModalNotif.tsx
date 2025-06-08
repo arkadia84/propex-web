@@ -49,8 +49,8 @@ const ModalNotif: React.FC<ModalNotifProps> = ({ isOpen, onClose, property, data
         <p className="mb-4 text-sm text-[#36485C]">{data.description}</p>
 
         {/* Property Card */}
-        <div className="mb-5 flex items-center gap-4 rounded-xl border border-[#F2F2F280] bg-white p-3 shadow-md">
-          <div className="relative h-[107px] w-36.5 flex-shrink-0 overflow-hidden rounded-lg">
+        <div className="mb-5 flex max-lg:flex-col lg:items-center gap-4 rounded-xl border border-[#F2F2F280] bg-white p-3 shadow-md">
+          <div className="relative h-[150px] w-full lg:h-[107px] lg:w-36.5 flex-shrink-0 overflow-hidden rounded-lg">
             <Image
               src="/images/villa-ombak-biru.png"
               alt="Villa Ombak Biru"
@@ -66,7 +66,7 @@ const ModalNotif: React.FC<ModalNotifProps> = ({ isOpen, onClose, property, data
             </div>
             {data.type === "success" ? (
               <>
-                <div className="mt-1 flex items-center gap-2 text-sm">
+                <div className="mt-1 flex flex-wrap items-center gap-2 text-sm">
                   <span className="flex items-center gap-1 text-base font-bold text-[#00272C]">
                     <Image
                       src="https://assets.coingecko.com/coins/images/6319/standard/usdc.png?1696506694"
@@ -106,7 +106,7 @@ const ModalNotif: React.FC<ModalNotifProps> = ({ isOpen, onClose, property, data
               </>
             ) : (
               <>
-                <div className="mt-1 flex items-center gap-2 rounded-lg bg-[#F7F9FB] px-3 py-2 text-sm">
+                <div className="mt-1 flex lg:items-center gap-2 rounded-lg bg-[#F7F9FB] px-3 py-2 text-sm max-lg:flex-wrap">
                   <div className="flex items-center gap-2">
                     <Image
                       src={state.user?.profilePicture || "/images/buyer-1.png"}
