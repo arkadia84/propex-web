@@ -22,6 +22,15 @@ type PortfolioItemWithMedia = PortfolioItem & {
   tokenTotal?: number;
 };
 
+function useDebounce<T>(value: T, delay: number) {
+  const [debouncedValue, setDebouncedValue] = useState(value);
+  useEffect(() => {
+    const handler = setTimeout(() => setDebouncedValue(value), delay);
+    return () => clearTimeout(handler);
+  }, [value, delay]);
+  return debouncedValue;
+}
+
 const PropertyPage = () => {
   const router = useRouter()
   const params = useParams();
@@ -31,6 +40,8 @@ const PropertyPage = () => {
   const [loadingPortfolio, setLoadingPortfolio] = useState(true);
   const [propertyInfo, setPropertyInfo] = useState<DataProperty | null>(null);
   const [loadingProperty, setLoadingProperty] = useState(true);
+  const [search, setSearch] = useState('');
+  const debouncedSearch = useDebounce(search, 300);
 
   useEffect(() => {
     const fetchProperty = async () => {
@@ -72,8 +83,18 @@ const PropertyPage = () => {
     const fetchProposals = async () => {
       setLoading(true);
       try {
-        const res = await getListProposal();
         const propertyId = typeof params.id === 'string' ? Number(params.id) : Array.isArray(params.id) ? Number(params.id[0]) : undefined;
+        let paramsApi: Record<string, unknown> = {};
+        if (debouncedSearch.trim()) {
+          paramsApi = {
+            filterKeys: 'propertyId,title',
+            filterOperators: '=,%',
+            filterValues: `${propertyId},${debouncedSearch.trim()}`,
+          };
+        } else {
+          paramsApi = { propertyId };
+        }
+        const res = await getListProposal(paramsApi);
         const filtered = res.data.data.filter((proposal: IProposal) => proposal.propertyId === propertyId);
         setProposals(filtered);
       } catch {
@@ -83,7 +104,7 @@ const PropertyPage = () => {
       }
     };
     if (params.id) fetchProposals();
-  }, [params.id]);
+  }, [params.id, debouncedSearch]);
 
   return (
     <div className="min-h-screen">
@@ -153,6 +174,8 @@ const PropertyPage = () => {
                 type="text"
                 placeholder="Search Proposal"
                 className="w-full pl-[40px] pr-[15px] py-[10px] border border-[#D9E1EC] rounded-xl text-sm placeholder:text-[#A1A7C4]"
+                value={search}
+                onChange={e => setSearch(e.target.value)}
               />
             </div>
           </div>
