@@ -11,6 +11,10 @@ import { getDetailProposal, createProposalVote } from '@/app/_services/proposal'
 import { getDetailProperty } from '@/app/_services/property';
 import { IProposalDetail } from '@/app/_types/proposal';
 import { DataProperty } from '@/app/_types/property';
+import { getListPortfolio } from '@/app/_services/portfolio';
+import { PortfolioItem } from '@/app/_types/portfolio';
+import ModalConfirmationVote from '@/app/_components/dao/ModalConfirmationVote';
+import ModalNotif from '@/app/_components/dao/ModalNotif';
 
 const PropertyProposal = () => {
   const router = useRouter();
@@ -21,12 +25,24 @@ const PropertyProposal = () => {
   const [loadingProposal, setLoadingProposal] = useState(true);
   const [loadingProperty, setLoadingProperty] = useState(true);
   const [submittingVote, setSubmittingVote] = useState(false);
+  const [portfolioItem, setPortfolioItem] = useState<PortfolioItem | null>(null);
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [showNotifModal, setShowNotifModal] = useState(false);
+  const [notifData, setNotifData] = useState<{ type: 'success' | 'error'; title: string; description: string }>({
+    type: 'success',
+    title: '',
+    description: ''
+  });
 
   useEffect(() => {
     const fetchProposalAndProperty = async () => {
       setLoadingProposal(true);
       try {
         const res = await getDetailProposal(params.id as string);
+        const resPortfolio = await getListPortfolio();
+        const propertyId = res.data.propertyId;
+        const item = resPortfolio.data.data.find((p: PortfolioItem) => p.propertyId === propertyId);
+        setPortfolioItem(item || null);
         setProposal(res.data);
         setLoadingProposal(false);
         if (res.data.propertyId) {
@@ -79,8 +95,8 @@ const PropertyProposal = () => {
 
   // Calculate progress bar widths using useMemo
   const { yesVotes, noVotes } = useMemo(() => {
-    const yes = proposal?.choices.find(c => c.label.toLowerCase() === 'yes')?._count.votes ?? 0;
-    const no = proposal?.choices.find(c => c.label.toLowerCase() === 'no')?._count.votes ?? 0;
+    const yes = proposal?.choices.find(c => c.label.toLowerCase().includes('yes'))?._count.votes ?? 0;
+    const no = proposal?.choices.find(c => c.label.toLowerCase().includes('no'))?._count.votes ?? 0;
     return { yesVotes: yes, noVotes: no };
   }, [proposal]);
 
@@ -94,6 +110,11 @@ const PropertyProposal = () => {
 
   const handleVote = async () => {
     if (!voteOption || !proposal) return;
+    setShowConfirmModal(true);
+  };
+
+  const handleConfirmVote = async () => {
+    if (!voteOption || !proposal) return;
     setSubmittingVote(true);
     try {
       const choice = proposal.choices.find(c => c.label.toLowerCase() === voteOption);
@@ -102,17 +123,40 @@ const PropertyProposal = () => {
         proposalId: proposal.id,
         choiceId: choice.id,
       });
-      alert('Vote submitted successfully!');
-      // Optionally, refetch proposal to update vote counts
+      setNotifData({
+        type: 'success',
+        title: 'Your vote has been submitted',
+        description: 'Thanks for your participation. You can wait for proposal deadline to see the final result.'
+      });
+      setShowNotifModal(true);
+      setShowConfirmModal(false);
       const res = await getDetailProposal(params.id as string);
       setProposal(res.data);
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    } catch (err) {
-      alert('Failed to submit vote.');
+    } catch (err: unknown) {
+      let errorMsg = 'Failed to submit vote.';
+      if (typeof err === 'object' && err !== null) {
+        const e = err as { response?: { data?: { message?: string } }, message?: string };
+        if (e.response && e.response.data && typeof e.response.data.message === 'string') {
+          errorMsg = e.response.data.message;
+        } else if (e.message && typeof e.message === 'string') {
+          errorMsg = e.message;
+        }
+      }
+      setNotifData({
+        type: 'error',
+        title: 'Vote Failed',
+        description: `${errorMsg} Please try again or contact support.`
+      });
+      setShowNotifModal(true);
+      setShowConfirmModal(false);
     } finally {
       setSubmittingVote(false);
     }
   };
+
+  const percentage = useMemo(() => {
+    return ((portfolioItem?.property?.tokenPurchased || 0) / (portfolioItem?.property?.tokenTotal || 0)) * 100;
+  }, [portfolioItem]);
 
   return (
     <div className="min-h-screen bg-[#FFFFFF33]">
@@ -175,7 +219,7 @@ const PropertyProposal = () => {
             {/* Proposal Details */}
             <div className="rounded-xl mb-8">
               <div className="flex items-center mb-4 gap-[10px]">
-                <p className="text-sm text-[#6D6D6D]">Proposal by {loadingProposal ? <span className="bg-gray-200 animate-pulse rounded w-16 h-4 inline-block" /> : proposal?.user?.username || '-'}</p>
+                <p className="text-sm text-[#6D6D6D]">Proposal by {loadingProposal ? <span className="bg-gray-200 animate-pulse rounded w-16 h-4 inline-block" /> : proposal?.user?.name || '-'}</p>
                 <div className='w-2 h-2 bg-[#D9DFDF] rounded-full'></div>
                 <span className={`text-sm font-bold ${getStatusColor(status)}`}>{status}</span>
               </div>
@@ -209,7 +253,7 @@ const PropertyProposal = () => {
             <div className="flex justify-between items-center py-2 px-3 bg-[#F5F5F4] rounded-lg mb-4">
               <p className="text-sm text-[#6D6D6D]">You Own</p>
               {/* TODO: Integrate real ownership data if available */}
-              <p className="font-openSans font-semibold text-sm">- Token <span className="text-[#6D6D6D]">(-%)</span></p>
+              <p className="font-openSans font-semibold text-sm"> {portfolioItem?.property.tokenPurchased} Token <span className="text-[#6D6D6D]">({percentage.toFixed(2)}%)</span></p>
             </div>
             {/* Cast Vote Section */}
             <div className="mb-4">
@@ -226,7 +270,7 @@ const PropertyProposal = () => {
                     }`}
                   >
                     <div className='w-4 h-4'>
-                      {choice.label.toLowerCase() === 'yes' ? <IconChecked /> : choice.label.toLowerCase() === 'no' ? <IconCross /> : <IconAbstain />}
+                      {choice.label.toLowerCase().includes('yes') ? <IconChecked /> : choice.label.toLowerCase().includes('no') ? <IconCross /> : <IconAbstain />}
                     </div>
                     <span className="text-sm">{choice.label}</span>
                   </button>
@@ -235,8 +279,8 @@ const PropertyProposal = () => {
             </div>
             {/* Vote Progress */}
             <div className="flex justify-between items-center mb-1">
-              <span className="text-sm text-[#222222]">{proposal?.choices.find(c => c.label.toLowerCase() === 'yes')?._count.votes ?? 0} For</span>
-              <span className="text-sm text-[#222222]">{proposal?.choices.find(c => c.label.toLowerCase() === 'no')?._count.votes ?? 0} Against</span>
+              <span className="text-sm text-[#222222]">{proposal?.choices.find(c => c.label.toLowerCase().includes('yes'))?._count.votes ?? 0} For</span>
+              <span className="text-sm text-[#222222]">{proposal?.choices.find(c => c.label.toLowerCase().includes('no'))?._count.votes ?? 0} Against</span>
             </div>
             {/* Progress Bar */}
             <div className="w-full bg-gray-200 h-[6px] rounded-full flex overflow-hidden mb-4">
@@ -244,7 +288,7 @@ const PropertyProposal = () => {
               <div className="bg-[#EF4444]" style={{ width: `${noWidth}%` }}></div>
             </div>
             <button
-              className="w-full bg-[#00272C] text-white font-openSans font-semibold py-3 rounded-lg cursor-pointer"
+              className="w-full bg-[#00272C] disabled:opacity-50 disabled:cursor-not-allowed text-white font-openSans font-semibold py-3 rounded-lg cursor-pointer"
               onClick={handleVote}
               disabled={!voteOption || submittingVote}
             >
@@ -253,6 +297,31 @@ const PropertyProposal = () => {
           </div>
         </div>
       </div>
+      <ModalConfirmationVote
+        isOpen={showConfirmModal}
+        onClose={() => setShowConfirmModal(false)}
+        onSubmit={handleConfirmVote}
+        image={property?.medias?.[0]?.url || "/images/villa-ombak-biru.png"}
+        title={proposal?.title || ''}
+        submitter={proposal?.user?.name || ''}
+        ownedToken={`${portfolioItem?.property.tokenPurchased || 0} Token`}
+        threshold={`${proposal?.treshold || 0} Token`}
+        selectedLabel={voteOption || ''}
+      />
+      <ModalNotif
+        isOpen={showNotifModal}
+        onClose={setShowNotifModal}
+        data={notifData}
+        proposal={proposal ? {
+          image: property?.medias?.[0]?.url || "/images/villa-ombak-biru.png",
+          title: proposal.title,
+          submitter: proposal.user?.name || '',
+          threshold: `${proposal.treshold || 0} Token`,
+          ownedToken: `${portfolioItem?.property.tokenPurchased || 0} Token`,
+        } : undefined}
+        responseCreateProposal={null}
+        yourVote={voteOption || ''}
+      />
     </div>
   );
 };

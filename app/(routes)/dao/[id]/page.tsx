@@ -11,6 +11,7 @@ import { getListPortfolio } from '@/app/_services/portfolio';
 import { PortfolioItem } from '@/app/_types/portfolio';
 import { getDetailProperty } from '@/app/_services/property';
 import { DataProperty } from '@/app/_types/property';
+import Image from 'next/image';
 
 // Temporary fix: extend PortfolioItem type if needed
 type PortfolioItemWithMedia = PortfolioItem & {
@@ -21,6 +22,15 @@ type PortfolioItemWithMedia = PortfolioItem & {
   tokenTotal?: number;
 };
 
+function useDebounce<T>(value: T, delay: number) {
+  const [debouncedValue, setDebouncedValue] = useState(value);
+  useEffect(() => {
+    const handler = setTimeout(() => setDebouncedValue(value), delay);
+    return () => clearTimeout(handler);
+  }, [value, delay]);
+  return debouncedValue;
+}
+
 const PropertyPage = () => {
   const router = useRouter()
   const params = useParams();
@@ -30,6 +40,8 @@ const PropertyPage = () => {
   const [loadingPortfolio, setLoadingPortfolio] = useState(true);
   const [propertyInfo, setPropertyInfo] = useState<DataProperty | null>(null);
   const [loadingProperty, setLoadingProperty] = useState(true);
+  const [search, setSearch] = useState('');
+  const debouncedSearch = useDebounce(search, 300);
 
   useEffect(() => {
     const fetchProperty = async () => {
@@ -71,8 +83,18 @@ const PropertyPage = () => {
     const fetchProposals = async () => {
       setLoading(true);
       try {
-        const res = await getListProposal();
         const propertyId = typeof params.id === 'string' ? Number(params.id) : Array.isArray(params.id) ? Number(params.id[0]) : undefined;
+        let paramsApi: Record<string, unknown> = {};
+        if (debouncedSearch.trim()) {
+          paramsApi = {
+            filterKeys: 'propertyId,title',
+            filterOperators: '=,%',
+            filterValues: `${propertyId},${debouncedSearch.trim()}`,
+          };
+        } else {
+          paramsApi = { propertyId };
+        }
+        const res = await getListProposal(paramsApi);
         const filtered = res.data.data.filter((proposal: IProposal) => proposal.propertyId === propertyId);
         setProposals(filtered);
       } catch {
@@ -82,7 +104,7 @@ const PropertyPage = () => {
       }
     };
     if (params.id) fetchProposals();
-  }, [params.id]);
+  }, [params.id, debouncedSearch]);
 
   return (
     <div className="min-h-screen">
@@ -110,7 +132,7 @@ const PropertyPage = () => {
           ) : (
             <h1 className="text-2xl font-openSans font-semibold">{propertyInfo?.name || ''}</h1>
           )}
-          <p className="font-openSans text-[#6D6D6D]">Add new proposal and vote for the improvement of Nusa</p>
+          <p className="font-openSans text-[#6D6D6D]">Add new proposal and vote for the improvement of {propertyInfo?.name || ''}</p>
         </div>
 
         <div className="w-full flex items-center gap-6 mt-8">
@@ -120,9 +142,9 @@ const PropertyPage = () => {
               <div className="h-6 w-24 bg-gray-200 animate-pulse rounded" />
             ) : portfolioItem ? (
               <p>
-                <span className='font-openSans font-semibold'>{portfolioItem.tokenPurchased} Tokens</span>
-                {typeof portfolioItem.tokenPurchased === 'number' && typeof portfolioItem.tokenTotal === 'number' && portfolioItem.tokenTotal > 0 && (
-                  <> ({((portfolioItem.tokenPurchased / portfolioItem.tokenTotal) * 100).toFixed(2)}%)</>
+                <span className='font-openSans font-semibold'>{portfolioItem.property.tokenPurchased} Tokens</span>
+                {typeof portfolioItem.property.tokenPurchased === 'number' && typeof portfolioItem.property.tokenTotal === 'number' && portfolioItem.property.tokenTotal > 0 && (
+                  <> ({((portfolioItem.property.tokenPurchased / portfolioItem.property.tokenTotal) * 100).toFixed(2)}%)</>
                 )}
               </p>
             ) : (
@@ -152,6 +174,8 @@ const PropertyPage = () => {
                 type="text"
                 placeholder="Search Proposal"
                 className="w-full pl-[40px] pr-[15px] py-[10px] border border-[#D9E1EC] rounded-xl text-sm placeholder:text-[#A1A7C4]"
+                value={search}
+                onChange={e => setSearch(e.target.value)}
               />
             </div>
           </div>
@@ -161,12 +185,24 @@ const PropertyPage = () => {
             {loading ? (
               <p className="text-center text-gray-500 mt-4">Loading Proposals...</p>
             ) : proposals.length === 0 ? (
-              <p className="text-center text-gray-500 mt-4">No proposals found.</p>
+              <div className="flex flex-col items-center justify-center py-16 bg-gray-50 rounded-lg min-h-[70vh]">
+                <div className="mb-6">
+                  <Image
+                    src="/images/icon-empty.png" 
+                    alt="No listings" 
+                    width={189}
+                    height={221}
+                    className='w-[189px] h-[221px] pointer-events-none'
+                  />
+                </div>
+                <h3 className="max-md:text-xl text-2xl font-semibold mb-1">There are currently no Proposal</h3>
+                <p className="text-base text-gray-500 mb-6">You can view or add your own proposal</p>
+              </div> 
             ) : (
               proposals.map((proposal) => {
                 // Map IProposal to ProposalCard expected props
-                const votesFor = proposal.choices.find(c => c.label.toLowerCase() === 'yes')?._count.votes ?? 0;
-                const votesAgainst = proposal.choices.find(c => c.label.toLowerCase() === 'no')?._count.votes ?? 0;
+                const votesFor = proposal.choices.find(c => c.label.toLowerCase().includes('yes'))?._count.votes ?? 0;
+                const votesAgainst = proposal.choices.find(c => c.label.toLowerCase().includes('no'))?._count.votes ?? 0;
                 const now = new Date();
                 const endedAt = new Date(proposal.endedAt);
                 let status = 'Ongoing';
@@ -185,6 +221,10 @@ const PropertyPage = () => {
                       endDate: proposal.endedAt,
                       votesFor,
                       votesAgainst,
+                      user: {
+                        name: proposal.user?.name || '',
+                        username: proposal.user?.username || '',
+                      }
                     }}
                   />
                 );
