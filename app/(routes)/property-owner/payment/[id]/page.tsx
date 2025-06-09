@@ -224,17 +224,18 @@ export default function PaymentPage() {
     }
   };
 
-  const handleFractionalize = async (type: FractionalizeType) => {
+  const handleFractionalize = async (type: number) => {
     setIsLoadingFractionalize(true);
     setIsFractionalize(true);
     try {
+      console.log("handleFractionalize", type);
       // setIsModalFractionalizeOpen(false);
       const data: IRequestCreateFractionalizeInquiry = {
         id: property?.id as number,
         fraction:
-          type === FractionalizeType.FRACTIONALIZE_10
+          type === 10
             ? FractionalizeType.FRACTIONALIZE_10
-            : type === FractionalizeType.FRACTIONALIZE_100
+            : type === 100
               ? FractionalizeType.FRACTIONALIZE_100
               : FractionalizeType.FRACTIONALIZE_1000,
       };
