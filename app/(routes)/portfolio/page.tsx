@@ -2,7 +2,6 @@
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { FiUsers } from 'react-icons/fi';
-import IconArrowUp from '@/app/_assets/svg/IconArrowUp';
 import { useRouter } from 'next/navigation';
 import { getListPortfolio, getPortfolioStats } from '@/app/_services/portfolio';
 import { PortfolioItem, IResponsePortfolioStats } from '@/app/_types/portfolio';
@@ -110,7 +109,7 @@ const MyPortfolio = () => {
                         <div className='bg-[#F7F9FB] py-2 px-3 flex gap-3 rounded-lg items-center'>
                           <div>
                             <p className="text-xs text-[#6D6D6D]">Value</p>
-                            <p className="max-md:text-xs text-sm font-openSans font-semibold">${property.tokenPrice.toLocaleString()}</p>
+                            <p className="max-md:text-xs text-sm font-openSans font-semibold">${(property.tokenPrice * item.amount).toLocaleString()}</p>
                           </div>
                           <div className='h-[39px] w-[1px] bg-[#D9DFDF]'></div>
                           <div>
@@ -118,17 +117,6 @@ const MyPortfolio = () => {
                             <p className='text-[#6D6D6D] text-xs'>
                               <span className="font-openSans font-semibold text-[#222222]">{item.amount} Tokens</span>
                             </p>
-                          </div>
-                        </div>
-                        <div className='flex rounded-full py-[5.5px] pl-2 pr-4 border border-[#D9DFDF] gap-2 items-center'>
-                          <div className='w-7 h-7 bg-[#00272C] rounded-full p-2'>
-                            <div className='w-3 h-3'>
-                              <IconArrowUp />
-                            </div>
-                          </div>
-                          <div>
-                            <p className="text-[10px] text-[#6D6D6D]">ADR</p>
-                            <p className="text-sm font-openSans font-semibold">-</p>
                           </div>
                         </div>
                       </div>

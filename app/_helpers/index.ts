@@ -130,3 +130,14 @@ export const parseFormattedNumber = (value: string) => {
   const num = Number(value.replace(/,/g, ''));
   return isNaN(num) ? 0 : num;
 };
+
+export const formatDate = (dateString: string): string => {
+  const date = new Date(dateString);
+  
+  // Format the date
+  const day = date.getDate().toString().padStart(2, '0');
+  const month = date.toLocaleString('en-US', { month: 'short' });
+  const year = date.getFullYear();
+  
+  return `${day} ${month} ${year}`;
+};

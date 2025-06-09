@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import React from 'react';
+import { formatDate } from '@/app/_helpers';
 
 interface Proposal {
   id: number;
@@ -10,6 +11,10 @@ interface Proposal {
   endDate: string;
   votesFor: number;
   votesAgainst: number;
+  user: {
+    name: string;
+    username: string;
+  }
 }
 
 const ProposalCard = ({ proposal }: { proposal: Proposal }) => {
@@ -39,7 +44,7 @@ const ProposalCard = ({ proposal }: { proposal: Proposal }) => {
       {/* Header */}
       <div className="flex justify-between items-center">
         <div>
-          <p className="text-xs text-[#6D6D6D] mb-1">Proposal by {proposal.author}</p>
+          <p className="text-xs text-[#6D6D6D] mb-1">Proposal by {proposal.user.name}</p>
           {/* Title */}
           <h3 className="font-openSans font-semibold text-sm text-[#222222]">{proposal.title}</h3>
         </div>
@@ -48,7 +53,7 @@ const ProposalCard = ({ proposal }: { proposal: Proposal }) => {
           {/* End Date */}
           <div className='text-right'>
             <p className="text-xs text-[#6D6D6D] text-right">
-              {proposal.status === 'Rejected' ? 'Ended' : 'Ending'} {proposal.endDate}
+              {proposal.status === 'Rejected' ? 'Ended' : 'Ending'} {formatDate(proposal.endDate)}
             </p>
             <span className={`text-sm font-openSans font-semibold text-right ${getStatusColor(proposal.status)}`}>
               {proposal.status}

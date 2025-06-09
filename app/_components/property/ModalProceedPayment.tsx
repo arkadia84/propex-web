@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { FC } from "react";
+import { FC, useState } from "react";
 import { FiCheck } from "react-icons/fi";
 import Modal from '../Modal';
 import { DataProperty, IDataBuyToken, LeaseType } from "@/app/_types/property";
@@ -24,9 +24,11 @@ const ModalProceedPayment: FC<IModalProceedPaymentProps> = ({
   setDataNotif,
   setVisibleModalNotif
 }) => {
+  const [isLoading, setIsLoading] = useState(false);
   
   const handleConfirmPayment = async () => {
     try {
+      setIsLoading(true);
       await createInvestorPayment({
         id: property.id,
         amount: dataBuyToken?.tokenCount || 0,
@@ -44,8 +46,10 @@ const ModalProceedPayment: FC<IModalProceedPaymentProps> = ({
         title: "Token Purchase Failed",
         description: "Something went wrong. Please contact us for payment guidance."
       });
+    } finally {
+      setIsLoading(false);
+      setVisible(false);
     }
-    setVisible(false);
   }
 
   return (
@@ -126,15 +130,26 @@ const ModalProceedPayment: FC<IModalProceedPaymentProps> = ({
       <div className="box-shadow-footer-modal-buy-token w-full flex flex-row justify-center lg:justify-end gap-3 px-5 py-4">
         <button
           onClick={() => setVisible(false)}
+          disabled={isLoading}
           className="bg-white text-black border border-[#00272C] px-8 py-3 rounded-xl font-semibold text-sm disabled:opacity-60 transition-colors cursor-pointer flex items-center gap-2"
         >
           Cancel
         </button>
         <button
           onClick={() => handleConfirmPayment()}
+          disabled={isLoading}
           className="bg-[#00272C] text-white px-8 py-3 rounded-xl font-semibold text-sm disabled:opacity-60 transition-colors cursor-pointer flex items-center gap-2"
         >
-          <FiCheck size={16} /> Confirm & Pay
+          {isLoading ? (
+            <>
+              <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+              Processing...
+            </>
+          ) : (
+            <>
+              <FiCheck size={16} /> Confirm & Pay
+            </>
+          )}
         </button>
       </div>
     </Modal>

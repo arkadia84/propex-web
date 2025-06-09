@@ -43,7 +43,6 @@ interface Property {
 }
 
 export default function HomePage() {
-  const [blurOpacity, setBlurOpacity] = useState(1);
   const [isMinimized, setIsMinimized] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedPropertyId, setSelectedPropertyId] = useState<number | undefined>(undefined);
@@ -109,41 +108,6 @@ export default function HomePage() {
   useEffect(() => {
     getData(params);
   }, [params]);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      // Mendapatkan posisi scroll saat ini
-      const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
-
-      // Mendapatkan total tinggi scroll
-      const scrollHeight = document.documentElement.scrollHeight;
-
-      // Mendapatkan tinggi viewport
-      const clientHeight = document.documentElement.clientHeight;
-
-      // Menghitung jarak dari bottom
-      const distanceFromBottom = scrollHeight - scrollTop - clientHeight;
-
-      // Mulai fade out ketika sudah mendekati 200px dari bottom
-      const fadeStartDistance = 200;
-
-      if (distanceFromBottom < fadeStartDistance) {
-        // Ubah opacity dari 1 ke 0 saat mendekati bottom
-        const newOpacity = distanceFromBottom / fadeStartDistance;
-        setBlurOpacity(Math.max(0, newOpacity));
-      } else {
-        setBlurOpacity(1);
-      }
-    };
-
-    // Menambahkan event listener untuk scroll
-    window.addEventListener("scroll", handleScroll);
-
-    // Clean up event listener saat komponen unmount
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-    };
-  }, []);
 
   const handleFilterChange = (newParams: PropertyParams) => {
     setParams(newParams);
@@ -269,15 +233,6 @@ export default function HomePage() {
               </div>
             )}
           </div>
-
-          <Image
-            src="/images/blur-effect.png"
-            alt="blur-effect"
-            width={0}
-            height={100}
-            className={`fixed bottom-0 left-0 ${isMinimized ? "max-lg:w-[272px] lg:w-[272px]" : "max-lg:w-[522px] lg:w-[784px]"} pointer-events-none z-10 h-auto object-cover transition-opacity duration-300`}
-            style={{ opacity: blurOpacity }}
-          />
         </div>
 
         {/* Right Section */}

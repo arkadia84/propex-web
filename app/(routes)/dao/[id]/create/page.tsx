@@ -12,10 +12,11 @@ import { IModalNotif } from '@/app/_types/modalNotif';
 import { FaArrowLeft } from 'react-icons/fa';
 import { useRouter, useParams } from 'next/navigation';
 import { createProposal } from '@/app/_services/proposal';
-import { IRequestProposal } from '@/app/_types/proposal';
+import { IRequestProposal, IResponseCreateProposal } from '@/app/_types/proposal';
 import { useGlobalContext } from '@/app/_providers/GlobalContextProvider';
 import { getDetailProperty } from '@/app/_services/property';
 import { DataProperty } from '@/app/_types/property';
+import Image from 'next/image';
 
 export default function CreateDaoProposalPage() {
   const router = useRouter();
@@ -74,6 +75,7 @@ export default function CreateDaoProposalPage() {
     votingPeriod: string;
     threshold: string;
   } | undefined>(undefined);
+  const [responseCreateProposal, setResponseCreateProposal] = useState<IResponseCreateProposal | null>(null);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -131,7 +133,9 @@ export default function CreateDaoProposalPage() {
         choices: form.choices.map(choice => choice.description)
       };
 
-      await createProposal(proposalData);
+      const res = await createProposal(proposalData);
+
+      setResponseCreateProposal(res.data);
 
       setNotifData({
         type: "success",
@@ -183,8 +187,14 @@ export default function CreateDaoProposalPage() {
           </div>
         ) : propertyInfo ? (
           <div className="bg-white rounded-xl shadow p-4 mb-6">
-            <div className="flex gap-4 items-center mb-4">
-              <img src={propertyInfo.medias?.[0]?.url || '/images/villa.jpg'} alt="property" className="w-24 h-20 object-cover rounded-lg" />
+            <div className="flex max-md:flex-col gap-4 items-center mb-4">
+              <Image
+                src={propertyInfo.medias?.[0]?.url || '/images/villa.jpg'}
+                alt="property"
+                className="max-md:w-full max-md:h-auto w-24 h-20 object-cover rounded-lg"
+                width={96}
+                height={80}
+              />
               <div>
                 <div className="font-semibold text-lg">{propertyInfo.name}</div>
                 <div className="text-xs text-gray-500 mb-4">
@@ -399,6 +409,7 @@ export default function CreateDaoProposalPage() {
         onClose={setShowNotifModal}
         data={notifData as IModalNotif}
         proposal={proposalData}
+        responseCreateProposal={responseCreateProposal}
       />
     </div>
   );
