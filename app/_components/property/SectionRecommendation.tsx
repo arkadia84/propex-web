@@ -57,7 +57,7 @@ export default function SectionRecommendation({ propertyId }: SectionRecommendat
             icon: property.isHotDeal ? "🔥" : property.isSellingFast ? <IconSellingFast /> : undefined
           },
           image: property.medias.map(media => media.url),
-          avatars: ['/images/buyer1.png', '/images/buyer2.png', '/images/buyer3.png'],
+          avatars: property.ownerships?.map((o) => o.user.profilePicture || "/images/buyer1.png") || [],
           extraBuyers: property.totalInvestors,
           coordinates: property.latitude && property.longitude ? [property.longitude, property.latitude] : undefined,
           soldAmount: property.tokenPurchased,
