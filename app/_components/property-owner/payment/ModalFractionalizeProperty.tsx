@@ -87,7 +87,10 @@ const ModalFractionalizeProperty: React.FC<ModalFractionalizePropertyProps> = ({
         {/* Button */}
         <div className="flex justify-end w-full gap-3 pb-6 px-[20px]">
           <button
-            onClick={() => onFractionalize(selected)}
+            onClick={() => {
+              if (isLoading) return;
+              onFractionalize(selected)
+            }}
             disabled={isLoading}
             className="flex items-center justify-center gap-2 bg-[#00272C] disabled:opacity-60 text-white py-[11px] px-4 rounded-xl font-semibold text-sm hover:bg-[#00363d] transition cursor-pointer"
           >

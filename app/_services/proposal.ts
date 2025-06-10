@@ -9,6 +9,9 @@ interface GetListProposalParams {
   propertyId?: number | string;
   page?: number;
   limit?: number;
+  filterKeys?: string;
+  filterOperators?: string;
+  filterValues?: string;
 }
 
 export const getListProposal = async (params: GetListProposalParams = {}) => {
@@ -19,6 +22,15 @@ export const getListProposal = async (params: GetListProposalParams = {}) => {
     filterKeys.push('propertyId');
     filterOperators.push('=');
     filterValues.push(String(params.propertyId));
+  }
+  if (params.filterKeys) {
+    filterKeys.push(params.filterKeys);
+  }
+  if (params.filterOperators) {
+    filterOperators.push(params.filterOperators);
+  }
+  if (params.filterValues) {
+    filterValues.push(params.filterValues);
   }
   const query = new URLSearchParams();
   if (filterKeys.length) query.append('filterKeys', filterKeys.join(','));

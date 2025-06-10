@@ -3,6 +3,11 @@ import React from "react";
 import { IModalNotif } from "@/app/_types/modalNotif";
 import Modal from "@/app/_components/Modal";
 import { useRouter } from "next/navigation";
+import { IResponseCreateProposal } from "@/app/_types/proposal";
+import IconChecked from "@/app/_assets/svg/IconChecked";
+import IconCross from "@/app/_assets/svg/IconCross";
+import IconAbstain from "@/app/_assets/svg/IconAbstain";
+
 interface ModalNotifProps {
   isOpen: boolean;
   onClose: (visible: boolean) => void;
@@ -11,12 +16,21 @@ interface ModalNotifProps {
     image: string;
     title: string;
     submitter: string;
-    votingPeriod: string;
+    votingPeriod?: string;
     threshold: string;
+    ownedToken?: string;
   };
+  responseCreateProposal: IResponseCreateProposal | null;
+  yourVote?: string;
 }
 
-const ModalNotif: React.FC<ModalNotifProps> = ({ isOpen, onClose, data, proposal }) => {
+const getVoteIcon = (voteLabel: string) => {
+  if (voteLabel.toLowerCase().includes('yes')) return <IconChecked />;
+  if (voteLabel.toLowerCase().includes('no')) return <IconCross />;
+  return <IconAbstain />;
+};
+
+const ModalNotif: React.FC<ModalNotifProps> = ({ isOpen, onClose, data, proposal, responseCreateProposal, yourVote }) => {
   const router = useRouter();
   return (
     <Modal isOpen={isOpen} onClose={() => onClose(false)} title="">
@@ -50,24 +64,44 @@ const ModalNotif: React.FC<ModalNotifProps> = ({ isOpen, onClose, data, proposal
 
         {/* Proposal Card (jika success dan ada proposal) */}
         {data.type === "success" && proposal && (
-          <div className="flex items-center gap-4 bg-white border border-[#E5E5E5] rounded-xl px-4 py-4 mb-6">
-            <div className="w-16 h-16 min-w-[64px] min-h-[64px] rounded-lg overflow-hidden">
-              <Image src={proposal.image} alt="Proposal" width={64} height={64} className="object-cover w-full h-full" />
-            </div>
-            <div className="flex-1 flex flex-col gap-1">
-              <div className="font-bold text-base text-[#222] leading-tight">{proposal.title}</div>
-              <div className="text-xs text-[#6D6D6D] mb-2">Submitted by {proposal.submitter}</div>
-              <div className="flex gap-2">
-                <div className="bg-[#F7F9FB] rounded-lg px-3 py-2 flex flex-col items-start">
-                  <span className="text-[10px] text-[#6D6D6D]">Voting Period</span>
-                  <span className="text-xs font-semibold text-[#222]">{proposal.votingPeriod}</span>
-                </div>
-                <div className="bg-[#F7F9FB] rounded-lg px-3 py-2 flex flex-col items-start">
-                  <span className="text-[10px] text-[#6D6D6D]">Threshold</span>
-                  <span className="text-xs font-semibold text-[#222]">{proposal.threshold}</span>
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center gap-4 bg-white border border-[#E5E5E5] rounded-xl px-4 py-4">
+              <div className="w-16 h-16 min-w-[64px] min-h-[64px] rounded-lg overflow-hidden">
+                <Image src={proposal.image} alt="Proposal" width={64} height={64} className="object-cover w-full h-full" />
+              </div>
+              <div className="flex-1 flex flex-col gap-1">
+                <div className="font-bold text-base text-[#222] leading-tight">{proposal.title}</div>
+                <div className="text-xs text-[#6D6D6D] mb-2">Submitted by {proposal.submitter}</div>
+                <div className="flex gap-2">
+                  {proposal.votingPeriod && (
+                    <div className="bg-[#F7F9FB] rounded-lg px-3 py-2 flex flex-col items-start">
+                      <span className="text-[10px] text-[#6D6D6D]">Voting Period</span>
+                      <span className="text-xs font-semibold text-[#222]">{proposal.votingPeriod}</span>
+                    </div>
+                  )}
+                  <div className="bg-[#F7F9FB] rounded-lg px-3 py-2 flex flex-col items-start">
+                    <span className="text-[10px] text-[#6D6D6D]">Threshold</span>
+                    <span className="text-xs font-semibold text-[#222]">{proposal.threshold}</span>
+                  </div>
+                  {proposal.ownedToken && (
+                    <div className="bg-[#F7F9FB] rounded-lg px-3 py-2 flex flex-col items-start">
+                      <span className="text-[10px] text-[#6D6D6D]">You Own</span>
+                      <span className="text-xs font-semibold text-[#222]">{proposal.ownedToken}</span>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
+            {/* Your Vote Section */}
+            {yourVote && (
+              <div className="mt-2">
+                <div className="text-sm font-medium mb-1">Your Vote</div>
+                <div className="flex items-center gap-2 bg-[#F7F9FB] border border-[#F7F9FB] rounded-lg px-3 py-2">
+                  <span className="w-4 h-4">{getVoteIcon(yourVote)}</span>
+                  <span className="text-sm">{yourVote}</span>
+                </div>
+              </div>
+            )}
           </div>
         )}
 
@@ -76,7 +110,7 @@ const ModalNotif: React.FC<ModalNotifProps> = ({ isOpen, onClose, data, proposal
             <button
               onClick={() => {
                 if (data.type === "success") {
-                  router.push("/dao/1")
+                  router.push(`/dao/${responseCreateProposal?.propertyId}`)
                 } else {
                   window.location.href = "mailto:hello@propex.app";
                 }

@@ -71,7 +71,7 @@ const ModalNotif: React.FC<ModalNotifProps> = ({ isOpen, onClose, data, onFracti
                   className={`cursor-pointer rounded-lg bg-[#00272C] px-4 py-2 font-semibold text-white hover:bg-[#001a1e] flex items-center gap-2`}
                 >
                   {data.type === "success" ? <VscPieChart size={16} /> : null }
-                  {data.type === "success" ? "Fractionalize & List" : "Contact Us"}
+                  {data.type === "success" ? "Proceed to listing" : "Contact Us"}
                 </button>
               )
             }

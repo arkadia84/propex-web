@@ -101,13 +101,13 @@ const MyListings = () => {
       case PropertyStatus.PAID:
         return (
           <div className="inline-block rounded rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">
-            PAID
+            ACTIVE UNLISTED
           </div>
         );
       case PropertyStatus.PUBLISHED:
         return (
           <div className="inline-block rounded rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">
-            ACTIVE
+            ACTIVE LISTED
           </div>
         );
       default:
@@ -129,16 +129,16 @@ const MyListings = () => {
     setProperty(listing);
   };
 
-  const handleFractionalize = async (type: FractionalizeType) => {
+  const handleFractionalize = async (type: number) => {
     setIsLoadingFractionalize(true);
     try {
       // setIsModalFractionalizeOpen(false);
       const data: IRequestCreateFractionalizeInquiry = {
         id: property?.id as number,
         fraction:
-          type === FractionalizeType.FRACTIONALIZE_10
+          type === 10
             ? FractionalizeType.FRACTIONALIZE_10
-            : type === FractionalizeType.FRACTIONALIZE_100
+            : type === 100
               ? FractionalizeType.FRACTIONALIZE_100
               : FractionalizeType.FRACTIONALIZE_1000,
       };
@@ -200,7 +200,7 @@ const MyListings = () => {
           </div>
           {listings.length > 0 && (
             <button
-              className="h-[48px] cursor-pointer rounded-xl bg-[#00272C] px-6 py-2 font-semibold text-white max-md:mt-2"
+              className="h-[48px] cursor-pointer rounded-xl bg-[#00272C] px-6 py-2 font-semibold text-white max-md:mt-2 whitespace-nowrap"
               onClick={() => router.push("/property-owner/listings/create")}
             >
               List your Properties
@@ -236,11 +236,6 @@ const MyListings = () => {
                   <div className="mb-4">
                     <div className="mb-3 flex items-center gap-3">
                       {getStatusBadge(listing.status)}
-                      <div className="text-xs font-semibold text-[#6D6D6D]">
-                        {listing.status === PropertyStatus.PUBLISHED
-                          ? "LISTED (ERC-1155)"
-                          : ""}
-                      </div>
                     </div>
 
                     <h2 className="mb-1 font-semibold">{listing.name}</h2>
