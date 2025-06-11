@@ -160,7 +160,7 @@ export default function CreateListingPage() {
       }
       const responseSubdistrict = await getListSubDistrict(cityId as unknown as number)
       const subdistrictId = responseSubdistrict.data.find((subdistrict: DataSubDistrict) => subdistrict.name.toLowerCase() === form.subdistrict.toLowerCase())?.id
-      
+
       const formData = new FormData();
       
       // Add basic property information
@@ -176,7 +176,9 @@ export default function CreateListingPage() {
       }
       formData.append('address', form.address);
       formData.append('countryId', String(countryId));
-      formData.append('subdistrictId', String(subdistrictId));
+      if (subdistrictId) {
+        formData.append('subdistrictId', String(subdistrictId));
+      }
       formData.append('latitude', String(form.location.lat));
       formData.append('longitude', String(form.location.lng));
       formData.append('bedroomCount', String(form.bedroom));

@@ -81,7 +81,7 @@ const SectionLocation: React.FC<SectionLocationProps> = ({ onPrev, onNext, form,
     debounceRef.current = setTimeout(async () => {
       try {
         const res = await fetch(
-          `https://api.mapbox.com/search/searchbox/v1/suggest?q=${encodeURIComponent(searchLocation)}&access_token=${process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN}&session_token=${process.env.NEXT_PUBLIC_MAPBOX_SESSION_TOKEN}`
+          `https://api.mapbox.com/search/searchbox/v1/suggest?q=${encodeURIComponent(searchLocation)}&access_token=${process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN}&session_token=${process.env.NEXT_PUBLIC_MAPBOX_SESSION_TOKEN}&proximity=${form.location.lng},${form.location.lat}&country=ID`
         );
         const data = await res.json();
         setSuggestions(data.suggestions || []);

@@ -329,7 +329,9 @@ export default function EditListingPage() {
       }
       formData.append('address', updatedForm.address);
       formData.append('countryId', String(countryId));
-      formData.append('subdistrictId', String(subdistrictId));
+      if (subdistrictId) {
+        formData.append('subdistrictId', String(subdistrictId));
+      }
       formData.append('latitude', String(updatedForm.location.lat));
       formData.append('longitude', String(updatedForm.location.lng));
       formData.append('bedroomCount', String(updatedForm.bedroom));
