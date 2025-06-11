@@ -197,9 +197,9 @@ export default function CreateListingPage() {
 
       // Add perks
       form.perks.forEach((perk: { minToken: number; maxToken: number; description: string }, index: number) => {
-        formData.append(`perks.${index}.minToken`, String(perk.minToken));
-        formData.append(`perks.${index}.maxToken`, String(perk.maxToken));
-        formData.append(`perks.${index}.description`, perk.description);
+        formData.append(`perks.${index}.minToken`, String(perk?.minToken || 0));
+        formData.append(`perks.${index}.maxToken`, String(perk?.maxToken || 0));
+        formData.append(`perks.${index}.description`, perk?.description || "");
       });
 
       // Add photos
