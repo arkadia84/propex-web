@@ -209,15 +209,23 @@ export default function CreateListingPage() {
           formData.append(`photos.${index}`, photo);
         } else if (typeof photo === 'string') {
           // If photo is a base64 string from localStorage
-          const byteCharacters = atob(photo.split(',')[1]);
-          const byteArrays = [];
-          for (let i = 0; i < byteCharacters.length; i++) {
-            byteArrays.push(byteCharacters.charCodeAt(i));
+          const base64Data = photo.split(',')[1];
+          if (!base64Data) return; // skip if not valid base64
+          try {
+            const byteCharacters = atob(base64Data);
+            const byteArrays = [];
+            for (let i = 0; i < byteCharacters.length; i++) {
+              byteArrays.push(byteCharacters.charCodeAt(i));
+            }
+            const byteArray = new Uint8Array(byteArrays);
+            const blob = new Blob([byteArray], { type: 'image/jpeg' });
+            const file = new File([blob], `photo_${index}.jpg`, { type: 'image/jpeg' });
+            formData.append(`photos.${index}`, file);
+          } catch (e) {
+            // Optionally log or toast error, but skip this photo
+            console.error('Invalid base64 photo at index', index, e);
+            return;
           }
-          const byteArray = new Uint8Array(byteArrays);
-          const blob = new Blob([byteArray], { type: 'image/jpeg' });
-          const file = new File([blob], `photo_${index}.jpg`, { type: 'image/jpeg' });
-          formData.append(`photos.${index}`, file);
         }
       });
 

@@ -374,14 +374,15 @@ export default function EditListingPage() {
           formData.append(`photos.${index}`, photo);
         } else if (photo && typeof photo === 'object' && 'id' in photo && photo.id) {
           // Existing photo, just send id if needed
-
           // formData.append(`photos.${index}.id`, String(photo.id));
           // if (photo.url) formData.append(`photos.${index}.url`, photo.url);
         } else if (typeof photo === 'string') {
           // Check if it's a base64 data URL
           if (photo.startsWith('data:image')) {
+            const base64Data = photo.split(',')[1];
+            if (!base64Data) return; // skip if not valid base64
             try {
-              const byteCharacters = atob(photo.split(',')[1]);
+              const byteCharacters = atob(base64Data);
               const byteArrays = [];
               for (let i = 0; i < byteCharacters.length; i++) {
                 byteArrays.push(byteCharacters.charCodeAt(i));
@@ -393,6 +394,7 @@ export default function EditListingPage() {
             } catch (e) {
               // If base64 decode fails, skip or handle error
               console.error('Failed to decode base64 photo', e);
+              return;
             }
           } else if (photo.startsWith('http://') || photo.startsWith('https://')) {
             // If it's a URL, just send the URL
