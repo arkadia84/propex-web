@@ -295,9 +295,9 @@ export default function SendTokenDialog({
       case "confirm":
         return (
           <>
-            <div className="px-5">
+            <div className="max-md:px-0 px-5">
               <div className="space-y-4">
-                <div className="space-y-3 rounded-xl bg-[#F7F9FB] p-4 text-xs">
+                <div className="space-y-3 rounded-xl bg-[#F7F9FB] p-4 text-xs max-md:px-2">
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-gray-600">You send</span>
                     <div className="flex items-center">
@@ -331,10 +331,10 @@ export default function SendTokenDialog({
                   </div>
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-gray-600">To</span>
-                    <span className="font-semibold">{address}</span>
+                    <span className="font-semibold max-md:text-[11px]">{address}</span>
                   </div>
                 </div>
-                <p className="text-sm text-[#344054]">
+                <p className="text-sm text-[#344054] max-md:text-xs">
                   You&#39;re about to send {amount} {selectedToken?.symbol} to {address}. Do you
                   want to proceed?
                 </p>

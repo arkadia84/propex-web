@@ -8,9 +8,9 @@ import TabNavigation from "@/app/_components/wallet/TabNavigation";
 import TokenCard from "@/app/_components/wallet/TokenCard";
 import TransactionCard from "@/app/_components/wallet/TransactionCard";
 import { propexAPI } from "@/app/_libs/axios";
-import { getMultiSigWallet, getPropertyOwnerById } from "@/app/_services/property";
+import { getMultiSigWallet, getPropertyOwnerById, getListNFTMultiSig } from "@/app/_services/property";
 import { DataPropertyOwner, IMultiSigWallet } from "@/app/_types/property";
-import { IResponseGetListNFT, ITransaction } from "@/app/_types/wallet";
+import { IResponseGetListNFTMultiSig, ITransaction } from "@/app/_types/wallet";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -22,7 +22,7 @@ const Wallet = () => {
   const [data, setData] = useState<DataPropertyOwner | null>(null);
   const [wallets, setWallets] = useState<IMultiSigWallet[] | undefined>();
   const [transactions, setTransactions] = useState<ITransaction[] | undefined>();
-  const [nfts, setNfts] = useState<IResponseGetListNFT[] | undefined>();
+  const [nfts, setNfts] = useState<IResponseGetListNFTMultiSig[] | undefined>();
 
   const [showSendDialog, setShowSendDialog] = useState(false);
   const [showReceiveDialog, setShowReceiveDialog] = useState(false);
@@ -37,12 +37,14 @@ const Wallet = () => {
       if (responseWallet.data) {
         setWallets(responseWallet.data);
       }
-
-      // TODO: fix this
+      // Fetch NFT data from multisig endpoint
+      const responseNFT = await getListNFTMultiSig(id);
+      if (responseNFT.data) {
+        setNfts(responseNFT.data);
+      }
+      // Fetch transactions as before
       const responseTransaction = await propexAPI.get(`/property/wallet/${id}/transactions`);
-      console.log(responseTransaction.data);
       setTransactions(responseTransaction.data);
-      setNfts(responseTransaction.data);
     } catch (error) {
       console.error("Error fetching wallet:", error);
     } finally {
@@ -105,24 +107,23 @@ const Wallet = () => {
                         ) : nfts && nfts.length > 0 ? (
                           <div className="flex flex-col gap-4">
                             {nfts.map((nft, index) => {
-                              const property = nft.property;
                               return (
                                 <PropertyCard
                                   key={nft.id}
                                   property={{
-                                    id: property.id,
-                                    name: property.name,
+                                    id: nft.id,
+                                    name: nft.name,
                                     image:
-                                      property.medias && property.medias.length > 0
-                                        ? property.medias[0].url
+                                      nft.medias && nft.medias.length > 0
+                                        ? nft.medias[0].url
                                         : "/images/placeholder.png",
-                                    code: "ERC-1155",
-                                    leasehold: property.leaseDuration
-                                      ? `${property.leaseDuration} Years`
+                                    code: nft.nftType === 1 ? "ERC-721" : nft.nftType === 2 ? "ERC-1155" : "-",
+                                    leasehold: nft.leaseDuration
+                                      ? `${nft.leaseDuration} Years`
                                       : "-",
-                                    location: `House in ${property.city?.name || ""}, ${property.country?.name || ""}`,
-                                    value: property.tokenPrice,
-                                    tokensOwned: nft.amount,
+                                    location: `House in ${nft.city?.name || ""}, ${nft.country?.name || ""}`,
+                                    value: nft.tokenPrice,
+                                    tokensOwned: nft.nftAmount,
                                   }}
                                   index={index}
                                 />
