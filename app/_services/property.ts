@@ -15,6 +15,7 @@ import {
   IMultiSigWallet,
   IRequestMultisigTransferFunds
 } from "../_types/property";
+import { IResponseGetListNFTMultiSig } from "../_types/wallet";
 
 export const getProperty = async (params: PropertyParams) => await propexPublicAPI.get<IResponseList<DataProperty>>("/property", { params }).then((res) => res.data);
 export const getDetailProperty = async (id: string) => await propexPublicAPI.get<IResponseData<DataProperty>>("/property/" + id).then((res) => res.data);
@@ -23,6 +24,7 @@ export const getPropertyOwnerById = async (id: string) => await propexAPI.get<IR
 
 export const getMultiSigWallet = async (id: string) => await propexAPI.get<IResponseData<IMultiSigWallet[]>>(`/property/wallet/${id}`).then((res) => res.data);
 export const postMultisigTransferFunds = async (data: IRequestMultisigTransferFunds) => await propexAPI.post<IResponseData<null>>("/property/wallet/send-token", data).then((res) => res.data);
+export const getListNFTMultiSig = async (id: string) => await propexAPI.get<IResponseData<IResponseGetListNFTMultiSig[]>>(`/property/wallet/${id}/nft`).then((res) => res.data);
 
 export const getRecommendationProperty = async (id: string) => await propexPublicAPI.get<IResponseData<DataProperty[]>>(`/property/${id}/recommendation`).then((res) => res.data);
 
