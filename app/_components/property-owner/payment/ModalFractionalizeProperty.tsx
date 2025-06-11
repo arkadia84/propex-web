@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import Modal from "@/app/_components/Modal";
 import Image from "next/image";
 import { FaRegCopy } from "react-icons/fa";
@@ -34,6 +34,10 @@ const ModalFractionalizeProperty: React.FC<ModalFractionalizePropertyProps> = ({
     setTimeout(() => setCopied(false), 2000);
   };
 
+  const newPrice = useMemo(() => {
+    return price / selected;
+  }, [price, selected]);
+
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Fractionalize property">
       <div className="flex flex-col pt-6 pb-0 w-full px-0">
@@ -57,7 +61,7 @@ const ModalFractionalizeProperty: React.FC<ModalFractionalizePropertyProps> = ({
           <div className="text-[#6D6D6D] mb-1">Ownership Token Price</div>
           <div className="flex items-center gap-3 mb-2">
             <Image src="https://assets.coingecko.com/coins/images/6319/standard/usdc.png?1696506694" alt="USDC" width={28} height={28} className="w-7 h-7" />
-            <div className="text-[#222] text-lg font-bold">{price} USDC</div>
+            <div className="text-[#222] text-lg font-bold">{newPrice} USDC</div>
           </div>
           <div className="flex flex-col mt-4 gap-3">
             <div className="flex justify-between w-full">
