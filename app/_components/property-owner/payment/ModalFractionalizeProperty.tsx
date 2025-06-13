@@ -39,7 +39,7 @@ const ModalFractionalizeProperty: React.FC<ModalFractionalizePropertyProps> = ({
   }, [price, selected]);
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Fractionalize property">
+    <Modal isOpen={isOpen} onClose={onClose} title="Put property on sale">
       <div className="flex flex-col pt-6 pb-0 w-full px-0">
         {/* Fractionalize Option */}
         <div className="px-[20px] mb-6">
