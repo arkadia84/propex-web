@@ -50,6 +50,11 @@ const SectionLocation: React.FC<SectionLocationProps> = ({ onPrev, onNext, form,
     setForm({ ...form, location: { lat, lng } });
   };
 
+  // Handle address update from map
+  const handleAddressChange = (address: string) => {
+    setSearchLocation(address);
+  };
+
   // Search location using Mapbox Search Box API (not used for suggestions, only for direct search)
   const handleSearch = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
@@ -85,7 +90,7 @@ const SectionLocation: React.FC<SectionLocationProps> = ({ onPrev, onNext, form,
         );
         const data = await res.json();
         setSuggestions(data.suggestions || []);
-        setShowSuggestions(true);
+        // setShowSuggestions(true);
       } catch {
         setSuggestions([]);
         setShowSuggestions(false);
@@ -202,6 +207,7 @@ const SectionLocation: React.FC<SectionLocationProps> = ({ onPrev, onNext, form,
                 name="selectLocation"
                 placeholder="Search for location or click on the map below"
                 value={searchLocation}
+                onFocus={() => setShowSuggestions(true)}
                 onChange={e => {
                   setSearchLocation(e.target.value);
                   setShowSuggestions(true);
@@ -238,6 +244,7 @@ const SectionLocation: React.FC<SectionLocationProps> = ({ onPrev, onNext, form,
               lat={form.location.lat}
               lng={form.location.lng}
               onChange={handleMapChange}
+              onAddressChange={handleAddressChange}
             />
           </div>
         </div>
