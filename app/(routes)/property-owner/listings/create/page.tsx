@@ -107,6 +107,15 @@ export default function CreateListingPage() {
   };
 
   const handleSubmit = async () => {
+    if (true) {
+      setVisibleModalNotif(true)
+        setDataNotif({
+          type: "success",
+          title: "Property listing submitted for review",
+          description: "This property will be reviewed by our team. Please check your listing status in My Portfolio page to monitor submission process."
+        })
+      return;
+    }
     // Validasi semua section sebelum submit
     const sectionValidators = [
       validateAboutProperty,

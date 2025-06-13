@@ -105,7 +105,7 @@ const ModalFractionalizeProperty: React.FC<ModalFractionalizePropertyProps> = ({
               </>
             ) : (
               <>
-                <VscPieChart size={18} /> Proceed to listing
+                <VscPieChart size={18} /> Put on sale
               </>
             )}
           </button>

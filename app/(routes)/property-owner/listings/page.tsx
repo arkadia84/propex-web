@@ -130,6 +130,16 @@ const MyListings = () => {
   };
 
   const handleFractionalize = async (type: number) => {
+    if (true) {
+      setIsModalFractionalizeOpen(false)
+      setModalNotifData({
+        type: "success",
+        title: "Fractionalize Success",
+        description: `Your property has been successfully fractionalized ${type} ERC-1155 tokens`,
+      });
+      setIsModalNotifOpen(true);
+      return;
+    }
     setIsLoadingFractionalize(true);
     try {
       // setIsModalFractionalizeOpen(false);
@@ -158,6 +168,8 @@ const MyListings = () => {
       if (
         typeof error === "object" &&
         error &&
+        //eslint-disable-next-line
+        //@ts-ignore
         "response" in error &&
         (error as { response?: { data?: { message?: string } } }).response?.data?.message
       ) {
@@ -302,7 +314,7 @@ const MyListings = () => {
                           className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-black"
                           onClick={() => handleOpenFractionalize(listing)}
                         >
-                          <AiOutlinePieChart size={16} /> Proceed to listing
+                          <AiOutlinePieChart size={16} /> Put on sale
                         </button>
                       )}
                       {listing.status === PropertyStatus.PUBLISHED && (
