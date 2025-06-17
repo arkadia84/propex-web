@@ -17,6 +17,8 @@ import { validateAboutProperty } from '@/app/_utils/validation';
 
 const Select = dynamic(() => import('@/app/_components/Select'), { ssr: false });
 
+const MAX_FILE_SIZE = 2 * 1024 * 1024; // 2MB
+
 const PhotoDropzone = ({
   idx,
   photo,
@@ -34,17 +36,37 @@ const PhotoDropzone = ({
   handleDropSlot: (idx: number) => void;
   showError: boolean;
 }) => {
+  const [fileSizeError, setFileSizeError] = React.useState<string | null>(null);
+
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
-    onDrop: (acceptedFiles: File[]) => handleDropPhoto(idx, acceptedFiles),
+    onDrop: (acceptedFiles: File[], fileRejections) => {
+      if (acceptedFiles && acceptedFiles[0]) {
+        if (acceptedFiles[0].size > MAX_FILE_SIZE) {
+          setFileSizeError('File size must be less than 2MB');
+          return;
+        }
+        setFileSizeError(null);
+        handleDropPhoto(idx, acceptedFiles);
+      } else if (fileRejections && fileRejections.length > 0) {
+        setFileSizeError('File size must be less than 2MB');
+      }
+    },
     accept: { 'image/jpeg': [], 'image/png': [], 'image/jpg': [] },
     maxFiles: 1,
+    maxSize: MAX_FILE_SIZE,
     noClick: false,
     noKeyboard: true,
   });
 
   const getPhotoUrl = (photo: File | string | null): string | null => {
     if (!photo) return null;
-    if (typeof photo === 'string') return photo;
+    if (typeof photo === 'string') {
+      // Handle both URL and base64 strings
+      if (photo.startsWith('data:image')) {
+        return photo;
+      }
+      return photo;
+    }
     if (photo instanceof File) {
       try {
         return URL.createObjectURL(photo);
@@ -76,15 +98,18 @@ const PhotoDropzone = ({
           ) : (
             <>
               <LuImagePlus className="text-[#6D6D6D]" size={24} />
-              <span className="text-xs text-gray-400">{idx === 0 ? 'Main Photo' : idx < 3 ? `Photo ${idx + 1}` : `Photo ${idx + 1}`}</span>
-              <span className="text-xs text-gray-400">{idx === 0 ? '(Required)' : idx < 3 ? `(Required)` : ""}</span>
+              <span className="text-xs text-gray-400">{idx === 0 ? 'Main Photo' : `Photo ${idx + 1}`}</span>
+              <span className="text-xs text-gray-400">{idx < 3 ? '(Required)' : ""}</span>
             </>
           )}
         </label>
       </div>
+      {fileSizeError && (
+        <span className="text-xs text-red-500 mt-1">{fileSizeError}</span>
+      )}
       {showError && idx < 3 && (
         <span className="text-xs text-red-500 mt-1">
-          <span>{idx === 0 ? 'Main Photo' : idx < 3 ? `Photo ${idx + 1}` : `Photo ${idx + 1}`}</span>
+          <span>{idx === 0 ? 'Main Photo' : `Photo ${idx + 1}`}</span>
           {" "}is required
         </span>
       )}
@@ -149,9 +174,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setFo
   };
 
   const validateForm = () => {
-    console.log(form, "form")
     const result = validateAboutProperty(form);
-    console.log(result, "result")
     if (!result.success) {
       setErrors(result.errors);
       return false;
