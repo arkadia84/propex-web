@@ -7,7 +7,7 @@ import { IoIosCheckmark, IoIosClose } from 'react-icons/io';
 import { ISafeTransaction, ITransaction } from '@/app/_types/wallet';
 import { StatusBadgeTransaction } from './StatusBadgeTransaction';
 import { toast } from 'sonner';
-import { postApproveTransaction } from '@/app/_services/wallet';
+import { postApproveTransaction, postRejectTransaction } from '@/app/_services/wallet';
 import { useState } from 'react';
 
 interface TransactionCardProps {
@@ -170,13 +170,14 @@ export default function TransactionCard({ transaction, propertyId, fetchAllTrans
     const handleReject = async () => {
         try {
             setLoadingReject(true);
-            // await postRejectTransaction({
-            //     id: String(transaction.id),
-            //     hash: transaction.safeTxHash
-            // });
-            console.log(transaction);
-            toast.success('TODO Transaction rejected');
+            await postRejectTransaction({
+                id: String(propertyId),
+            });
+            toast.success('Transaction rejected');
             setTimeout(() => {
+                if (fetchAllTransactions) {
+                    fetchAllTransactions();
+                }
                 setLoadingReject(false);
             }, 2000);
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
