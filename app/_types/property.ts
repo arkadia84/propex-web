@@ -221,6 +221,7 @@ export interface DataPropertyOwner {
   documents: IDocument[];
   perks: Perk[];
   isNFTCreated: boolean;
+  tokenAvailable: number;
   safeAddress?: string | null | undefined;
 }
 export interface Media {

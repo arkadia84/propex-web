@@ -181,18 +181,6 @@ export default function PaymentPage() {
   };
 
   const handleConfirmPayment = async () => {
-    if (true) {
-      setIsFractionalize(false);
-      setIsModalOpen(false);
-      setModalNotifData({
-        type: "success",
-        title: "Your payment has been received",
-        description:
-          "An ERC-721 Token of your property has been successfully minted to your wallet. You need to fractionalized the token to ERC-1155 token to start listing your property in Propex.",
-      });
-      setIsModalNotifOpen(true);
-      return;
-    }
     setIsLoadingPayment(true);
     setIsFractionalize(false);
     try {
@@ -201,8 +189,6 @@ export default function PaymentPage() {
         return;
       }
       const data: IRequestCreatePaymentInquiry = {
-        //eslint-disable-next-line
-        //@ts-ignore
         id: property.id as number,
         promoCode: promo ? promo : null,
       };
@@ -221,8 +207,6 @@ export default function PaymentPage() {
       if (
         typeof error === "object" &&
         error &&
-        //eslint-disable-next-line
-        //@ts-ignore
         "response" in error &&
         (error as { response?: { data?: { message?: string } } }).response?.data?.message
       ) {
@@ -241,17 +225,6 @@ export default function PaymentPage() {
   };
 
   const handleFractionalize = async (type: number) => {
-    if (true) {
-      setIsModalFractionalizeOpen(false)
-      setIsFractionalize(true)
-      setModalNotifData({
-        type: "success",
-        title: "Fractionalize Success",
-        description: `Your property has been successfully fractionalized ${type} ERC-1155 tokens`,
-      });
-      setIsModalNotifOpen(true);
-      return;
-    }
     setIsLoadingFractionalize(true);
     setIsFractionalize(true);
     try {
@@ -281,8 +254,6 @@ export default function PaymentPage() {
       if (
         typeof error === "object" &&
         error &&
-        //eslint-disable-next-line
-        //@ts-ignore
         "response" in error &&
         (error as { response?: { data?: { message?: string } } }).response?.data?.message
       ) {
