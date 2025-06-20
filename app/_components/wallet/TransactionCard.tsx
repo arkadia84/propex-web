@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { Clock } from 'lucide-react';
 import { Button } from '@/app/_components/Button';
 import { IoIosCheckmark, IoIosClose } from 'react-icons/io';
-import { ISafeTransaction } from '@/app/_types/wallet';
+import { ISafeTransaction, ITransaction } from '@/app/_types/wallet';
 import { StatusBadgeTransaction } from './StatusBadgeTransaction';
 import { toast } from 'sonner';
 import { postApproveTransaction } from '@/app/_services/wallet';
@@ -12,12 +12,74 @@ import { useState } from 'react';
 
 interface TransactionCardProps {
     transaction: ISafeTransaction;
-    propertyId: string;
-    fetchAllTransactions: () => void;
+    propertyId?: string;
+    fetchAllTransactions?: () => void;
+    index?: number;
+}
+
+interface RegularTransactionCardProps {
+    transaction: ITransaction;
 }
 
 const adminWallet = process.env.NEXT_PUBLIC_ADMIN_WALLET;
 
+// Component for regular wallet transactions
+export function RegularTransactionCard({ transaction }: RegularTransactionCardProps) {
+    const formatTimestamp = (dateString: string) => {
+        const date = new Date(dateString);
+        return date.toLocaleTimeString('en-US', { 
+            hour12: false,
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit'
+        });
+    };
+
+    const getTransactionType = () => {
+        return transaction.type === 1 ? 'Send' : 'Receive';
+    };
+
+    return (
+        <div className="bg-white rounded-xl overflow-hidden shadow-sm border border-gray-100 hover:shadow-md transition-shadow duration-300 p-4">
+            <div className="flex items-center justify-between">
+                <div className="flex flex-row items-center">
+                    <div className="relative w-8 h-8 rounded-full flex items-center justify-center">
+                        <Image src="/images/logo-token-usdc.png" alt="token-logo" className="h-8 w-8" width={100} height={100} />
+                        <Image src="/images/logo-base.png" alt="overlay-token-logo" className="absolute bottom-0 right-0 h-3 w-3" width={100} height={100} />
+                    </div>
+                    <div className="ml-3">
+                        <h3 className="font-medium">{getTransactionType()}</h3>
+                    </div>
+                </div>
+
+                <div className="text-right">
+                    <p className="text-xl font-semibold text-[#222222]">
+                        {transaction.amount} USDC
+                    </p>
+                </div>
+            </div>
+            <div className="flex flex-row w-full justify-between bg-[#F7F9FB] py-2 px-3 rounded-lg mt-4">
+                <p className="text-xs text-[#6D6D6D]">
+                    {transaction.type === 1 
+                        ? `Receiver: ${transaction.to?.slice(0, 6)}...${transaction.to?.slice(-4)}`
+                        : `From: ${transaction.from?.slice(0, 6)}...${transaction.from?.slice(-4)}`
+                    }
+                </p>
+                <p className="text-xs flex items-center justify-end">
+                    <Clock className="h-3 w-3 mr-1" />
+                    {formatTimestamp(transaction.createdAt)}
+                </p>
+            </div>
+            <div className="flex flex-row w-full justify-between py-2 rounded-lg mt-4 items-center">
+                <div className="px-3 py-1 text-xs font-semibold rounded-full bg-[#CCFFD0] text-[#006609]">
+                    COMPLETED
+                </div>
+            </div>
+        </div>
+    );
+}
+
+// Component for multisig wallet transactions
 export default function TransactionCard({ transaction, propertyId, fetchAllTransactions }: TransactionCardProps) {
     const isExecuted = transaction.isExecuted;
     const isPending = !isExecuted;
@@ -84,7 +146,9 @@ export default function TransactionCard({ transaction, propertyId, fetchAllTrans
             });
             toast.success('Transaction approved');
             setTimeout(() => {
-                fetchAllTransactions();
+                if (fetchAllTransactions) {
+                    fetchAllTransactions();
+                }
                 setLoadingApprove(false);
             }, 2000);
             // eslint-disable-next-line @typescript-eslint/no-explicit-any

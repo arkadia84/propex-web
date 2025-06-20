@@ -7,13 +7,13 @@ interface Tab {
     label: string;
 }
 
-interface TabNavigationProps {
-    activeTab: string;
-    setActiveTab: (tab: string) => void;
+interface TabNavigationProps<T extends string> {
+    activeTab: T;
+    setActiveTab: (tab: T) => void;
     tabs: Tab[];
 }
 
-export default function TabNavigation({ activeTab, setActiveTab, tabs }: TabNavigationProps) {
+export default function TabNavigation<T extends string>({ activeTab, setActiveTab, tabs }: TabNavigationProps<T>) {
     return (
         <div className="border-b border-gray-200">
             <nav className="flex -mb-px space-x-8">
@@ -22,7 +22,7 @@ export default function TabNavigation({ activeTab, setActiveTab, tabs }: TabNavi
                         key={tab.key}
                         label={tab.label}
                         isActive={activeTab === tab.key}
-                        onClick={() => setActiveTab(tab.key)}
+                        onClick={() => setActiveTab(tab.key as T)}
                     />
                 ))}
             </nav>
