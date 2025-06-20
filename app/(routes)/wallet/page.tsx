@@ -6,7 +6,7 @@ import ReceiveTokenDialog from '@/app/_components/wallet/ReceiveTokenDialog';
 import SendTokenDialog from '@/app/_components/wallet/SendTokenDialog';
 import TabNavigation from '@/app/_components/wallet/TabNavigation';
 import TokenCard from '@/app/_components/wallet/TokenCard';
-import TransactionCard from '@/app/_components/wallet/TransactionCard';
+import { RegularTransactionCard } from '@/app/_components/wallet/TransactionCard';
 import { useUnifiedAuth } from '@/app/_providers/UnifiedAuthProvider';
 import { getTransaction, getWallet, getListNFT, getWalletRefresh } from '@/app/_services/wallet';
 import { ITransaction, IWallet, IResponseGetListNFT } from '@/app/_types/wallet';
@@ -86,7 +86,15 @@ const Wallet = () => {
             <div className="w-full max-w-lg mt-4">
               {userInfo && (<ProfileCard user={userInfo} amount={balance} onSendClick={() => setShowSendDialog(true)} onReceiveClick={() => setShowReceiveDialog(true)} />)}
               <div className="mt-8">
-                <TabNavigation activeTab={activeTab} setActiveTab={setActiveTab} />
+                <TabNavigation 
+                  activeTab={activeTab} 
+                  setActiveTab={setActiveTab}
+                  tabs={[
+                    { key: 'token', label: 'Token' },
+                    { key: 'nft', label: 'NFT' },
+                    { key: 'transactions', label: 'Transactions' },
+                  ]}
+                />
                 <div className="mt-6">
                   {activeTab === 'token' && (
                     <div className="space-y-4">
@@ -157,11 +165,10 @@ const Wallet = () => {
                         </div>
                       ) : transactions && transactions.length > 0 ? (
                         <div className="flex flex-col gap-4">
-                          {transactions.map((transaction, index) => (
-                            <TransactionCard
+                          {transactions.map((transaction) => (
+                            <RegularTransactionCard
                               key={transaction.id}
                               transaction={transaction}
-                              index={index}
                             />
                           ))}
                         </div>

@@ -130,16 +130,6 @@ const MyListings = () => {
   };
 
   const handleFractionalize = async (type: number) => {
-    if (true) {
-      setIsModalFractionalizeOpen(false)
-      setModalNotifData({
-        type: "success",
-        title: "Fractionalize Success",
-        description: `Your property has been successfully fractionalized ${type} ERC-1155 tokens`,
-      });
-      setIsModalNotifOpen(true);
-      return;
-    }
     setIsLoadingFractionalize(true);
     try {
       // setIsModalFractionalizeOpen(false);
@@ -168,8 +158,6 @@ const MyListings = () => {
       if (
         typeof error === "object" &&
         error &&
-        //eslint-disable-next-line
-        //@ts-ignore
         "response" in error &&
         (error as { response?: { data?: { message?: string } } }).response?.data?.message
       ) {
