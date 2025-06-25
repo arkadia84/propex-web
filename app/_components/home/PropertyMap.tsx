@@ -297,11 +297,16 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
         onLoad={e => setMap(e.target as unknown as MapRef)}
         mapStyle="mapbox://styles/mapbox/outdoors-v11"
         style={{ width: '100%', height: '100%' }}
+        onClick={() => {
+          setSelectedProperty(null);
+          setIsHidePropList?.(false);
+        }}
       >
         <NavigationControl position="top-right" />
 
+        {/* Render all non-selected markers first */}
         {properties.map(property => (
-          property.coordinates && (
+          property.coordinates && property.id !== selectedProperty?.id && (
             <Marker
               key={property.id}
               longitude={property.coordinates[0]}
@@ -317,7 +322,7 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
               }}
               className='!font-openSans !font-semibold'
             >
-              <div className={`cursor-pointer transition-all duration-300 ${selectedProperty?.id === property.id ? 'scale-125' : ''}`}>
+              <div className={`cursor-pointer transition-all duration-300`}>
                 {/* Koin animasi jika properti sedang dalam pembelian aktif */}
                 {activeAnimations.some(a => a.id === property.id) && (
                   <div className="absolute bottom-10 left-1/2 transform -translate-x-1/2 w-40 h-40 pointer-events-none">
@@ -326,7 +331,7 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
                 )}
 
                 {/* Marker properti */}
-                <div className={`flex gap-2 items-center justify-center rounded-full shadow-xl py-1 px-2 ${selectedProperty?.id === property.id ? 'bg-[#00272C] text-white' : 'bg-white text-[#00272C] border border-gray-200'}`}>
+                <div className={`flex gap-2 items-center justify-center rounded-full shadow-xl py-1 px-2 bg-white text-[#00272C] border border-gray-200`}>
                   {typeProperty(property.id, property.type)}
                   <span className="text-sm">${property.value.toLocaleString()}</span>
                   {property.status?.icon && (
@@ -339,10 +344,45 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
             </Marker>
           )
         ))}
+
+        {/* Render selected marker last, so it's always on top */}
+        {selectedProperty && selectedProperty.coordinates && (
+          <Marker
+            key={selectedProperty.id}
+            longitude={selectedProperty.coordinates[0]}
+            latitude={selectedProperty.coordinates[1]}
+            anchor="bottom"
+            onClick={e => {
+              e.originalEvent.stopPropagation();
+              // Do nothing, already selected
+            }}
+            className='!font-openSans !font-semibold'
+          >
+            <div className={`cursor-pointer transition-all duration-300 scale-125 z-50`}>
+              {/* Koin animasi jika properti sedang dalam pembelian aktif */}
+              {activeAnimations.some(a => a.id === selectedProperty.id) && (
+                <div className="absolute bottom-10 left-1/2 transform -translate-x-1/2 w-40 h-40 pointer-events-none">
+                  <Lottie animationData={coinAnimation} loop={true} />
+                </div>
+              )}
+
+              {/* Marker properti */}
+              <div className={`flex gap-2 items-center justify-center rounded-full shadow-xl py-1 px-2 bg-[#00272C] text-white`}>
+                {typeProperty(selectedProperty.id, selectedProperty.type)}
+                <span className="text-sm">${selectedProperty.value.toLocaleString()}</span>
+                {selectedProperty.status?.icon && (
+                  <div className="w-4 h-4">
+                    {selectedProperty.status.icon}
+                  </div>
+                )}
+              </div>
+            </div>
+          </Marker>
+        )}
       </Map>
       {/* Card property fix di bawah map */}
       {selectedProperty && (
-        <div className={`absolute ${!isMinimized ? 'left-0 right-0 bottom-0' : 'left-1/2 transform -translate-x-1/2 bottom-0'} z-30 px-4 pb-4 flex justify-center pointer-events-none`}>
+        <div className={`absolute ${!isMinimized ? 'left-0 right-0 bottom-0' : 'left-1/2 transform -translate-x-1/2 bottom-0'} z-30 px-4 pb-4 flex justify-center pointer-events-none`} onClick={e => e.stopPropagation()}>
           <div className={`w-full ${isMinimized ? '' : 'max-w-[500px]'} pointer-events-auto`}>
             <PopupCardMap onClose={() => {
               setSelectedProperty(null);
