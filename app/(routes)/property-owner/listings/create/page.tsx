@@ -21,6 +21,7 @@ import ModalNotif from '@/app/_components/property-owner/listings/ModalNotif';
 import { FaArrowLeft } from 'react-icons/fa';
 import { useRouter } from 'next/navigation';
 import ModalConfirmation from '@/app/_components/property-owner/listings/ModalConfirmation';
+import { photoStorage } from '@/app/_utils/photoStorage';
 
 const STEPS = [
   { id: 1, name: "About Property" },
@@ -99,6 +100,8 @@ export default function CreateListingPage() {
     for (let i = 0; i < 7; i++) {
       localStorage.removeItem(`property_photo_${i}`);
     }
+    // Clear photos using the new utility
+    photoStorage.completeCleanup();
     // Clear form data from context
     dispatch({ listingForm: undefined });
     leaveConfirmedRef.current = true;
@@ -288,6 +291,7 @@ export default function CreateListingPage() {
       for (let i = 0; i < 7; i++) {
         localStorage.removeItem(`property_photo_${i}`);
       }
+      photoStorage.completeCleanup();
       dispatch({ listingForm: undefined });
       setForm({
         ...state.listingForm,

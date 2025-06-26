@@ -25,6 +25,7 @@ import { FaArrowLeft } from 'react-icons/fa';
 import { useRouter } from 'next/navigation';
 import ModalConfirmation from '@/app/_components/property-owner/listings/ModalConfirmation';
 import { DocumentType } from '@/app/_types/property-owner-listing';
+import { photoStorage } from '@/app/_utils/photoStorage';
 
 // Helper to get comma-separated IDs
 const getCommaSeparatedIds = (arr: (number | string)[]) => arr.filter(Boolean).join(',');
@@ -237,6 +238,8 @@ export default function EditListingPage() {
     for (let i = 0; i < 7; i++) {
       localStorage.removeItem(`property_photo_${i}`);
     }
+    // Clear photos using the new utility
+    photoStorage.completeCleanup();
     // Clear form data from context
     dispatch({ listingForm: undefined });
     leaveConfirmedRef.current = true;
@@ -256,6 +259,7 @@ export default function EditListingPage() {
           for (let i = 0; i < 7; i++) {
             localStorage.removeItem(`property_photo_${i}`);
           }
+          photoStorage.completeCleanup();
           dispatch({ listingForm: undefined });
         }
       }

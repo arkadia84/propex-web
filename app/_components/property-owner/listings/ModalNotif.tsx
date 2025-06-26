@@ -6,6 +6,7 @@ import { PropertyOwnerListingForm } from "@/app/_types/property-owner-listing";
 import { useRouter } from "next/navigation";
 import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
 import { updateValuePrice } from "@/app/_helpers";
+import { photoStorage } from '@/app/_utils/photoStorage';
 
 interface ModalNotifProps {
   isOpen: boolean;
@@ -28,6 +29,8 @@ const ModalNotif: React.FC<ModalNotifProps> = ({
     for (let i = 0; i < 7; i++) {
       localStorage.removeItem(`property_photo_${i}`);
     }
+    // Clear photos using the new utility
+    photoStorage.completeCleanup();
     // Clear form data from context
     dispatch({ listingForm: undefined });
   };
