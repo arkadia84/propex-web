@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState, useRef, useMemo } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import ImageGallery from "@/app/_components/property/ImageGallery";
 import { FaBed, FaBath, FaGlobe } from "react-icons/fa";
 import { PiRuler } from "react-icons/pi";
@@ -23,7 +23,7 @@ import ModalProceedPayment from "@/app/_components/property/ModalProceedPayment"
 import ModalNotif from "@/app/_components/property/ModalNotif";
 import { IModalNotif } from "@/app/_types/modalNotif";
 import Link from "next/link";
-import { safePercent, toTitleCaseLocation } from "@/app/_helpers";
+import { getPropertyType, safePercent, toTitleCaseLocation } from "@/app/_helpers";
 import { useGlobalContext } from '@/app/_providers/GlobalContextProvider';
 
 const MapBoxLocation = dynamic(() => import("@/app/_components/property/MapboxLocation"), {
@@ -157,13 +157,6 @@ const PropertyPage = () => {
     return arr;
   };
 
-  const propertyType = useMemo(() => {
-    if (property?.type === 1) return "Villa";
-    if (property?.type === 2) return "Apartment";
-    if (property?.type === 3) return "Hotel";
-    return "";
-  }, [property?.type]);
-
   // Redirect to login if not logged in
   useEffect(() => {
     const timeout = setTimeout(() => {
@@ -205,7 +198,7 @@ const PropertyPage = () => {
             {/* Title & Info */}
             <h1 className="mb-1 text-2xl font-bold">{property?.name}</h1>
             <div className="mb-3 text-sm text-[#6D6D6D]">
-              {propertyType} in {toTitleCaseLocation(property?.city?.name || '')}, {toTitleCaseLocation(property?.country?.name || '')} |{" "}
+              {getPropertyType(property?.type || 0)} in {toTitleCaseLocation(property?.city?.name || '')}, {toTitleCaseLocation(property?.country?.name || '')} |{" "}
               {property?.leaseType === LeaseType.FREEHOLD ? "Freehold" : "Leasehold"}
             </div>
             {/* Property Info Badges */}

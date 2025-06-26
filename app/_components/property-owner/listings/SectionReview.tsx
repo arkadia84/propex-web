@@ -12,7 +12,7 @@ import SectionContacts from '@/app/_components/property/SectionContacts';
 import SectionDocuments from '@/app/_components/property/SectionDocuments';
 import { PropertyOwnerListingForm } from '@/app/_types/property-owner-listing';
 import Link from 'next/link';
-import { updateValuePrice } from '@/app/_helpers';
+import { getPropertyType, updateValuePrice } from '@/app/_helpers';
 
 const MapBoxLocation = dynamic(() => import("@/app/_components/property/MapboxLocation"), { ssr: false })
 
@@ -97,13 +97,6 @@ const SectionReview = ({
     return [];
   }, [form?.perks]);
 
-  const propertyType = useMemo(() => {
-    if (form?.propertyType === 1) return "Villa";
-    if (form?.propertyType === 2) return "Apartment";
-    if (form?.propertyType === 3) return "Hotel";
-    return "";
-  }, [form?.propertyType]);
-
   return (
     <div className="min-h-screen">
       <div className="bg-[#FFFFFF33] rounded-lg">
@@ -117,7 +110,7 @@ const SectionReview = ({
             <h1 className="text-2xl font-bold mb-1">{form?.propertyName}</h1>
             <div className="text-[#6D6D6D] text-sm mb-3">
               {/* {form?.propertyType} in {form?.location?.city}, {form?.location?.country} | {form?.leaseType === "freehold" ? "Freehold" : "Leasehold"} */}
-              {propertyType} in {form?.city}, {form?.country} | {form?.leaseType === "freehold" ? "Freehold" : "Leasehold"}
+              {getPropertyType(form?.propertyType)} in {form?.city}, {form?.country} | {form?.leaseType === "freehold" ? "Freehold" : "Leasehold"}
             </div>
             {/* Property Info Badges */}
             <div className="flex justify-between items-end flex-wrap gap-2 mb-6">

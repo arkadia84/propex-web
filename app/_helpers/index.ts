@@ -141,3 +141,14 @@ export const formatDate = (dateString: string): string => {
   
   return `${day} ${month} ${year}`;
 };
+
+export const getPropertyType = (type: number) => {
+  if (type !== undefined && type !== null) {
+    if (Number(type) === 1) return "Villa";
+    if (Number(type) === 2) return "Apartment";
+    if (Number(type) === 3) return "Hotel";
+    if (Number(type) === 4) return "Yacht";
+    if (Number(type) === 5) return "Land";
+  }
+  return type;
+};

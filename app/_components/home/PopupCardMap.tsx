@@ -26,7 +26,7 @@ interface Property {
   coordinates?: number[]; // [longitude, latitude]
   soldAmount: number;
   totalTokens: number;
-  type: "resort" | "house" | "apartment";
+  type: "Villa" | "Apartment" | "Hotel" | "Yacht" | "Land";
 }
 
 const PopupCardMap = ({ property, onClose }: { property: Property, onClose?: () => void }) => {

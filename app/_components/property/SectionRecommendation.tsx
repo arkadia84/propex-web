@@ -4,6 +4,7 @@ import PropertyCard from "../home/PropertyCard";
 import { getRecommendationProperty } from "@/app/_services/property";
 import { DataProperty } from "@/app/_types/property";
 import IconSellingFast from "@/app/_assets/svg/IconSellingFast";
+import { getPropertyType } from "@/app/_helpers";
 
 interface PropertyStatus {
   title: string;
@@ -26,7 +27,7 @@ interface Property {
   coordinates?: number[]; // [longitude, latitude]
   soldAmount: number;
   totalTokens: number;
-  type: "resort" | "house" | "apartment"
+  type: "Villa" | "Apartment" | "Hotel" | "Yacht" | "Land"
 }
 
 interface SectionRecommendationProps {
@@ -62,7 +63,7 @@ export default function SectionRecommendation({ propertyId }: SectionRecommendat
           coordinates: property.latitude && property.longitude ? [property.longitude, property.latitude] : undefined,
           soldAmount: property.tokenPurchased,
           totalTokens: property.tokenTotal,
-          type: (property.type === 1 ? "resort" : property.type === 2 ? "house" : "apartment") as "resort" | "house" | "apartment"
+          type: getPropertyType(property.type) as "Villa" | "Apartment" | "Hotel" | "Yacht" | "Land"
         })) as Property[];
         setRecommendations(mappedProperties);
         setError(null);

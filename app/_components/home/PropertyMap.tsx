@@ -5,13 +5,13 @@ import Map, { Marker, NavigationControl, MapRef } from 'react-map-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import PopupCardMap from './PopupCardMap';
 import IconResort from '@/app/_assets/svg/IconResort';
-import IconHouse from '@/app/_assets/svg/IconHouse';
 import IconApartment from '@/app/_assets/svg/IconApartment';
 import NotifPurchase from './NotifPurchase';
 import { getNotificationSocket } from '@/app/_libs/socketNotification';
 import { IResponseSendNotification } from '@/app/_types/property';
 import Lottie from 'lottie-react';
 import coinAnimation from '@/app/_assets/lottieJson/coin-animation.json';
+import { FaHotel, FaLandmark, FaShip } from 'react-icons/fa';
 
 // Interface untuk notifikasi pembelian
 interface PurchaseNotification {
@@ -46,7 +46,7 @@ interface Property {
   coordinates?: number[]; // [longitude, latitude]
   soldAmount: number;
   totalTokens: number;
-  type: "resort" | "house" | "apartment"
+  type: "Villa" | "Apartment" | "Hotel" | "Yacht" | "Land";
 }
 
 interface PropertyMapProps {
@@ -165,13 +165,17 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
   }, []);
 
   // Function untuk icon properti
-  const typeProperty = (id: number, type: "resort" | "house" | "apartment") => {
-    if (type === "resort") {
+  const typeProperty = (id: number, type: "Villa" | "Apartment" | "Hotel" | "Yacht" | "Land") => {
+    if (type === "Villa") {
       return <div className='w-4 h-4'><IconResort color={id === selectedProperty?.id ? "#FFFFFF" : "#00272C"} /></div>
-    } else if (type === "house") {
-      return <div className='w-4 h-4'><IconHouse color={id === selectedProperty?.id ? "#FFFFFF" : "#00272C"} /></div>
-    } else {
+    } else if (type === "Apartment") {
       return <div className='w-4 h-4'><IconApartment color={id === selectedProperty?.id ? "#FFFFFF" : "#00272C"} /></div>
+    } else if (type === "Hotel") {
+      return <div className='w-4 h-4'><FaHotel color={id === selectedProperty?.id ? "#FFFFFF" : "#00272C"} /></div>
+    } else if (type === "Yacht") {
+      return <div className='w-4 h-4'><FaShip color={id === selectedProperty?.id ? "#FFFFFF" : "#00272C"} /></div>
+    } else {
+      return <div className='w-4 h-4'><FaLandmark color={id === selectedProperty?.id ? "#FFFFFF" : "#00272C"} /></div>
     }
   };
 

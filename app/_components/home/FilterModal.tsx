@@ -14,7 +14,7 @@ interface FilterModalProps {
   currentParams: PropertyParams;
 }
 
-type PropertyType = "resort" | "house" | "apartment";
+type PropertyType = "villa" | "apartment" | "hotel" | "yacht" | "land";
 
 interface LocationState {
   country: DataCountry | null;
@@ -72,9 +72,11 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
       filterKeys.forEach((key, index) => {
         if (key === 'type') {
           const typeValue = parseInt(filterValues[index]);
-          if (typeValue === 1) types.push('resort');
-          else if (typeValue === 2) types.push('house');
-          else if (typeValue === 3) types.push('apartment');
+          if (typeValue === 1) types.push('villa');
+          else if (typeValue === 2) types.push('apartment');
+          else if (typeValue === 3) types.push('hotel');
+          else if (typeValue === 4) types.push('yacht');
+          else if (typeValue === 5) types.push('land');
         }
       });
 
@@ -418,9 +420,11 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
     // Add new type filters
     selectedTypes.forEach(type => {
       let typeValue = 0;
-      if (type === 'resort') typeValue = 1;
-      else if (type === 'house') typeValue = 2;
-      else if (type === 'apartment') typeValue = 3;
+      if (type === 'villa') typeValue = 1;
+      else if (type === 'apartment') typeValue = 2;
+      else if (type === 'hotel') typeValue = 3;
+      else if (type === 'yacht') typeValue = 4;
+      else if (type === 'land') typeValue = 5;
 
       typeFilterValues.push(typeValue.toString());
       typeFilterOperators.push('=');
@@ -503,22 +507,13 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
           </div>
           <div className="flex gap-2">
             <button
-              onClick={() => handleTypeSelection('resort')}
-              className={`flex-1 border rounded-lg py-2 px-4 flex items-center justify-center gap-2 cursor-pointer ${selectedTypes.includes('resort')
+              onClick={() => handleTypeSelection('villa')}
+              className={`flex-1 border rounded-lg py-2 px-4 flex items-center justify-center gap-2 cursor-pointer ${selectedTypes.includes('villa')
                 ? 'bg-[#00272C] text-white border-[#00272C]'
                 : 'border-gray-300 hover:bg-gray-50'
                 }`}
             >
-              Resort
-            </button>
-            <button
-              onClick={() => handleTypeSelection('house')}
-              className={`flex-1 border rounded-lg py-2 px-4 flex items-center justify-center gap-2 cursor-pointer ${selectedTypes.includes('house')
-                ? 'bg-[#00272C] text-white border-[#00272C]'
-                : 'border-gray-300 hover:bg-gray-50'
-                }`}
-            >
-              House
+              Villa
             </button>
             <button
               onClick={() => handleTypeSelection('apartment')}
@@ -528,6 +523,33 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
                 }`}
             >
               Apartment
+            </button>
+            <button
+              onClick={() => handleTypeSelection('hotel')}
+              className={`flex-1 border rounded-lg py-2 px-4 flex items-center justify-center gap-2 cursor-pointer ${selectedTypes.includes('apartment')
+                ? 'bg-[#00272C] text-white border-[#00272C]'
+                : 'border-gray-300 hover:bg-gray-50'
+                }`}
+            >
+              Hotel
+            </button>
+            <button
+              onClick={() => handleTypeSelection('yacht')}
+              className={`flex-1 border rounded-lg py-2 px-4 flex items-center justify-center gap-2 cursor-pointer ${selectedTypes.includes('yacht')
+                ? 'bg-[#00272C] text-white border-[#00272C]'
+                : 'border-gray-300 hover:bg-gray-50'
+                }`}
+            >
+              Yacht
+            </button>
+            <button
+              onClick={() => handleTypeSelection('land')}
+              className={`flex-1 border rounded-lg py-2 px-4 flex items-center justify-center gap-2 cursor-pointer ${selectedTypes.includes('land')
+                ? 'bg-[#00272C] text-white border-[#00272C]'
+                : 'border-gray-300 hover:bg-gray-50'
+                }`}
+            >
+              Land
             </button>
           </div>
         </div>

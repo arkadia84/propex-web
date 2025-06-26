@@ -272,8 +272,8 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setFo
                 { value: '1', label: 'Villa' },
                 { value: '2', label: 'Apartment' },
                 { value: '3', label: 'Hotel' },
+                { value: '5', label: 'Land' },
                 { value: '4', label: 'Yacht (Coming soon)', disabled: true },
-                { value: '5', label: 'Island (Coming soon)', disabled: true },
               ]}
               placeholder="Select Property Type"
               classNameSelect="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
