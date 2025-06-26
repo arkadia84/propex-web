@@ -12,6 +12,7 @@ import { PortfolioItem } from '@/app/_types/portfolio';
 import { getDetailProperty } from '@/app/_services/property';
 import { DataProperty } from '@/app/_types/property';
 import Image from 'next/image';
+import { safePercent } from '@/app/_helpers';
 
 // Temporary fix: extend PortfolioItem type if needed
 type PortfolioItemWithMedia = PortfolioItem & {
@@ -106,6 +107,10 @@ const PropertyPage = () => {
     if (params.id) fetchProposals();
   }, [params.id, debouncedSearch]);
 
+  const ownershipPercentage = propertyInfo
+    ? safePercent(Number(portfolioItem?.amount || 0), propertyInfo.tokenTotal)
+    : "0.00";
+
   return (
     <div className="min-h-screen">
       <div className="max-w-[1120px] mx-auto p-6 bg-[#FFFFFF33] rounded-lg">
@@ -142,9 +147,9 @@ const PropertyPage = () => {
               <div className="h-6 w-24 bg-gray-200 animate-pulse rounded" />
             ) : portfolioItem ? (
               <p>
-                <span className='font-openSans font-semibold'>{portfolioItem.property.tokenPurchased} Tokens</span>
+                <span className='font-openSans font-semibold'>{portfolioItem.amount} Tokens</span>
                 {typeof portfolioItem.property.tokenPurchased === 'number' && typeof portfolioItem.property.tokenTotal === 'number' && portfolioItem.property.tokenTotal > 0 && (
-                  <> ({((portfolioItem.property.tokenPurchased / portfolioItem.property.tokenTotal) * 100).toFixed(2)}%)</>
+                  <> ({ownershipPercentage}%)</>
                 )}
               </p>
             ) : (

@@ -15,6 +15,7 @@ import { getListPortfolio } from '@/app/_services/portfolio';
 import { PortfolioItem } from '@/app/_types/portfolio';
 import ModalConfirmationVote from '@/app/_components/dao/ModalConfirmationVote';
 import ModalNotif from '@/app/_components/dao/ModalNotif';
+import { safePercent } from '@/app/_helpers';
 
 const PropertyProposal = () => {
   const router = useRouter();
@@ -154,9 +155,9 @@ const PropertyProposal = () => {
     }
   };
 
-  const percentage = useMemo(() => {
-    return ((portfolioItem?.property?.tokenPurchased || 0) / (portfolioItem?.property?.tokenTotal || 0)) * 100;
-  }, [portfolioItem]);
+  const ownershipPercentage = property
+    ? safePercent(Number(portfolioItem?.amount || 0), property.tokenTotal)
+    : "0.00";
 
   return (
     <div className="min-h-screen bg-[#FFFFFF33]">
@@ -204,9 +205,9 @@ const PropertyProposal = () => {
                   <div className="flex items-center mt-4">
                     {/* TODO: Integrate real investors data if available */}
                     <div className="flex -space-x-2">
-                      <Image src="/images/buyer1.png" width={24} height={24} alt="Buyer" className="rounded-full border-2 border-white" />
-                      <Image src="/images/buyer2.png" width={24} height={24} alt="Buyer" className="rounded-full border-2 border-white" />
-                      <Image src="/images/buyer3.png" width={24} height={24} alt="Buyer" className="rounded-full border-2 border-white" />
+                      {property?.ownerships?.map((owner) => (
+                        <Image src={owner.user.profilePicture || "/images/avatar-default.png"} width={24} height={24} alt="Buyer" className="rounded-full border-2 border-white" key={owner.user.id} />
+                      ))}
                     </div>
                     <span className="text-xs bg-[#F6FFDC] py-1 px-2 flex gap-1 border border-white rounded-full text-[#222222] font-openSans font-semibold">
                       <FiUsers className="mr-1" />{property?.totalInvestors ?? 0}
@@ -253,7 +254,7 @@ const PropertyProposal = () => {
             <div className="flex justify-between items-center py-2 px-3 bg-[#F5F5F4] rounded-lg mb-4">
               <p className="text-sm text-[#6D6D6D]">You Own</p>
               {/* TODO: Integrate real ownership data if available */}
-              <p className="font-openSans font-semibold text-sm"> {portfolioItem?.property.tokenPurchased} Token <span className="text-[#6D6D6D]">({percentage.toFixed(2)}%)</span></p>
+              <p className="font-openSans font-semibold text-sm"> {portfolioItem?.amount} Token <span className="text-[#6D6D6D]">({ownershipPercentage}%)</span></p>
             </div>
             {/* Cast Vote Section */}
             <div className="mb-4">

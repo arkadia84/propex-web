@@ -1,8 +1,8 @@
-import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import React from 'react';
 import { formatDate } from '@/app/_helpers';
-
+import IconCross from '@/app/_assets/svg/IconCross';
+import IconChecked from '@/app/_assets/svg/IconChecked';
 interface Proposal {
   id: number;
   author: string;
@@ -38,7 +38,7 @@ const ProposalCard = ({ proposal }: { proposal: Proposal }) => {
 
   return (
     <div
-      onClick={() => router.push("/proposal/1")}
+      onClick={() => router.push(`/proposal/${proposal.id}`)}
       className="bg-white px-4 py-3 shadow-md rounded-xl mb-4 border border-[#D9DFDF] cursor-pointer"
     >
       {/* Header */}
@@ -66,13 +66,9 @@ const ProposalCard = ({ proposal }: { proposal: Proposal }) => {
               <div className="flex items-center gap-[10px] w-[184px]">
                 {/* Votes For */}
                 <span className="text-xs text-[#222222] font-openSans font-semibold flex gap-1">
-                  <Image
-                    src="/images/mingcute_coin.png"
-                    width={16}
-                    height={16}
-                    alt='not found'
-                    className='w-4 h-4'
-                  />
+                  <div className='w-4 h-4'>
+                    <IconChecked />
+                  </div>
                   {proposal.votesFor} For
                 </span>
 
@@ -81,13 +77,9 @@ const ProposalCard = ({ proposal }: { proposal: Proposal }) => {
 
                 {/* Votes Against */}
                 <span className="text-xs text-[#222222] font-openSans font-semibold flex gap-1">
-                  <Image
-                    src="/images/mingcute_coin.png"
-                    width={16}
-                    height={16}
-                    alt='not found'
-                    className='w-4 h-4'
-                  />
+                  <div className='w-4 h-4'>
+                    <IconCross />
+                  </div>
                   {proposal.votesAgainst} Against
                 </span>
               </div>

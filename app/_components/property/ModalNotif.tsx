@@ -52,7 +52,7 @@ const ModalNotif: React.FC<ModalNotifProps> = ({ isOpen, onClose, property, data
         <div className="mb-5 flex max-lg:flex-col lg:items-center gap-4 rounded-xl border border-[#F2F2F280] bg-white p-3 shadow-md">
           <div className="relative h-[150px] w-full lg:h-[107px] lg:w-36.5 flex-shrink-0 overflow-hidden rounded-lg">
             <Image
-              src="/images/villa-ombak-biru.png"
+              src={property?.medias?.[0]?.url || "/images/villa-ombak-biru.png"}
               alt="Villa Ombak Biru"
               fill
               className="object-cover"

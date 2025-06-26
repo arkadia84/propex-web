@@ -172,7 +172,7 @@ const PropertyCard = ({ property }: { property: Property }) => {
 
       <div className="mt-4 px-3">
         {/* Nama Properti */}
-        <h2 className="font-openSans text-sm font-semibold text-[#222222]">
+        <h2 className="font-openSans text-sm font-semibold text-[#222222] line-clamp-1">
           {property.title || "Property Name"}
         </h2>
         <div className="">

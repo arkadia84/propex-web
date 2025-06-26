@@ -39,18 +39,23 @@ const ModalProceedPayment: FC<IModalProceedPaymentProps> = ({
         title: "Token Purchase Success",
         description: "Your payment has been received. You can view your property in your portfolio page"
       });
-    } catch {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } catch (error: any) {
       setVisibleModalNotif(true);
       setDataNotif({
         type: "error",
         title: "Token Purchase Failed",
-        description: "Something went wrong. Please contact us for payment guidance."
+        description: error?.response?.data?.message + " Please contact us for payment guidance." || error?.message + " Please contact us for payment guidance." || "Something went wrong. Please contact us for payment guidance."
       });
     } finally {
       setIsLoading(false);
       setVisible(false);
     }
   }
+
+  const ownershipPercentage = property
+    ? safePercent(Number(dataBuyToken?.tokenCount || 0), property.tokenTotal)
+    : "0.00";
 
   return (
     <Modal
@@ -63,7 +68,7 @@ const ModalProceedPayment: FC<IModalProceedPaymentProps> = ({
         <div className="flex max-lg:flex-col lg:items-center gap-4 bg-white rounded-xl shadow-md border border-[#F2F2F280] p-3 mb-6">
           <div className="w-36.5 h-[107px] max-lg:h-[150px] max-lg:w-full relative rounded-lg overflow-hidden flex-shrink-0">
             <Image
-              src="/images/villa-ombak-biru.png"
+              src={property?.medias?.[0]?.url || "/images/villa-ombak-biru.png"}
               alt="Villa Ombak Biru"
               fill
               className="object-cover"
@@ -116,7 +121,7 @@ const ModalProceedPayment: FC<IModalProceedPaymentProps> = ({
           </div>
           <div className="flex justify-between items-center text-xs">
             <span className="text-[#222222]">Shares</span>
-            <span className="font-semibold text-[#222222]">{safePercent(dataBuyToken?.shares || 0, 1, 4)}%</span>
+            <span className="font-semibold text-[#222222]">{ownershipPercentage}%</span>
           </div>
         </div>
 

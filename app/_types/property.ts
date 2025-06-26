@@ -85,6 +85,12 @@ export interface DataProperty {
   safeAddress: string;
 }
 
+export interface DataOwners {
+  id: number;
+  name: string;
+  profilePicture: string;
+}
+
 export interface ILink {
   id: number;
   url: string;
