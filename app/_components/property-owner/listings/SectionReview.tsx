@@ -135,7 +135,7 @@ const SectionReview = ({
               {
                 form?.airbnbLink && (
                   <Link href={form?.airbnbLink} target='_blank' className="flex items-center gap-2 px-4 py-[9px] rounded-xl text-sm border border-[#D9DFDF] font-openSans font-semibold">
-                    <FaGlobe className="text-[#FF5A5F]" /> Website Link <FiExternalLink />
+                    <FaGlobe /> Website Link <FiExternalLink />
                   </Link>
                 )
               }
