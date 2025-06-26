@@ -1,9 +1,9 @@
 "use client";
 import React, { useEffect, useState, useRef, useMemo } from "react";
 import ImageGallery from "@/app/_components/property/ImageGallery";
-import { FaBed, FaBath } from "react-icons/fa";
+import { FaBed, FaBath, FaGlobe } from "react-icons/fa";
 import { PiRuler } from "react-icons/pi";
-import { FaAirbnb, FaArrowLeft } from "react-icons/fa6";
+import { FaArrowLeft } from "react-icons/fa6";
 import { FiExternalLink, FiUsers } from "react-icons/fi";
 import { useParams, useRouter } from "next/navigation";
 import { IoIosArrowDown } from "react-icons/io";
@@ -226,7 +226,7 @@ const PropertyPage = () => {
                 target="_blank"
                 className="font-openSans flex items-center gap-2 rounded-xl border border-[#D9DFDF] px-4 py-[9px] text-sm font-semibold"
               >
-                <FaAirbnb className="text-[#FF5A5F]" /> Airbnb Listing <FiExternalLink />
+                <FaGlobe /> Website Link <FiExternalLink />
               </Link>
             </div>
             {/* Tabs */}

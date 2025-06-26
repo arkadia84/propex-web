@@ -14,6 +14,7 @@ import { useDropzone } from 'react-dropzone';
 import { SectionAboutPropertyProps } from '@/app/_types/property-owner-listing';
 import dynamic from 'next/dynamic';
 import { validateAboutProperty } from '@/app/_utils/validation';
+import { photoStorage } from '@/app/_utils/photoStorage';
 
 const Select = dynamic(() => import('@/app/_components/Select'), { ssr: false });
 
@@ -131,26 +132,29 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setFo
     setErrors(prev => ({ ...prev, [name]: '' }));
   };
 
-  const handlePhotoChange = (idx: number, file: File | null) => {
+  const handlePhotoChange = async (idx: number, file: File | null) => {
     const newPhotos = [...form.photos];
     
     if (file) {
-      // Convert file to base64 for localStorage
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const base64String = e.target?.result as string;
-        // Store in localStorage with unique key
-        localStorage.setItem(`property_photo_${idx}`, base64String);
+      try {
+        // Store photo using the new utility
+        await photoStorage.savePhotoWithFallback(`property_photo_${idx}`, file);
         // Update form state with file object
         newPhotos[idx] = file;
         setForm({ ...form, photos: newPhotos });
-      };
-      reader.readAsDataURL(file);
+      } catch (error) {
+        console.error('Error saving photo:', error);
+        // Optionally show error toast
+      }
     } else {
-      // Remove from localStorage if file is null
-      localStorage.removeItem(`property_photo_${idx}`);
-      newPhotos[idx] = null;
-      setForm({ ...form, photos: newPhotos });
+      // Remove photo
+      try {
+        await photoStorage.deletePhotoWithFallback(`property_photo_${idx}`);
+        newPhotos[idx] = null;
+        setForm({ ...form, photos: newPhotos });
+      } catch (error) {
+        console.error('Error deleting photo:', error);
+      }
     }
   };
 
@@ -194,22 +198,47 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setFo
     setIsmounted(true);
   }, []);
 
-  // Add function to load photos from localStorage
-  const loadPhotosFromStorage = () => {
+  // Add function to load photos from storage
+  const loadPhotosFromStorage = async () => {
     const loadedPhotos = [...form.photos];
     for (let i = 0; i < 7; i++) {
-      const storedPhoto = localStorage.getItem(`property_photo_${i}`);
-      if (storedPhoto) {
-        // Convert base64 to File object
-        fetch(storedPhoto)
-          .then(res => res.blob())
-          .then(blob => {
-            const file = new File([blob], `photo_${i}.jpg`, { type: 'image/jpeg' });
-            loadedPhotos[i] = file;
-            setForm({ ...form, photos: loadedPhotos });
-          });
+      try {
+        // First check if photo exists in storage
+        const hasStoredPhoto = await photoStorage.hasPhoto(`property_photo_${i}`);
+        
+        if (hasStoredPhoto) {
+          // Load from storage
+          const storedPhoto = await photoStorage.getPhotoWithFallback(`property_photo_${i}`);
+          if (storedPhoto) {
+            loadedPhotos[i] = storedPhoto;
+          }
+        } else if (form.photos[i] && typeof form.photos[i] === 'string') {
+          // Handle existing photo from server (for edit mode)
+          const photoUrl = form.photos[i] as string;
+          if (photoUrl.startsWith('http://') || photoUrl.startsWith('https://')) {
+            try {
+              // Save existing photo to storage
+              await photoStorage.saveExistingPhotoWithFallback(`property_photo_${i}`, photoUrl);
+              // Convert URL to File for form state
+              const response = await fetch(photoUrl);
+              const blob = await response.blob();
+              const file = new File([blob], `photo_${i}.jpg`, { type: 'image/jpeg' });
+              loadedPhotos[i] = file;
+            } catch (error) {
+              console.error(`Error loading existing photo ${i}:`, error);
+              // Keep the URL if conversion fails
+              loadedPhotos[i] = photoUrl;
+            }
+          } else {
+            // Keep existing photo (could be base64 or other format)
+            loadedPhotos[i] = form.photos[i];
+          }
+        }
+      } catch (error) {
+        console.error(`Error loading photo ${i}:`, error);
       }
     }
+    setForm({ ...form, photos: loadedPhotos });
   };
 
   // Add useEffect to load photos when component mounts
@@ -458,11 +487,11 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setFo
             <IconLink />
           </div>
           <div className="w-full flex-1">
-            <Label className="text-[#6D6D6D] text-xs" htmlFor="airbnbLink">Airbnb Listing Link</Label>
+            <Label className="text-[#6D6D6D] text-xs" htmlFor="airbnbLink">Website Link</Label>
             <Input
               id="airbnbLink"
               name="airbnbLink"
-              placeholder='Input Airbnb Link'
+              placeholder='Input Website Link'
               value={form.airbnbLink}
               onChange={handleInputChange}
               className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
