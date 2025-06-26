@@ -1,10 +1,10 @@
 import Image from "next/image";
-import { FC, useMemo } from "react";
+import { FC } from "react";
 import Modal from '@/app/_components/Modal';
 import { IModalNotif } from "@/app/_types/modalNotif";
 import { PropertyOwnerListingForm } from "@/app/_types/property-owner-listing";
 import { FaCheck } from "react-icons/fa6";
-import { updateValuePrice } from "@/app/_helpers";
+import { getPropertyType, updateValuePrice } from "@/app/_helpers";
 
 interface IModalSubmitListingProps {
   visible: boolean,
@@ -23,13 +23,6 @@ const ModalSubmitListing: FC<IModalSubmitListingProps> = ({
   handleSubmit,
   isLoading
 }) => {
-
-  const propertyType = useMemo(() => {
-    if (form?.propertyType === 1) return "Villa";
-    if (form?.propertyType === 2) return "Apartment";
-    if (form?.propertyType === 3) return "Hotel";
-    return "";
-  }, [form?.propertyType]);
 
   return (
     <Modal
@@ -57,7 +50,7 @@ const ModalSubmitListing: FC<IModalSubmitListingProps> = ({
             <div className='mb-2'>
               <h2 className="font-semibold mb-1">{form.propertyName}</h2>
               <p className="text-xs text-[#6D6D6D]">
-                {propertyType} in {form.city}, {form.country} | {form.leaseType === "freehold" ? 'Freehold' : `Leasehold (${form.leaseDuration} Years)`}
+                {getPropertyType(form.propertyType)} in {form.city}, {form.country} | {form.leaseType === "freehold" ? 'Freehold' : `Leasehold (${form.leaseDuration} Years)`}
               </p>
             </div>
 

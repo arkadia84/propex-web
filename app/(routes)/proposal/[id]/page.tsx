@@ -15,7 +15,7 @@ import { getListPortfolio } from '@/app/_services/portfolio';
 import { PortfolioItem } from '@/app/_types/portfolio';
 import ModalConfirmationVote from '@/app/_components/dao/ModalConfirmationVote';
 import ModalNotif from '@/app/_components/dao/ModalNotif';
-import { safePercent } from '@/app/_helpers';
+import { getPropertyType, safePercent } from '@/app/_helpers';
 
 const PropertyProposal = () => {
   const router = useRouter();
@@ -200,7 +200,7 @@ const PropertyProposal = () => {
                 <div className="flex-1">
                   <h2 className="font-openSans font-semibold">{loadingProperty ? <span className="bg-gray-200 animate-pulse rounded w-32 h-6 inline-block" /> : property?.name || '-'}</h2>
                   <p className="text-xs text-[#6D6D6D]">
-                    {loadingProperty ? <span className="bg-gray-200 animate-pulse rounded w-24 h-4 inline-block" /> : property ? `${property.type === 1 ? 'Villa' : property.type === 2 ? 'Apartment' : property.type === 3 ? 'Hotel' : ''} in ${property.city?.name}, ${property.country?.name} | ${property.leaseType === 1 ? 'Freehold' : 'Leasehold'}` : '-'}
+                    {loadingProperty ? <span className="bg-gray-200 animate-pulse rounded w-24 h-4 inline-block" /> : property ? `${getPropertyType(property.type)} in ${property.city?.name}, ${property.country?.name} | ${property.leaseType === 1 ? 'Freehold' : 'Leasehold'}` : '-'}
                   </p>
                   <div className="flex items-center mt-4">
                     {/* TODO: Integrate real investors data if available */}

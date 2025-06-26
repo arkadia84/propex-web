@@ -15,6 +15,7 @@ import dynamic from "next/dynamic";
 import { getProperty } from "../../_services/property";
 import { DataProperty, PropertyParams } from "../../_types/property";
 import PropertyCardSkeleton from "../../_components/home/PropertyCardSkeleton";
+import { getPropertyType } from "@/app/_helpers";
 
 const PropertyMap = dynamic(() => import("@/app/_components/home/PropertyMap"), { ssr: false });
 
@@ -39,7 +40,7 @@ interface Property {
   coordinates?: number[]; // [longitude, latitude]
   soldAmount: number;
   totalTokens: number;
-  type: "resort" | "house" | "apartment";
+  type: "Villa" | "Apartment" | "Hotel" | "Yacht" | "Land";
 }
 
 export default function HomePage() {
@@ -92,10 +93,12 @@ export default function HomePage() {
             : undefined,
         soldAmount: property.tokenPurchased,
         totalTokens: property.tokenTotal,
-        type: (property.type === 1 ? "resort" : property.type === 2 ? "house" : "apartment") as
-          | "resort"
-          | "house"
-          | "apartment",
+        type: getPropertyType(property.type) as
+          | "Villa"
+          | "Apartment"
+          | "Hotel"
+          | "Yacht"
+          | "Land",
       })) as Property[];
       setProperties(mappedProperties);
     } catch (error) {
