@@ -108,8 +108,13 @@ export default function AuthPage() {
       setShowOtp(true);
       setTimer(15);
       setCanResend(false);
-    } catch (error) {
-      setError("Failed to send OTP. Please try again.");
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } catch (error: any) {
+      if (error?.response?.data?.message) {
+        setError(error.response.data.message);
+      } else {
+        setError("Failed to send OTP. Please try again.");
+      }
       console.error("Error requesting OTP:", error);
     } finally {
       setIsLoading(false);
@@ -125,8 +130,13 @@ export default function AuthPage() {
       setShowOtp(true);
       setTimer(15);
       setCanResend(false);
-    } catch (error) {
-      setError("Gagal mengirim OTP. Silakan coba lagi.");
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } catch (error: any) {
+      if (error?.response?.data?.message) {
+        setError(error.response.data.message);
+      } else {
+        setError("Failed to send OTP. Please try again.");
+      }
       console.error("Error requesting WhatsApp OTP:", error);
     } finally {
       setIsLoading(false);
@@ -202,8 +212,13 @@ export default function AuthPage() {
       }
       setTimer(15);
       setCanResend(false);
-    } catch (error) {
-      setError("Failed to resend OTP. Please try again.");
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } catch (error: any) {
+      if (error?.response?.data?.message) {
+        setError(error.response.data.message);
+      } else {
+        setError("Failed to resend OTP. Please try again.");
+      }
       console.error("Error resending OTP:", error);
     } finally {
       setIsLoading(false);

@@ -150,12 +150,13 @@ export default function CreateDaoProposalPage() {
         threshold: form.threshold ? `${form.threshold} Token` : '-',
       });
       setShowNotifModal(true);
-    } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } catch (error: any) {
       console.error('Failed to create proposal:', error);
       setNotifData({
         type: "error",
         title: "Proposal Submission Failed",
-        description: "Failed to submit proposal. Please try again."
+        description: error?.response?.data?.message + ", Please contact us for guidance." || error?.message + ", Please contact us for guidance." || "Something went wrong, Please contact us for guidance."
       });
       setShowNotifModal(true);
     }

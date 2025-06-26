@@ -175,7 +175,7 @@ const PropertyCard: FC<{ property: DataProperty; soldPercentage: string }> = ({
   <div className="mb-6 flex gap-4 rounded-xl border border-[#F2F2F280] bg-white p-3 shadow-md max-lg:flex-col lg:items-center">
     <div className="relative h-[150px] w-full flex-shrink-0 overflow-hidden rounded-lg lg:h-[107px] lg:w-36.5">
       <Image
-        src="/images/villa-ombak-biru.png"
+        src={property?.medias?.[0]?.url || "/images/villa-ombak-biru.png"}
         alt={property?.name || "Property"}
         fill
         className="object-cover"
