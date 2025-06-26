@@ -458,11 +458,11 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setFo
             <IconLink />
           </div>
           <div className="w-full flex-1">
-            <Label className="text-[#6D6D6D] text-xs" htmlFor="airbnbLink">Airbnb Listing Link</Label>
+            <Label className="text-[#6D6D6D] text-xs" htmlFor="airbnbLink">Website Link</Label>
             <Input
               id="airbnbLink"
               name="airbnbLink"
-              placeholder='Input Airbnb Link'
+              placeholder='Input Website Link'
               value={form.airbnbLink}
               onChange={handleInputChange}
               className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"

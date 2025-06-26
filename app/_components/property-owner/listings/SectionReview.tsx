@@ -3,7 +3,7 @@ import React, { useEffect, useMemo, useRef } from 'react';
 import ImageGallery from '@/app/_components/property/ImageGallery';
 import { FaBed, FaBath } from "react-icons/fa";
 import { PiRuler } from "react-icons/pi";
-import { FaAirbnb, FaCheck } from "react-icons/fa6";
+import { FaCheck, FaGlobe } from "react-icons/fa6";
 import { FiExternalLink } from "react-icons/fi";
 import { IoIosArrowDown } from 'react-icons/io';
 import dynamic from 'next/dynamic';
@@ -135,7 +135,7 @@ const SectionReview = ({
               {
                 form?.airbnbLink && (
                   <Link href={form?.airbnbLink} target='_blank' className="flex items-center gap-2 px-4 py-[9px] rounded-xl text-sm border border-[#D9DFDF] font-openSans font-semibold">
-                    <FaAirbnb className="text-[#FF5A5F]" /> Airbnb Listing <FiExternalLink />
+                    <FaGlobe className="text-[#FF5A5F]" /> Website Link <FiExternalLink />
                   </Link>
                 )
               }
