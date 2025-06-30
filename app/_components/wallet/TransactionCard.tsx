@@ -1,7 +1,7 @@
 "use client";
 
 import Image from 'next/image';
-import { Clock } from 'lucide-react';
+import { Clock, ExternalLink } from 'lucide-react';
 import { Button } from '@/app/_components/Button';
 import { IoIosCheckmark, IoIosClose } from 'react-icons/io';
 import { ISafeTransaction, ITransaction } from '@/app/_types/wallet';
@@ -39,6 +39,13 @@ export function RegularTransactionCard({ transaction }: RegularTransactionCardPr
         return transaction.type === 1 ? 'Send' : 'Receive';
     };
 
+    const handleExploreBlockchain = () => {
+        if (transaction.transactionHash) {
+            const url = `https://jiffyscan.xyz/userOpHash/${transaction.transactionHash}`;
+            window.open(url, '_blank');
+        }
+    };
+
     return (
         <div className="bg-white rounded-xl overflow-hidden shadow-sm border border-gray-100 hover:shadow-md transition-shadow duration-300 p-4">
             <div className="flex items-center justify-between">
@@ -74,6 +81,17 @@ export function RegularTransactionCard({ transaction }: RegularTransactionCardPr
                 <div className="px-3 py-1 text-xs font-semibold rounded-full bg-[#CCFFD0] text-[#006609]">
                     COMPLETED
                 </div>
+                {transaction.transactionHash && (
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        className="p-1 h-6 w-6 text-gray-500 hover:text-gray-700 hover:bg-gray-100"
+                        onClick={handleExploreBlockchain}
+                        title="View on Blockchain Explorer"
+                    >
+                        <ExternalLink className="h-4 w-4" />
+                    </Button>
+                )}
             </div>
         </div>
     );
@@ -134,6 +152,15 @@ export default function TransactionCard({ transaction, propertyId, fetchAllTrans
         if (transaction.confirmations?.[0]?.owner === adminWallet) return 1; // Pending
         if (transaction.confirmations?.[0]?.owner !== adminWallet) return 2; // Pending waiting for admin
         return 1; // Pending
+    };
+
+    const handleExploreBlockchain = () => {
+        // Use transactionHash if available, otherwise use safeTxHash
+        const hash = transaction.transactionHash || transaction.safeTxHash;
+        if (hash) {
+            const url = `https://jiffyscan.xyz/userOpHash/${hash}`;
+            window.open(url, '_blank');
+        }
     };
 
     const handleApprove = async () => {
@@ -231,35 +258,48 @@ export default function TransactionCard({ transaction, propertyId, fetchAllTrans
             </div>
             <div className="flex flex-row w-full justify-between py-2 rounded-lg mt-4 items-center">
                 <StatusBadgeTransaction status={getStatus()} />
-                {isPending && adminWallet === transaction.confirmations?.[0]?.owner && (
-                    <div className="flex flex-row gap-2">
+                <div className="flex flex-row gap-2 items-center">
+                    {(transaction.transactionHash || transaction.safeTxHash) && (
                         <Button
-                            variant="outline"
-                            className="text-xs border-red-500 text-red-500 hover:bg-red-500/10 rounded-xl max-h-[25px] !px-2"
-                            onClick={handleReject}
-                            disabled={loadingReject || loadingApprove}
+                            variant="ghost"
+                            size="sm"
+                            className="p-1 h-6 w-6 text-gray-500 hover:text-gray-700 hover:bg-gray-100"
+                            onClick={handleExploreBlockchain}
+                            title="View on Blockchain Explorer"
                         >
-                            {loadingReject ? (
-                                <span className="animate-spin mr-1 w-4 h-4 border-2 border-b-2 border-red-500 rounded-full inline-block align-middle"></span>
-                            ) : (
-                                <IoIosClose className="w-6 h-6 mr-1 color-red-500" />
-                            )}
-                            Reject
+                            <ExternalLink className="h-4 w-4" />
                         </Button>
-                        <Button
-                            className="text-xs text-white max-h-[25px] rounded-xl !px-2"
-                            onClick={handleApprove}
-                            disabled={loadingApprove || loadingReject}
-                        >
-                            {loadingApprove ? (
-                                <span className="animate-spin mr-1 w-4 h-4 border-2 border-b-2 border-white rounded-full inline-block align-middle"></span>
-                            ) : (
-                                <IoIosCheckmark className="w-6 h-6 mr-1" />
-                            )}
-                            Approve
-                        </Button>
-                    </div>
-                )}
+                    )}
+                    {isPending && adminWallet === transaction.confirmations?.[0]?.owner && (
+                        <>
+                            <Button
+                                variant="outline"
+                                className="text-xs border-red-500 text-red-500 hover:bg-red-500/10 rounded-xl max-h-[25px] !px-2"
+                                onClick={handleReject}
+                                disabled={loadingReject || loadingApprove}
+                            >
+                                {loadingReject ? (
+                                    <span className="animate-spin mr-1 w-4 h-4 border-2 border-b-2 border-red-500 rounded-full inline-block align-middle"></span>
+                                ) : (
+                                    <IoIosClose className="w-6 h-6 mr-1 color-red-500" />
+                                )}
+                                Reject
+                            </Button>
+                            <Button
+                                className="text-xs text-white max-h-[25px] rounded-xl !px-2"
+                                onClick={handleApprove}
+                                disabled={loadingApprove || loadingReject}
+                            >
+                                {loadingApprove ? (
+                                    <span className="animate-spin mr-1 w-4 h-4 border-2 border-b-2 border-white rounded-full inline-block align-middle"></span>
+                                ) : (
+                                    <IoIosCheckmark className="w-6 h-6 mr-1" />
+                                )}
+                                Approve
+                            </Button>
+                        </>
+                    )}
+                </div>
             </div>
         </div>
     );
