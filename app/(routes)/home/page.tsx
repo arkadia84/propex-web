@@ -215,7 +215,7 @@ export default function HomePage() {
 
           {/* Grid Card */}
           <div
-            className={`relative grid max-h-screen grid-cols-1 justify-items-center overflow-y-auto pt-2 pb-32 ${isMinimized ? "grid-cols-1" : "lg:grid-cols-3"} z-0 gap-x-4 gap-y-4`}
+            className={`relative grid max-h-screen grid-cols-1 justify-items-center overflow-y-auto pt-2 pb-40 ${isMinimized ? "grid-cols-1" : "lg:grid-cols-3"} z-0 gap-x-4 gap-y-4`}
           >
             {isLoading ? (
               Array.from({ length: 3 }).map((_, idx) => <PropertyCardSkeleton key={idx} />)

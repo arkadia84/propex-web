@@ -142,12 +142,15 @@ const PopupCardMap = ({ property, onClose }: { property: Property, onClose?: () 
             </div>
 
             <button
-              className="cursor-pointer rounded-lg bg-[#00272C] px-6 py-2 text-sm font-medium whitespace-nowrap text-white"
+              className={`cursor-pointer rounded-lg bg-[#00272C] px-6 py-2 text-sm font-medium whitespace-nowrap text-white disabled:bg-gray-300 disabled:cursor-not-allowed`}
+              disabled={property.soldAmount === property.totalTokens}
               onClick={() => {
-                router.push(`/property/${property.id}`);
+                if (property.soldAmount !== property.totalTokens) {
+                  router.push(`/property/${property.id}`);
+                }
               }}
             >
-              Buy Now
+              {property.soldAmount === property.totalTokens ? "Sold Out" : "Buy Now"}
             </button>
           </div>
         </div>
