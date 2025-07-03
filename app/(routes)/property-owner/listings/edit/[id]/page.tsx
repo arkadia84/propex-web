@@ -362,6 +362,9 @@ export default function EditListingPage() {
 
       // Add perks (edit/create logic)
       updatedForm.perks.forEach((perk: { id?: number|string, minToken: number, maxToken: number, description: string }, index: number) => {
+        if ((perk.maxToken === 0 || perk.maxToken === null || perk.maxToken === undefined) && (perk.description === "" || perk.description === null || perk.description === undefined)) {
+          return;
+        }
         if (perk && 'id' in perk && perk.id) {
           formData.append(`perks.${index}.id`, String(perk.id));
         }

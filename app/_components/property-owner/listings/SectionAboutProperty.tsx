@@ -380,7 +380,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setFo
               <IoBedOutline color="#6D6D6D" size={18} />
             </div>
             <div className="w-full flex-1">
-              <Label className="text-[#6D6D6D] text-xs" htmlFor="bedroom">Bedroom <span className="text-red-500">*</span></Label>
+              <Label className="text-[#6D6D6D] text-xs" htmlFor="bedroom">Bedroom</Label>
               <InputNumber
                 id="bedroom"
                 name="bedroom"
@@ -416,7 +416,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setFo
               <LuBath color="#6D6D6D" size={18} />
             </div>
             <div className="w-full flex-1">
-              <Label className="text-[#6D6D6D] text-xs" htmlFor="bathroom">Bathroom <span className="text-red-500">*</span></Label>
+              <Label className="text-[#6D6D6D] text-xs" htmlFor="bathroom">Bathroom</Label>
               <InputNumber
                 id="bathroom"
                 name="bathroom"

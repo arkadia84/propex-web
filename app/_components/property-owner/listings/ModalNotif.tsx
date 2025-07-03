@@ -140,7 +140,7 @@ const ModalNotif: React.FC<ModalNotifProps> = ({
             <div className='mb-2'>
               <h2 className="font-semibold mb-1">{form.propertyName}</h2>
               <p className="text-xs text-[#6D6D6D]">
-                {getPropertyType(form.propertyType)} in {form.city}, {form.country} | {form.leaseType === "freehold" ? 'Freehold' : `Leasehold (${form.leaseDuration} Years)`}
+                {getPropertyType(form.propertyType)} in {form.city}, {form.country} | {form.leaseType === "freehold" ? 'Freehold' : `Leasehold ${form?.leaseDuration ? `(${form?.leaseDuration} Years)` : ''}`}
               </p>
             </div>
 

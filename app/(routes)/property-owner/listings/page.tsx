@@ -243,7 +243,7 @@ const MyListings = () => {
                       {listing.address} |{" "}
                       {listing.leaseType === 1
                         ? "Freehold"
-                        : `Leasehold (${listing.leaseDuration} Years)`}
+                        : `Leasehold ${listing.leaseDuration ? `(${listing.leaseDuration} Years)` : ''}`}
                     </p>
                   </div>
 
