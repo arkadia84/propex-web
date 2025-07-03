@@ -214,13 +214,17 @@ const PropertyPage = () => {
                   <PiRuler className="text-[#00272C]" /> {property?.landArea} m²
                 </span>
               </div>
-              <Link
-                href={property?.airbnbListingLink || ""}
-                target="_blank"
-                className="font-openSans flex items-center gap-2 rounded-xl border border-[#D9DFDF] px-4 py-[9px] text-sm font-semibold"
-              >
-                <FaGlobe /> Website Link <FiExternalLink />
-              </Link>
+              {
+                property?.airbnbListingLink ? (
+                  <Link
+                    href={property?.airbnbListingLink || ""}
+                    target="_blank"
+                    className="font-openSans flex items-center gap-2 rounded-xl border border-[#D9DFDF] px-4 py-[9px] text-sm font-semibold"
+                  >
+                    <FaGlobe /> Website Link <FiExternalLink />
+                  </Link>
+                ) : null
+              }
             </div>
             {/* Tabs */}
             <div className="mb-6 flex w-full max-w-full gap-6 overflow-x-auto border-b border-[#E7E7E7] text-sm font-semibold">
@@ -341,10 +345,15 @@ const PropertyPage = () => {
                   usage
                 </div>
                 <button
-                  onClick={() => setVisibleModalBuyToken(true)}
-                  className="w-full cursor-pointer rounded-lg bg-[#00272C] py-3 text-sm font-semibold text-white"
+                  onClick={() => {
+                    if (property?.tokenPurchased !== property?.tokenTotal) {
+                      setVisibleModalBuyToken(true)
+                    }
+                  }}
+                  disabled={property?.tokenPurchased === property?.tokenTotal}
+                  className="w-full cursor-pointer rounded-lg bg-[#00272C] py-3 text-sm font-semibold text-white disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  Buy Token
+                  {property?.tokenPurchased === property?.tokenTotal ? "Sold Out" : "Buy Token"}
                 </button>
               </div>
             </div>
@@ -464,10 +473,15 @@ const PropertyPage = () => {
                 Co-own this property and enjoy access rights like personal stays or voting on usage
               </div>
               <button
-                onClick={() => setVisibleModalBuyToken(true)}
-                className="w-full cursor-pointer rounded-lg bg-[#00272C] py-3 text-sm font-semibold text-white"
+                onClick={() => {
+                  if (property?.tokenPurchased !== property?.tokenTotal) {
+                    setVisibleModalBuyToken(true)
+                  }
+                }}
+                disabled={property?.tokenPurchased === property?.tokenTotal}
+                className="w-full cursor-pointer rounded-lg bg-[#00272C] py-3 text-sm font-semibold text-white disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                Buy Token
+                {property?.tokenPurchased === property?.tokenTotal ? "Sold Out" : "Buy Token"}
               </button>
             </div>
           </div>
