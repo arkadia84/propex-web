@@ -381,15 +381,14 @@ export default function EditListingPage() {
         if (!photo) return;
         if (photo instanceof File) {
           formData.append(`photos.${index}`, photo);
-        } else if (photo && typeof photo === 'object' && 'id' in photo && photo.id) {
-          // Existing photo, just send id if needed
-          // formData.append(`photos.${index}.id`, String(photo.id));
-          // if (photo.url) formData.append(`photos.${index}.url`, photo.url);
         } else if (typeof photo === 'string') {
-          // Check if it's a base64 data URL
-          if (photo.startsWith('data:image')) {
+          // If it's a URL, send as .url
+          if (photo.startsWith('http://') || photo.startsWith('https://')) {
+            formData.append(`photos.${index}`, photo);
+          } else if (photo.startsWith('data:image')) {
+            // If base64, convert to File
             const base64Data = photo.split(',')[1];
-            if (!base64Data) return; // skip if not valid base64
+            if (!base64Data) return;
             try {
               const byteCharacters = atob(base64Data);
               const byteArrays = [];
@@ -401,19 +400,21 @@ export default function EditListingPage() {
               const file = new File([blob], `photo_${index}.jpg`, { type: 'image/jpeg' });
               formData.append(`photos.${index}`, file);
             } catch (e) {
-              // If base64 decode fails, skip or handle error
-              console.error('Failed to decode base64 photo', e);
+              console.error('Invalid base64 photo at index', index, e);
               return;
             }
-          } else if (photo.startsWith('http://') || photo.startsWith('https://')) {
-            // If it's a URL, just send the URL
-            // formData.append(`photos.${index}.url`, photo);
           }
+        } else if (photo && typeof photo === 'object' && 'url' in photo && typeof photo.url === 'string') {
+          // If object with url (from API), treat as existing
+          formData.append(`photos.${index}`, photo.url);
         }
       });
       if (deletedMediaIds.length > 0) {
         formData.append('deletedMediaId', getCommaSeparatedIds(deletedMediaIds));
       }
+      formData.forEach((value, key) => {
+        console.log(key, value, "key, value")
+      });
 
       const response = await updatePropertyOwnerListing(formData);
       if (response) {

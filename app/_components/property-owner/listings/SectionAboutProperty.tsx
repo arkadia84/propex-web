@@ -203,36 +203,15 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setFo
     const loadedPhotos = [...form.photos];
     for (let i = 0; i < 7; i++) {
       try {
-        // First check if photo exists in storage
         const hasStoredPhoto = await photoStorage.hasPhoto(`property_photo_${i}`);
-        
         if (hasStoredPhoto) {
-          // Load from storage
           const storedPhoto = await photoStorage.getPhotoWithFallback(`property_photo_${i}`);
           if (storedPhoto) {
             loadedPhotos[i] = storedPhoto;
           }
         } else if (form.photos[i] && typeof form.photos[i] === 'string') {
-          // Handle existing photo from server (for edit mode)
-          const photoUrl = form.photos[i] as string;
-          if (photoUrl.startsWith('http://') || photoUrl.startsWith('https://')) {
-            try {
-              // Save existing photo to storage
-              await photoStorage.saveExistingPhotoWithFallback(`property_photo_${i}`, photoUrl);
-              // Convert URL to File for form state
-              const response = await fetch(photoUrl);
-              const blob = await response.blob();
-              const file = new File([blob], `photo_${i}.jpg`, { type: 'image/jpeg' });
-              loadedPhotos[i] = file;
-            } catch (error) {
-              console.error(`Error loading existing photo ${i}:`, error);
-              // Keep the URL if conversion fails
-              loadedPhotos[i] = photoUrl;
-            }
-          } else {
-            // Keep existing photo (could be base64 or other format)
-            loadedPhotos[i] = form.photos[i];
-          }
+          // JANGAN fetch dan konversi ke File, cukup simpan string URL
+          loadedPhotos[i] = form.photos[i];
         }
       } catch (error) {
         console.error(`Error loading photo ${i}:`, error);

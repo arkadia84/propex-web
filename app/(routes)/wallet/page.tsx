@@ -7,6 +7,7 @@ import SendTokenDialog from '@/app/_components/wallet/SendTokenDialog';
 import TabNavigation from '@/app/_components/wallet/TabNavigation';
 import TokenCard from '@/app/_components/wallet/TokenCard';
 import { RegularTransactionCard } from '@/app/_components/wallet/TransactionCard';
+import { getPropertyType, toTitleCaseLocation } from '@/app/_helpers';
 import { useUnifiedAuth } from '@/app/_providers/UnifiedAuthProvider';
 import { getTransaction, getWallet, getListNFT, getWalletRefresh } from '@/app/_services/wallet';
 import { ITransaction, IWallet, IResponseGetListNFT } from '@/app/_types/wallet';
@@ -138,9 +139,9 @@ const Wallet = () => {
                                     id: property.id,
                                     name: property.name,
                                     image: property.medias && property.medias.length > 0 ? property.medias[0].url : '/images/placeholder.png',
-                                    code: 'ERC-1155',
-                                    leasehold: property.leaseDuration ? `${property.leaseDuration} Years` : '-',
-                                    location: `House in ${property.city?.name || ''}, ${property.country?.name || ''}`,
+                                    code: nft.nftType === 1 ? 'ERC-721' : 'ERC-1155',
+                                    leasehold: property.leaseType === 1 ? 'Freehold' : `Leasehold ${property.leaseDuration ? `(${property.leaseDuration} Years)` : ''}`,
+                                    location: `${getPropertyType(property.type)} in ${toTitleCaseLocation(property.city?.name || '')}, ${toTitleCaseLocation(property.country?.name || '')}`,
                                     value: property.tokenPrice,
                                     tokensOwned: nft.amount,
                                   }}

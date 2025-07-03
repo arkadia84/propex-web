@@ -183,15 +183,6 @@ const Header = () => {
                   tabIndex={-1}
                 >
                   <button
-                    className="w-full rounded-t-xl px-4 py-3 text-left text-[#222] transition hover:bg-[#F7F9FB] cursor-pointer"
-                    onClick={() => {
-                      setOpen(false);
-                      // View Profile logic here
-                    }}
-                  >
-                    View Profile
-                  </button>
-                  <button
                     className="w-full rounded-b-xl px-4 py-3 text-left text-red-600 transition hover:bg-[#F7F9FB] cursor-pointer"
                     onClick={() => {
                       setOpen(false);

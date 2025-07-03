@@ -5,6 +5,7 @@ import { motion } from 'motion/react';
 import { IWallet } from '@/app/_types/wallet';
 import { useMemo } from 'react';
 import { IMultiSigWallet } from '@/app/_types/property';
+import { formatNumber } from '@/app/_helpers';
 
 interface TokenCardProps {
     token: IWallet | IMultiSigWallet;
@@ -40,11 +41,11 @@ export default function TokenCard({ token, index }: TokenCardProps) {
                     </div>
                     <div className="ml-4">
                         <h3 className="font-semibold text-[#222222]">{token.symbol}</h3>
-                        <p className="text-xs text-[#6D6D6D]">{token.balance} {token.symbol}</p>
+                        <p className="text-xs text-[#6D6D6D]">{formatNumber(Number(token.balance))} {token.symbol}</p>
                     </div>
                 </div>
                 <div className="text-right">
-                    <p className="text-xl font-semibold text-[#222222]">${token.balance}</p>
+                    <p className="text-xl font-semibold text-[#222222]">${formatNumber(Number(token.balance))}</p>
                 </div>
             </div>
         </motion.div>
