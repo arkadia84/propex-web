@@ -28,7 +28,7 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
   const [investorOption, setInvestorOption] = useState<string>("");
   const [priceRange, setPriceRange] = useState<[number, number]>([20000, 900000]);
   const [investorRange, setInvestorRange] = useState<[number, number]>([50, 500]);
-  const [landArea, setLandArea] = useState<{ min: string; max: string }>({ min: "", max: "320" });
+  const [landArea, setLandArea] = useState<{ min?: string; max?: string }>({ min: undefined, max: undefined });
   const [selectedTypes, setSelectedTypes] = useState<PropertyType[]>([]);
 
   // Location states
@@ -138,25 +138,32 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
     fetchCountries();
   }, [isOpen, currentParams]);
 
-  // Fetch provinces when modal opens
+  // Fetch provinces when modal opens or country changes
   useEffect(() => {
     const fetchProvinces = async () => {
       if (location.country) {
         setIsLoading(prev => ({ ...prev, provinces: true }));
         try {
           const response = await getListProvinces(location.country.id);
+          const provinces = Array.isArray(response.data) ? response.data : [];
           setLocationOptions(prev => ({
             ...prev,
-            provinces: Array.isArray(response.data) ? response.data : []
+            provinces
           }));
+          // Reset province if not in new options
+          if (!provinces.find(p => p.id === location.province?.id)) {
+            setLocation(prev => ({ ...prev, province: null, city: null, subDistrict: null }));
+          }
         } catch (error) {
           console.error('Error fetching provinces:', error);
         } finally {
           setIsLoading(prev => ({ ...prev, provinces: false }));
         }
+      } else {
+        setLocationOptions(prev => ({ ...prev, provinces: [] }));
+        setLocation(prev => ({ ...prev, province: null, city: null, subDistrict: null }));
       }
     };
-
     fetchProvinces();
   }, [location.country]);
 
@@ -167,18 +174,25 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
         setIsLoading(prev => ({ ...prev, cities: true }));
         try {
           const response = await getListCities(location.province.id);
+          const cities = Array.isArray(response.data) ? response.data : [];
           setLocationOptions(prev => ({
             ...prev,
-            cities: Array.isArray(response.data) ? response.data : []
+            cities
           }));
+          // Reset city if not in new options
+          if (!cities.find(c => c.id === location.city?.id)) {
+            setLocation(prev => ({ ...prev, city: null, subDistrict: null }));
+          }
         } catch (error) {
           console.error('Error fetching cities:', error);
         } finally {
           setIsLoading(prev => ({ ...prev, cities: false }));
         }
+      } else {
+        setLocationOptions(prev => ({ ...prev, cities: [] }));
+        setLocation(prev => ({ ...prev, city: null, subDistrict: null }));
       }
     };
-
     fetchCities();
   }, [location.province]);
 
@@ -189,32 +203,119 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
         setIsLoading(prev => ({ ...prev, subDistricts: true }));
         try {
           const response = await getListSubDistrict(location.city.id);
+          const subDistricts = Array.isArray(response.data) ? response.data : [];
           setLocationOptions(prev => ({
             ...prev,
-            subDistricts: Array.isArray(response.data) ? response.data : []
+            subDistricts
           }));
+          // Reset subDistrict if not in new options
+          if (!subDistricts.find(sd => sd.id === location.subDistrict?.id)) {
+            setLocation(prev => ({ ...prev, subDistrict: null }));
+          }
         } catch (error) {
           console.error('Error fetching subdistricts:', error);
         } finally {
           setIsLoading(prev => ({ ...prev, subDistricts: false }));
         }
+      } else {
+        setLocationOptions(prev => ({ ...prev, subDistricts: [] }));
+        setLocation(prev => ({ ...prev, subDistrict: null }));
       }
     };
-
     fetchSubDistricts();
   }, [location.city]);
+
+  // Sync country from currentParams when countries options ready
+  useEffect(() => {
+    if (isOpen && locationOptions.countries.length > 0) {
+      const filterKeys = currentParams.filterKeys.split(',');
+      const filterValues = currentParams.filterValues.split(',');
+      const countryIndex = filterKeys.indexOf('countryId');
+      if (countryIndex !== -1) {
+        const countryId = parseInt(filterValues[countryIndex]);
+        const country = locationOptions.countries.find(c => c.id === countryId) ?? null;
+        setLocation(prev => ({ ...prev, country }));
+      }
+    }
+  }, [isOpen, locationOptions.countries]);
+
+  // Sync province from currentParams when provinces options ready
+  useEffect(() => {
+    if (isOpen && locationOptions.provinces.length > 0) {
+      const filterKeys = currentParams.filterKeys.split(',');
+      const filterValues = currentParams.filterValues.split(',');
+      const provinceIndex = filterKeys.indexOf('provinceId');
+      if (provinceIndex !== -1) {
+        const provinceId = parseInt(filterValues[provinceIndex]);
+        const province = locationOptions.provinces.find(p => p.id === provinceId) ?? null;
+        setLocation(prev => ({ ...prev, province }));
+      }
+    }
+  }, [isOpen, locationOptions.provinces]);
+
+  // Sync city from currentParams when cities options ready
+  useEffect(() => {
+    if (isOpen && locationOptions.cities.length > 0) {
+      const filterKeys = currentParams.filterKeys.split(',');
+      const filterValues = currentParams.filterValues.split(',');
+      const cityIndex = filterKeys.indexOf('cityId');
+      if (cityIndex !== -1) {
+        const cityId = parseInt(filterValues[cityIndex]);
+        const city = locationOptions.cities.find(c => c.id === cityId) ?? null;
+        setLocation(prev => ({ ...prev, city }));
+      }
+    }
+  }, [isOpen, locationOptions.cities]);
+
+  // Sync subDistrict from currentParams when subDistricts options ready
+  useEffect(() => {
+    if (isOpen && locationOptions.subDistricts.length > 0) {
+      const filterKeys = currentParams.filterKeys.split(',');
+      const filterValues = currentParams.filterValues.split(',');
+      const subDistrictIndex = filterKeys.indexOf('subDistrictId');
+      if (subDistrictIndex !== -1) {
+        const subDistrictId = parseInt(filterValues[subDistrictIndex]);
+        const subDistrict = locationOptions.subDistricts.find(sd => sd.id === subDistrictId) ?? null;
+        setLocation(prev => ({ ...prev, subDistrict }));
+      }
+    }
+  }, [isOpen, locationOptions.subDistricts]);
 
   // Handle type selection
   const handleTypeSelection = (type: PropertyType) => {
     if (selectedTypes.includes(type)) {
+      console.log(selectedTypes, "type 1");
       setSelectedTypes(selectedTypes.filter(t => t !== type));
     } else {
+      console.log(selectedTypes, "type");
       setSelectedTypes([...selectedTypes, type]);
     }
   };
 
   const handleApplyFilters = () => {
     const newParams = { ...currentParams };
+    console.log(newParams, "newParams");
+
+    // Remove existing location filters (countryId, provinceId, cityId, subDistrictId)
+    const locationKeysToRemove = ['countryId', 'provinceId', 'cityId', 'subDistrictId'];
+    const filterValuesLoc = newParams.filterValues.split(',');
+    const filterOperatorsLoc = newParams.filterOperators.split(',');
+    const filterKeysLoc = newParams.filterKeys.split(',');
+
+    const locationIndices = filterKeysLoc
+      .map((key, index) => locationKeysToRemove.includes(key) ? index : -1)
+      .filter(index => index !== -1);
+
+    for (let i = locationIndices.length - 1; i >= 0; i--) {
+      const index = locationIndices[i];
+      filterValuesLoc.splice(index, 1);
+      filterOperatorsLoc.splice(index, 1);
+      filterKeysLoc.splice(index, 1);
+    }
+
+    newParams.filterValues = filterValuesLoc.join(',');
+    newParams.filterOperators = filterOperatorsLoc.join(',');
+    newParams.filterKeys = filterKeysLoc.join(',');
 
     // Add location filters
     const locationFilterValues: string[] = [];
@@ -227,10 +328,17 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
 
     if (location.country) {
       if (countryIndex !== -1) {
-        // Update existing country filter
-        const filterValues = currentParams.filterValues.split(',');
+        // Update existing country filter in array hasil split
+        const filterValues = newParams.filterValues.split(',');
+        const filterKeys = newParams.filterKeys.split(',');
+        const filterOperators = newParams.filterOperators.split(',');
         filterValues[countryIndex] = location.country?.id.toString();
+        filterKeys[countryIndex] = 'countryId';
+        filterOperators[countryIndex] = '=';
         newParams.filterValues = filterValues.join(',');
+        newParams.filterKeys = filterKeys.join(',');
+        newParams.filterOperators = filterOperators.join(',');
+        // Jangan push ke array builder!
       } else {
         // Add new country filter
         locationFilterValues.push(location.country.id.toString());
@@ -256,43 +364,40 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
     }
 
     // Update land area filter
-    if (landArea.min || landArea.max) {
-      const minArea = landArea.min ? parseInt(landArea.min) : 0;
-      const maxArea = landArea.max ? parseInt(landArea.max) : 1000;
+    // Remove existing land area filters from newParams
+    const filterValuesLand = newParams.filterValues.split(',');
+    const filterOperatorsLand = newParams.filterOperators.split(',');
+    const filterKeysLand = newParams.filterKeys.split(',');
 
-      // Remove existing land area filters
-      const filterValues = newParams.filterValues.split(',');
-      const filterOperators = newParams.filterOperators.split(',');
-      const filterKeys = newParams.filterKeys.split(',');
+    const landAreaIndices = filterKeysLand
+      .map((key, index) => key === 'landArea' ? index : -1)
+      .filter(index => index !== -1);
 
-      const landAreaIndices = filterKeys
-        .map((key, index) => key === 'landArea' ? index : -1)
-        .filter(index => index !== -1);
+    for (let i = landAreaIndices.length - 1; i >= 0; i--) {
+      const index = landAreaIndices[i];
+      filterValuesLand.splice(index, 1);
+      filterOperatorsLand.splice(index, 1);
+      filterKeysLand.splice(index, 1);
+    }
 
-      // Remove from end to start to avoid index shifting
-      for (let i = landAreaIndices.length - 1; i >= 0; i--) {
-        const index = landAreaIndices[i];
-        filterValues.splice(index, 1);
-        filterOperators.splice(index, 1);
-        filterKeys.splice(index, 1);
-      }
+    newParams.filterValues = filterValuesLand.join(',');
+    newParams.filterOperators = filterOperatorsLand.join(',');
+    newParams.filterKeys = filterKeysLand.join(',');
 
-      // Add new land area filters
-      if (minArea > 0) {
-        filterValues.push(minArea.toString());
-        filterOperators.push('>=');
-        filterKeys.push('landArea');
-      }
+    // Add new land area filters to array builder
+    const landAreaFilterValues: string[] = [];
+    const landAreaFilterOperators: string[] = [];
+    const landAreaFilterKeys: string[] = [];
 
-      if (maxArea < 1000) {
-        filterValues.push(maxArea.toString());
-        filterOperators.push('<=');
-        filterKeys.push('landArea');
-      }
-
-      newParams.filterValues = filterValues.join(',');
-      newParams.filterOperators = filterOperators.join(',');
-      newParams.filterKeys = filterKeys.join(',');
+    if (landArea.min && parseInt(landArea.min) >= 0) {
+      landAreaFilterValues.push(landArea.min);
+      landAreaFilterOperators.push('>=');
+      landAreaFilterKeys.push('landArea');
+    }
+    if (landArea.max && parseInt(landArea.max) <= 99999) {
+      landAreaFilterValues.push(landArea.max);
+      landAreaFilterOperators.push('<=');
+      landAreaFilterKeys.push('landArea');
     }
 
     // Update price range filter
@@ -314,38 +419,12 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
         priceFilterOperators.push(">=");
         priceFilterKeys.push("propertyValue");
       }
-      if (priceRange[1] < 900000) {
+      if (priceRange[1] <= 900000) {
         priceFilterValues.push(priceRange[1].toString());
         priceFilterOperators.push("<=");
         priceFilterKeys.push("propertyValue");
       }
     }
-
-    // Remove existing price filters
-    const filterValues = newParams.filterValues.split(',');
-    const filterOperators = newParams.filterOperators.split(',');
-    const filterKeys = newParams.filterKeys.split(',');
-
-    const priceIndices = filterKeys
-      .map((key, index) => key === 'propertyValue' ? index : -1)
-      .filter(index => index !== -1);
-
-    // Remove from end to start to avoid index shifting
-    for (let i = priceIndices.length - 1; i >= 0; i--) {
-      const index = priceIndices[i];
-      filterValues.splice(index, 1);
-      filterOperators.splice(index, 1);
-      filterKeys.splice(index, 1);
-    }
-
-    // Add new price filters
-    filterValues.push(...priceFilterValues);
-    filterOperators.push(...priceFilterOperators);
-    filterKeys.push(...priceFilterKeys);
-
-    newParams.filterValues = filterValues.join(',');
-    newParams.filterOperators = filterOperators.join(',');
-    newParams.filterKeys = filterKeys.join(',');
 
     // Update investor range filter
     const investorFilterValues: string[] = [];
@@ -366,38 +445,12 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
         investorFilterOperators.push(">=");
         investorFilterKeys.push("totalInvestors");
       }
-      if (investorRange[1] < 500) {
+      if (investorRange[1] <= 1000) {
         investorFilterValues.push(investorRange[1].toString());
         investorFilterOperators.push("<=");
         investorFilterKeys.push("totalInvestors");
       }
     }
-
-    // Remove existing investor filters
-    const investorFilterValuesArray = newParams.filterValues.split(',');
-    const investorFilterOperatorsArray = newParams.filterOperators.split(',');
-    const investorFilterKeysArray = newParams.filterKeys.split(',');
-
-    const investorIndices = investorFilterKeysArray
-      .map((key, index) => key === 'totalInvestors' ? index : -1)
-      .filter(index => index !== -1);
-
-    // Remove from end to start to avoid index shifting
-    for (let i = investorIndices.length - 1; i >= 0; i--) {
-      const index = investorIndices[i];
-      investorFilterValuesArray.splice(index, 1);
-      investorFilterOperatorsArray.splice(index, 1);
-      investorFilterKeysArray.splice(index, 1);
-    }
-
-    // Add new investor filters
-    investorFilterValuesArray.push(...investorFilterValues);
-    investorFilterOperatorsArray.push(...investorFilterOperators);
-    investorFilterKeysArray.push(...investorFilterKeys);
-
-    newParams.filterValues = investorFilterValuesArray.join(',');
-    newParams.filterOperators = investorFilterOperatorsArray.join(',');
-    newParams.filterKeys = investorFilterKeysArray.join(',');
 
     // Update property type filters
     // Remove existing type filters
@@ -438,22 +491,25 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
     // Combine all filters
     const allFilterValues = [
       ...locationFilterValues,
+      ...landAreaFilterValues,
       ...priceFilterValues,
       ...investorFilterValues,
       ...typeFilterValues
-    ];
+    ].filter(Boolean);
     const allFilterOperators = [
       ...locationFilterOperators,
+      ...landAreaFilterOperators,
       ...priceFilterOperators,
       ...investorFilterOperators,
       ...typeFilterOperators
-    ];
+    ].filter(Boolean);
     const allFilterKeys = [
       ...locationFilterKeys,
+      ...landAreaFilterKeys,
       ...priceFilterKeys,
       ...investorFilterKeys,
       ...typeFilterKeys
-    ];
+    ].filter(Boolean);
 
     newParams.filterValues = allFilterValues.join(',');
     newParams.filterOperators = allFilterOperators.join(',');
@@ -469,7 +525,7 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
     setInvestorOption("");
     setPriceRange([20000, 900000]);
     setInvestorRange([50, 500]);
-    setLandArea({ min: "0", max: "1250" });
+    setLandArea({ min: undefined, max: undefined });
     setSelectedTypes([]);
     setLocation({
       country: null,
@@ -483,9 +539,9 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
       page: 1,
       limit: 25,
       orderBy: "id:desc,createdAt:desc",
-      filterValues: "true",
-      filterOperators: "=",
-      filterKeys: "isHotDeal"
+      filterValues: "",
+      filterOperators: "",
+      filterKeys: ""
     };
 
     onFilterChange(defaultParams);
@@ -526,21 +582,12 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
             </button>
             <button
               onClick={() => handleTypeSelection('hotel')}
-              className={`flex-1 border rounded-lg py-2 px-4 flex items-center justify-center gap-2 cursor-pointer ${selectedTypes.includes('apartment')
+              className={`flex-1 border rounded-lg py-2 px-4 flex items-center justify-center gap-2 cursor-pointer ${selectedTypes.includes('hotel')
                 ? 'bg-[#00272C] text-white border-[#00272C]'
                 : 'border-gray-300 hover:bg-gray-50'
                 }`}
             >
               Hotel
-            </button>
-            <button
-              onClick={() => handleTypeSelection('yacht')}
-              className={`flex-1 border rounded-lg py-2 px-4 flex items-center justify-center gap-2 cursor-pointer ${selectedTypes.includes('yacht')
-                ? 'bg-[#00272C] text-white border-[#00272C]'
-                : 'border-gray-300 hover:bg-gray-50'
-                }`}
-            >
-              Yacht
             </button>
             <button
               onClick={() => handleTypeSelection('land')}
@@ -617,7 +664,7 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
               <input
                 type="text"
                 placeholder="Min"
-                value={landArea.min}
+                value={landArea.min ?? ""}
                 onChange={(e) => setLandArea({ ...landArea, min: e.target.value })}
                 className="w-full border border-gray-300 rounded-lg py-2 px-3 pr-10"
               />
@@ -627,7 +674,7 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
               <input
                 type="text"
                 placeholder="Max"
-                value={landArea.max}
+                value={landArea.max ?? ""}
                 onChange={(e) => setLandArea({ ...landArea, max: e.target.value })}
                 className="w-full border border-gray-300 rounded-lg py-2 px-3 pr-10"
               />
