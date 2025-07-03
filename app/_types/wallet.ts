@@ -85,7 +85,7 @@ export interface IResponseGetListNFTMultiSig {
   type: number;
   country: {
     id: number;
-    code: string; 
+    code: string;
     name: string;
   };
   province: {
@@ -117,8 +117,6 @@ export interface IResponseGetListNFTMultiSig {
   nftType: number;
   nftAmount: number;
   nftAddress: string;
-  createdAt: string;
-  updatedAt: string;
 }
 
 export interface ISafeTransaction {

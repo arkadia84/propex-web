@@ -104,7 +104,7 @@ const ModalProceedPayment: FC<IModalProceedPaymentProps> = ({
           </div>
         </div>
 
-        {/* Price & Shares */}
+        {/* Price & Ownership */}
         <div className="bg-[#F5F5F4] rounded-lg px-5 py-4 flex flex-col gap-2">
           <div className="flex justify-between items-center text-xs">
             <span className="text-[#222222]">Number of Token</span>
@@ -120,7 +120,7 @@ const ModalProceedPayment: FC<IModalProceedPaymentProps> = ({
             </span>
           </div>
           <div className="flex justify-between items-center text-xs">
-            <span className="text-[#222222]">Shares</span>
+            <span className="text-[#222222]">Ownership</span>
             <span className="font-semibold text-[#222222]">{ownershipPercentage}%</span>
           </div>
         </div>

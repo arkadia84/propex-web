@@ -312,7 +312,7 @@ const MyListings = () => {
                             router.push(`/property-owner/listings/multisig-wallet/${listing.id}`)
                           }
                         >
-                          <Image src={WalletIcon} alt="wallet-icon" className="h-4 w-4" /> View
+                          <Image src={WalletIcon} alt="wallet-icon" className="h-4 w-4" /> Property
                           Wallet
                         </button>
                       )}
