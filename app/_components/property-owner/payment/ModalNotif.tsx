@@ -49,7 +49,7 @@ const ModalNotif: React.FC<ModalNotifProps> = ({ isOpen, onClose, data, onFracti
             <button
               onClick={() => {
                 if (data.type === "success" && !isFractionalize) {
-                  router.push("/property-owner/listing");
+                  router.push("/property-owner/listings");
                 } else {
                   onClose(false);
                 }

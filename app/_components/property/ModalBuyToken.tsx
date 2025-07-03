@@ -305,7 +305,7 @@ const PriceSummary: FC<{
       </span>
     </div>
     <div className="flex items-center justify-between text-xs">
-      <span className="text-[#222222]">Shares</span>
+      <span className="text-[#222222]">Ownership</span>
       <span className="font-semibold text-[#222222]">
         {isFinite(Number(ownershipPercentage)) && !isNaN(Number(ownershipPercentage))
           ? ownershipPercentage

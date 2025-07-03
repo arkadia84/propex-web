@@ -272,34 +272,34 @@ export default function TransactionCard({ transaction, propertyId, fetchAllTrans
                     )}
                     {isPending && adminWallet === transaction.confirmations?.[0]?.owner && (
                         <>
-                            <Button
-                                variant="outline"
-                                className="text-xs border-red-500 text-red-500 hover:bg-red-500/10 rounded-xl max-h-[25px] !px-2"
-                                onClick={handleReject}
-                                disabled={loadingReject || loadingApprove}
-                            >
-                                {loadingReject ? (
-                                    <span className="animate-spin mr-1 w-4 h-4 border-2 border-b-2 border-red-500 rounded-full inline-block align-middle"></span>
-                                ) : (
-                                    <IoIosClose className="w-6 h-6 mr-1 color-red-500" />
-                                )}
-                                Reject
-                            </Button>
-                            <Button
-                                className="text-xs text-white max-h-[25px] rounded-xl !px-2"
-                                onClick={handleApprove}
-                                disabled={loadingApprove || loadingReject}
-                            >
-                                {loadingApprove ? (
-                                    <span className="animate-spin mr-1 w-4 h-4 border-2 border-b-2 border-white rounded-full inline-block align-middle"></span>
-                                ) : (
-                                    <IoIosCheckmark className="w-6 h-6 mr-1" />
-                                )}
-                                Approve
-                            </Button>
+                        <Button
+                            variant="outline"
+                            className="text-xs border-red-500 text-red-500 hover:bg-red-500/10 rounded-xl max-h-[25px] !px-2"
+                            onClick={handleReject}
+                            disabled={loadingReject || loadingApprove}
+                        >
+                            {loadingReject ? (
+                                <span className="animate-spin mr-1 w-4 h-4 border-2 border-b-2 border-red-500 rounded-full inline-block align-middle"></span>
+                            ) : (
+                                <IoIosClose className="w-6 h-6 mr-1 color-red-500" />
+                            )}
+                            Reject
+                        </Button>
+                        <Button
+                            className="text-xs text-white max-h-[25px] rounded-xl !px-2"
+                            onClick={handleApprove}
+                            disabled={loadingApprove || loadingReject}
+                        >
+                            {loadingApprove ? (
+                                <span className="animate-spin mr-1 w-4 h-4 border-2 border-b-2 border-white rounded-full inline-block align-middle"></span>
+                            ) : (
+                                <IoIosCheckmark className="w-6 h-6 mr-1" />
+                            )}
+                            Approve
+                        </Button>
                         </>
                     )}
-                </div>
+                    </div>
             </div>
         </div>
     );
