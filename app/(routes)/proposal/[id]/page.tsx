@@ -15,7 +15,7 @@ import { getListPortfolio } from '@/app/_services/portfolio';
 import { PortfolioItem } from '@/app/_types/portfolio';
 import ModalConfirmationVote from '@/app/_components/dao/ModalConfirmationVote';
 import ModalNotif from '@/app/_components/dao/ModalNotif';
-import { getPropertyType, safePercent } from '@/app/_helpers';
+import { getPropertyType, safePercent, toTitleCaseLocation } from '@/app/_helpers';
 
 const PropertyProposal = () => {
   const router = useRouter();
@@ -200,7 +200,7 @@ const PropertyProposal = () => {
                 <div className="flex-1">
                   <h2 className="font-openSans font-semibold">{loadingProperty ? <span className="bg-gray-200 animate-pulse rounded w-32 h-6 inline-block" /> : property?.name || '-'}</h2>
                   <p className="text-xs text-[#6D6D6D]">
-                    {loadingProperty ? <span className="bg-gray-200 animate-pulse rounded w-24 h-4 inline-block" /> : property ? `${getPropertyType(property.type)} in ${property.city?.name}, ${property.country?.name} | ${property.leaseType === 1 ? 'Freehold' : 'Leasehold'}` : '-'}
+                    {loadingProperty ? <span className="bg-gray-200 animate-pulse rounded w-24 h-4 inline-block" /> : property ? `${getPropertyType(property.type)} in ${toTitleCaseLocation(property.city?.name)}, ${property.country?.name} | ${property.leaseType === 1 ? 'Freehold' : 'Leasehold'}` : '-'}
                   </p>
                   <div className="flex items-center mt-4">
                     {/* TODO: Integrate real investors data if available */}
@@ -305,7 +305,7 @@ const PropertyProposal = () => {
         image={property?.medias?.[0]?.url || "/images/villa-ombak-biru.png"}
         title={proposal?.title || ''}
         submitter={proposal?.user?.name || ''}
-        ownedToken={`${portfolioItem?.property.tokenPurchased || 0} Token`}
+        ownedToken={`${portfolioItem?.amount || 0} Token`}
         threshold={`${proposal?.treshold || 0} Token`}
         selectedLabel={voteOption || ''}
       />

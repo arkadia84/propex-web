@@ -17,6 +17,8 @@ import { useGlobalContext } from '@/app/_providers/GlobalContextProvider';
 import { getDetailProperty } from '@/app/_services/property';
 import { DataProperty } from '@/app/_types/property';
 import Image from 'next/image';
+import { getListPortfolio } from '@/app/_services/portfolio';
+import { PortfolioItem } from '@/app/_types/portfolio';
 
 export default function CreateDaoProposalPage() {
   const router = useRouter();
@@ -26,12 +28,15 @@ export default function CreateDaoProposalPage() {
 
   const [propertyInfo, setPropertyInfo] = useState<DataProperty | null>(null);
   const [loading, setLoading] = useState(true);
-
+  const [portfolioItem, setPortfolioItem] = useState<PortfolioItem | null>(null);
   useEffect(() => {
     const fetchProperty = async () => {
       try {
         const res = await getDetailProperty(params.id as string);
+        const resPortfolio = await getListPortfolio();
+        const item = resPortfolio.data.data.find((p: PortfolioItem) => p.propertyId === res.data.id);
         setPropertyInfo(res.data);
+        setPortfolioItem(item || null);
       } catch (error) {
         console.error('Failed to fetch property:', error);
       } finally {
@@ -373,7 +378,7 @@ export default function CreateDaoProposalPage() {
         <div className="bg-white rounded-xl shadow p-6 sticky top-8">
           <div className="mb-4">
             <div className="text-sm text-gray-500">Ownership Token</div>
-            <div className="text-2xl font-bold mb-2">{propertyInfo?.tokenPrice || 0} Ownership Token</div>
+            <div className="text-2xl font-bold mb-2">{portfolioItem?.amount || 0} Ownership Token</div>
             <div className="flex justify-between text-xs text-gray-700">
               <div>
                 <div className="font-bold">Voting Period</div>

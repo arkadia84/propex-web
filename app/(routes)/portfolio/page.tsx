@@ -5,6 +5,7 @@ import { FiUsers } from 'react-icons/fi';
 import { useRouter } from 'next/navigation';
 import { getListPortfolio, getPortfolioStats } from '@/app/_services/portfolio';
 import { PortfolioItem, IResponsePortfolioStats } from '@/app/_types/portfolio';
+import { toTitleCaseLocation } from '@/app/_helpers';
 
 const MyPortfolio = () => {
   const router = useRouter();
@@ -101,7 +102,7 @@ const MyPortfolio = () => {
                       <h2 className="text-[#222222] font-openSans font-semibold">{property.name}</h2>
                       <p className="text-sm text-[#6D6D6D]">
                         {/* You can add more info here if needed */}
-                        {property.city.name}, {property.country.name} | {property.leaseType === 1 ? 'Freehold' : 'Leasehold'}
+                        {toTitleCaseLocation(property.city.name)}, {toTitleCaseLocation(property.country.name)} | {property.leaseType === 1 ? 'Freehold' : 'Leasehold'}
                       </p>
     
                       {/* Nilai Properti */}
