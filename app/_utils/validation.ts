@@ -3,14 +3,14 @@ import { z } from 'zod';
 export const aboutPropertySchema = z.object({
   propertyType: z.number().min(1, 'Property Type is required'),
   leaseType: z.string().min(1, 'Lease Type is required'),
-  leaseDuration: z.string().refine((val) => {
-    if (val === 'leasehold') return val.length > 0;
-    return true;
-  }, 'Lease Duration is required for leasehold properties'),
+  // leaseDuration: z.string().refine((val) => {
+  //   if (val === 'leasehold') return val.length > 0;
+  //   return true;
+  // }, 'Lease Duration is required for leasehold properties'),
   propertyName: z.string().min(1, 'Property Name is required'),
   description: z.string().min(1, 'Description is required'),
-  bedroom: z.number().min(1, 'Bedrooms is required'),
-  bathroom: z.number().min(1, 'Bathrooms is required'),
+  // bedroom: z.number().min(1, 'Bedrooms is required'),
+  // bathroom: z.number().min(1, 'Bathrooms is required'),
   area: z.number().min(1, 'Property Area is required'),
   photos: z.array(z.any()).refine((photos) => {
     return photos.slice(0, 3).every(photo => photo !== null && photo !== '');
@@ -142,16 +142,16 @@ export const validatePerks = () => {
 export const propertyListingSchema = z.object({
   propertyType: z.number().min(1, 'Property Type is required'),
   leaseType: z.string().min(1, 'Lease Type is required'),
-  leaseDuration: z.string().refine((val) => {
-    if (val === 'leasehold') {
-      return val.length > 0;
-    }
-    return true;
-  }, 'Lease Duration is required for leasehold properties'),
+  // leaseDuration: z.string().refine((val) => {
+  //   if (val === 'leasehold') {
+  //     return val.length > 0;
+  //   }
+  //   return true;
+  // }, 'Lease Duration is required for leasehold properties'),
   propertyName: z.string().min(1, 'Property Name is required'),
   description: z.string().min(1, 'Description is required'),
-  bedroom: z.number().min(1, 'Bedrooms is required'),
-  bathroom: z.number().min(1, 'Bathrooms is required'),
+  // bedroom: z.number().min(1, 'Bedrooms is required'),
+  // bathroom: z.number().min(1, 'Bathrooms is required'),
   area: z.number().min(1, 'Property Area is required'),
   propertyManager: z.string().min(1, 'Property Manager is required'),
   notary: z.string().min(1, 'Notary is required'),

@@ -184,8 +184,8 @@ export default function CreateListingPage() {
       }
       formData.append('latitude', String(form.location.lat));
       formData.append('longitude', String(form.location.lng));
-      formData.append('bedroomCount', String(form.bedroom));
-      formData.append('bathroomCount', String(form.bathroom));
+      formData.append('bedroomCount', String(form.bedroom ? form.bedroom : 0));
+      formData.append('bathroomCount', String(form.bathroom ? form.bathroom : 0));
       formData.append('landArea', String(form.area));
       formData.append('propertyManagerContact', form.propertyManager);
       formData.append('notaryContact', form.notary);
@@ -202,9 +202,13 @@ export default function CreateListingPage() {
 
       // Add perks
       form.perks.forEach((perk: { minToken: number; maxToken: number; description: string }, index: number) => {
-        formData.append(`perks.${index}.minToken`, String(perk?.minToken || 0));
-        formData.append(`perks.${index}.maxToken`, String(perk?.maxToken || 0));
-        formData.append(`perks.${index}.description`, perk?.description || "");
+        if ((perk.maxToken === 0 || perk.maxToken === null || perk.maxToken === undefined) && (perk.description === "" || perk.description === null || perk.description === undefined)) {
+          return;
+        } else {
+          formData.append(`perks.${index}.minToken`, String(perk?.minToken || 0));
+          formData.append(`perks.${index}.maxToken`, String(perk?.maxToken || 0));
+          formData.append(`perks.${index}.description`, perk?.description || "");
+        }
       });
 
       // Add photos
