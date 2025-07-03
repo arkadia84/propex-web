@@ -26,7 +26,6 @@ const ModalSubmitListing: FC<IModalSubmitListingProps> = ({
 
   // Helper function to get the first valid photo URL
   const getFirstPhotoUrl = (): string | null => {
-    console.log(form?.photos, "form photos");
     if (!form?.photos || form.photos.length === 0) {
       return null;
     }

@@ -31,28 +31,30 @@ const LinkItem = ({ url }: { url: string }) => {
 
   return (
     <div className="h-full overflow-hidden rounded-xl border border-[#E7E7E7] bg-white p-3 shadow-sm w-full max-w-[300px]">
-      <div className="mb-3 flex items-center">
-        <div className="mr-3 flex h-8 w-8 items-center justify-center rounded-full bg-gray-200">
-          {siteName ? siteName.charAt(0) : domain.charAt(0)}
+      <Link href={url} target="_blank">
+        <div className="mb-3 flex items-center">
+          <div className="mr-3 flex h-8 w-8 items-center justify-center rounded-full bg-gray-200">
+            {siteName ? siteName.charAt(0) : domain.charAt(0)}
+          </div>
+          <div>
+            <div className="font-semibold text-sm">{siteName || domain}</div>
+            <p className="text-xs text-[#6D6D6D]">{domain}</p>
+          </div>
         </div>
-        <div>
-          <div className="font-semibold text-sm">{siteName || domain}</div>
-          <Link href={url} target="_blank" className="text-xs text-[#6D6D6D]">{domain}</Link>
+        <div className="relative mb-3 h-36 w-full">
+          <Image
+            src={image || fallbackImage}
+            alt={title}
+            fill
+            className="rounded-lg object-cover"
+            onError={(e) => {
+              const target = e.target as HTMLImageElement;
+              target.src = fallbackImage;
+            }}
+          />
         </div>
-      </div>
-      <div className="relative mb-3 h-36 w-full">
-        <Image
-          src={image || fallbackImage}
-          alt={title}
-          fill
-          className="rounded-lg object-cover"
-          onError={(e) => {
-            const target = e.target as HTMLImageElement;
-            target.src = fallbackImage;
-          }}
-        />
-      </div>
-      <p className="text-sm font-semibold line-clamp-2">{title}</p>
+        <p className="text-sm font-semibold line-clamp-2">{title}</p>
+      </Link>
     </div>
   );
 };
