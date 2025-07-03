@@ -1,9 +1,10 @@
 "use client";
-import React from "react";
+import React, { useState } from "react";
 import Image from "next/image";
 import Carousel from "../Carousel";
 import { ILink, IMarketData } from "@/app/_types/property";
 import { useLinkPreview } from "@/app/_hooks/useLinkPreview";
+import Link from "next/link";
 
 const LinkItem = ({ url }: { url: string }) => {
   const { title, image, siteName, isLoading, error } = useLinkPreview(url);
@@ -36,7 +37,7 @@ const LinkItem = ({ url }: { url: string }) => {
         </div>
         <div>
           <div className="font-semibold text-sm">{siteName || domain}</div>
-          <div className="text-xs text-[#6D6D6D]">{domain}</div>
+          <Link href={url} target="_blank" className="text-xs text-[#6D6D6D]">{domain}</Link>
         </div>
       </div>
       <div className="relative mb-3 h-36 w-full">
@@ -69,13 +70,26 @@ const LinksSection = ({ links }: { links: ILink[] }) => {
 };
 
 const MarketDataSection = ({ marketDatas }: { marketDatas: IMarketData[] }) => {
-  const renderMarketItem = (item: IMarketData) => (
+  const [modalOpen, setModalOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  // Map marketDatas to include index
+  const marketDatasWithIndex = marketDatas.map((item, idx) => ({ ...item, _idx: idx }));
+
+  const handleImageClick = (index: number) => {
+    setActiveIndex(index);
+    setModalOpen(true);
+  };
+
+  const closeModal = () => setModalOpen(false);
+
+  const renderMarketItem = (item: IMarketData & { _idx: number }) => (
     <div className="h-full overflow-hidden rounded-lg border border-[#D9DFDF] bg-white p-3 shadow-sm w-full max-w-[300px]">
       <div className="mb-2">
         <div className="font-semibold text-sm">{item.description}</div>
         <div className="text-xs text-[#6D6D6D]">{item.source}</div>
       </div>
-      <div className="relative h-32 w-full">
+      <div className="relative h-32 w-full cursor-pointer" onClick={() => handleImageClick(item._idx)}>
         <Image
           src={item.imageUrl}
           alt={item.description}
@@ -88,7 +102,27 @@ const MarketDataSection = ({ marketDatas }: { marketDatas: IMarketData[] }) => {
 
   return (
     <div className="mb-6 w-full">
-      <Carousel items={marketDatas} renderItem={renderMarketItem} title="Market Data" />
+      <Carousel items={marketDatasWithIndex} renderItem={renderMarketItem} title="Market Data" />
+      {modalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm" onClick={closeModal}>
+          <button
+            className="absolute top-6 right-6 text-white text-3xl z-50 bg-black/40 rounded-full p-2 py-0 hover:bg-black/70 cursor-pointer"
+            onClick={e => { e.stopPropagation(); closeModal(); }}
+            aria-label="Close"
+          >
+            &times;
+          </button>
+          <div className="relative w-[90vw] max-w-3xl h-[60vw] max-h-[80vh] flex items-center justify-center">
+            <Image
+              src={marketDatas[activeIndex].imageUrl}
+              alt={marketDatas[activeIndex].description}
+              fill
+              className="object-contain rounded-lg"
+              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 556px"
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 };
