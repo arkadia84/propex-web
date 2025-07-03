@@ -24,6 +24,28 @@ const ModalSubmitListing: FC<IModalSubmitListingProps> = ({
   isLoading
 }) => {
 
+  // Helper function to get the first valid photo URL
+  const getFirstPhotoUrl = (): string | null => {
+    console.log(form?.photos, "form photos");
+    if (!form?.photos || form.photos.length === 0) {
+      return null;
+    }
+    const firstPhoto = form.photos[0];
+
+    if (typeof firstPhoto === 'string' && firstPhoto.trim() !== '') {
+      return firstPhoto;
+    } else if (firstPhoto && typeof firstPhoto === 'object') {
+      if ('url' in firstPhoto && typeof firstPhoto.url === 'string' && firstPhoto.url.trim() !== '') {
+        return firstPhoto.url;
+      } else if (firstPhoto instanceof File) {
+        return URL.createObjectURL(firstPhoto);
+      }
+    }
+    return null;
+  };
+
+  const photoUrl = getFirstPhotoUrl();
+
   return (
     <Modal
       isOpen={visible}
@@ -36,13 +58,19 @@ const ModalSubmitListing: FC<IModalSubmitListingProps> = ({
         >
           {/* Property Image */}
           <div className="w-[128px] h-[85px]">
-            <Image
-              src={"/images/summer-breeze-resort.png"}
-              alt={form.propertyName}
-              width={128}
-              height={85}
-              className="rounded-xl object-cover w-[128px] h-[85px]"
-            />
+            {photoUrl ? (
+              <Image
+                src={photoUrl}
+                alt={form.propertyName || "Property"}
+                width={128}
+                height={85}
+                className="rounded-xl object-cover w-[128px] h-[85px]"
+              />
+            ) : (
+              <div className="w-[128px] h-[85px] rounded-xl bg-gray-200 flex items-center justify-center">
+                <span className="text-gray-500 text-xs text-center">No Image</span>
+              </div>
+            )}
           </div>
 
           {/* Property Details */}

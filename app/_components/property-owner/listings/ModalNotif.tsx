@@ -5,7 +5,7 @@ import Modal from "@/app/_components/Modal";
 import { PropertyOwnerListingForm } from "@/app/_types/property-owner-listing";
 import { useRouter } from "next/navigation";
 import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
-import { updateValuePrice } from "@/app/_helpers";
+import { getPropertyType, updateValuePrice } from "@/app/_helpers";
 import { photoStorage } from '@/app/_utils/photoStorage';
 
 interface ModalNotifProps {
@@ -58,6 +58,28 @@ const ModalNotif: React.FC<ModalNotifProps> = ({
     }
   };
 
+  // Helper function to get the first valid photo URL
+  const getFirstPhotoUrl = (): string | null => {
+    console.log(form?.photos, "form photos");
+    if (!form?.photos || form.photos.length === 0) {
+      return null;
+    }
+    const firstPhoto = form.photos[0];
+
+    if (typeof firstPhoto === 'string' && firstPhoto.trim() !== '') {
+      return firstPhoto;
+    } else if (firstPhoto && typeof firstPhoto === 'object') {
+      if ('url' in firstPhoto && typeof firstPhoto.url === 'string' && firstPhoto.url.trim() !== '') {
+        return firstPhoto.url;
+      } else if (firstPhoto instanceof File) {
+        return URL.createObjectURL(firstPhoto);
+      }
+    }
+    return null;
+  };
+
+  const photoUrl = getFirstPhotoUrl();
+
   return (
     <Modal isOpen={isOpen} onClose={handleClose} title="">
       <div className="flex flex-col px-5 pt-5 pb-0">
@@ -98,13 +120,19 @@ const ModalNotif: React.FC<ModalNotifProps> = ({
         >
           {/* Property Image */}
           <div className="w-[128px] h-[85px]">
-            <Image
-              src={"/images/summer-breeze-resort.png"}
-              alt={form.propertyName}
-              width={128}
-              height={85}
-              className="rounded-xl object-cover w-[128px] h-[85px]"
-            />
+            {photoUrl ? (
+              <Image
+                src={photoUrl}
+                alt={form.propertyName || "Property"}
+                width={128}
+                height={85}
+                className="rounded-xl object-cover w-[128px] h-[85px]"
+              />
+            ) : (
+              <div className="w-[128px] h-[85px] rounded-xl bg-gray-200 flex items-center justify-center">
+                <span className="text-gray-500 text-xs text-center">No Image</span>
+              </div>
+            )}
           </div>
 
           {/* Property Details */}
@@ -112,7 +140,7 @@ const ModalNotif: React.FC<ModalNotifProps> = ({
             <div className='mb-2'>
               <h2 className="font-semibold mb-1">{form.propertyName}</h2>
               <p className="text-xs text-[#6D6D6D]">
-                {form.propertyType} in {form.city}, {form.country} | {form.leaseType === "freehold" ? 'Freehold' : `Leasehold (${form.leaseDuration} Years)`}
+                {getPropertyType(form.propertyType)} in {form.city}, {form.country} | {form.leaseType === "freehold" ? 'Freehold' : `Leasehold (${form.leaseDuration} Years)`}
               </p>
             </div>
 
