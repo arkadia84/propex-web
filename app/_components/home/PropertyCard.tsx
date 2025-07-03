@@ -5,7 +5,7 @@ import { IoMdPricetags } from "react-icons/io";
 import { useRouter } from "next/navigation";
 import { cn } from "@/app/_libs/utils";
 import { motion, AnimatePresence } from "framer-motion";
-
+import { toTitleCaseLocation } from "@/app/_helpers";
 interface PropertyStatus {
   title: string;
   icon?: React.ReactNode;
@@ -178,7 +178,7 @@ const PropertyCard = ({ property }: { property: Property }) => {
         <div className="">
           {/* Lokasi Properti */}
           <p className="text-[10px] text-[#6D6D6D]">
-            {property.location || "Location"} | {property.ownership || "Ownership Type"}
+            {toTitleCaseLocation(property.location) || "Location"} | {property.ownership || "Ownership Type"}
           </p>
         </div>
       </div>
