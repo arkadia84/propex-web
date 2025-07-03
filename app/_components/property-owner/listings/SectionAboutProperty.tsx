@@ -246,10 +246,6 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setFo
     loadPhotosFromStorage();
   }, []);
 
-  useEffect(() => {
-    console.log(errors, "errors")
-  }, [errors])
-
   if (!ismounted) return <>Loading...</>;
 
   return (
