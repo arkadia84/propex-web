@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { Clock, ExternalLink } from 'lucide-react';
 import { Button } from '@/app/_components/Button';
 import { IoIosCheckmark, IoIosClose } from 'react-icons/io';
-import { ISafeTransaction, ITransaction } from '@/app/_types/wallet';
+import { ISafeTransaction, ITransaction, TransactionType } from '@/app/_types/wallet';
 import { StatusBadgeTransaction } from './StatusBadgeTransaction';
 import { toast } from 'sonner';
 import { postApproveTransaction, postRejectTransaction } from '@/app/_services/wallet';
@@ -36,7 +36,15 @@ export function RegularTransactionCard({ transaction }: RegularTransactionCardPr
     };
 
     const getTransactionType = () => {
-        return transaction.type === 1 ? 'Send' : 'Receive';
+        if (transaction.type === TransactionType.SEND) {
+            return 'Send';
+        } else if (transaction.type === TransactionType.RECEIVE) {
+            return 'Receive';
+        } else if (transaction.type === TransactionType.TOKEN_PURCHASE) {
+            return 'Token Purchase';
+        } else {
+            return 'Unknown';
+        }
     };
 
     const handleExploreBlockchain = () => {
