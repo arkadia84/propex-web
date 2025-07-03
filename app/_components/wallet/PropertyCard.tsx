@@ -43,7 +43,7 @@ export default function PropertyCard({ property, index }: PropertyCardProps) {
                     <div className="flex flex-wrap text-[10px] text-[#6D6D6D] mt-1 gap-x-1">
                         <span>{property.code}</span>
                         <span>|</span>
-                        <span>Leasehold ({property.leasehold})</span>
+                        <span>{property.leasehold}</span>
                         <span>|</span>
                         <span>{property.location}</span>
                     </div>

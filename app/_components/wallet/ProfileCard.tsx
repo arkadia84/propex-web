@@ -7,6 +7,7 @@ import Image from 'next/image';
 import { DataUserInfo } from '@/app/_types/auth';
 import { shortenAddress } from '@/app/_libs/utils';
 import React, { useRef, useEffect, useState } from 'react';
+import { formatNumber } from '@/app/_helpers';
 
 interface ProfileCardProps {
     user: DataUserInfo | { name: string, baseAddress: string };
@@ -126,7 +127,7 @@ export default function ProfileCard({ user, amount, onSendClick, onReceiveClick,
                         <div className="flex justify-between items-end mt-6">
                             <div className="flex flex-col gap-1">
                                 <p className="text-white text-xs font-medium">{isMultiSig ? "Available" : "Balance"}</p>
-                                <p className="text-white text-base font-semibold">{amount || 0} {isMultiSig ? "Ownership Token" : "USDC"}</p>
+                                <p className="text-white text-base font-semibold">{formatNumber(amount || 0)} {isMultiSig ? "Ownership Token" : "USDC"}</p>
                             </div>
                             <div className="flex flex-col text-right gap-1">
                                 <p className="text-white text-xs font-medium">Address</p>

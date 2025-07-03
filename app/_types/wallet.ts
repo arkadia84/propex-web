@@ -77,6 +77,9 @@ export interface IResponseGetListNFT {
     }[];
     tokenPrice: number;
   };
+  nftType: number;
+  nftAmount: number;
+  nftAddress: string;
 }
 
 export interface IResponseGetListNFTMultiSig {

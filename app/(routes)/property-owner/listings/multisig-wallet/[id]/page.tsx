@@ -15,7 +15,7 @@ import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Button } from "@/app/_components/ui/button";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { getPropertyType } from "@/app/_helpers";
+import { getPropertyType, toTitleCaseLocation } from "@/app/_helpers";
 
 const TABS = {
   TOKEN: "token",
@@ -228,8 +228,8 @@ const Wallet = () => {
                                 name: nft.name,
                                 image: nft.medias?.[0]?.url || "/images/placeholder.png",
                                 code: nft.nftType === 1 ? "ERC-721" : "ERC-1155",
-                                leasehold: nft.leaseDuration ? `${nft.leaseDuration} Years` : "Freehold",
-                                location: `${getPropertyType(nft.type)} in ${nft.city?.name || ""}, ${nft.country?.name || ""}`,
+                                leasehold: nft.leaseType === 1 ? "Freehold" : `Leasehold ${nft.leaseDuration ? `(${nft.leaseDuration} Years)` : ""}`,
+                                location: `${getPropertyType(nft.type)} in ${toTitleCaseLocation(nft.city?.name || "")}, ${toTitleCaseLocation(nft.country?.name || "")}`,
                                 value: nft.tokenPrice,
                                 tokensOwned: nft.nftAmount,
                               }}
