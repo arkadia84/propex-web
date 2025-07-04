@@ -3,9 +3,9 @@ import React, { useState, FC, useEffect } from 'react';
 import Modal from '../Modal';
 import { PropertyParams } from '../../_types/property';
 import RangeSlider from '../RangeSlider';
-import { getListProvinces, getListCities, getListSubDistrict, getListCountries } from '../../_services/locations';
+import { getListCountries } from '../../_services/locations';
 import SearchableSelect from '../SearchableSelect';
-import { DataProvice, DataCity, DataSubDistrict, DataCountry } from '../../_types/locations';
+import { DataCountry } from '../../_types/locations';
 
 interface FilterModalProps {
   isOpen: boolean;
@@ -18,9 +18,6 @@ type PropertyType = "villa" | "apartment" | "hotel" | "yacht" | "land";
 
 interface LocationState {
   country: DataCountry | null;
-  province: DataProvice | null;
-  city: DataCity | null;
-  subDistrict: DataSubDistrict | null;
 }
 
 const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, currentParams }) => {
@@ -34,31 +31,16 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
   // Location states
   const [location, setLocation] = useState<LocationState>({
     country: null,
-    province: null,
-    city: null,
-    subDistrict: null,
   });
   const [locationOptions, setLocationOptions] = useState<{
     countries: DataCountry[];
-    provinces: DataProvice[];
-    cities: DataCity[];
-    subDistricts: DataSubDistrict[];
   }>({
     countries: [],
-    provinces: [],
-    cities: [],
-    subDistricts: [],
   });
   const [isLoading, setIsLoading] = useState<{
     countries: boolean;
-    provinces: boolean;
-    cities: boolean;
-    subDistricts: boolean;
   }>({
     countries: false,
-    provinces: false,
-    cities: false,
-    subDistricts: false,
   });
 
   // Initialize selected types from current params when modal opens
@@ -106,29 +88,20 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
           if (countryIndex !== -1) {
             const countryId = parseInt(currentFilterValues[countryIndex]);
             if (countryId) {
-              setLocation(prev => ({
-                ...prev,
-                country: locationOptions.countries.find(p => p.id === countryId) ?? null,
-                province: null,
-                city: null,
-                subDistrict: null
-              }));
+                          setLocation(prev => ({
+              ...prev,
+              country: locationOptions.countries.find(p => p.id === countryId) ?? null,
+            }));
             } else {
               setLocation(prev => ({
                 ...prev,
                 country: null,
-                province: null,
-                city: null,
-                subDistrict: null
               }));
             }
           } else {
             setLocation(prev => ({
               ...prev,
               country: null,
-              province: null,
-              city: null,
-              subDistrict: null
             }))
           }
         }
@@ -138,92 +111,7 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
     fetchCountries();
   }, [isOpen, currentParams]);
 
-  // Fetch provinces when modal opens or country changes
-  useEffect(() => {
-    const fetchProvinces = async () => {
-      if (location.country) {
-        setIsLoading(prev => ({ ...prev, provinces: true }));
-        try {
-          const response = await getListProvinces(location.country.id);
-          const provinces = Array.isArray(response.data) ? response.data : [];
-          setLocationOptions(prev => ({
-            ...prev,
-            provinces
-          }));
-          // Reset province if not in new options
-          if (!provinces.find(p => p.id === location.province?.id)) {
-            setLocation(prev => ({ ...prev, province: null, city: null, subDistrict: null }));
-          }
-        } catch (error) {
-          console.error('Error fetching provinces:', error);
-        } finally {
-          setIsLoading(prev => ({ ...prev, provinces: false }));
-        }
-      } else {
-        setLocationOptions(prev => ({ ...prev, provinces: [] }));
-        setLocation(prev => ({ ...prev, province: null, city: null, subDistrict: null }));
-      }
-    };
-    fetchProvinces();
-  }, [location.country]);
 
-  // Fetch cities when province is selected
-  useEffect(() => {
-    const fetchCities = async () => {
-      if (location.province) {
-        setIsLoading(prev => ({ ...prev, cities: true }));
-        try {
-          const response = await getListCities(location.province.id);
-          const cities = Array.isArray(response.data) ? response.data : [];
-          setLocationOptions(prev => ({
-            ...prev,
-            cities
-          }));
-          // Reset city if not in new options
-          if (!cities.find(c => c.id === location.city?.id)) {
-            setLocation(prev => ({ ...prev, city: null, subDistrict: null }));
-          }
-        } catch (error) {
-          console.error('Error fetching cities:', error);
-        } finally {
-          setIsLoading(prev => ({ ...prev, cities: false }));
-        }
-      } else {
-        setLocationOptions(prev => ({ ...prev, cities: [] }));
-        setLocation(prev => ({ ...prev, city: null, subDistrict: null }));
-      }
-    };
-    fetchCities();
-  }, [location.province]);
-
-  // Fetch subdistricts when city is selected
-  useEffect(() => {
-    const fetchSubDistricts = async () => {
-      if (location.city) {
-        setIsLoading(prev => ({ ...prev, subDistricts: true }));
-        try {
-          const response = await getListSubDistrict(location.city.id);
-          const subDistricts = Array.isArray(response.data) ? response.data : [];
-          setLocationOptions(prev => ({
-            ...prev,
-            subDistricts
-          }));
-          // Reset subDistrict if not in new options
-          if (!subDistricts.find(sd => sd.id === location.subDistrict?.id)) {
-            setLocation(prev => ({ ...prev, subDistrict: null }));
-          }
-        } catch (error) {
-          console.error('Error fetching subdistricts:', error);
-        } finally {
-          setIsLoading(prev => ({ ...prev, subDistricts: false }));
-        }
-      } else {
-        setLocationOptions(prev => ({ ...prev, subDistricts: [] }));
-        setLocation(prev => ({ ...prev, subDistrict: null }));
-      }
-    };
-    fetchSubDistricts();
-  }, [location.city]);
 
   // Sync country from currentParams when countries options ready
   useEffect(() => {
@@ -239,47 +127,7 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
     }
   }, [isOpen, locationOptions.countries]);
 
-  // Sync province from currentParams when provinces options ready
-  useEffect(() => {
-    if (isOpen && locationOptions.provinces.length > 0) {
-      const filterKeys = currentParams.filterKeys.split(',');
-      const filterValues = currentParams.filterValues.split(',');
-      const provinceIndex = filterKeys.indexOf('provinceId');
-      if (provinceIndex !== -1) {
-        const provinceId = parseInt(filterValues[provinceIndex]);
-        const province = locationOptions.provinces.find(p => p.id === provinceId) ?? null;
-        setLocation(prev => ({ ...prev, province }));
-      }
-    }
-  }, [isOpen, locationOptions.provinces]);
 
-  // Sync city from currentParams when cities options ready
-  useEffect(() => {
-    if (isOpen && locationOptions.cities.length > 0) {
-      const filterKeys = currentParams.filterKeys.split(',');
-      const filterValues = currentParams.filterValues.split(',');
-      const cityIndex = filterKeys.indexOf('cityId');
-      if (cityIndex !== -1) {
-        const cityId = parseInt(filterValues[cityIndex]);
-        const city = locationOptions.cities.find(c => c.id === cityId) ?? null;
-        setLocation(prev => ({ ...prev, city }));
-      }
-    }
-  }, [isOpen, locationOptions.cities]);
-
-  // Sync subDistrict from currentParams when subDistricts options ready
-  useEffect(() => {
-    if (isOpen && locationOptions.subDistricts.length > 0) {
-      const filterKeys = currentParams.filterKeys.split(',');
-      const filterValues = currentParams.filterValues.split(',');
-      const subDistrictIndex = filterKeys.indexOf('subDistrictId');
-      if (subDistrictIndex !== -1) {
-        const subDistrictId = parseInt(filterValues[subDistrictIndex]);
-        const subDistrict = locationOptions.subDistricts.find(sd => sd.id === subDistrictId) ?? null;
-        setLocation(prev => ({ ...prev, subDistrict }));
-      }
-    }
-  }, [isOpen, locationOptions.subDistricts]);
 
   // Handle type selection
   const handleTypeSelection = (type: PropertyType) => {
@@ -296,8 +144,8 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
     const newParams = { ...currentParams };
     console.log(newParams, "newParams");
 
-    // Remove existing location filters (countryId, provinceId, cityId, subDistrictId)
-    const locationKeysToRemove = ['countryId', 'provinceId', 'cityId', 'subDistrictId'];
+    // Remove existing location filters (only countryId)
+    const locationKeysToRemove = ['countryId'];
     const filterValuesLoc = newParams.filterValues.split(',');
     const filterOperatorsLoc = newParams.filterOperators.split(',');
     const filterKeysLoc = newParams.filterKeys.split(',');
@@ -347,21 +195,7 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
       }
     }
 
-    if (location.province) {
-      locationFilterValues.push(location.province.id.toString());
-      locationFilterOperators.push('=');
-      locationFilterKeys.push('provinceId');
-    }
-    if (location.city) {
-      locationFilterValues.push(location.city.id.toString());
-      locationFilterOperators.push('=');
-      locationFilterKeys.push('cityId');
-    }
-    if (location.subDistrict) {
-      locationFilterValues.push(location.subDistrict.id.toString());
-      locationFilterOperators.push('=');
-      locationFilterKeys.push('subDistrictId');
-    }
+
 
     // Update land area filter
     // Remove existing land area filters from newParams
@@ -401,6 +235,27 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
     }
 
     // Update price range filter
+    // Remove existing propertyValue filters
+    const filterValuesPrice = newParams.filterValues.split(',');
+    const filterOperatorsPrice = newParams.filterOperators.split(',');
+    const filterKeysPrice = newParams.filterKeys.split(',');
+
+    const propertyValueIndices = filterKeysPrice
+      .map((key, index) => key === 'propertyValue' ? index : -1)
+      .filter(index => index !== -1);
+
+    for (let i = propertyValueIndices.length - 1; i >= 0; i--) {
+      const index = propertyValueIndices[i];
+      filterValuesPrice.splice(index, 1);
+      filterOperatorsPrice.splice(index, 1);
+      filterKeysPrice.splice(index, 1);
+    }
+
+    newParams.filterValues = filterValuesPrice.join(',');
+    newParams.filterOperators = filterOperatorsPrice.join(',');
+    newParams.filterKeys = filterKeysPrice.join(',');
+
+    // Add new propertyValue filters
     const priceFilterValues: string[] = [];
     const priceFilterOperators: string[] = [];
     const priceFilterKeys: string[] = [];
@@ -529,9 +384,6 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
     setSelectedTypes([]);
     setLocation({
       country: null,
-      province: null,
-      city: null,
-      subDistrict: null
     })
 
     // Reset params to default
@@ -641,7 +493,7 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
             {priceOption === "custom" && (
               <div className="mt-4 mx-7">
                 <RangeSlider
-                  min={20000}
+                  min={0}
                   max={900000}
                   step={10000}
                   value={priceRange}
@@ -791,101 +643,7 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
               placeholder="Select Country"
               isLoading={isLoading.countries}
             />
-            <SearchableSelect
-              options={locationOptions.provinces.map(province => ({
-                value: province.id,
-                label: province.name
-              }))}
-              value={location.province ? {
-                value: location.province.id,
-                label: location.province.name
-              } : null}
-              onChange={(option) => {
-                if (option) {
-                  const selectedProvince = locationOptions.provinces.find(p => p.id === option.value);
-                  if (selectedProvince) {
-                    setLocation(prev => ({
-                      ...prev,
-                      province: selectedProvince,
-                      city: null,
-                      subDistrict: null
-                    }));
-                  }
-                } else {
-                  setLocation(prev => ({
-                    ...prev,
-                    province: null,
-                    city: null,
-                    subDistrict: null
-                  }));
-                }
-              }}
-              placeholder="Select Province"
-              isLoading={isLoading.provinces}
-              className={location.country?.name.toLowerCase() !== "indonesia" ? 'opacity-50 pointer-events-none' : ''}
-            />
 
-            <SearchableSelect
-              options={locationOptions.cities.map(city => ({
-                value: city.id,
-                label: city.name
-              }))}
-              value={location.city ? {
-                value: location.city.id,
-                label: location.city.name
-              } : null}
-              onChange={(option) => {
-                if (option) {
-                  const selectedCity = locationOptions.cities.find(c => c.id === option.value);
-                  if (selectedCity) {
-                    setLocation(prev => ({
-                      ...prev,
-                      city: selectedCity,
-                      subDistrict: null
-                    }));
-                  }
-                } else {
-                  setLocation(prev => ({
-                    ...prev,
-                    city: null,
-                    subDistrict: null
-                  }));
-                }
-              }}
-              placeholder="Select City"
-              isLoading={isLoading.cities}
-              className={!location.province ? 'opacity-50 pointer-events-none' : ''}
-            />
-
-            <SearchableSelect
-              options={locationOptions.subDistricts.map(subDistrict => ({
-                value: subDistrict.id,
-                label: subDistrict.name
-              }))}
-              value={location.subDistrict ? {
-                value: location.subDistrict.id,
-                label: location.subDistrict.name
-              } : null}
-              onChange={(option) => {
-                if (option) {
-                  const selectedSubDistrict = locationOptions.subDistricts.find(sd => sd.id === option.value);
-                  if (selectedSubDistrict) {
-                    setLocation(prev => ({
-                      ...prev,
-                      subDistrict: selectedSubDistrict
-                    }));
-                  }
-                } else {
-                  setLocation(prev => ({
-                    ...prev,
-                    subDistrict: null
-                  }));
-                }
-              }}
-              placeholder="Select Sub-district"
-              isLoading={isLoading.subDistricts}
-              className={!location.city ? 'opacity-50 pointer-events-none' : ''}
-            />
           </div>
         </div>
       </div>
