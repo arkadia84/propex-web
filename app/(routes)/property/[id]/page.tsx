@@ -157,19 +157,8 @@ const PropertyPage = () => {
     return arr;
   };
 
-  // Redirect to login if not logged in
-  useEffect(() => {
-    const timeout = setTimeout(() => {
-      if (!state.user) {
-        router.replace('/login');
-      }
-    }, 1500);
-    return () => clearTimeout(timeout);
-  }, [state.user, router]);
-
   useEffect(() => {
     if (!property) return;
-    console.log("dataBuyToken", dataBuyToken);
   }, [dataBuyToken])
   
 

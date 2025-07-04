@@ -5,7 +5,6 @@ import InputTextAnimation from "@/app/_components/propexAI/InputTextAnimation";
 import { SparklesText } from "@/app/_components/ui/SparklesText";
 import { useChat } from "@/app/_hooks/useChat";
 import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
-import { useRouter } from "next/navigation";
 import React, { useEffect } from "react";
 
 const features = [
@@ -43,13 +42,6 @@ const features = [
 
 export default function PropexAIPage() {
   const { state } = useGlobalContext();
-  const router = useRouter();
-
-  useEffect(() => {
-    if (state?.token === null) {
-      router.replace("/login");
-    }
-  }, [state?.token]);
 
   const {
     initializeSocket,

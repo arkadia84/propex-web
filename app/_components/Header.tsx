@@ -105,8 +105,10 @@ const Header = () => {
           onClick={() => {
             if (userInfo?.role === 2) {
               router.push("/property-owner/listings");
-            } else {
+            } else if (userInfo?.role === 1) {
               router.push("/home");
+            } else {
+              router.push("/register/profile");
             }
           }}
         >
