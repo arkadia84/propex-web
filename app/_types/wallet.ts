@@ -123,51 +123,27 @@ export interface IResponseGetListNFTMultiSig {
   nftAddress: string;
 }
 
+export enum StatusTransaction {
+  PENDING = 1,
+  APPROVED = 2,
+  REJECTED = 3,
+}
+
 export interface ISafeTransaction {
-  id?: number;
-  safe: string;
+  id: number;
+  transactionHash: string;
+  type: TransactionType;
+  from: string;
   to: string;
-  value: string;
-  data: string | null;
-  operation: number;
-  gasToken: string;
-  safeTxGas: number;
-  baseGas: number;
-  gasPrice: string;
-  refundReceiver: string;
-  nonce: number;
-  executionDate: string | null;
-  submissionDate: string;
-  modified: string;
-  blockNumber: number | null;
-  transactionHash: string | null;
-  safeTxHash: string;
-  proposer: string;
-  executor: string | null;
-  isExecuted: boolean;
-  isSuccessful: boolean | null;
-  ethGasPrice: string | null;
-  maxFeePerGas: string | null;
-  maxPriorityFeePerGas: string | null;
-  gasUsed: number | null;
-  fee: string | null;
-  origin: string;
-  dataDecoded?: {
-    method: string;
-    parameters: Array<{
-      name: string;
-      type: string;
-      value: string;
-    }>;
+  amount: number;
+  needAdminApproval: boolean;
+  needOwnerApproval: boolean;
+  status: StatusTransaction;
+  propertyId: number;
+  createdAt: string;
+  updatedAt: string;
+  property: {
+    id: number;
+    ownerId: number;
   };
-  confirmationsRequired: number;
-  confirmations: Array<{
-    owner: string;
-    submissionDate: string;
-    transactionHash: string | null;
-    signature: string;
-    signatureType: string;
-  }>;
-  trusted: boolean;
-  signatures: string | null;
 }
