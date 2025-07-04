@@ -245,12 +245,14 @@ export default function AuthPage() {
   // Check user info
   useEffect(() => {
     if (state.user) {
-      if (state.user.role === 1) {
+      if (state.user.role && !state.user.verified) {
+        router.push("/register/kyc");
+      } else if (state.user.role === 1) {
         router.push("/home");
-      } else if (state.user.role === null) {
-        router.push("/register/profile");
-      } else {
+      } else if (state.user.role === 2) {
         router.push("/property-owner/listings");
+      } else {
+        router.push("/register/profile");
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

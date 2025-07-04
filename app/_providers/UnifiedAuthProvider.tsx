@@ -187,20 +187,6 @@ export const UnifiedAuthProvider = ({ children }: { children: React.ReactNode })
     }
   };
 
-  // Check user info
-  // useEffect(() => {
-  //   if (userInfo) {
-  //     if (userInfo.role === 1) {
-  //       router.push("/home");
-  //     } else if (userInfo.role === null) {
-  //       router.push("/register/profile");
-  //     } else {
-  //       router.push("/property-owner/listings");
-  //     }
-  //   }
-  //   // eslint-disable-next-line react-hooks/exhaustive-deps
-  // }, [userInfo]);
-
   // Handle wallet auto login
   useEffect(() => {
     if (address && isConnected && !state.token) {
