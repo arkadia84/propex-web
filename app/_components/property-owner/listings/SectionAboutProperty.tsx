@@ -101,6 +101,7 @@ const PhotoDropzone = ({
               <LuImagePlus className="text-[#6D6D6D]" size={24} />
               <span className="text-xs text-gray-400">{idx === 0 ? 'Main Photo' : `Photo ${idx + 1}`}</span>
               <span className="text-xs text-gray-400">{idx < 3 ? '(Required)' : ""}</span>
+              <span className="text-[8px] text-gray-400 mt-1">Max file size: 2MB</span>
             </>
           )}
         </label>
