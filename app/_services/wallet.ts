@@ -20,7 +20,7 @@ export const postTransferFunds = async (data: ITransferFunds) =>
 export const getHistoryTransaction = async (id: string, params?: { limit?: number; page?: number }) =>
   await propexAPI.get<IResponseList<IResponseData<ISafeTransaction[]>>>(`/property/wallet/${id}/transactions`, { params }).then((res) => res.data);
 
-export const postApproveTransaction = async (data: { id: string; hash: string }) =>
+export const postApproveTransaction = async (data: { id: string }) =>
   await propexAPI.post<IResponseData<ISafeTransaction>>(`/property/wallet/confirm`, data).then((res) => res.data);
 
 export const postRejectTransaction = async (data: { id: string }) =>

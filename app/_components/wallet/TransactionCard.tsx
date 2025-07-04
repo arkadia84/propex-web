@@ -162,8 +162,7 @@ export default function TransactionCard({ transaction, propertyId, fetchAllTrans
         try {
             setLoadingApprove(true);
             await postApproveTransaction({
-                id: String(propertyId),
-                hash: transaction.transactionHash
+                id: String(propertyId)
             });
             toast.success('Transaction approved');
             setTimeout(() => {
