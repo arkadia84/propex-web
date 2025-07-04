@@ -4,11 +4,12 @@ import Image from 'next/image';
 import { Clock, ExternalLink } from 'lucide-react';
 import { Button } from '@/app/_components/Button';
 import { IoIosCheckmark, IoIosClose } from 'react-icons/io';
-import { ISafeTransaction, ITransaction, TransactionType } from '@/app/_types/wallet';
+import { ISafeTransaction, ITransaction, StatusTransaction, TransactionType } from '@/app/_types/wallet';
 import { StatusBadgeTransaction } from './StatusBadgeTransaction';
 import { toast } from 'sonner';
 import { postApproveTransaction, postRejectTransaction } from '@/app/_services/wallet';
 import { useState } from 'react';
+import { formatNumber } from '@/app/_helpers';
 
 interface TransactionCardProps {
     transaction: ISafeTransaction;
@@ -20,8 +21,6 @@ interface TransactionCardProps {
 interface RegularTransactionCardProps {
     transaction: ITransaction;
 }
-
-const adminWallet = process.env.NEXT_PUBLIC_ADMIN_WALLET;
 
 // Component for regular wallet transactions
 export function RegularTransactionCard({ transaction }: RegularTransactionCardProps) {
@@ -75,7 +74,7 @@ export function RegularTransactionCard({ transaction }: RegularTransactionCardPr
             </div>
             <div className="flex flex-row w-full justify-between bg-[#F7F9FB] py-2 px-3 rounded-lg mt-4">
                 <p className="text-xs text-[#6D6D6D]">
-                    {transaction.type === 1 
+                    {transaction.type === TransactionType.SEND 
                         ? `Receiver: ${transaction.to?.slice(0, 6)}...${transaction.to?.slice(-4)}`
                         : `From: ${transaction.from?.slice(0, 6)}...${transaction.from?.slice(-4)}`
                     }
@@ -107,36 +106,25 @@ export function RegularTransactionCard({ transaction }: RegularTransactionCardPr
 
 // Component for multisig wallet transactions
 export default function TransactionCard({ transaction, propertyId, fetchAllTransactions }: TransactionCardProps) {
-    const isExecuted = transaction.isExecuted;
-    const isPending = !isExecuted;
+    // Use StatusTransaction enum for status
+    const isPending = transaction.status === StatusTransaction.PENDING;
+    const isApproved = transaction.status === StatusTransaction.APPROVED;
+    const isRejected = transaction.status === StatusTransaction.REJECTED;
     
     const [loadingApprove, setLoadingApprove] = useState(false);
     const [loadingReject, setLoadingReject] = useState(false);
     
     // Extract amount and currency from dataDecoded
     const getTransactionDetails = () => {
-        if (transaction.dataDecoded?.method === 'transfer' && transaction.dataDecoded.parameters) {
-            const valueParam = transaction.dataDecoded.parameters.find(p => p.name === 'value');
-            const toParam = transaction.dataDecoded.parameters.find(p => p.name === 'to');
-            
-            if (valueParam && toParam) {
-                // Convert wei to a more readable format (assuming USDC has 6 decimals)
-                const amount = parseFloat(valueParam.value) / 1000000; // USDC has 6 decimals
-                return {
-                    amount: amount.toFixed(2),
-                    currency: 'USDC',
-                    recipient: toParam.value,
-                    type: 'send'
-                };
-            }
-        }
-        
-        // Fallback for other transaction types
+        let typeLabel = 'Send';
+        if (transaction.type === TransactionType.RECEIVE) typeLabel = 'Receive';
+        if (transaction.type === TransactionType.TOKEN_PURCHASE) typeLabel = 'Token Purchase';
         return {
-            amount: transaction.value || '0',
-            currency: 'ETH',
+            amount: transaction.amount || '0',
+            currency: 'USDC',
             recipient: transaction.to,
-            type: 'send'
+            sender: transaction.from,
+            type: typeLabel
         };
     };
 
@@ -155,16 +143,15 @@ export default function TransactionCard({ transaction, propertyId, fetchAllTrans
 
     // Get status for StatusBadge
     const getStatus = () => {
-        if (isExecuted && !transaction.isSuccessful) return 3; // Failed
-        if (isExecuted && transaction.isSuccessful) return 4; // Success
-        if (transaction.confirmations?.[0]?.owner === adminWallet) return 1; // Pending
-        if (transaction.confirmations?.[0]?.owner !== adminWallet) return 2; // Pending waiting for admin
-        return 1; // Pending
+        if (isRejected) return 3; // Failed/Rejected
+        if (isApproved) return 4; // Success/Approved
+        if (isPending) return 1; // Pending
+        return 1; // Default to Pending
     };
 
     const handleExploreBlockchain = () => {
-        // Use transactionHash if available, otherwise use safeTxHash
-        const hash = transaction.transactionHash || transaction.safeTxHash;
+        // Use transactionHash if available
+        const hash = transaction.transactionHash;
         if (hash) {
             const url = `https://jiffyscan.xyz/userOpHash/${hash}`;
             window.open(url, '_blank');
@@ -174,10 +161,9 @@ export default function TransactionCard({ transaction, propertyId, fetchAllTrans
     const handleApprove = async () => {
         try {
             setLoadingApprove(true);
-            console.log(propertyId, transaction.safeTxHash);
             await postApproveTransaction({
                 id: String(propertyId),
-                hash: transaction.safeTxHash
+                hash: transaction.transactionHash
             });
             toast.success('Transaction approved');
             setTimeout(() => {
@@ -231,6 +217,9 @@ export default function TransactionCard({ transaction, propertyId, fetchAllTrans
         }
     };
 
+    // Only show approve/reject if at least one approval is needed
+    const showActionButtons = isPending && transaction.needOwnerApproval;
+
     return (
         <div
             className="bg-white rounded-xl overflow-hidden shadow-sm border border-gray-100 hover:shadow-md transition-shadow duration-300 p-4"
@@ -242,32 +231,32 @@ export default function TransactionCard({ transaction, propertyId, fetchAllTrans
                         <Image src="/images/logo-base.png" alt="overlay-token-logo" className="absolute bottom-0 right-0 h-3 w-3" width={100} height={100} />
                     </div>
                     <div className="ml-3">
-                        <h3 className="font-medium">{details.type === 'send' ? 'Send' : 'Receive'}</h3>
+                        <h3 className="font-medium">{details.type}</h3>
                     </div>
                 </div>
 
                 <div className="text-right">
                     <p className="text-xl font-semibold text-[#222222]">
-                        {details.amount} {details.currency}
+                        {formatNumber(Number(details.amount))} {details.currency}
                     </p>
                 </div>
             </div>
             <div className="flex flex-row w-full justify-between bg-[#F7F9FB] py-2 px-3 rounded-lg mt-4">
                 <p className="text-xs text-[#6D6D6D]">
-                    {details.type === 'send'
+                    {transaction.type === TransactionType.SEND
                         ? `Receiver: ${details.recipient?.slice(0, 6)}...${details.recipient?.slice(-4)}`
-                        : `From: ${transaction.proposer?.slice(0, 6)}...${transaction.proposer?.slice(-4)}`
+                        : `From: ${details.sender?.slice(0, 6)}...${details.sender?.slice(-4)}`
                     }
                 </p>
                 <p className="text-xs flex items-center justify-end">
                     <Clock className="h-3 w-3 mr-1" />
-                    {formatTimestamp(transaction.submissionDate)}
+                    {formatTimestamp(transaction.createdAt)}
                 </p>
             </div>
             <div className="flex flex-row w-full justify-between py-2 rounded-lg mt-4 items-center">
                 <StatusBadgeTransaction status={getStatus()} />
                 <div className="flex flex-row gap-2 items-center">
-                    {(transaction.transactionHash || transaction.safeTxHash) && (
+                    {(transaction.transactionHash) && (
                         <Button
                             variant="ghost"
                             size="sm"
@@ -278,7 +267,7 @@ export default function TransactionCard({ transaction, propertyId, fetchAllTrans
                             <ExternalLink className="h-4 w-4" />
                         </Button>
                     )}
-                    {isPending && adminWallet === transaction.confirmations?.[0]?.owner && (
+                    {showActionButtons && (
                         <>
                         <Button
                             variant="outline"
@@ -307,7 +296,7 @@ export default function TransactionCard({ transaction, propertyId, fetchAllTrans
                         </Button>
                         </>
                     )}
-                    </div>
+                </div>
             </div>
         </div>
     );

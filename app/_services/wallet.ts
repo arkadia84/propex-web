@@ -17,11 +17,8 @@ export const getListNFT = async () =>
 export const postTransferFunds = async (data: ITransferFunds) =>
   await propexAPI.post<IResponseData<ITransferFunds>>("/wallet/transfer", data).then((res) => res.data);
 
-export const getPendingTransaction = async (id: string, params?: { limit?: number; page?: number }) => 
-  await propexAPI.get<IResponseList<ISafeTransaction[]>>(`/property/wallet/${id}/transactions`, { params }).then((res) => res.data);
-
 export const getHistoryTransaction = async (id: string, params?: { limit?: number; page?: number }) =>
-  await propexAPI.get<IResponseList<ISafeTransaction[]>>(`/property/wallet/${id}/history`, { params }).then((res) => res.data);
+  await propexAPI.get<IResponseList<IResponseData<ISafeTransaction[]>>>(`/property/wallet/${id}/transactions`, { params }).then((res) => res.data);
 
 export const postApproveTransaction = async (data: { id: string; hash: string }) =>
   await propexAPI.post<IResponseData<ISafeTransaction>>(`/property/wallet/confirm`, data).then((res) => res.data);
