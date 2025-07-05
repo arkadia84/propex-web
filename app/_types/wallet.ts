@@ -85,42 +85,47 @@ export interface IResponseGetListNFT {
 
 export interface IResponseGetListNFTMultiSig {
   id: number;
-  name: string;
   type: number;
-  country: {
-    id: number;
-    code: string;
-    name: string;
-  };
-  province: {
+  address: string;
+  amount: number;
+  createdAt: string;
+  property: {
     id: number;
     name: string;
-    countryId: number;
+    type: number;
+    country: {
+      id: number;
+      code: string;
+      name: string;
+    },
+    province: {
+      id: number;
+      name: string;
+      countryId: number;
+    },
+    city: {
+      id: number;
+      name: string;
+      provinceId: number;
+    },
+    subdistrict: {
+      id: number;
+      name: string;
+      cityId: number;
+    },
+    leaseType: number;
+    leaseDuration: number;
+    medias: {
+      id: number;
+      publicId: string;
+      url: string;
+      propertyId: number;
+      createdAt: string;
+      updatedAt: string;
+    }[];
+    tokenPrice: number;
+    ownerId: number;
   };
-  city: {
-    id: number;
-    name: string;
-    provinceId: number;
-  };
-  subdistrict: {
-    id: number;
-    name: string;
-    cityId: number;
-  };
-  leaseType: number;
-  leaseDuration: number;
-  medias: {
-    id: number;
-    publicId: string;
-    url: string;
-    propertyId: number;
-    createdAt: string;
-    updatedAt: string;
-  }[];
-  tokenPrice: number;
-  nftType: number;
-  nftAmount: number;
-  nftAddress: string;
 }
 
 export enum StatusTransaction {

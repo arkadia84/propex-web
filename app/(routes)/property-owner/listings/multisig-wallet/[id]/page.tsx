@@ -50,7 +50,7 @@ const Wallet = () => {
       if (walletRes.data) setWallets(walletRes.data);
 
       const nftRes = await getListNFTMultiSig(id);
-      if (nftRes.data) setNfts(nftRes.data);
+      if (nftRes.data) setNfts(nftRes.data.data);
     } catch (error) {
       console.error("Error fetching base wallet data:", error);
     } finally {
@@ -153,13 +153,13 @@ const Wallet = () => {
                               key={nft.id}
                               property={{
                                 id: nft.id,
-                                name: nft.name,
-                                image: nft.medias?.[0]?.url || "/images/placeholder.png",
-                                code: nft.nftType === 1 ? "ERC-721" : "ERC-1155",
-                                leasehold: nft.leaseType === 1 ? "Freehold" : `Leasehold ${nft.leaseDuration ? `(${nft.leaseDuration} Years)` : ""}`,
-                                location: `${getPropertyType(nft.type)} in ${toTitleCaseLocation(nft.city?.name || "")}, ${toTitleCaseLocation(nft.country?.name || "")}`,
-                                value: nft.tokenPrice,
-                                tokensOwned: nft.nftAmount,
+                                name: nft.property.name,
+                                image: nft.property.medias?.[0]?.url || "/images/placeholder.png",
+                                code: nft.type === 1 ? "ERC-721" : "ERC-1155",
+                                leasehold: nft.property.leaseType === 1 ? "Freehold" : `Leasehold ${nft.property.leaseDuration ? `(${nft.property.leaseDuration} Years)` : ""}`,
+                                location: `${getPropertyType(nft.property.type)} in ${toTitleCaseLocation(nft.property.city?.name || "")}, ${toTitleCaseLocation(nft.property.country?.name || "")}`,
+                                value: nft.property.tokenPrice,
+                                tokensOwned: nft.amount,
                               }}
                               index={index}
                             />

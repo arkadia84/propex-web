@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import { motion } from 'motion/react';
+import { formatNumber } from '@/app/_helpers';
 
 interface PropertyCardProps {
     property: {
@@ -55,7 +56,7 @@ export default function PropertyCard({ property, index }: PropertyCardProps) {
                         </div>
                         <div className="flex-1">
                             <p className="text-xs text-[#6D6D6D]">You Own</p>
-                            <p className="text-xs font-semibold">{property.tokensOwned} Token</p>
+                            <p className="text-xs font-semibold">{formatNumber(property.tokensOwned)} Token</p>
                         </div>
                     </div>
                 </div>
