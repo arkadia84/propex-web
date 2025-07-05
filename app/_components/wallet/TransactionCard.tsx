@@ -68,7 +68,7 @@ export function RegularTransactionCard({ transaction }: RegularTransactionCardPr
 
                 <div className="text-right">
                     <p className="text-xl font-semibold text-[#222222]">
-                        {transaction.amount} USDC
+                        {formatNumber(transaction.amount)} USDC
                     </p>
                 </div>
             </div>
