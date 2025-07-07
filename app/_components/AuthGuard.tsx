@@ -16,7 +16,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
     const parsedLs = ls ? JSON.parse(decrypLs) : null;
 
     // Logged in but role is null/undefined
-    if (parsedLs?.user && (!parsedLs.user?.role || parsedLs.user.role === null) && pathname !== "/register/profile") {
+    if (parsedLs?.user && (!parsedLs.user?.role || parsedLs.user.role === null) && pathname !== "/register/profile" && pathname !== "/register/role" && pathname !== "/register/kyc") {
       router.replace("/register/profile");
       return;
     }
