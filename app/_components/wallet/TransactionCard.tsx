@@ -41,6 +41,8 @@ export function RegularTransactionCard({ transaction }: RegularTransactionCardPr
             return 'Receive';
         } else if (transaction.type === TransactionType.TOKEN_PURCHASE) {
             return 'Token Purchase';
+        } else if (transaction.type === TransactionType.LISTING_FEE_PAYMENT) {
+            return 'Listing Fee Payment';
         } else {
             return 'Unknown';
         }
@@ -74,7 +76,7 @@ export function RegularTransactionCard({ transaction }: RegularTransactionCardPr
             </div>
             <div className="flex flex-row w-full justify-between bg-[#F7F9FB] py-2 px-3 rounded-lg mt-4">
                 <p className="text-xs text-[#6D6D6D]">
-                    {transaction.type === TransactionType.SEND 
+                    {transaction.type === TransactionType.SEND || transaction.type === TransactionType.LISTING_FEE_PAYMENT
                         ? `Receiver: ${transaction.to?.slice(0, 6)}...${transaction.to?.slice(-4)}`
                         : `From: ${transaction.from?.slice(0, 6)}...${transaction.from?.slice(-4)}`
                     }
@@ -119,6 +121,7 @@ export default function TransactionCard({ transaction, propertyId, fetchAllTrans
         let typeLabel = 'Send';
         if (transaction.type === TransactionType.RECEIVE) typeLabel = 'Receive';
         if (transaction.type === TransactionType.TOKEN_PURCHASE) typeLabel = 'Token Purchase';
+        if (transaction.type === TransactionType.LISTING_FEE_PAYMENT) typeLabel = 'Listing Fee Payment';
         return {
             amount: transaction.amount || '0',
             currency: 'USDC',
@@ -242,7 +245,7 @@ export default function TransactionCard({ transaction, propertyId, fetchAllTrans
             </div>
             <div className="flex flex-row w-full justify-between bg-[#F7F9FB] py-2 px-3 rounded-lg mt-4">
                 <p className="text-xs text-[#6D6D6D]">
-                    {transaction.type === TransactionType.SEND
+                    {transaction.type === TransactionType.SEND || transaction.type === TransactionType.LISTING_FEE_PAYMENT
                         ? `Receiver: ${details.recipient?.slice(0, 6)}...${details.recipient?.slice(-4)}`
                         : `From: ${details.sender?.slice(0, 6)}...${details.sender?.slice(-4)}`
                     }

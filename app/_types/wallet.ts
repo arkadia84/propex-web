@@ -14,6 +14,7 @@ export enum TransactionType {
   SEND = 1,
   RECEIVE = 2,
   TOKEN_PURCHASE = 3,
+  LISTING_FEE_PAYMENT = 4
 }
 
 export interface ITransaction {
