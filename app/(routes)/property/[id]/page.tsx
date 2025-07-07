@@ -23,7 +23,7 @@ import ModalProceedPayment from "@/app/_components/property/ModalProceedPayment"
 import ModalNotif from "@/app/_components/property/ModalNotif";
 import { IModalNotif } from "@/app/_types/modalNotif";
 import Link from "next/link";
-import { getPropertyType, safePercent, toTitleCaseLocation } from "@/app/_helpers";
+import { formatNumber, getPropertyType, safePercent, toTitleCaseLocation } from "@/app/_helpers";
 import { useGlobalContext } from '@/app/_providers/GlobalContextProvider';
 
 const MapBoxLocation = dynamic(() => import("@/app/_components/property/MapboxLocation"), {
@@ -36,7 +36,7 @@ const TAB_LIST = [
   { key: "contacts", label: "Contacts" },
   { key: "documents", label: "Documents" },
   { key: "links", label: "Links" },
-  { key: "financials", label: "Financials" },
+  { key: "perks", label: "Perks" },
   { key: "recommendation", label: "Recommendation" },
 ];
 
@@ -71,7 +71,7 @@ const PropertyPage = () => {
   const contactsRef = useRef<HTMLDivElement | null>(null);
   const documentsRef = useRef<HTMLDivElement | null>(null);
   const linksRef = useRef<HTMLDivElement | null>(null);
-  const financialsRef = useRef<HTMLDivElement | null>(null);
+  const perksRef = useRef<HTMLDivElement | null>(null);
   const recommendationRef = useRef<HTMLDivElement | null>(null);
 
   // Map tab key to ref
@@ -81,7 +81,7 @@ const PropertyPage = () => {
     contacts: contactsRef,
     documents: documentsRef,
     links: linksRef,
-    financials: financialsRef,
+    perks: perksRef,
     recommendation: recommendationRef,
   };
 
@@ -357,7 +357,7 @@ const PropertyPage = () => {
 
             <hr className="my-6 border-[#E7E7E7]" />
 
-            <div ref={financialsRef} className="scroll-mt-32">
+            <div ref={perksRef} className="scroll-mt-32">
               <SectionPerks perks={property?.perks || []} />
             </div>
 
@@ -408,7 +408,7 @@ const PropertyPage = () => {
                   height={24}
                   className="object-contain"
                 />
-                <span className="text-2xl font-bold">{property?.tokenPrice} USDC</span>
+                <span className="text-2xl font-bold">{formatNumber(property?.tokenPrice || 0)} USDC</span>
               </div>
               <div className="mb-4 flex justify-between text-xs text-[#6D6D6D]">
                 <div className="flex flex-col gap-1">
