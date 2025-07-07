@@ -2,7 +2,7 @@
 "use client";
 
 import { createContext, useEffect, useState } from "react";
-import { toast } from "sonner";
+import { toast } from "react-hot-toast";
 import { propexAPI } from "../_libs/axios";
 import { ChatContextType, Message } from "../_types/chat";
 import { getSocket } from "../_libs/socket";

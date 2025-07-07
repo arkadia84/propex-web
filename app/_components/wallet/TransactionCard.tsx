@@ -6,7 +6,7 @@ import { Button } from '@/app/_components/Button';
 import { IoIosCheckmark, IoIosClose } from 'react-icons/io';
 import { ISafeTransaction, ITransaction, StatusTransaction, TransactionType } from '@/app/_types/wallet';
 import { StatusBadgeTransaction } from './StatusBadgeTransaction';
-import { toast } from 'sonner';
+import { toast } from 'react-hot-toast';
 import { postApproveTransaction, postRejectTransaction } from '@/app/_services/wallet';
 import { useState } from 'react';
 import { formatNumber } from '@/app/_helpers';
@@ -107,7 +107,7 @@ export function RegularTransactionCard({ transaction }: RegularTransactionCardPr
 }
 
 // Component for multisig wallet transactions
-export default function TransactionCard({ transaction, propertyId, fetchAllTransactions }: TransactionCardProps) {
+export default function TransactionCard({ transaction, fetchAllTransactions }: TransactionCardProps) {
     // Use StatusTransaction enum for status
     const isPending = transaction.status === StatusTransaction.PENDING;
     const isApproved = transaction.status === StatusTransaction.APPROVED;
@@ -165,7 +165,7 @@ export default function TransactionCard({ transaction, propertyId, fetchAllTrans
         try {
             setLoadingApprove(true);
             await postApproveTransaction({
-                id: String(propertyId)
+                id: transaction.transactionHash
             });
             toast.success('Transaction approved');
             setTimeout(() => {
@@ -194,7 +194,7 @@ export default function TransactionCard({ transaction, propertyId, fetchAllTrans
         try {
             setLoadingReject(true);
             await postRejectTransaction({
-                id: String(propertyId),
+                id: transaction.transactionHash
             });
             toast.success('Transaction rejected');
             setTimeout(() => {
