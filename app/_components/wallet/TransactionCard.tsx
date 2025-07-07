@@ -273,7 +273,7 @@ export default function TransactionCard({ transaction, propertyId, fetchAllTrans
                         <>
                         <Button
                             variant="outline"
-                            className="text-xs border-red-500 text-red-500 hover:bg-red-500/10 rounded-xl max-h-[25px] !px-2"
+                            className="text-xs border-red-500 text-red-500 hover:bg-red-500/10 rounded-xl max-h-[25px] !px-2 !py-[9px]"
                             onClick={handleReject}
                             disabled={loadingReject || loadingApprove}
                         >
@@ -285,7 +285,7 @@ export default function TransactionCard({ transaction, propertyId, fetchAllTrans
                             Reject
                         </Button>
                         <Button
-                            className="text-xs text-white max-h-[25px] rounded-xl !px-2"
+                            className="text-xs text-white max-h-[25px] rounded-xl !px-2 !py-[9px]"
                             onClick={handleApprove}
                             disabled={loadingApprove || loadingReject}
                         >
