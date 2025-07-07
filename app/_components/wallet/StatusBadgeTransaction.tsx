@@ -15,7 +15,7 @@ export function StatusBadgeTransaction({ status }: StatusBadgeTransactionProps) 
                 };
             case 2:
                 return {
-                    label: 'PENDING WAITING FOR ADMIN',
+                    label: 'PENDING APPROVAL',
                     className: 'bg-[#F6FFDC] text-[#454D10]',
                 };
             case 3:

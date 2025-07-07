@@ -148,7 +148,7 @@ export default function TransactionCard({ transaction, propertyId, fetchAllTrans
     const getStatus = () => {
         if (isRejected) return 3; // Failed/Rejected
         if (isApproved) return 4; // Success/Approved
-        if (isPending) return 1; // Pending
+        if (isPending && transaction.needOwnerApproval) return 2; // Pending Approval
         return 1; // Default to Pending
     };
 
