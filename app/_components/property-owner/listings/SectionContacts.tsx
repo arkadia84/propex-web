@@ -68,7 +68,7 @@ export default function SectionContacts({ form, setForm, onPrev, onNext }: Secti
         <div>
           <div className={`border rounded-lg px-4 py-2 ${errors.realtor ? 'border-red-500' : 'border-[#D9DFDF]'} flex items-center gap-4 bg-white col-span-2`}>
             <div className="w-full flex-1">
-              <Label className="text-[#6D6D6D] text-xs" htmlFor="realtor">Realtor <span className="text-red-500">*</span></Label>
+              <Label className="text-[#6D6D6D] text-xs" htmlFor="realtor">Property Owner <span className="text-red-500">*</span></Label>
               <Input
                 id="realtor"
                 name="realtor"
