@@ -154,7 +154,7 @@ export default function TransactionCard({ transaction, fetchAllTransactions }: T
 
     const handleExploreBlockchain = () => {
         // Use transactionHash if available
-        const hash = transaction.transactionHash;
+        const hash = transaction.id.toString();
         if (hash) {
             const url = `https://jiffyscan.xyz/userOpHash/${hash}`;
             window.open(url, '_blank');
@@ -165,7 +165,7 @@ export default function TransactionCard({ transaction, fetchAllTransactions }: T
         try {
             setLoadingApprove(true);
             await postApproveTransaction({
-                id: transaction.transactionHash
+                id: transaction.id.toString()
             });
             toast.success('Transaction approved');
             setTimeout(() => {
@@ -194,7 +194,7 @@ export default function TransactionCard({ transaction, fetchAllTransactions }: T
         try {
             setLoadingReject(true);
             await postRejectTransaction({
-                id: transaction.transactionHash
+                id: transaction.id.toString()
             });
             toast.success('Transaction rejected');
             setTimeout(() => {
