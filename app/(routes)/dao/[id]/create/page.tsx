@@ -4,7 +4,6 @@ import { Input } from '@/app/_components/Input';
 import { InputNumber } from '@/app/_components/InputNumber';
 import { TextArea } from '@/app/_components/TextArea';
 import { Label } from '@/app/_components/Label';
-import { IoTrashOutline } from 'react-icons/io5';
 import { IoIosArrowUp, IoIosArrowDown } from 'react-icons/io';
 import ModalConfirmProposal from '@/app/_components/dao/ModalConfirmProposal';
 import ModalNotif from '@/app/_components/dao/ModalNotif';
@@ -12,13 +11,14 @@ import { IModalNotif } from '@/app/_types/modalNotif';
 import { FaArrowLeft } from 'react-icons/fa';
 import { useRouter, useParams } from 'next/navigation';
 import { createProposal } from '@/app/_services/proposal';
-import { IRequestProposal, IResponseCreateProposal } from '@/app/_types/proposal';
+import { IRequestProposal } from '@/app/_types/proposal';
 import { useGlobalContext } from '@/app/_providers/GlobalContextProvider';
 import { getDetailProperty } from '@/app/_services/property';
 import { DataProperty } from '@/app/_types/property';
 import Image from 'next/image';
 import { getListPortfolio } from '@/app/_services/portfolio';
 import { PortfolioItem } from '@/app/_types/portfolio';
+import { toTitleCaseLocation } from '@/app/_helpers';
 
 export default function CreateDaoProposalPage() {
   const router = useRouter();
@@ -49,22 +49,24 @@ export default function CreateDaoProposalPage() {
     }
   }, [params.id]);
 
+  const [showAbstainChoice, setShowAbstainChoice] = useState(false);
   const [form, setForm] = useState({
     title: '',
     votingPeriod: '',
     threshold: '',
     description: '',
-    choices: [
-      { description: 'Yes, I support this' },
-      { description: 'No, I don\'t support this' },
-    ],
+    supportLabel: 'Yes, I support this',
+    rejectLabel: `No, I don't support this`,
+    abstainLabel: '',
   });
   const [errors, setErrors] = useState({
     title: '',
     votingPeriod: '',
     threshold: '',
     description: '',
-    choices: '',
+    supportLabel: '',
+    rejectLabel: '',
+    abstainLabel: '',
   });
   const [showModal, setShowModal] = useState(false);
   const [showNotifModal, setShowNotifModal] = useState(false);
@@ -80,7 +82,6 @@ export default function CreateDaoProposalPage() {
     votingPeriod: string;
     threshold: string;
   } | undefined>(undefined);
-  const [responseCreateProposal, setResponseCreateProposal] = useState<IResponseCreateProposal | null>(null);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -93,28 +94,15 @@ export default function CreateDaoProposalPage() {
     setErrors(prev => ({ ...prev, [name]: '' }));
   };
 
-  const handleChoiceChange = (idx: number, value: string) => {
-    const newChoices = [...form.choices];
-    newChoices[idx].description = value;
-    setForm({ ...form, choices: newChoices });
-  };
-
-  const addChoice = () => {
-    setForm({ ...form, choices: [...form.choices, { description: '' }] });
-  };
-
-  const removeChoice = (idx: number) => {
-    if (form.choices.length <= 2) return;
-    setForm({ ...form, choices: form.choices.filter((_, i) => i !== idx) });
-  };
-
   const validateForm = () => {
     const newErrors = {
       title: !form.title ? 'Proposal title is required' : '',
       votingPeriod: !form.votingPeriod || Number(form.votingPeriod) <= 0 ? 'Voting period must be greater than 0' : '',
       threshold: !form.threshold || Number(form.threshold) <= 0 ? 'Threshold must be greater than 0' : '',
       description: !form.description ? 'Description is required' : '',
-      choices: form.choices.length < 2 || form.choices.some(c => !c.description) ? 'At least 2 choices, all required' : '',
+      supportLabel: !form.supportLabel ? 'Support label is required' : '',
+      rejectLabel: !form.rejectLabel ? 'Reject label is required' : '',
+      abstainLabel: showAbstainChoice && !form.abstainLabel ? 'Abstain label is required' : '',
     };
     setErrors(newErrors);
     return !Object.values(newErrors).some(Boolean);
@@ -135,12 +123,12 @@ export default function CreateDaoProposalPage() {
         description: form.description,
         votingPeriod: Number(form.votingPeriod),
         treshold: Number(form.threshold),
-        choices: form.choices.map(choice => choice.description)
+        supportLabel: form.supportLabel,
+        rejectLabel: form.rejectLabel,
+        abstainLabel: showAbstainChoice ? form.abstainLabel : '',
       };
 
-      const res = await createProposal(proposalData);
-
-      setResponseCreateProposal(res.data);
+      await createProposal(proposalData);
 
       setNotifData({
         type: "success",
@@ -172,7 +160,7 @@ export default function CreateDaoProposalPage() {
       <div className="flex-1 w-full">
         <button
           onClick={() => router.back()}
-          className="flex items-center text-black mb-4 border border-[#D9DFDF] text-sm rounded-xl px-[15px] py-[6.5px] cursor-pointer"
+          className="max-md:ml-4 flex items-center text-black mb-4 border border-[#D9DFDF] text-sm rounded-xl px-[15px] py-[6.5px] cursor-pointer"
         >
           <FaArrowLeft />
           <span className="ml-2.25 font-semibold">Back</span>
@@ -204,7 +192,7 @@ export default function CreateDaoProposalPage() {
               <div>
                 <div className="font-semibold text-lg">{propertyInfo.name}</div>
                 <div className="text-xs text-gray-500 mb-4">
-                  {propertyInfo.city?.name}, {propertyInfo.country?.name} | {propertyInfo.leaseType === 1 ? 'Freehold' : 'Leasehold'}
+                  {toTitleCaseLocation(propertyInfo.city?.name)}, {toTitleCaseLocation(propertyInfo.country?.name)} | {propertyInfo.leaseType === 1 ? 'Freehold' : 'Leasehold'}
                 </div>
                 <div className="flex justify-between text-xs text-gray-700 bg-[#F7F9FB] gap-3 py-2 px-3 rounded-lg">
                   <div className="border-r border-[#D9DFDF] pr-3">
@@ -327,49 +315,81 @@ export default function CreateDaoProposalPage() {
           {/* Proposal Choices */}
           <div className="mb-4">
             <div className="flex justify-between items-center mb-2">
-              <Label className="text-[#222] text-lg font-semibold" htmlFor="choices">Choices</Label>
+              <Label className="text-[#222] text-lg font-semibold" htmlFor="choices">Voting Choices</Label>
             </div>
             <div className="flex flex-col gap-4">
-              {form.choices.map((choice, idx) => (
-                <div
-                  key={idx}
-                  className="bg-[#F2F2F280] rounded-xl p-3 flex flex-col gap-2 relative group"
-                >
-                  <div className="flex justify-between items-center">
-                    <span className="font-semibold text-xs text-[#222]">Choice {idx + 1}</span>
-                    {form.choices.length > 2 && (
-                      <button
-                        type="button"
-                        className="text-red-500 opacity-80 hover:opacity-100 transition-opacity absolute right-4 top-4 group-hover:visible cursor-pointer"
-                        onClick={() => removeChoice(idx)}
-                        aria-label="Delete choice"
-                      >
-                        <IoTrashOutline className="w-4 h-4" />
-                      </button>
-                    )}
-                  </div>
-                  <div className={`border rounded-lg px-4 py-2 mb-4 bg-white ${errors.title ? 'border-red-500' : 'border-[#D9DFDF]'}`}> 
-                    <Label className="text-[#6D6D6D] text-xs mb-1" htmlFor={`choice-${idx}`}>Choice Description</Label>
-                    <Input
-                      id={`choice-${idx}`}
-                      name={`choice-${idx}`}
-                      placeholder="Input choice description"
-                      value={choice.description}
-                      onChange={(e) => handleChoiceChange(idx, e.target.value)}
-                      className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
-                    />
-                  </div>
+              {/* Support Choice */}
+              <div className="bg-[#F2F2F280] rounded-xl p-3 flex flex-col gap-2">
+                <div className="flex justify-between items-center">
+                  <span className="font-semibold text-xs text-[#222]">Choice 1 - Support</span>
                 </div>
-              ))}
+                <div className={`border rounded-lg px-4 py-2 mb-4 bg-white ${errors.supportLabel ? 'border-red-500' : 'border-[#D9DFDF]'}`}> 
+                  <Label className="text-[#6D6D6D] text-xs mb-1" htmlFor="supportLabel">Support Label</Label>
+                  <Input
+                    id="supportLabel"
+                    name="supportLabel"
+                    placeholder="Input support label"
+                    value={form.supportLabel}
+                    onChange={handleInputChange}
+                    className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
+                  />
+                </div>
+              </div>
+              {errors.supportLabel && <p className="text-sm text-red-500 mt-1 mb-2">{errors.supportLabel}</p>}
+              
+              {/* Reject Choice */}
+              <div className="bg-[#F2F2F280] rounded-xl p-3 flex flex-col gap-2">
+                <div className="flex justify-between items-center">
+                  <span className="font-semibold text-xs text-[#222]">Choice 2 - Reject</span>
+                </div>
+                <div className={`border rounded-lg px-4 py-2 mb-4 bg-white ${errors.rejectLabel ? 'border-red-500' : 'border-[#D9DFDF]'}`}> 
+                  <Label className="text-[#6D6D6D] text-xs mb-1" htmlFor="rejectLabel">Reject Label</Label>
+                  <Input
+                    id="rejectLabel"
+                    name="rejectLabel"
+                    placeholder="Input reject label"
+                    value={form.rejectLabel}
+                    onChange={handleInputChange}
+                    className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
+                  />
+                </div>
+              </div>
+              {errors.rejectLabel && <p className="text-sm text-red-500 mt-1 mb-2">{errors.rejectLabel}</p>}
+              
+              {/* Abstain Choice - Hidden initially */}
+              {showAbstainChoice && (
+                <>
+                  <div className="bg-[#F2F2F280] rounded-xl p-3 flex flex-col gap-2">
+                    <div className="flex justify-between items-center">
+                      <span className="font-semibold text-xs text-[#222]">Choice 3 - Abstain</span>
+                    </div>
+                    <div className={`border rounded-lg px-4 py-2 mb-4 bg-white ${errors.abstainLabel ? 'border-red-500' : 'border-[#D9DFDF]'}`}> 
+                      <Label className="text-[#6D6D6D] text-xs mb-1" htmlFor="abstainLabel">Abstain Label</Label>
+                      <Input
+                        id="abstainLabel"
+                        name="abstainLabel"
+                        placeholder="Input abstain label"
+                        value={form.abstainLabel}
+                        onChange={handleInputChange}
+                        className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
+                      />
+                    </div>
+                  </div>
+                  {errors.abstainLabel && <p className="text-sm text-red-500 mt-1 mb-2">{errors.abstainLabel}</p>}
+                </>
+              )}
             </div>
-            {errors.choices && <p className="text-sm text-red-500 mt-1 mb-2">{errors.choices}</p>}
-            <button
-              type="button"
-              className="mt-4 flex items-center justify-center gap-2 border border-[#00272C] text-[#00272C] px-4 py-2 rounded-xl font-semibold w-full hover:bg-[#F7F9FB] transition cursor-pointer"
-              onClick={addChoice}
-            >
-              <span className="text-xl font-bold">+</span> Add Choice
-            </button>
+            
+            {/* Add Choice Button - Only show if abstain choice is not visible */}
+            {!showAbstainChoice && (
+              <button
+                type="button"
+                className="mt-4 flex items-center justify-center gap-2 border border-[#00272C] text-[#00272C] px-4 py-2 rounded-xl font-semibold w-full hover:bg-[#F7F9FB] transition cursor-pointer"
+                onClick={() => setShowAbstainChoice(true)}
+              >
+                <span className="text-xl font-bold">+</span> Add Choice
+              </button>
+            )}
           </div>
         </form>
       </div>
@@ -415,7 +435,9 @@ export default function CreateDaoProposalPage() {
         onClose={setShowNotifModal}
         data={notifData as IModalNotif}
         proposal={proposalData}
-        responseCreateProposal={responseCreateProposal}
+        propertyId={Number(params.id)}
+        voteOption={""}
+        selectedLabel={""}
       />
     </div>
   );

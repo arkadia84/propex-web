@@ -3,7 +3,6 @@ import React from "react";
 import { IModalNotif } from "@/app/_types/modalNotif";
 import Modal from "@/app/_components/Modal";
 import { useRouter } from "next/navigation";
-import { IResponseCreateProposal } from "@/app/_types/proposal";
 import IconChecked from "@/app/_assets/svg/IconChecked";
 import IconCross from "@/app/_assets/svg/IconCross";
 import IconAbstain from "@/app/_assets/svg/IconAbstain";
@@ -20,17 +19,19 @@ interface ModalNotifProps {
     threshold: string;
     ownedToken?: string;
   };
-  responseCreateProposal: IResponseCreateProposal | null;
+  propertyId: number;
   yourVote?: string;
+  voteOption: "support" | "reject" | "abstain" | "";
+  selectedLabel: string;
 }
 
 const getVoteIcon = (voteLabel: string) => {
-  if (voteLabel.toLowerCase().includes('yes')) return <IconChecked />;
-  if (voteLabel.toLowerCase().includes('no')) return <IconCross />;
+  if (voteLabel === 'support') return <IconChecked />;
+  if (voteLabel === 'reject') return <IconCross />;
   return <IconAbstain />;
 };
 
-const ModalNotif: React.FC<ModalNotifProps> = ({ isOpen, onClose, data, proposal, responseCreateProposal, yourVote }) => {
+const ModalNotif: React.FC<ModalNotifProps> = ({ isOpen, onClose, data, proposal, propertyId, voteOption, selectedLabel }) => {
   const router = useRouter();
   return (
     <Modal isOpen={isOpen} onClose={() => onClose(false)} title="">
@@ -93,12 +94,12 @@ const ModalNotif: React.FC<ModalNotifProps> = ({ isOpen, onClose, data, proposal
               </div>
             </div>
             {/* Your Vote Section */}
-            {yourVote && (
+            {voteOption && (
               <div className="mt-2">
                 <div className="text-sm font-medium mb-1">Your Vote</div>
                 <div className="flex items-center gap-2 bg-[#F7F9FB] border border-[#F7F9FB] rounded-lg px-3 py-2">
-                  <span className="w-4 h-4">{getVoteIcon(yourVote)}</span>
-                  <span className="text-sm">{yourVote}</span>
+                  <span className="w-4 h-4">{getVoteIcon(voteOption)}</span>
+                  <span className="text-sm">{selectedLabel}</span>
                 </div>
               </div>
             )}
@@ -110,7 +111,7 @@ const ModalNotif: React.FC<ModalNotifProps> = ({ isOpen, onClose, data, proposal
             <button
               onClick={() => {
                 if (data.type === "success") {
-                  router.push(`/dao/${responseCreateProposal?.propertyId}`)
+                  router.push(`/dao/${propertyId}`)
                 } else {
                   window.location.href = "mailto:hello@propex.app";
                 }

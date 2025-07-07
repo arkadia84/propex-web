@@ -24,18 +24,20 @@ export interface IProposalDetail {
   treshold: number;
   totalWeight: number;
   description: string;
+  supportLabel: string;
+  rejectLabel: string;
+  abstainLabel: string;
   propertyId: number;
   userId: number;
+  endedAt: string;
+  status: number;
   createdAt: string;
   updatedAt: string;
   property: DataProperty;
-  user: {
-    id: number;
-    name: string | null;
-    username: string;
-  };
-  choices: IProposalChoice[];
-  endedAt: string;
+  user: IUserProposal;
+  totalSupport: number;
+  totalReject: number;
+  totalAbstain: number;
 }
 
 export interface IProposal {
@@ -45,13 +47,22 @@ export interface IProposal {
   treshold: number;
   totalWeight: number;
   description: string;
+  supportLabel: string;
+  rejectLabel: string;
+  abstainLabel: string;
   propertyId: number;
   userId: number;
+  endedAt: string;
+  status: number;
   createdAt: string;
   updatedAt: string;
+  property: {
+    tokenTotal: number;
+  };
   user: IUserProposal;
-  choices: IProposalChoice[];
-  endedAt: string;
+  totalSupport: number;
+  totalReject: number;
+  totalAbstain: number;
 }
 
 export interface IResponseProposalList {
@@ -75,7 +86,9 @@ export interface IRequestProposal {
   votingPeriod: number;
   treshold: number;
   description: string;
-  choices: string[];
+  supportLabel: string;
+  rejectLabel: string;
+  abstainLabel: string;
   propertyId: number;
 }
 
@@ -87,16 +100,20 @@ export interface IResponseCreateProposal {
   treshold: number;
   totalWeight: number;
   description: string;
+  supportLabel: string;
+  rejectLabel: string;
+  abstainLabel: string;
   propertyId: number;
   userId: number;
+  endedAt: string;
+  status: number;
   createdAt: string;
   updatedAt: string;
-  endedAt: string;
 }
 
 export interface IRequestProposalVote {
   proposalId: number;
-  choiceId: number;
+  choice: number;
 }
 
 export interface IResponseCreateProposalVote {

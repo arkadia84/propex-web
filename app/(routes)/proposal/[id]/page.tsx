@@ -21,6 +21,7 @@ const PropertyProposal = () => {
   const router = useRouter();
   const params = useParams();
   const [voteOption, setVoteOption] = useState<string | null>(null);
+  const [selectedLabel, setSelectedLabel] = useState<string | null>(null);
   const [proposal, setProposal] = useState<IProposalDetail | null>(null);
   const [property, setProperty] = useState<DataProperty | null>(null);
   const [loadingProposal, setLoadingProposal] = useState(true);
@@ -86,8 +87,8 @@ const PropertyProposal = () => {
   if (proposal) {
     const now = new Date();
     const endedAt = new Date(proposal.endedAt);
-    const votesFor = proposal.choices.find(c => c.label.toLowerCase() === 'yes')?._count.votes ?? 0;
-    const votesAgainst = proposal.choices.find(c => c.label.toLowerCase() === 'no')?._count.votes ?? 0;
+    const votesFor = proposal.totalSupport ?? 0;
+    const votesAgainst = proposal.totalReject ?? 0;
     if (endedAt <= now) {
       if (votesFor > votesAgainst) status = 'Approved';
       else status = 'Rejected';
@@ -95,19 +96,22 @@ const PropertyProposal = () => {
   }
 
   // Calculate progress bar widths using useMemo
-  const { yesVotes, noVotes } = useMemo(() => {
-    const yes = proposal?.choices.find(c => c.label.toLowerCase().includes('yes'))?._count.votes ?? 0;
-    const no = proposal?.choices.find(c => c.label.toLowerCase().includes('no'))?._count.votes ?? 0;
-    return { yesVotes: yes, noVotes: no };
+  const { support, reject, abstain } = useMemo(() => {
+    return {
+      support: proposal?.totalSupport ?? 0,
+      reject: proposal?.totalReject ?? 0,
+      abstain: proposal?.totalAbstain ?? 0,
+    };
   }, [proposal]);
 
-  const { yesWidth, noWidth } = useMemo(() => {
-    const total = yesVotes + noVotes;
+  const { supportWidth, rejectWidth, abstainWidth } = useMemo(() => {
+    const total = support + reject + abstain;
     return {
-      yesWidth: total > 0 ? (yesVotes / total) * 100 : 0,
-      noWidth: total > 0 ? (noVotes / total) * 100 : 0,
+      supportWidth: total > 0 ? (support / total) * 100 : 0,
+      rejectWidth: total > 0 ? (reject / total) * 100 : 0,
+      abstainWidth: total > 0 ? (abstain / total) * 100 : 0,
     };
-  }, [yesVotes, noVotes]);
+  }, [support, reject, abstain]);
 
   const handleVote = async () => {
     if (!voteOption || !proposal) return;
@@ -118,11 +122,9 @@ const PropertyProposal = () => {
     if (!voteOption || !proposal) return;
     setSubmittingVote(true);
     try {
-      const choice = proposal.choices.find(c => c.label.toLowerCase() === voteOption);
-      if (!choice) throw new Error('Invalid choice');
       await createProposalVote({
         proposalId: proposal.id,
-        choiceId: choice.id,
+        choice: voteOption === 'support' ? 1 : voteOption === 'reject' ? 2 : 3,
       });
       setNotifData({
         type: 'success',
@@ -260,33 +262,80 @@ const PropertyProposal = () => {
             <div className="mb-4">
               <h3 className="font-openSans mb-4">Cast your Vote</h3>
               <div className="space-y-3">
-                {proposal?.choices.map((choice) => (
+                {/* Support Option */}
+                {proposal?.supportLabel && (
                   <button
-                    key={choice.id}
-                    onClick={() => setVoteOption(choice.label.toLowerCase())}
+                    onClick={() => {
+                      setVoteOption('support');
+                      setSelectedLabel(proposal.supportLabel);
+                    }}
                     className={`w-full py-2 px-3 rounded-xl border gap-2 flex items-center cursor-pointer ${
-                      voteOption === choice.label.toLowerCase()
+                      voteOption === 'support'
                         ? 'border-[#222222] border-2'
                         : 'border-[#D9DFDF]'
                     }`}
                   >
                     <div className='w-4 h-4'>
-                      {choice.label.toLowerCase().includes('yes') ? <IconChecked /> : choice.label.toLowerCase().includes('no') ? <IconCross /> : <IconAbstain />}
+                      <IconChecked />
                     </div>
-                    <span className="text-sm">{choice.label}</span>
+                    <span className="text-sm">{proposal.supportLabel}</span>
                   </button>
-                ))}
+                )}
+                {/* Reject Option */}
+                {proposal?.rejectLabel && (
+                  <button
+                    onClick={() => {
+                      setVoteOption('reject');
+                      setSelectedLabel(proposal.rejectLabel);
+                    }}
+                    className={`w-full py-2 px-3 rounded-xl border gap-2 flex items-center cursor-pointer ${
+                      voteOption === 'reject'
+                        ? 'border-[#222222] border-2'
+                        : 'border-[#D9DFDF]'
+                    }`}
+                  >
+                    <div className='w-4 h-4'>
+                      <IconCross />
+                    </div>
+                    <span className="text-sm">{proposal.rejectLabel}</span>
+                  </button>
+                )}
+                {/* Abstain Option */}
+                {proposal?.abstainLabel && proposal.abstainLabel !== '' && (
+                  <button
+                    onClick={() => {
+                      setVoteOption('abstain');
+                      setSelectedLabel(proposal.abstainLabel);
+                    }}
+                    className={`w-full py-2 px-3 rounded-xl border gap-2 flex items-center cursor-pointer ${
+                      voteOption === 'abstain'
+                        ? 'border-[#222222] border-2'
+                        : 'border-[#D9DFDF]'
+                    }`}
+                  >
+                    <div className='w-4 h-4'>
+                      <IconAbstain />
+                    </div>
+                    <span className="text-sm">{proposal.abstainLabel}</span>
+                  </button>
+                )}
               </div>
             </div>
             {/* Vote Progress */}
             <div className="flex justify-between items-center mb-1">
-              <span className="text-sm text-[#222222]">{proposal?.choices.find(c => c.label.toLowerCase().includes('yes'))?._count.votes ?? 0} For</span>
-              <span className="text-sm text-[#222222]">{proposal?.choices.find(c => c.label.toLowerCase().includes('no'))?._count.votes ?? 0} Against</span>
+              <span className="text-sm text-[#222222]">{support} For</span>
+              <span className="text-sm text-[#222222]">{reject} Against</span>
+              {proposal?.abstainLabel && (
+                <span className="text-sm text-[#737373]">{abstain} Abstain</span>
+              )}
             </div>
             {/* Progress Bar */}
             <div className="w-full bg-gray-200 h-[6px] rounded-full flex overflow-hidden mb-4">
-              <div className="bg-[#22C55E]" style={{ width: `${yesWidth}%` }}></div>
-              <div className="bg-[#EF4444]" style={{ width: `${noWidth}%` }}></div>
+              <div className="bg-[#22C55E]" style={{ width: `${supportWidth}%` }}></div>
+              <div className="bg-[#EF4444]" style={{ width: `${rejectWidth}%` }}></div>
+              {proposal?.abstainLabel && (
+                <div className="bg-[#737373]" style={{ width: `${abstainWidth}%` }}></div>
+              )}
             </div>
             <button
               className="w-full bg-[#00272C] disabled:opacity-50 disabled:cursor-not-allowed text-white font-openSans font-semibold py-3 rounded-lg cursor-pointer"
@@ -307,7 +356,8 @@ const PropertyProposal = () => {
         submitter={proposal?.user?.name || ''}
         ownedToken={`${portfolioItem?.amount || 0} Token`}
         threshold={`${proposal?.treshold || 0} Token`}
-        selectedLabel={voteOption || ''}
+        selectedLabel={selectedLabel || ''}
+        voteOption={voteOption as "support" | "reject" | "abstain"}
       />
       <ModalNotif
         isOpen={showNotifModal}
@@ -320,8 +370,10 @@ const PropertyProposal = () => {
           threshold: `${proposal.treshold || 0} Token`,
           ownedToken: `${portfolioItem?.property.tokenPurchased || 0} Token`,
         } : undefined}
-        responseCreateProposal={null}
+        propertyId={property?.id || 0}
         yourVote={voteOption || ''}
+        voteOption={voteOption as "support" | "reject" | "abstain"}
+        selectedLabel={selectedLabel || ''}
       />
     </div>
   );

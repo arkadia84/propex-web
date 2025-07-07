@@ -140,7 +140,7 @@ const PropertyPage = () => {
           <p className="font-openSans text-[#6D6D6D]">Add new proposal and vote for the improvement of {propertyInfo?.name || ''}</p>
         </div>
 
-        <div className="w-full flex items-center gap-6 mt-8">
+        <div className="w-full flex max-md:flex-col max-md:items-start items-center gap-6 mt-8">
           <div className="flex w-full justify-between items-center bg-gray-100 rounded-xl py-3 px-4">
             <p className="text-sm text-[#222222]">You Own</p>
             {loadingPortfolio ? (
@@ -206,8 +206,9 @@ const PropertyPage = () => {
             ) : (
               proposals.map((proposal) => {
                 // Map IProposal to ProposalCard expected props
-                const votesFor = proposal.choices.find(c => c.label.toLowerCase().includes('yes'))?._count.votes ?? 0;
-                const votesAgainst = proposal.choices.find(c => c.label.toLowerCase().includes('no'))?._count.votes ?? 0;
+                const votesFor = proposal.totalSupport ?? 0;
+                const votesAgainst = proposal.totalReject ?? 0;
+                const votesAbstain = proposal.totalAbstain ?? 0;
                 const now = new Date();
                 const endedAt = new Date(proposal.endedAt);
                 let status = 'Ongoing';
@@ -226,6 +227,10 @@ const PropertyPage = () => {
                       endDate: proposal.endedAt,
                       votesFor,
                       votesAgainst,
+                      votesAbstain,
+                      supportLabel: proposal.supportLabel || '',
+                      rejectLabel: proposal.rejectLabel || '',
+                      abstainLabel: proposal.abstainLabel || '',
                       user: {
                         name: proposal.user?.name || '',
                         username: proposal.user?.username || '',

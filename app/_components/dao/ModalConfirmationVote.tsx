@@ -15,6 +15,7 @@ interface ModalConfirmationVoteProps {
   ownedToken: string;
   threshold: string;
   selectedLabel?: string;
+  voteOption: "support" | "reject" | "abstain";
 }
 
 const ModalConfirmationVote: React.FC<ModalConfirmationVoteProps> = ({
@@ -26,7 +27,8 @@ const ModalConfirmationVote: React.FC<ModalConfirmationVoteProps> = ({
   submitter,
   ownedToken,
   threshold,
-  selectedLabel = 'yes'
+  selectedLabel = 'yes',
+  voteOption
 }) => {
   const [isLoading, setIsLoading] = useState(false);
 
@@ -40,8 +42,8 @@ const ModalConfirmationVote: React.FC<ModalConfirmationVoteProps> = ({
   };
 
   const getVoteIcon = () => {
-    if (selectedLabel.toLowerCase().includes('yes')) return <IconChecked />;
-    if (selectedLabel.toLowerCase().includes('no')) return <IconCross />;
+    if (voteOption === 'support') return <IconChecked />;
+    if (voteOption === 'reject') return <IconCross />;
     return <IconAbstain />;
   };
 
