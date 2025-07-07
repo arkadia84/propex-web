@@ -20,7 +20,7 @@ export const aboutPropertySchema = z.object({
 export const contactsSchema = z.object({
   propertyManager: z.string().min(1, 'Property Manager is required'),
   notary: z.string().min(1, 'Notary is required'),
-  realtor: z.string().min(1, 'Realtor is required'),
+  realtor: z.string().min(1, 'Property Owner is required'),
 });
 
 export const documentsSchema = z.object({
@@ -155,7 +155,7 @@ export const propertyListingSchema = z.object({
   area: z.number().min(1, 'Property Area is required'),
   propertyManager: z.string().min(1, 'Property Manager is required'),
   notary: z.string().min(1, 'Notary is required'),
-  realtor: z.string().min(1, 'Realtor is required'),
+  realtor: z.string().min(1, 'Property Owner is required'),
   photos: z.array(z.any()).refine((photos) => {
     return photos.slice(0, 3).every(photo => photo !== null && photo !== '');
   }, 'Main Photo, Photo 2 and Photo 3 are required'),
