@@ -126,6 +126,7 @@ export default function EditListingPage() {
     ],
   });
   const [showBackConfirmation, setShowBackConfirmation] = useState(false);
+  const [errorLeaseDuration, setErrorLeaseDuration] = useState("");
   const leaveConfirmedRef = useRef(false);
 
   useEffect(() => {
@@ -286,6 +287,17 @@ export default function EditListingPage() {
         setActiveStep(i);
         Object.values(result.errors).filter((e): e is string => typeof e === 'string').forEach(error => toast.error(error));
         return;
+      }
+
+      if (i === sectionValidators.length - 1) {
+        if (form.leaseType === "leasehold") {
+          if (form.leaseDuration === 0 || form.leaseDuration === null || form.leaseDuration === undefined || form.leaseDuration === "") {
+            toast.error("Lease duration is required.");
+            setActiveStep(0);
+            setErrorLeaseDuration("Lease duration is required.");
+            return;
+          }
+        }
       }
     }
     // Ambil data lokasi terbaru dari Mapbox
@@ -480,6 +492,8 @@ export default function EditListingPage() {
               onNext={handleNext}
               draggedPhotoIdx={null}
               setDraggedPhotoIdx={() => {}}
+              errorLeaseDuration={errorLeaseDuration}
+              setErrorLeaseDuration={setErrorLeaseDuration}
             />
           )}
           {activeStep === 1 && (

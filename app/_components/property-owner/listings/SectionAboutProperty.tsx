@@ -119,12 +119,15 @@ const PhotoDropzone = ({
   );
 };
 
-const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setForm, draggedPhotoIdx, setDraggedPhotoIdx, onNext }) => {
+const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setForm, draggedPhotoIdx, setDraggedPhotoIdx, onNext, errorLeaseDuration, setErrorLeaseDuration }) => {
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     const numberFields = ['bedroom', 'bathroom', 'area'];
+    if (name === "leaseDuration" && typeof value === "string" && value.length > 0) {
+      setErrorLeaseDuration("")
+    }
     if (numberFields.includes(name)) {
       setForm({ ...form, [name]: Number(value) });
     } else {
@@ -269,6 +272,9 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setFo
                 onChange={(value: string | number) => {
                   setForm({ ...form, leaseType: value as string });
                   setErrors(prev => ({ ...prev, leaseType: '' }));
+                  if (value === "freehold") {
+                    setErrorLeaseDuration("")
+                  }
                 }}
                 options={[
                   { value: 'freehold', label: 'Freehold' },
@@ -285,7 +291,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setFo
         <div>
           <div className={`border rounded-lg px-4 py-2 ${errors.leaseDuration ? 'border-red-500' : 'border-[#D9DFDF]'} flex items-center gap-4 bg-white`}>
             <div className="w-full flex-1">
-              <Label className="text-[#6D6D6D] text-xs whitespace-nowrap" htmlFor="leaseDuration">Lease Duration (Years)</Label>
+              <Label className="text-[#6D6D6D] text-xs whitespace-nowrap" htmlFor="leaseDuration">Lease Duration (Years) {form.leaseType === "leasehold" ? <span className="text-red-500">*</span> : ""}</Label>
               <InputNumber
                 id="leaseDuration"
                 name="leaseDuration"
@@ -313,7 +319,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setFo
               </button>
             </div>
           </div>
-          {errors.leaseDuration && <p className="text-sm text-red-500 mt-1">{errors.leaseDuration}</p>}
+          {(errorLeaseDuration || errors.leaseDuration) && <p className="text-sm text-red-500 mt-1">{errorLeaseDuration || errors.leaseDuration}</p>}
         </div>
         <div className="col-span-2">
           <div className={`border rounded-lg px-4 py-2 ${errors.propertyName ? 'border-red-500' : 'border-[#D9DFDF]'} flex items-center gap-4 bg-white`}>

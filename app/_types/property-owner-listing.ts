@@ -36,6 +36,8 @@ export interface PerkProperty {
 }
 
 export interface SectionAboutPropertyProps {
+  errorLeaseDuration: string;
+  setErrorLeaseDuration: (errorLeaseDuration: string) => void;
   form: PropertyOwnerListingForm;
   setForm: (form: PropertyOwnerListingForm) => void;
   draggedPhotoIdx: number | null;

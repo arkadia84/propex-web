@@ -62,8 +62,9 @@ export default function CreateListingPage() {
     ],
   });
   const [showBackConfirmation, setShowBackConfirmation] = useState(false);
-  const leaveConfirmedRef = useRef(false);
+  const [errorLeaseDuration, setErrorLeaseDuration] = useState("");
 
+  const leaveConfirmedRef = useRef(false);
   const steps: Step[] = STEPS.map((step, index) => ({
     ...step,
     status: index < activeStep ? "complete" : index === activeStep ? "current" : "upcoming"
@@ -137,12 +138,23 @@ export default function CreateListingPage() {
         toast.error("Please fill in all required fields.");
         return;
       }
+
+      if (i === sectionValidators.length - 1) {
+        if (form.leaseType === "leasehold") {
+          if (form.leaseDuration === 0 || form.leaseDuration === null || form.leaseDuration === undefined || form.leaseDuration === "") {
+            toast.error("Lease duration is required.");
+            setActiveStep(0);
+            setErrorLeaseDuration("Lease duration is required.");
+            return;
+          }
+        }
+      }
     }
     // Jika semua valid, lanjut submit
     // setVisibleModalSubmitListing(false)
-    const result = validatePropertyListing(form);
-    if (!result.success) {
-      Object.values(result.errors).forEach(error => toast.error(error));
+    const resultValidate = validatePropertyListing(form);
+    if (!resultValidate.success) {
+      Object.values(resultValidate.errors).forEach(error => toast.error(error));
       return;
     }
 
@@ -340,6 +352,8 @@ export default function CreateListingPage() {
               onNext={handleNext}
               draggedPhotoIdx={null}
               setDraggedPhotoIdx={() => {}}
+              errorLeaseDuration={errorLeaseDuration}
+              setErrorLeaseDuration={setErrorLeaseDuration}
             />
           )}
           {activeStep === 1 && (
