@@ -114,12 +114,12 @@ const PropertyProposal = () => {
   }, [support, reject, abstain]);
 
   const handleVote = async () => {
-    if (!voteOption || !proposal) return;
+    if (!voteOption || !proposal || !portfolioItem?.amount) return;
     setShowConfirmModal(true);
   };
 
   const handleConfirmVote = async () => {
-    if (!voteOption || !proposal) return;
+    if (!voteOption || !proposal || !portfolioItem?.amount) return;
     setSubmittingVote(true);
     try {
       await createProposalVote({
@@ -340,7 +340,7 @@ const PropertyProposal = () => {
             <button
               className="w-full bg-[#00272C] disabled:opacity-50 disabled:cursor-not-allowed text-white font-openSans font-semibold py-3 rounded-lg cursor-pointer"
               onClick={handleVote}
-              disabled={!voteOption || submittingVote}
+              disabled={!voteOption || submittingVote || !portfolioItem?.amount}
             >
               {submittingVote ? 'Voting...' : 'Vote'}
             </button>

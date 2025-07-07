@@ -158,7 +158,8 @@ const PropertyPage = () => {
           </div>
           <button
             onClick={() => router.push(`/dao/${params.id}/create`)}
-            className="bg-[#00272C] text-white px-6 py-[14px] rounded-lg text-sm whitespace-nowrap gap-2.25 flex items-center font-openSans font-semibold cursor-pointer"
+            className="bg-[#00272C] text-white px-6 py-[14px] rounded-lg text-sm whitespace-nowrap gap-2.25 flex items-center font-openSans font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            disabled={!portfolioItem?.amount}
           >
             <FiPlusCircle size={20} />
             Add Proposal

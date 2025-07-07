@@ -203,17 +203,27 @@ const PropertyPage = () => {
                   <PiRuler className="text-[#00272C]" /> {property?.landArea} m²
                 </span>
               </div>
+              <div className="flex gap-2">
               {
                 property?.airbnbListingLink ? (
-                  <Link
-                    href={property?.airbnbListingLink || ""}
-                    target="_blank"
-                    className="font-openSans flex items-center gap-2 rounded-xl border border-[#D9DFDF] px-4 py-[9px] text-sm font-semibold"
-                  >
-                    <FaGlobe /> Website Link <FiExternalLink />
-                  </Link>
+                  <>
+                    <Link
+                      href={property?.airbnbListingLink || ""}
+                      target="_blank"
+                      className="font-openSans flex items-center gap-2 rounded-xl border border-[#D9DFDF] px-4 py-[9px] text-sm font-semibold"
+                    >
+                      <FaGlobe /> Website Link <FiExternalLink />
+                    </Link>
+                  </>
                 ) : null
               }
+              <Link
+                href={"/dao/" + (id as string)}
+                className="font-openSans flex items-center gap-2 rounded-xl border border-[#D9DFDF] px-4 py-[9px] text-sm font-semibold"
+              >
+                View DAO
+              </Link>
+              </div>
             </div>
             {/* Tabs */}
             <div className="mb-6 flex w-full max-w-full gap-6 overflow-x-auto border-b border-[#E7E7E7] text-sm font-semibold">
