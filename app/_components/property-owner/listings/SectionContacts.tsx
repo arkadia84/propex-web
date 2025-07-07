@@ -72,7 +72,7 @@ export default function SectionContacts({ form, setForm, onPrev, onNext }: Secti
               <Input
                 id="realtor"
                 name="realtor"
-                placeholder="Input Realtor"
+                placeholder="Input Property Owner"
                 value={form.realtor || ''}
                 onChange={handleInputChange}
                 className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
