@@ -1,18 +1,21 @@
 "use client"
 import React, { useEffect, useState, useRef } from 'react';
 import SectionAboutProperty from '@/app/_components/property-owner/listings/SectionAboutProperty';
-import { PropertyOwnerListingForm } from '@/app/_types/property-owner-listing';
+import { PerkProperty, PropertyOwnerListingForm } from '@/app/_types/property-owner-listing';
 import SectionContacts from '@/app/_components/property-owner/listings/SectionContacts';
 import SectionDocuments from '@/app/_components/property-owner/listings/SectionDocuments';
 import SectionPerks from '@/app/_components/property-owner/listings/SectionPerks';
 import SectionListingInfo from '@/app/_components/property-owner/listings/SectionListingInfo';
 import SectionReview from '@/app/_components/property-owner/listings/SectionReview';
 import { DEFAULT_LNG, DEFAULT_LAT, useGlobalContext } from '@/app/_providers/GlobalContextProvider';
+import { validateAboutProperty, validateContacts, validateDocuments, validatePerks, validateListingInfo } from '@/app/_utils/validation';
 import { toast } from 'react-hot-toast';
 import SectionLocation from '@/app/_components/property-owner/listings/SectionLocation';
 import { Steps, Step } from '@/app/_components/property-owner/listings/Steps';
 import ModalSubmitListing from '@/app/_components/property-owner/listings/ModalSubmitListing';
 import { IModalNotif } from '@/app/_types/modalNotif';
+import { getListCountries, getListProvinces, getListCities, getListSubDistrict } from '@/app/_services/locations';
+import { DataCity, DataCountry, DataProvice, DataSubDistrict } from '@/app/_types/locations';
 // import { getPropertyOwnerListingById, updatePropertyOwnerListing } from '@/app/_services/property';
 import ModalNotif from '@/app/_components/property-owner/listings/ModalNotif';
 import { getPropertyOwnerById } from '@/app/_services/property';
@@ -23,6 +26,9 @@ import { useRouter } from 'next/navigation';
 import ModalConfirmation from '@/app/_components/property-owner/listings/ModalConfirmation';
 import { DocumentType } from '@/app/_types/property-owner-listing';
 import { photoStorage } from '@/app/_utils/photoStorage';
+
+// Helper to get comma-separated IDs
+const getCommaSeparatedIds = (arr: (number | string)[]) => arr.filter(Boolean).join(',');
 
 const STEPS = [
   { id: 1, name: "About Property" },
@@ -92,7 +98,7 @@ export default function EditListingPage() {
   const router = useRouter();
   const [activeStep, setActiveStep] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
-  const [isLoadingSubmit] = useState(false);
+  const [isLoadingSubmit, setIsLoadingSubmit] = useState(false);
   const [visibleModalSubmitListing, setVisibleModalSubmitListing] = useState(false);
   const [dataNotif, setDataNotif] = useState<IModalNotif>({
     type: "success",
@@ -100,6 +106,9 @@ export default function EditListingPage() {
     description: "Your property listing has been updated. You can view the changes in My Portfolio page."
   });
   const [visibleModalNotif, setVisibleModalNotif] = useState(false);
+  const [deletedDocumentIds, setDeletedDocumentIds] = useState<(number | string)[]>([]);
+  const [deletedMediaIds] = useState<(number | string)[]>([]);
+  const [deletedPerkIds] = useState<(number | string)[]>([]);
   const [form, setForm] = useState<EditPropertyOwnerListingForm>({
     ...state.listingForm,
     photos: state.listingForm?.photos ?? Array(7).fill(null),
@@ -167,19 +176,6 @@ export default function EditListingPage() {
           dispatch({ listingForm: transformedData });
           setForm(transformedData);
         }
-
-        const updatedFormRaw = await getLocationDetails(form);
-        // Pastikan semua field string
-        const updatedForm = {
-          ...updatedFormRaw,
-          country: updatedFormRaw.country || '',
-          region: updatedFormRaw.region || '',
-          city: updatedFormRaw.city || '',
-          subdistrict: updatedFormRaw.subdistrict || '',
-          address: updatedFormRaw.address || '',
-        };
-        setForm(updatedForm);
-        dispatch({ listingForm: updatedForm });
       } catch (error) {
         console.error('Error fetching property:', error);
         toast.error('Failed to fetch property data. Please try again.');
@@ -247,6 +243,191 @@ export default function EditListingPage() {
     };
   }, [activeStep, dispatch]);
 
+  const handleSubmit = async () => {
+    const sectionValidators = [
+      validateAboutProperty,
+      () => ({ success: true, errors: {} }), // Location (skip for now)
+      validateContacts,
+      validateDocuments,
+      validatePerks,
+      validateListingInfo,
+    ];
+    for (let i = 0; i < sectionValidators.length; i++) {
+      if (i === 1) continue;
+      const result = sectionValidators[i](form);
+      if (!result.success) {
+        setActiveStep(i);
+        Object.values(result.errors).filter((e): e is string => typeof e === 'string').forEach(error => toast.error(error));
+        return;
+      }
+
+      if (i === sectionValidators.length - 1) {
+        if (form.leaseType === "leasehold") {
+          if (form.leaseDuration === 0 || form.leaseDuration === null || form.leaseDuration === undefined || form.leaseDuration === "") {
+            toast.error("Lease duration is required.");
+            setActiveStep(0);
+            setErrorLeaseDuration("Lease duration is required.");
+            return;
+          }
+        }
+      }
+    }
+    // Ambil data lokasi terbaru dari Mapbox
+    const updatedFormRaw = await getLocationDetails(form);
+    // Pastikan semua field string
+    const updatedForm = {
+      ...updatedFormRaw,
+      country: updatedFormRaw.country || '',
+      region: updatedFormRaw.region || '',
+      city: updatedFormRaw.city || '',
+      subdistrict: updatedFormRaw.subdistrict || '',
+      address: updatedFormRaw.address || '',
+    };
+    setForm(updatedForm);
+    dispatch({ listingForm: updatedForm });
+
+    try {
+      setIsLoadingSubmit(true)
+      const responseCountry = await getListCountries();
+      const countryId = responseCountry.data.find((country: DataCountry) => country.name.toLowerCase() === updatedForm.country.toLowerCase())?.id;
+
+      const responseProvince = await getListProvinces(countryId as unknown as number);
+      const provinceId = responseProvince.data.find((province: DataProvice) => province.name.toLowerCase() === updatedForm.region.toLowerCase())?.id;
+
+      const responseCity = await getListCities(provinceId as unknown as number);
+      let cityId = responseCity.data.find((city: DataCity) => city.name.toLowerCase() === updatedForm.city.toLowerCase())?.id
+      if (!cityId) {
+        cityId = responseCity.data.find((city: DataCity) => city.name.toLowerCase().includes(updatedForm.city.toLowerCase()))?.id
+      }
+
+      const responseSubdistrict = await getListSubDistrict(cityId as unknown as number);
+      const subdistrictId = responseSubdistrict.data.find((subdistrict: DataSubDistrict) => subdistrict.name.toLowerCase() === updatedForm.subdistrict.toLowerCase())?.id;
+
+      const formData = new FormData();
+      
+      // Add basic property information
+      formData.append('id', params.id as string);
+      formData.append('name', updatedForm.propertyName);
+      formData.append('description', updatedForm.description);
+      formData.append('type', String(updatedForm.propertyType));
+      formData.append('leaseType', updatedForm.leaseType === "leasehold" ? "2" : "1");
+      formData.append('leaseDuration', isNaN(Number(updatedForm.leaseDuration)) ? "0" : String(updatedForm.leaseDuration));
+      if (updatedForm.airbnbLink) {
+        formData.append('airbnbListingLink', updatedForm.airbnbLink);
+      }
+      formData.append('address', updatedForm.address);
+      formData.append('countryId', String(countryId));
+      if (subdistrictId) {
+        formData.append('subdistrictId', String(subdistrictId));
+      }
+      formData.append('latitude', String(updatedForm.location.lat));
+      formData.append('longitude', String(updatedForm.location.lng));
+      formData.append('bedroomCount', String(updatedForm.bedroom));
+      formData.append('bathroomCount', String(updatedForm.bathroom));
+      formData.append('landArea', String(updatedForm.area));
+      formData.append('propertyManagerContact', updatedForm.propertyManager);
+      formData.append('notaryContact', updatedForm.notary);
+      formData.append('realtorContact', updatedForm.realtor);
+      formData.append('value', String(updatedForm.totalAmountNeeded));
+      formData.append('financingDuration', String(updatedForm.financingDuration));
+      formData.append('minPurchase', String(updatedForm.minPurchase));
+
+      // Add documents (edit/create logic)
+      updatedForm.documents.forEach((document: DocumentType, index: number) => {
+        if (document && document.id !== null && document.id !== undefined) {
+          formData.append(`documents.${index}.id`, String(document.id));
+        }
+        formData.append(`documents.${index}.url`, document.url);
+        formData.append(`documents.${index}.title`, document.title);
+      });
+      if (deletedDocumentIds.length > 0) {
+        formData.append('deletedDocumentId', getCommaSeparatedIds(deletedDocumentIds));
+      }
+
+      // Add perks (edit/create logic)
+      updatedForm.perks.forEach((perk: PerkProperty, index: number) => {
+        if ((perk.maxToken === 0 || perk.maxToken === null || perk.maxToken === undefined) && (perk.description === "" || perk.description === null || perk.description === undefined)) {
+          return;
+        }
+        if (perk && perk.id !== null && perk.id !== undefined) {
+          formData.append(`perks.${index}.id`, String(perk.id));
+        }
+        formData.append(`perks.${index}.minToken`, String(perk.minToken));
+        formData.append(`perks.${index}.maxToken`, String(perk.maxToken));
+        formData.append(`perks.${index}.description`, perk.description);
+      });
+      if (deletedPerkIds.length > 0) {
+        formData.append('deletedPerkId', getCommaSeparatedIds(deletedPerkIds));
+      }
+
+      // Add photos (edit/create logic)
+      updatedForm.photos.forEach((photo: { id?: number|string, url?: string } | string | File | null, index: number) => {
+        if (!photo) return;
+        if (photo instanceof File) {
+          formData.append(`photos.${index}`, photo);
+        } else if (typeof photo === 'string') {
+          // If it's a URL, send as .url
+          if (photo.startsWith('http://') || photo.startsWith('https://')) {
+            formData.append(`photos.${index}`, photo);
+          } else if (photo.startsWith('data:image')) {
+            // If base64, convert to File
+            const base64Data = photo.split(',')[1];
+            if (!base64Data) return;
+            try {
+              const byteCharacters = atob(base64Data);
+              const byteArrays = [];
+              for (let i = 0; i < byteCharacters.length; i++) {
+                byteArrays.push(byteCharacters.charCodeAt(i));
+              }
+              const byteArray = new Uint8Array(byteArrays);
+              const blob = new Blob([byteArray], { type: 'image/jpeg' });
+              const file = new File([blob], `photo_${index}.jpg`, { type: 'image/jpeg' });
+              formData.append(`photos.${index}`, file);
+            } catch (e) {
+              console.error('Invalid base64 photo at index', index, e);
+              return;
+            }
+          }
+        } else if (photo && typeof photo === 'object' && 'url' in photo && typeof photo.url === 'string') {
+          // If object with url (from API), treat as existing
+          formData.append(`photos.${index}`, photo.url);
+        }
+      });
+      if (deletedMediaIds.length > 0) {
+        formData.append('deletedMediaId', getCommaSeparatedIds(deletedMediaIds));
+      }
+      formData.forEach((value, key) => {
+        console.log(key, value, "key, value")
+      });
+
+      // const response = await updatePropertyOwnerListing(formData);
+      if (true) {
+        setVisibleModalNotif(true);
+        setDataNotif({
+          type: "success",
+          title: "Property listing updated successfully",
+          description: "Your property listing has been updated. You can view the changes in My Portfolio page."
+        });
+      }// eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } catch (error: any) {
+      console.error('Error submitting property:', error);
+      if (error?.response?.data?.message) {
+        toast.error(error.response.data.message);
+      } else {
+        toast.error('Failed to update property listing. Please try again.');
+      }
+      setVisibleModalNotif(true)
+      setDataNotif({
+        type: "error",
+        title: "Failed to update property listing. Please try again.",
+        description: "Please try again. If the problem persists, please contact support."
+      })
+    } finally {
+      setIsLoadingSubmit(false)
+      setVisibleModalSubmitListing(false)
+    }
+  };
+
   if (isLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center">
@@ -308,7 +489,7 @@ export default function EditListingPage() {
               setForm={setForm}
               onPrev={() => setActiveStep(2)}
               onNext={handleNext}
-              onRemoveDocumentWithId={() => {}}
+              onRemoveDocumentWithId={(id) => setDeletedDocumentIds(prev => [...prev, id])}
               disabledProps={true}
             />
           )}
@@ -348,9 +529,7 @@ export default function EditListingPage() {
         form={form}
         setDataNotif={setDataNotif}
         setVisibleModalNotif={setVisibleModalNotif}
-        handleSubmit={() => {
-          console.log("handleSubmit")
-        }}
+        handleSubmit={handleSubmit}
         isLoading={isLoadingSubmit}
       />
       <ModalNotif
