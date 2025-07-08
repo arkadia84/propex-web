@@ -13,9 +13,10 @@ interface MapBoxLocationProps {
   lng: number;
   onChange: (coords: { lat: number; lng: number }) => void;
   onAddressChange?: (address: string) => void;
+  disabled?: boolean;
 }
 
-const MapBoxLocation: React.FC<MapBoxLocationProps> = ({ lat, lng, onChange, onAddressChange }) => {
+const MapBoxLocation: React.FC<MapBoxLocationProps> = ({ lat, lng, onChange, onAddressChange, disabled = false }) => {
   const mapContainer = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
   const markerRef = useRef<mapboxgl.Marker | null>(null);
@@ -31,6 +32,7 @@ const MapBoxLocation: React.FC<MapBoxLocationProps> = ({ lat, lng, onChange, onA
         style: "mapbox://styles/mapbox/streets-v12",
         center: [lng, lat],
         zoom: 12,
+        interactive: !disabled, // Disable map interactions if disabled
       });
 
       // Create a div for Lottie
@@ -56,7 +58,7 @@ const MapBoxLocation: React.FC<MapBoxLocationProps> = ({ lat, lng, onChange, onA
 
       // Only update lat/lng when map is dragged, not zoomed
       mapRef.current.on('dragend', async () => {
-        if (!mapRef.current) return;
+        if (!mapRef.current || disabled) return;
         const center = mapRef.current.getCenter();
         markerRef.current?.setLngLat([center.lng, center.lat]);
         onChange({ lat: center.lat, lng: center.lng });
@@ -95,7 +97,7 @@ const MapBoxLocation: React.FC<MapBoxLocationProps> = ({ lat, lng, onChange, onA
       markerRef.current = null;
       lottieDivRef.current = null;
     };
-  }, []);
+  }, [disabled]);
 
   // Update center and marker when lat/lng changes from outside
   useEffect(() => {
@@ -109,7 +111,7 @@ const MapBoxLocation: React.FC<MapBoxLocationProps> = ({ lat, lng, onChange, onA
   }, [lat, lng]);
 
   return (
-    <div className="relative w-full h-[320px] rounded-xl overflow-hidden" style={{ minHeight: 240 }}>
+    <div className={`relative w-full h-[320px] rounded-xl overflow-hidden ${disabled ? 'opacity-60 pointer-events-none' : ''}`} style={{ minHeight: 240 }}>
       <div ref={mapContainer} className="absolute inset-0 w-full h-full z-0" />
       {/* Marker is now a real Mapbox marker with Lottie animation */}
     </div>

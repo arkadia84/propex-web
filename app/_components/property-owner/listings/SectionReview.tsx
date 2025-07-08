@@ -20,6 +20,7 @@ interface SectionReviewProps {
   handleSubmit: () => void;
   onPrev: () => void;
   form: PropertyOwnerListingForm;
+  disabledProps?: boolean;
 }
 
 const TAB_LIST = [
@@ -34,7 +35,8 @@ const TAB_LIST = [
 const SectionReview = ({
   handleSubmit,
   onPrev,
-  form
+  form,
+  disabledProps
 }: SectionReviewProps) => {
   // Section refs
   const aboutRef = useRef<HTMLDivElement | null>(null);
@@ -224,9 +226,13 @@ const SectionReview = ({
               <button type="button" className="border border-[#00272C] text-black px-6 py-2 rounded-xl font-semibold cursor-pointer max-md:text-xs" onClick={onPrev}>
                 Previous
               </button>
-              <button type="button" className="bg-[#00272C] text-white px-6 py-2 rounded-xl font-semibold flex items-center gap-2 cursor-pointer max-md:text-xs" onClick={handleSubmit}>
-                <FaCheck /> Submit Listing
-              </button>
+              {
+                !!!disabledProps && (
+                  <button type="button" className="bg-[#00272C] text-white px-6 py-2 rounded-xl font-semibold flex items-center gap-2 cursor-pointer max-md:text-xs" onClick={handleSubmit}>
+                    <FaCheck /> Submit Listing
+                  </button>
+                )
+              }
             </div>
           </div>
         </div>

@@ -12,6 +12,7 @@ interface SectionLocationProps {
   onNext: (form: PropertyOwnerListingForm) => void;
   form: PropertyOwnerListingForm;
   setForm: (form: PropertyOwnerListingForm) => void;
+  disabledProps?: boolean;
 }
 
 interface Suggestion {
@@ -37,7 +38,7 @@ interface MapboxResponse {
   features: MapboxFeature[];
 }
 
-const SectionLocation: React.FC<SectionLocationProps> = ({ onPrev, onNext, form, setForm }) => {
+const SectionLocation: React.FC<SectionLocationProps> = ({ onPrev, onNext, form, setForm, disabledProps }) => {
   const [searchLocation, setSearchLocation] = useState('');
   const [isMounted, setIsMounted] = useState(false);
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
@@ -47,16 +48,19 @@ const SectionLocation: React.FC<SectionLocationProps> = ({ onPrev, onNext, form,
 
   // Update lat/lng when user clicks on map or searches
   const handleMapChange = ({ lat, lng }: { lat: number; lng: number }) => {
+    if (disabledProps) return;
     setForm({ ...form, location: { lat, lng } });
   };
 
   // Handle address update from map
   const handleAddressChange = (address: string) => {
+    if (disabledProps) return;
     setSearchLocation(address);
   };
 
   // Search location using Mapbox Search Box API (not used for suggestions, only for direct search)
   const handleSearch = async (e?: React.FormEvent) => {
+    if (disabledProps) return;
     if (e) e.preventDefault();
     if (!searchLocation) return;
     // Use suggest endpoint for search as well
@@ -77,6 +81,7 @@ const SectionLocation: React.FC<SectionLocationProps> = ({ onPrev, onNext, form,
 
   // Fetch suggestions from Mapbox Search Box API as user types (debounced)
   useEffect(() => {
+    if (disabledProps) return;
     if (!searchLocation) {
       setSuggestions([]);
       setShowSuggestions(false);
@@ -99,7 +104,7 @@ const SectionLocation: React.FC<SectionLocationProps> = ({ onPrev, onNext, form,
     return () => {
       if (debounceRef.current) clearTimeout(debounceRef.current);
     };
-  }, [searchLocation]);
+  }, [searchLocation, disabledProps]);
 
   useEffect(() => {
     setIsMounted(true);
@@ -136,6 +141,7 @@ const SectionLocation: React.FC<SectionLocationProps> = ({ onPrev, onNext, form,
 
   // Handle suggestion click
   const handleSuggestionClick = async (suggestion: Suggestion) => {
+    if (disabledProps) return;
     setSearchLocation(suggestion.name || suggestion.full_address || suggestion.place_formatted || '');
     setShowSuggestions(false);
     // Fetch detail
@@ -148,6 +154,7 @@ const SectionLocation: React.FC<SectionLocationProps> = ({ onPrev, onNext, form,
 
   // Restore getLocationDetails for reverse geocoding
   const getLocationDetails = async () => {
+    if (disabledProps) return;
     try {
       const response = await fetch(
         `https://api.mapbox.com/geocoding/v5/mapbox.places/${form.location.lng},${form.location.lat}.json?access_token=${process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN}&language=id`
@@ -184,7 +191,10 @@ const SectionLocation: React.FC<SectionLocationProps> = ({ onPrev, onNext, form,
   };
 
   const handleNext = () => {
-    if (form.location.lng && form.location.lat) {
+    if (disabledProps) {
+      onNext(form);
+      return;
+    } else if (form.location.lng && form.location.lat) {
       getLocationDetails();
     }
   };
@@ -195,7 +205,7 @@ const SectionLocation: React.FC<SectionLocationProps> = ({ onPrev, onNext, form,
     <div className="space-y-6">
       <h2 className="text-xl font-semibold mb-4">Location</h2>
       <div>
-        <form onSubmit={handleSearch} className={`border rounded-lg px-4 py-2 border-[#D9DFDF] flex items-center gap-4 bg-white mb-4 relative`}>
+        <form onSubmit={handleSearch} className={`border rounded-lg px-4 py-2 border-[#D9DFDF] flex items-center gap-4 bg-white mb-4 relative ${disabledProps ? 'opacity-60' : ''}`}>
           <div className="w-5 h-5">
             <FiMapPin className="text-[#6D6D6D]" size={20} />
           </div>
@@ -207,19 +217,20 @@ const SectionLocation: React.FC<SectionLocationProps> = ({ onPrev, onNext, form,
                 name="selectLocation"
                 placeholder="Search for location or click on the map below"
                 value={searchLocation}
-                onFocus={() => setShowSuggestions(true)}
-                onChange={e => {
+                onFocus={disabledProps ? undefined : () => setShowSuggestions(true)}
+                onChange={disabledProps ? () => {} : e => {
                   setSearchLocation(e.target.value);
                   setShowSuggestions(true);
                 }}
                 className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
-                onKeyDown={e => { if (e.key === 'Enter') handleSearch(); }}
+                onKeyDown={disabledProps ? undefined : e => { if (e.key === 'Enter') handleSearch(); }}
                 autoComplete="off"
+                disabled={disabledProps}
               />
             </div>
           </div>
           {/* Suggestion dropdown */}
-          {showSuggestions && suggestions.length > 0 && (
+          {showSuggestions && suggestions.length > 0 && !disabledProps && (
             <div className="absolute z-30 left-0 right-0 bottom-0 translate-y-full mt-1 bg-white border border-[#D9DFDF] rounded-lg shadow-lg max-h-60 overflow-y-auto" ref={wrapperRef}>
               {suggestions.map((suggestion, idx) => (
                 <div
@@ -238,23 +249,32 @@ const SectionLocation: React.FC<SectionLocationProps> = ({ onPrev, onNext, form,
             </div>
           )}
         </form>
-        <div className="rounded-xl overflow-hidden border border-[#D9DFDF] bg-white">
+        <div className={`rounded-xl overflow-hidden border border-[#D9DFDF] bg-white ${disabledProps ? 'opacity-60 pointer-events-none' : ''}`}>
           <div className="w-full h-[320px] relative">
             <MapBoxLocation
               lat={form.location.lat}
               lng={form.location.lng}
               onChange={handleMapChange}
               onAddressChange={handleAddressChange}
+              disabled={disabledProps}
             />
           </div>
         </div>
       </div>
       <hr className="my-6 border-[#D9DFDF]" />
       <div className="flex justify-between mt-8">
-        <button type="button" className="border border-[#00272C] text-black px-6 py-2 rounded-xl font-semibold cursor-pointer max-md:text-xs" onClick={onPrev}>
+        <button 
+          type="button" 
+          className={`border border-[#00272C] text-black px-6 py-2 rounded-xl font-semibold cursor-pointer max-md:text-xs disabled:opacity-60 disabled:cursor-not-allowed`} 
+          onClick={onPrev}
+        >
           Previous: About Property
         </button>
-        <button type="button" className="bg-[#00272C] text-white px-6 py-2 rounded-xl font-semibold cursor-pointer max-md:text-xs" onClick={handleNext}>
+        <button 
+          type="button" 
+          className={`bg-[#00272C] text-white px-6 py-2 rounded-xl font-semibold cursor-pointer max-md:text-xs disabled:opacity-60 disabled:cursor-not-allowed`} 
+          onClick={handleNext}
+        >
           Next: Contacts
         </button>
       </div>

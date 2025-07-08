@@ -44,9 +44,53 @@ export interface SectionAboutPropertyProps {
   draggedPhotoIdx: number | null;
   setDraggedPhotoIdx: (idx: number | null) => void;
   onNext: () => void;
+  disabledProps?: boolean;
 }
 
 export interface SectionLocationProps {
   onPrev: () => void;
   onNext: () => void;
+  form: PropertyOwnerListingForm;
+  setForm: (form: PropertyOwnerListingForm) => void;
+  disabledProps?: boolean;
+}
+
+export interface SectionContactsProps {
+  form: PropertyOwnerListingForm;
+  setForm: (form: PropertyOwnerListingForm) => void;
+  onPrev: () => void;
+  onNext: (form: PropertyOwnerListingForm) => void;
+  disabledProps?: boolean;
+}
+
+export interface SectionDocumentsProps {
+  form: PropertyOwnerListingForm;
+  setForm: (form: PropertyOwnerListingForm) => void;
+  onPrev: () => void;
+  onNext: (form: PropertyOwnerListingForm) => void;
+  onRemoveDocumentWithId?: (id: number | string) => void;
+  disabledProps?: boolean;
+}
+
+export interface SectionPerksProps {
+  form: PropertyOwnerListingForm;
+  setForm: (form: PropertyOwnerListingForm) => void;
+  onPrev: () => void;
+  onNext: () => void;
+  disabledProps?: boolean;
+}
+
+export interface SectionListingInfoProps {
+  form: PropertyOwnerListingForm;
+  setForm: (form: PropertyOwnerListingForm) => void;
+  onPrev: () => void;
+  onNext: (form: PropertyOwnerListingForm) => void;
+  disabledProps?: boolean;
+}
+
+export interface SectionReviewProps {
+  handleSubmit: () => void;
+  onPrev: () => void;
+  form: PropertyOwnerListingForm;
+  disabledProps?: boolean;
 } 

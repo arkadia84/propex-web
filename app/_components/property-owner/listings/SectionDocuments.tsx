@@ -21,9 +21,10 @@ interface SectionDocumentsProps {
   onPrev: () => void;
   onNext: (form: PropertyOwnerListingForm) => void;
   onRemoveDocumentWithId?: (id: number | string) => void;
+  disabledProps?: boolean;
 }
 
-export default function SectionDocuments({ form, setForm, onPrev, onNext, onRemoveDocumentWithId }: SectionDocumentsProps) {
+export default function SectionDocuments({ form, setForm, onPrev, onNext, onRemoveDocumentWithId, disabledProps }: SectionDocumentsProps) {
   const [docInfos, setDocInfos] = useState<DocumentInfo[]>([]);
   const [errors, setErrors] = useState<{ global?: string; perDoc?: Record<number, string> }>({});
 
@@ -74,6 +75,7 @@ export default function SectionDocuments({ form, setForm, onPrev, onNext, onRemo
 
   // Add new document
   const handleAddDocument = () => {
+    if (disabledProps) return;
     const newDocs: DocumentType[] = [...(form.documents as DocumentType[]), { url: '', title: '' }];
     setForm({ ...form, documents: newDocs });
     setDocInfos([...docInfos, { url: '', name: '', type: '' }]);
@@ -81,6 +83,7 @@ export default function SectionDocuments({ form, setForm, onPrev, onNext, onRemo
 
   // Remove document by index
   const handleRemoveDocument = (idx: number) => {
+    if (disabledProps) return;
     const doc = form.documents[idx];
     if (doc && typeof doc === 'object' && 'id' in doc && doc.id && onRemoveDocumentWithId) {
       onRemoveDocumentWithId(doc.id);
@@ -94,6 +97,7 @@ export default function SectionDocuments({ form, setForm, onPrev, onNext, onRemo
 
   // Update document link
   const handleDocumentChange = async (idx: number, value: string) => {
+    if (disabledProps) return;
     const newDocs: DocumentType[] = [...(form.documents as DocumentType[])];
     const prevDoc = newDocs[idx];
     newDocs[idx] = { ...prevDoc, url: value };
@@ -117,6 +121,10 @@ export default function SectionDocuments({ form, setForm, onPrev, onNext, onRemo
   };
 
   const handleNext = () => {
+    if (disabledProps) {
+      onNext(form);
+      return;
+    }
     const result = validateDocuments(form);
     if (!result.success) {
       // Per-doc errors
@@ -141,6 +149,7 @@ export default function SectionDocuments({ form, setForm, onPrev, onNext, onRemo
   };
 
   useEffect(() => {
+    if (disabledProps) return;
     if (form.documents.length > 0 && docInfos.length === 0) {
       const tempParsedDocInfos = (form.documents as DocumentType[]).map(async (doc) => {
         const url = typeof doc === 'string' ? doc : doc?.url || '';
@@ -156,7 +165,7 @@ export default function SectionDocuments({ form, setForm, onPrev, onNext, onRemo
         setDocInfos(newDocInfos);
       })
     }
-  }, [form.documents])
+  }, [form.documents, disabledProps])
 
   return (
     <form className="space-y-6">
@@ -168,14 +177,19 @@ export default function SectionDocuments({ form, setForm, onPrev, onNext, onRemo
             const url = typeof doc === 'string' ? doc : doc?.url || '';
             const title = typeof doc === 'object' && 'title' in doc ? doc.title || '' : '';
             return (
-            <div key={idx} className="bg-[#F2F2F280] rounded-lg p-3">
+            <div key={idx} className={`bg-[#F2F2F280] rounded-lg p-3 ${disabledProps ? 'opacity-60' : ''}`}>
               <div className="flex items-center justify-between">
                 <Label className="text-[#222222] text-xs font-semibold mb-2">{`Document ${idx + 1}`} <span className="text-red-500">*</span></Label>
-                <button type="button" className="cursor-pointer" onClick={() => handleRemoveDocument(idx)}>
+                <button 
+                  type="button" 
+                  className={`cursor-pointer ${disabledProps ? 'opacity-60 cursor-not-allowed' : ''}`} 
+                  onClick={disabledProps ? undefined : () => handleRemoveDocument(idx)}
+                  disabled={disabledProps}
+                >
                   <FaRegTrashAlt className="text-[#FF4C0D] text-sm" size={14} />
                 </button>
               </div>
-              <div className={`border rounded-lg px-4 py-2 ${errors.perDoc && errors.perDoc[idx] ? 'border-red-500' : 'border-[#D9DFDF]'} flex items-center gap-4 bg-white col-span-2 mb-2`}>
+              <div className={`border rounded-lg px-4 py-2 ${errors.perDoc && errors.perDoc[idx] ? 'border-red-500' : 'border-[#D9DFDF]'} flex items-center gap-4 bg-white col-span-2 mb-2 ${disabledProps ? 'opacity-60' : ''}`}>
                 <div className="w-5 h-5">
                   <MdTitle size={20} />
                 </div>
@@ -186,17 +200,18 @@ export default function SectionDocuments({ form, setForm, onPrev, onNext, onRemo
                     name={`document-title-${idx}`}
                     placeholder="Input Document Title"
                     value={title}
-                    onChange={e => {
+                    onChange={disabledProps ? () => {} : e => {
                       const newDocs: DocumentType[] = [...(form.documents as DocumentType[])];
                       const prevDoc = newDocs[idx];
                       newDocs[idx] = { ...prevDoc, title: e.target.value };
                       setForm({ ...form, documents: newDocs });
                     }}
                     className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
+                    disabled={disabledProps}
                   />
                 </div>
               </div>
-              <div className={`border rounded-lg px-4 py-2 ${errors.perDoc && errors.perDoc[idx] ? 'border-red-500' : 'border-[#D9DFDF]'} flex items-center gap-4 bg-white col-span-2 mb-2`}>
+              <div className={`border rounded-lg px-4 py-2 ${errors.perDoc && errors.perDoc[idx] ? 'border-red-500' : 'border-[#D9DFDF]'} flex items-center gap-4 bg-white col-span-2 mb-2 ${disabledProps ? 'opacity-60' : ''}`}>
                 <div className="w-5 h-5">
                   <IconLink />
                 </div>
@@ -207,14 +222,15 @@ export default function SectionDocuments({ form, setForm, onPrev, onNext, onRemo
                     name={`document-link-${idx}`}
                     placeholder="Input Google Drive Link"
                     value={url}
-                    onChange={e => handleDocumentChange(idx, e.target.value)}
+                    onChange={disabledProps ? () => {} : e => handleDocumentChange(idx, e.target.value)}
                     className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
+                    disabled={disabledProps}
                   />
                 </div>
               </div>
               {errors.perDoc && errors.perDoc[idx] && <p className="text-sm text-red-500 mt-1">{errors.perDoc[idx]}</p>}
               {url && docInfos[idx] && (
-                <div className={`border rounded-lg px-4 py-2 border-[#D9DFDF] flex items-center gap-[12px] bg-white col-span-2`}>
+                <div className={`border rounded-lg px-4 py-2 border-[#D9DFDF] flex items-center gap-[12px] bg-white col-span-2 ${disabledProps ? 'opacity-60' : ''}`}>
                   <div className="bg-[#00272C] rounded-lg p-2 w-[30px] h-[30px]">
                     <FaRegFolder className='text-white' size={14} />
                   </div>
@@ -232,18 +248,27 @@ export default function SectionDocuments({ form, setForm, onPrev, onNext, onRemo
       <div className='flex'>
         <button
           type='button'
-          className='flex items-center gap-2 text-[#00272C] text-sm font-semibold border border-[#00272C] rounded-lg px-4 py-2 w-auto cursor-pointer max-md:text-xs'
-          onClick={handleAddDocument}
+          className={`flex items-center gap-2 text-[#00272C] text-sm font-semibold border border-[#00272C] rounded-lg px-4 py-2 w-auto cursor-pointer max-md:text-xs disabled:opacity-60 disabled:cursor-not-allowed`}
+          onClick={disabledProps ? undefined : handleAddDocument}
+          disabled={disabledProps}
         >
           <FiPlus size={14} />Add Document
         </button>
       </div>
       <hr className="my-6 border-[#D9DFDF]" />
       <div className="flex justify-between mt-8">
-        <button type="button" className="border border-[#00272C] text-black px-6 py-2 rounded-xl font-semibold cursor-pointer max-md:text-xs" onClick={onPrev}>
+        <button 
+          type="button" 
+          className={`border border-[#00272C] text-black px-6 py-2 rounded-xl font-semibold cursor-pointer max-md:text-xs disabled:opacity-60 disabled:cursor-not-allowed`} 
+          onClick={onPrev}
+        >
           Previous
         </button>
-        <button type="button" className="bg-[#00272C] text-white px-6 py-2 rounded-xl font-semibold cursor-pointer max-md:text-xs" onClick={handleNext}>
+        <button 
+          type="button" 
+          className={`bg-[#00272C] text-white px-6 py-2 rounded-xl font-semibold cursor-pointer max-md:text-xs disabled:opacity-60 disabled:cursor-not-allowed`} 
+          onClick={handleNext}
+        >
           Next: Perks
         </button>
       </div>
