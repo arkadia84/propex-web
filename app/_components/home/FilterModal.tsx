@@ -235,17 +235,17 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
     }
 
     // Update price range filter
-    // Remove existing propertyValue filters
+    // Remove existing value filters
     const filterValuesPrice = newParams.filterValues.split(',');
     const filterOperatorsPrice = newParams.filterOperators.split(',');
     const filterKeysPrice = newParams.filterKeys.split(',');
 
-    const propertyValueIndices = filterKeysPrice
-      .map((key, index) => key === 'propertyValue' ? index : -1)
+    const valueIndices = filterKeysPrice
+      .map((key, index) => key === 'value' ? index : -1)
       .filter(index => index !== -1);
 
-    for (let i = propertyValueIndices.length - 1; i >= 0; i--) {
-      const index = propertyValueIndices[i];
+    for (let i = valueIndices.length - 1; i >= 0; i--) {
+      const index = valueIndices[i];
       filterValuesPrice.splice(index, 1);
       filterOperatorsPrice.splice(index, 1);
       filterKeysPrice.splice(index, 1);
@@ -255,7 +255,7 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
     newParams.filterOperators = filterOperatorsPrice.join(',');
     newParams.filterKeys = filterKeysPrice.join(',');
 
-    // Add new propertyValue filters
+    // Add new value filters
     const priceFilterValues: string[] = [];
     const priceFilterOperators: string[] = [];
     const priceFilterKeys: string[] = [];
@@ -263,21 +263,21 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
     if (priceOption === "under100k") {
       priceFilterValues.push("100000");
       priceFilterOperators.push("<=");
-      priceFilterKeys.push("propertyValue");
+      priceFilterKeys.push("value");
     } else if (priceOption === "100kTo500k") {
       priceFilterValues.push("100000", "500000");
       priceFilterOperators.push(">=", "<=");
-      priceFilterKeys.push("propertyValue", "propertyValue");
+      priceFilterKeys.push("value", "value");
     } else if (priceOption === "custom") {
       if (priceRange[0] > 0) {
         priceFilterValues.push(priceRange[0].toString());
         priceFilterOperators.push(">=");
-        priceFilterKeys.push("propertyValue");
+        priceFilterKeys.push("value");
       }
       if (priceRange[1] <= 900000) {
         priceFilterValues.push(priceRange[1].toString());
         priceFilterOperators.push("<=");
-        priceFilterKeys.push("propertyValue");
+        priceFilterKeys.push("value");
       }
     }
 

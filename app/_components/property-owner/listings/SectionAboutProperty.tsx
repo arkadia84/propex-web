@@ -18,7 +18,7 @@ import { photoStorage } from '@/app/_utils/photoStorage';
 
 const Select = dynamic(() => import('@/app/_components/Select'), { ssr: false });
 
-const MAX_FILE_SIZE = 2 * 1024 * 1024; // 2MB
+const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
 
 const PhotoDropzone = ({
   idx,
@@ -43,13 +43,13 @@ const PhotoDropzone = ({
     onDrop: (acceptedFiles: File[], fileRejections) => {
       if (acceptedFiles && acceptedFiles[0]) {
         if (acceptedFiles[0].size > MAX_FILE_SIZE) {
-          setFileSizeError('File size must be less than 2MB');
+          setFileSizeError('File size must be less than 10MB');
           return;
         }
         setFileSizeError(null);
         handleDropPhoto(idx, acceptedFiles);
       } else if (fileRejections && fileRejections.length > 0) {
-        setFileSizeError('File size must be less than 2MB');
+        setFileSizeError('File size must be less than 10MB');
       }
     },
     accept: { 'image/jpeg': [], 'image/png': [], 'image/jpg': [] },
@@ -101,7 +101,7 @@ const PhotoDropzone = ({
               <LuImagePlus className="text-[#6D6D6D]" size={24} />
               <span className="text-xs text-gray-400">{idx === 0 ? 'Main Photo' : `Photo ${idx + 1}`}</span>
               <span className="text-xs text-gray-400">{idx < 3 ? '(Required)' : ""}</span>
-              <span className="text-[8px] text-gray-400 mt-1">Max file size: 2MB</span>
+              <span className="text-[8px] text-gray-400 mt-1">Max file size: 10MB</span>
             </>
           )}
         </label>

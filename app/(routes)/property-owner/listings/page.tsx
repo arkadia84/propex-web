@@ -2,6 +2,7 @@
 import WalletIcon from "@/app/_assets/svg/wallet-icon.svg";
 import ModalFractionalizeProperty from "@/app/_components/property-owner/payment/ModalFractionalizeProperty";
 import ModalNotif from "@/app/_components/property-owner/payment/ModalNotif";
+import { formatNumber } from "@/app/_helpers";
 import {
   createFractionalizeExecute,
   createFractionalizeInquiry,
@@ -262,7 +263,7 @@ const MyListings = () => {
                         <div className="border-r border-[#D9DFDF] pr-3">
                           <p className="text-[8px] lg:text-xs  text-[#6D6D6D]">Tokenization</p>
                           <p className="text-xs lg:text-sm font-semibold text-[#222222]">
-                            {listing.tokenTotal} Tokens
+                            {formatNumber(listing.tokenTotal)} Tokens
                           </p>
                         </div>
                       )}

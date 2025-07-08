@@ -18,7 +18,7 @@ import SectionRecommendation from "@/app/_components/property/SectionRecommendat
 import SectionFaq from "@/app/_components/property/SectionFaq";
 import ModalBuyToken from "@/app/_components/property/ModalBuyToken";
 import { getDetailProperty } from "@/app/_services/property";
-import { DataProperty, IDataBuyToken, LeaseType, Media } from "@/app/_types/property";
+import { DataProperty, IDataBuyToken, LeaseType } from "@/app/_types/property";
 import ModalProceedPayment from "@/app/_components/property/ModalProceedPayment";
 import ModalNotif from "@/app/_components/property/ModalNotif";
 import { IModalNotif } from "@/app/_types/modalNotif";
@@ -143,20 +143,6 @@ const PropertyPage = () => {
     }
   }, [property?.description]);
 
-  const extendToFive = (arr: Media[]) => {
-    const length = arr.length;
-    if (length > 1 && length < 5) {
-      const result = [...arr];
-      let i = 0;
-      while (result.length < 5) {
-        result.push(arr[i % length]);
-        i++;
-      }
-      return result;
-    }
-    return arr;
-  };
-
   useEffect(() => {
     if (!property) return;
   }, [dataBuyToken])
@@ -179,7 +165,7 @@ const PropertyPage = () => {
         </button>
 
         {/* Image Gallery */}
-        <ImageGallery photos={extendToFive(property?.medias ?? []).map((media) => media.url)} />
+        <ImageGallery photos={(property?.medias ?? []).map((media) => media.url)} />
 
         <div className="mx-auto mt-6 flex max-w-6xl flex-col gap-8 md:flex-row">
           {/* Left/Main Content */}

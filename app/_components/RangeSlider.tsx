@@ -49,18 +49,30 @@ const RangeSlider: React.FC<RangeSliderProps> = ({
     setDragging(type);
   };
 
+  const handleTouchStart = (type: 'min' | 'max') => {
+    setDragging(type);
+  };
+
   const handleMouseUp = () => {
     setDragging(null);
   };
 
-  const handleMouseMove = useCallback(
-    (event: MouseEvent) => {
+  // Unified handler for mouse and touch
+  const handleMove = useCallback(
+    (event: MouseEvent | TouchEvent) => {
       if (!dragging || !sliderRef.current) return;
 
       const slider = sliderRef.current;
       const rect = slider.getBoundingClientRect();
+      let clientX: number;
+      if ('touches' in event) {
+        if (event.touches.length === 0) return;
+        clientX = event.touches[0].clientX;
+      } else {
+        clientX = event.clientX;
+      }
       const percentage = Math.min(
-        Math.max((event.clientX - rect.left) / rect.width, 0),
+        Math.max((clientX - rect.left) / rect.width, 0),
         1
       );
       const newValue = Math.round((percentage * (max - min) + min) / step) * step;
@@ -79,14 +91,18 @@ const RangeSlider: React.FC<RangeSliderProps> = ({
 
   useEffect(() => {
     if (dragging) {
-      window.addEventListener('mousemove', handleMouseMove);
+      window.addEventListener('mousemove', handleMove as EventListener);
       window.addEventListener('mouseup', handleMouseUp);
+      window.addEventListener('touchmove', handleMove as EventListener);
+      window.addEventListener('touchend', handleMouseUp);
     }
     return () => {
-      window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('mousemove', handleMove as EventListener);
       window.removeEventListener('mouseup', handleMouseUp);
+      window.removeEventListener('touchmove', handleMove as EventListener);
+      window.removeEventListener('touchend', handleMouseUp);
     };
-  }, [dragging, handleMouseMove]);
+  }, [dragging, handleMove]);
 
   return (
     <div className="relative pt-5 pb-8 px-2" ref={sliderRef}>
@@ -107,6 +123,7 @@ const RangeSlider: React.FC<RangeSliderProps> = ({
         className="absolute w-4 h-4 bg-white border-2 border-[#00272C] rounded-full cursor-pointer -mt-1.5"
         style={{ left: `${getPercentage(value[0])}%` }}
         onMouseDown={() => handleMouseDown('min')}
+        onTouchStart={() => handleTouchStart('min')}
       />
 
       {/* Maximum thumb */}
@@ -114,6 +131,7 @@ const RangeSlider: React.FC<RangeSliderProps> = ({
         className="absolute w-4 h-4 bg-white border-2 border-[#00272C] rounded-full cursor-pointer -mt-1.5"
         style={{ left: `${getPercentage(value[1])}%` }}
         onMouseDown={() => handleMouseDown('max')}
+        onTouchStart={() => handleTouchStart('max')}
       />
 
       {/* Value bubbles */}

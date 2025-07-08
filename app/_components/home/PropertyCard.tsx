@@ -5,7 +5,7 @@ import { IoMdPricetags } from "react-icons/io";
 import { useRouter } from "next/navigation";
 import { cn } from "@/app/_libs/utils";
 import { motion, AnimatePresence } from "framer-motion";
-import { toTitleCaseLocation } from "@/app/_helpers";
+import { formatNumber, toTitleCaseLocation } from "@/app/_helpers";
 interface PropertyStatus {
   title: string;
   icon?: React.ReactNode;
@@ -57,182 +57,180 @@ const PropertyCard = ({ property }: { property: Property }) => {
   return (
     <div
       onClick={() => router.push("/property/" + property.id)}
-      className="relative z-0 w-[240px] cursor-pointer rounded-xl border border-[#F2F2F280] bg-white p-2 max-sm:w-full"
+      className="relative z-0 w-[240px] cursor-pointer rounded-xl border border-[#F2F2F280] bg-white p-2 max-sm:w-full flex flex-col h-full"
     >
-      {/* Label Status */}
-      {property.status.title && (
-        <div className="font-openSans shadow-card-status absolute -top-2 left-4 z-10 flex items-center gap-1 rounded-full bg-white px-3 py-1 text-sm font-semibold text-black">
-          <div className="h-4 w-4">{property.status.icon}</div>
-          <p>{property.status.title}</p>
-        </div>
-      )}
-      {/* Gambar Properti */}
-      <div
-        className="group relative overflow-hidden rounded-xl"
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => setHovered(false)}
-      >
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={selectedImage}
-            initial={{
-              opacity: 0,
-              scale: 0.95,
-            }}
-            animate={{
-              opacity: 1,
-              scale: 1,
-            }}
-            exit={{
-              opacity: 0,
-              scale: 1.05,
-            }}
-            transition={{
-              duration: 0.3,
-              ease: "easeInOut",
-            }}
-            className="relative h-[186px] w-full"
-          >
-            <Image
-              src={selectedImage || "https://placehold.co/600x400"}
-              alt={property.title}
-              fill
-              className="object-cover"
-              priority
-            />
-          </motion.div>
-        </AnimatePresence>
-
-        {/* Navigation Buttons */}
-        {hovered && (
-          <>
-            <motion.button
-              onClick={handlePrev}
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.8 }}
-              whileHover={{ scale: 1.1, backgroundColor: "rgba(0,0,0,0.7)" }}
-              whileTap={{ scale: 0.9 }}
-              transition={{ duration: 0.2 }}
-              className="absolute top-1/2 left-2 z-10 hidden -translate-y-1/2 cursor-pointer rounded-full bg-black/50 p-1 text-white md:flex"
-            >
-              <FiChevronLeft />
-            </motion.button>
-            <motion.button
-              onClick={handleNext}
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.8 }}
-              whileHover={{ scale: 1.1, backgroundColor: "rgba(0,0,0,0.7)" }}
-              whileTap={{ scale: 0.9 }}
-              transition={{ duration: 0.2 }}
-              className="absolute top-1/2 right-2 z-10 hidden -translate-y-1/2 cursor-pointer rounded-full bg-black/50 p-1 text-white md:flex"
-            >
-              <FiChevronRight />
-            </motion.button>
-          </>
+      <div className="flex-1 flex flex-col">
+        {/* Label Status */}
+        {property.status.title && (
+          <div className="font-openSans shadow-card-status absolute -top-2 left-4 z-10 flex items-center gap-1 rounded-full bg-white px-3 py-1 text-sm font-semibold text-black">
+            <div className="h-4 w-4">{property.status.icon}</div>
+            <p>{property.status.title}</p>
+          </div>
         )}
-
-        {/* Dot Indicator */}
-        <div className="absolute right-2 bottom-2 z-10 flex items-center gap-1">
-          {property.image.map((image: string, idx: number) => (
-            <motion.button
-              key={idx}
-              onClick={(e) => handleDotClick(image, e)}
-              whileHover={{ scale: 1.3 }}
-              whileTap={{ scale: 0.8 }}
-              transition={{ type: "spring", stiffness: 400, damping: 17 }}
-              className={cn(
-                image === selectedImage ? "bg-white" : "bg-white/60",
-                idx === property.image.length - 1 ? "h-1 w-1" : "h-1.5 w-1.5",
-                "cursor-pointer rounded-full"
-              )}
-            />
-          ))}
-        </div>
-
-        {/* Avatars Pembeli */}
-        <div className="absolute -bottom-2 left-2 mt-3 flex items-center -space-x-[10px]">
-          {property.avatars.map((avatar: string, index: number) => (
-            <Image
-              key={index}
-              src={avatar}
-              alt={`Buyer ${index + 1}`}
-              width={30}
-              height={30}
-              className="h-[30px] w-[30px] rounded-full border border-white"
-            />
-          ))}
-          <div className="font-openSans flex gap-1 rounded-full border border-white bg-[#F6FFDC] px-2 py-1 text-xs font-semibold text-[#222222]">
-            <FiUsers />
-            {property.extraBuyers}
-          </div>
-        </div>
-      </div>
-
-      <div className="mt-4 px-3">
-        {/* Nama Properti */}
-        <h2 className="font-openSans text-sm font-semibold text-[#222222] line-clamp-1">
-          {property.title || "Property Name"}
-        </h2>
-        <div className="">
-          {/* Lokasi Properti */}
-          <p className="text-[10px] text-[#6D6D6D]">
-            {toTitleCaseLocation(property.location) || "Location"} | {property.ownership || "Ownership Type"}
-          </p>
-        </div>
-      </div>
-
-      <div className="mt-3 px-1">
-        <div className="flex items-center justify-between gap-2">
-          <div
-            className={`flex ${property.value > 0 ? "flex-col" : "justify-between !py-[13px]"} w-full gap-1 rounded-lg bg-[#F7F9FB] px-2 py-1`}
-          >
-            <div className="flex items-center gap-1">
+        {/* Gambar Properti */}
+        <div
+          className="group relative overflow-hidden rounded-xl"
+          onMouseEnter={() => setHovered(true)}
+          onMouseLeave={() => setHovered(false)}
+        >
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={selectedImage}
+              initial={{
+                opacity: 0,
+                scale: 0.95,
+              }}
+              animate={{
+                opacity: 1,
+                scale: 1,
+              }}
+              exit={{
+                opacity: 0,
+                scale: 1.05,
+              }}
+              transition={{
+                duration: 0.3,
+                ease: "easeInOut",
+              }}
+              className="relative h-[186px] w-full"
+            >
               <Image
-                src="https://assets.coingecko.com/coins/images/6319/standard/usdc.png?1696506694"
-                alt="USD Coin"
-                width={12}
-                height={12}
-                className="h-3 w-3"
+                src={selectedImage || "https://placehold.co/600x400"}
+                alt={property.title}
+                fill
+                className="object-cover"
+                priority
               />
-              <p className="text-xs text-[#222222]">
-                <span className="font-openSans font-semibold">
-                  {property.pricePerToken ? property.pricePerToken : "0"}
-                </span>{" "}
-                / Token
-              </p>
-            </div>
-            {/* <p className="text-[10px] text-[#6D6D6D]">Min. {property.minToken || 3} Token</p> */}
-            <p className="text-[10px] text-[#6D6D6D]">Per Token</p>
-          </div>
-          {property?.value > 0 && (
-            <div className="flex w-full items-center gap-2 rounded-lg border border-[#D9DFDF] px-[6px] py-[5px] pr-4">
-              <div className="flex flex-col">
-                <div className="flex items-center gap-1">
-                  <IoMdPricetags color="#6D6D6D" size={10} />
-                  <span className="text-[10px] text-[#6D6D6D]">Value</span>
-                </div>
-                <span className="font-openSans text-xs font-semibold">
-                  ${property.value.toLocaleString() || "0.00"}
-                </span>
-              </div>
-            </div>
+            </motion.div>
+          </AnimatePresence>
+          {/* Navigation Buttons */}
+          {hovered && (
+            <>
+              <motion.button
+                onClick={handlePrev}
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.8 }}
+                whileHover={{ scale: 1.1, backgroundColor: "rgba(0,0,0,0.7)" }}
+                whileTap={{ scale: 0.9 }}
+                transition={{ duration: 0.2 }}
+                className="absolute top-1/2 left-2 z-10 hidden -translate-y-1/2 cursor-pointer rounded-full bg-black/50 p-1 text-white md:flex"
+              >
+                <FiChevronLeft />
+              </motion.button>
+              <motion.button
+                onClick={handleNext}
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.8 }}
+                whileHover={{ scale: 1.1, backgroundColor: "rgba(0,0,0,0.7)" }}
+                whileTap={{ scale: 0.9 }}
+                transition={{ duration: 0.2 }}
+                className="absolute top-1/2 right-2 z-10 hidden -translate-y-1/2 cursor-pointer rounded-full bg-black/50 p-1 text-white md:flex"
+              >
+                <FiChevronRight />
+              </motion.button>
+            </>
           )}
+          {/* Dot Indicator */}
+          <div className="absolute right-2 bottom-2 z-10 flex items-center gap-1">
+            {property.image.map((image: string, idx: number) => (
+              <motion.button
+                key={idx}
+                onClick={(e) => handleDotClick(image, e)}
+                whileHover={{ scale: 1.3 }}
+                whileTap={{ scale: 0.8 }}
+                transition={{ type: "spring", stiffness: 400, damping: 17 }}
+                className={cn(
+                  image === selectedImage ? "bg-white" : "bg-white/60",
+                  idx === property.image.length - 1 ? "h-1 w-1" : "h-1.5 w-1.5",
+                  "cursor-pointer rounded-full"
+                )}
+              />
+            ))}
+          </div>
+          {/* Avatars Pembeli */}
+          <div className="absolute -bottom-2 left-2 mt-3 flex items-center -space-x-[10px]">
+            {property.avatars.map((avatar: string, index: number) => (
+              <Image
+                key={index}
+                src={avatar}
+                alt={`Buyer ${index + 1}`}
+                width={30}
+                height={30}
+                className="h-[30px] w-[30px] rounded-full border border-white"
+              />
+            ))}
+            <div className="font-openSans flex gap-1 rounded-full border border-white bg-[#F6FFDC] px-2 py-1 text-xs font-semibold text-[#222222]">
+              <FiUsers />
+              {property.extraBuyers}
+            </div>
+          </div>
         </div>
 
-        {/* Progress Bar */}
-        <div className="mt-3 flex items-center gap-2">
-          <div className="h-[6px] w-full rounded-full bg-gray-200">
-            <div
-              className="h-[6px] rounded-full bg-[#00272C]"
-              style={{ width: `${property.soldPercentage || 0}%` }}
-            ></div>
+        <div className="mt-4 px-3">
+          {/* Nama Properti */}
+          <h2 className="font-openSans text-sm font-semibold text-[#222222] line-clamp-1">
+            {property.title || "Property Name"}
+          </h2>
+          <div className="">
+            {/* Lokasi Properti */}
+            <p className="text-[10px] text-[#6D6D6D]">
+              {toTitleCaseLocation(property.location) || "Location"} | {property.ownership || "Ownership Type"}
+            </p>
           </div>
-          <p className="text-xs text-[#6D6D6D]">
-            {property.soldPercentage ? `${property.soldPercentage}%` : "0%"}
-          </p>
         </div>
+
+        <div className="mt-3 px-1">
+          <div className="flex items-center justify-between gap-2">
+            <div
+              className={`flex ${property.value > 0 ? "flex-col" : "justify-between !py-[13px]"} w-full gap-1 rounded-lg bg-[#F7F9FB] px-2 py-1`}
+            >
+              <div className="flex items-center gap-1">
+                <Image
+                  src="https://assets.coingecko.com/coins/images/6319/standard/usdc.png?1696506694"
+                  alt="USD Coin"
+                  width={12}
+                  height={12}
+                  className="h-3 w-3"
+                />
+                <p className="text-xs text-[#222222]">
+                  <span className="font-openSans font-semibold">
+                    {property.pricePerToken ? formatNumber(property.pricePerToken) : "0"}
+                  </span>{" "}
+                  / Token
+                </p>
+              </div>
+              {/* <p className="text-[10px] text-[#6D6D6D]">Min. {property.minToken || 3} Token</p> */}
+              <p className="text-[10px] text-[#6D6D6D]">Per Token</p>
+            </div>
+            {property?.value > 0 && (
+              <div className="flex w-full items-center gap-2 rounded-lg border border-[#D9DFDF] px-[6px] py-[5px] pr-4">
+                <div className="flex flex-col">
+                  <div className="flex items-center gap-1">
+                    <IoMdPricetags color="#6D6D6D" size={10} />
+                    <span className="text-[10px] text-[#6D6D6D]">Value</span>
+                  </div>
+                  <span className="font-openSans text-xs font-semibold">
+                    ${property.value.toLocaleString() || "0.00"}
+                  </span>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+      {/* Progress Bar always at the bottom */}
+      <div className="mt-3 flex items-center gap-2">
+        <div className="h-[6px] w-full rounded-full bg-gray-200">
+          <div
+            className="h-[6px] rounded-full bg-[#00272C]"
+            style={{ width: `${property.soldPercentage || 0}%` }}
+          ></div>
+        </div>
+        <p className="text-xs text-[#6D6D6D]">
+          {property.soldPercentage ? `${property.soldPercentage}%` : "0%"}
+        </p>
       </div>
     </div>
   );

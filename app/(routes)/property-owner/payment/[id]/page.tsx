@@ -21,7 +21,7 @@ import {
   LeaseType,
 } from "@/app/_types/property";
 import Image from "next/image";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { FaCheck } from "react-icons/fa";
@@ -56,6 +56,7 @@ const getPropertyTypeString = (type: number): string => {
 
 export default function PaymentPage() {
   const { id } = useParams();
+  const router = useRouter();
   const [property, setProperty] = useState<DataPropertyOwner>();
   const [isLoading, setIsLoading] = useState(true);
   const [promo, setPromo] = useState("");
@@ -77,19 +78,21 @@ export default function PaymentPage() {
   });
   const [isModalFractionalizeOpen, setIsModalFractionalizeOpen] = useState(false);
   const [isFractionalize, setIsFractionalize] = useState(false);
+  const [safeAddress, setSafeAddress] = useState("");
+
+  const fetchProperty = async () => {
+    try {
+      const response = await getPropertyOwnerById(id as string);
+      setProperty(response.data);
+      setSafeAddress(response?.data?.safeAddress || "");
+    } catch (error) {
+      console.error("Error fetching property:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   useEffect(() => {
-    const fetchProperty = async () => {
-      try {
-        const response = await getPropertyOwnerById(id as string);
-        setProperty(response.data);
-      } catch (error) {
-        console.error("Error fetching property:", error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
     fetchProperty();
   }, [id]);
 
@@ -115,6 +118,7 @@ export default function PaymentPage() {
       if (response && response.data) {
         setPromoStatus(response.data.discount > 0 ? "valid" : "invalid");
         setPromoValue(response.data.discount || 0);
+        setSafeAddress(response.data.property.safeAddress);
         if (isNaN(response.data.discount)) {
           setTotal(listingFee);
         } else {
@@ -158,6 +162,7 @@ export default function PaymentPage() {
         promoCode: promo ? promo : null,
       };
       const response = await createPaymentInquiry(data);
+      setSafeAddress(response.data.property.safeAddress);
       if (isNaN(response.data.discount)) {
         setTotal(listingFee);
       } else {
@@ -193,6 +198,7 @@ export default function PaymentPage() {
         promoCode: promo ? promo : null,
       };
       await createPayment(data);
+      fetchProperty();
       setIsModalOpen(false);
       setModalNotifData({
         type: "success",
@@ -452,7 +458,12 @@ export default function PaymentPage() {
       />
       <ModalNotif
         isOpen={isModalNotifOpen}
-        onClose={() => setIsModalNotifOpen(false)}
+        onClose={() => {
+          setIsModalNotifOpen(false)
+          if (isFractionalize && modalNotifData.type === "success") {
+            router.push("/property-owner/listings");
+          }
+        }}
         data={modalNotifData}
         onFractionalize={handleOpenFractionalize}
         isFractionalize={isFractionalize}
@@ -462,7 +473,7 @@ export default function PaymentPage() {
         onClose={() => setIsModalFractionalizeOpen(false)}
         onFractionalize={handleFractionalize}
         price={property.value}
-        address={property?.safeAddress || ""}
+        address={safeAddress}
         isLoading={isLoadingFractionalize}
         propertyName={property.name}
       />
