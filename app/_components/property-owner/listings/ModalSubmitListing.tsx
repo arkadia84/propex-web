@@ -49,7 +49,7 @@ const ModalSubmitListing: FC<IModalSubmitListingProps> = ({
     <Modal
       isOpen={visible}
       onClose={() => setVisible(false)}
-      title="Proceed Payment"
+      title="Submit Listing"
     >
       <div className="py-6 px-5 pb-0">
         <div
