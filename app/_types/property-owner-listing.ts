@@ -30,6 +30,7 @@ export interface PropertyOwnerListingForm {
 }
 
 export interface PerkProperty {
+  id?: number|string|null;
   minToken: number;
   maxToken: number;
   description: string;

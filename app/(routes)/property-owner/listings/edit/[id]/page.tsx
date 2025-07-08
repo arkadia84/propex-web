@@ -1,7 +1,7 @@
 "use client"
 import React, { useEffect, useState, useRef } from 'react';
 import SectionAboutProperty from '@/app/_components/property-owner/listings/SectionAboutProperty';
-import { PropertyOwnerListingForm } from '@/app/_types/property-owner-listing';
+import { PerkProperty, PropertyOwnerListingForm } from '@/app/_types/property-owner-listing';
 import SectionContacts from '@/app/_components/property-owner/listings/SectionContacts';
 import SectionDocuments from '@/app/_components/property-owner/listings/SectionDocuments';
 import SectionPerks from '@/app/_components/property-owner/listings/SectionPerks';
@@ -165,6 +165,7 @@ export default function EditListingPage() {
             documents: d.documents ? d.documents.map((doc) => ({ id: doc.id, url: doc.url, title: doc.title })) : [],
             perks: d.perks
               ? d.perks.map((perk) => ({
+                  id: perk.id,
                   minToken: perk.minToken,
                   maxToken: perk.maxToken,
                   description: perk.description,
@@ -362,7 +363,7 @@ export default function EditListingPage() {
 
       // Add documents (edit/create logic)
       updatedForm.documents.forEach((document: DocumentType, index: number) => {
-        if (document && document.id) {
+        if (document && document.id !== null && document.id !== undefined) {
           formData.append(`documents.${index}.id`, String(document.id));
         }
         formData.append(`documents.${index}.url`, document.url);
@@ -373,11 +374,11 @@ export default function EditListingPage() {
       }
 
       // Add perks (edit/create logic)
-      updatedForm.perks.forEach((perk: { id?: number|string, minToken: number, maxToken: number, description: string }, index: number) => {
+      updatedForm.perks.forEach((perk: PerkProperty, index: number) => {
         if ((perk.maxToken === 0 || perk.maxToken === null || perk.maxToken === undefined) && (perk.description === "" || perk.description === null || perk.description === undefined)) {
           return;
         }
-        if (perk && 'id' in perk && perk.id) {
+        if (perk && perk.id !== null && perk.id !== undefined) {
           formData.append(`perks.${index}.id`, String(perk.id));
         }
         formData.append(`perks.${index}.minToken`, String(perk.minToken));

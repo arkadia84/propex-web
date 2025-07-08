@@ -39,7 +39,7 @@ export default function SectionPerks({ form, setForm, onPrev, onNext }: SectionP
 
   // Add new perk
   const handleAddPerk = () => {
-    setForm({ ...form, perks: [...form.perks, { minToken: 0, maxToken: 0, description: "" }] });
+    setForm({ ...form, perks: [...form.perks, { minToken: 0, maxToken: 0, description: "", id: null }] });
     setErrors([...errors, {}]);
   };
 
