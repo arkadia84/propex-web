@@ -275,7 +275,7 @@ const PropertyPage = () => {
                     height={24}
                     className="object-contain"
                   />
-                  <span className="text-2xl font-bold">{property?.tokenPrice} USDC</span>
+                  <span className="text-2xl font-bold">{formatNumber(property?.tokenPrice || 0)} USDC</span>
                 </div>
                 <div className="mb-4 flex justify-between text-xs text-[#6D6D6D]">
                   <div className="flex flex-col gap-1">

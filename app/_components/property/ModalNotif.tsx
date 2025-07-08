@@ -6,7 +6,7 @@ import { DataProperty, LeaseType } from "@/app/_types/property";
 import { IModalNotif } from "@/app/_types/modalNotif";
 import { useRouter } from "next/navigation";
 import { IDataBuyToken } from "@/app/_types/property";
-import { updateValuePrice } from "@/app/_helpers";
+import { formatNumber, updateValuePrice } from "@/app/_helpers";
 interface ModalNotifProps {
   isOpen: boolean;
   onClose: (visible: boolean) => void;
@@ -74,7 +74,7 @@ const ModalNotif: React.FC<ModalNotifProps> = ({ isOpen, onClose, property, data
                       width={16}
                       height={16}
                     />
-                    {property?.tokenPrice} USDC
+                    {formatNumber(property?.tokenPrice)} USDC
                   </span>
                   <span className="text-[#6D6D6D]">/Token</span>
                   <span className="mx-2 text-[#6D6D6D]">•</span>

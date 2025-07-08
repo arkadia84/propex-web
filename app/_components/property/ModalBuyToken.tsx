@@ -3,7 +3,7 @@ import { FC, useEffect, useState } from "react";
 import { FiMinus, FiPlus, FiCheck } from "react-icons/fi";
 import Modal from "../Modal";
 import { DataProperty, IDataBuyToken, LeaseType } from "@/app/_types/property";
-import { safePercent } from "@/app/_helpers";
+import { formatNumber, safePercent } from "@/app/_helpers";
 
 interface IModalBuyTokenProps {
   visible: boolean;
@@ -195,7 +195,7 @@ const PropertyCard: FC<{ property: DataProperty; soldPercentage: string }> = ({
             width={16}
             height={16}
           />
-          {property?.tokenPrice} USDC
+          {formatNumber(property?.tokenPrice)} USDC
         </span>
         <span className="text-[#6D6D6D]">/Token</span>
         <span className="mx-2 text-[#6D6D6D]">•</span>
@@ -301,7 +301,7 @@ const PriceSummary: FC<{
           width={16}
           height={16}
         />
-        {isFinite(totalPrice) && !isNaN(totalPrice) ? totalPrice.toFixed(2) : "0.00"} USDC
+        {isFinite(totalPrice) && !isNaN(totalPrice) ? formatNumber(totalPrice) : "0.00"} USDC
       </span>
     </div>
     <div className="flex items-center justify-between text-xs">

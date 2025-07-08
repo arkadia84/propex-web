@@ -4,7 +4,7 @@ import { FiCheck } from "react-icons/fi";
 import Modal from '../Modal';
 import { DataProperty, IDataBuyToken, LeaseType } from "@/app/_types/property";
 import { IModalNotif } from "@/app/_types/modalNotif";
-import { safePercent } from "@/app/_helpers";
+import { formatNumber, safePercent } from "@/app/_helpers";
 import { createInvestorPayment } from "@/app/_services/property";
 
 interface IModalProceedPaymentProps {
@@ -82,7 +82,7 @@ const ModalProceedPayment: FC<IModalProceedPaymentProps> = ({
             <div className="flex items-center gap-2 mt-1 text-sm">
               <span className="flex items-center gap-1 font-bold text-[#00272C] text-base">
                 <Image src="https://assets.coingecko.com/coins/images/6319/standard/usdc.png?1696506694" alt="usdc" width={16} height={16} />
-                {property?.tokenPrice} USDC
+                {formatNumber(property?.tokenPrice)} USDC
               </span>
               <span className="text-[#6D6D6D]">/Token</span>
               <span className="mx-2 text-[#6D6D6D]">•</span>
@@ -116,7 +116,7 @@ const ModalProceedPayment: FC<IModalProceedPaymentProps> = ({
             <span className="text-[#222222]">Price in USDC</span>
             <span className="flex items-center gap-1 font-semibold text-[#222222]">
               <Image src="https://assets.coingecko.com/coins/images/6319/standard/usdc.png?1696506694" alt="usdc" width={16} height={16} />
-              {dataBuyToken?.price} USDC
+              {formatNumber(dataBuyToken?.price || 0)} USDC
             </span>
           </div>
           <div className="flex justify-between items-center text-xs">
