@@ -201,7 +201,7 @@ const MyListings = () => {
           </div>
           {listings.length > 0 && (
             <button
-              className="h-[48px] cursor-pointer rounded-xl bg-[#00272C] px-6 py-2 font-semibold text-white max-md:mt-2 whitespace-nowrap"
+              className="h-[48px] cursor-pointer rounded-xl bg-[#00272C] px-6 py-2 font-semibold text-white max-md:mt-2 whitespace-nowrap hover:bg-[#00272C]/80 transition-all duration-300"
               onClick={() => router.push("/property-owner/listings/create")}
             >
               List your Properties
@@ -281,7 +281,7 @@ const MyListings = () => {
                       {listing.status === PropertyStatus.PENDING && (
                         <div className="flex space-x-2">
                           <button
-                            className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-black"
+                            className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-black hover:bg-gray-200/80 transition-all duration-300"
                             onClick={() =>
                               router.push(`/property-owner/listings/edit/${listing.id}`)
                             }
@@ -292,7 +292,7 @@ const MyListings = () => {
                       )}
                       {listing.status === PropertyStatus.APPROVED && (
                         <button
-                          className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-black"
+                          className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-black hover:bg-gray-200/80 transition-all duration-300"
                           onClick={() => router.push(`/property-owner/payment/${listing.id}`)}
                         >
                           <MdPayment size={16} /> Payment
@@ -300,7 +300,7 @@ const MyListings = () => {
                       )}
                       {listing.status === PropertyStatus.PAID && (
                         <button
-                          className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-black"
+                          className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-black hover:bg-gray-200/80 transition-all duration-300"
                           onClick={() => handleOpenFractionalize(listing)}
                         >
                           <AiOutlinePieChart size={16} /> Put on sale
@@ -308,7 +308,7 @@ const MyListings = () => {
                       )}
                       {listing.status === PropertyStatus.PUBLISHED && (
                         <button
-                          className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-black"
+                          className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-black hover:bg-gray-200/80 transition-all duration-300"
                           onClick={() =>
                             router.push(`/property-owner/listings/multisig-wallet/${listing.id}`)
                           }
@@ -319,7 +319,7 @@ const MyListings = () => {
                       )}
                       {listing.status === PropertyStatus.REJECTED && (
                         <button
-                          className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-black"
+                          className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-black hover:bg-gray-200/80 transition-all duration-300"
                           onClick={() => router.push(`/property-owner/listings/edit/${listing.id}`)}
                         >
                           <LuPen /> Revise
@@ -346,7 +346,7 @@ const MyListings = () => {
             <h3 className="mb-1 text-lg font-medium">You don{"'"}t have any listing</h3>
             <p className="mb-6 text-sm text-gray-500">List your property now</p>
             <button
-              className="h-[48px] cursor-pointer rounded-xl bg-[#00272C] px-6 py-2 font-semibold text-white"
+              className="h-[48px] cursor-pointer rounded-xl bg-[#00272C] px-6 py-2 font-semibold text-white hover:bg-[#00272C]/80 transition-all duration-300"
               onClick={() => router.push("/property-owner/listings/create")}
             >
               List your Properties

@@ -282,6 +282,24 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
     }
 
     // Update investor range filter
+    // Remove existing totalInvestors filters from newParams
+    const filterValuesArr = newParams.filterValues.split(',');
+    const filterOperatorsArr = newParams.filterOperators.split(',');
+    const filterKeysArr = newParams.filterKeys.split(',');
+    const investorIndices = filterKeysArr
+      .map((key, index) => key === 'totalInvestors' ? index : -1)
+      .filter(index => index !== -1);
+    for (let i = investorIndices.length - 1; i >= 0; i--) {
+      const index = investorIndices[i];
+      filterValuesArr.splice(index, 1);
+      filterOperatorsArr.splice(index, 1);
+      filterKeysArr.splice(index, 1);
+    }
+    newParams.filterValues = filterValuesArr.join(',');
+    newParams.filterOperators = filterOperatorsArr.join(',');
+    newParams.filterKeys = filterKeysArr.join(',');
+
+    // Add new investor filters
     const investorFilterValues: string[] = [];
     const investorFilterOperators: string[] = [];
     const investorFilterKeys: string[] = [];
@@ -295,11 +313,10 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
       investorFilterOperators.push(">=", "<=");
       investorFilterKeys.push("totalInvestors", "totalInvestors");
     } else if (investorOption === "customInvestor") {
-      if (investorRange[0] > 0) {
-        investorFilterValues.push(investorRange[0].toString());
-        investorFilterOperators.push(">=");
-        investorFilterKeys.push("totalInvestors");
-      }
+      // Always include minimum 0
+      investorFilterValues.push(investorRange[0].toString());
+      investorFilterOperators.push(">=");
+      investorFilterKeys.push("totalInvestors");
       if (investorRange[1] <= 1000) {
         investorFilterValues.push(investorRange[1].toString());
         investorFilterOperators.push("<=");
@@ -366,9 +383,19 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
       ...typeFilterKeys
     ].filter(Boolean);
 
-    newParams.filterValues = allFilterValues.join(',');
-    newParams.filterOperators = allFilterOperators.join(',');
-    newParams.filterKeys = allFilterKeys.join(',');
+    // Gabungkan dengan array utama yang sudah dibersihkan
+    newParams.filterValues = [
+      ...filterValuesArr,
+      ...allFilterValues
+    ].filter(Boolean).join(',');
+    newParams.filterOperators = [
+      ...filterOperatorsArr,
+      ...allFilterOperators
+    ].filter(Boolean).join(',');
+    newParams.filterKeys = [
+      ...filterKeysArr,
+      ...allFilterKeys
+    ].filter(Boolean).join(',');
 
     onFilterChange(newParams);
     onClose();
