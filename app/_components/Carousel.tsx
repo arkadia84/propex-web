@@ -38,14 +38,19 @@ export default function Carousel({ items, renderItem, title }: CarouselProps) {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  const totalPages = Math.ceil(items.length / visibleCards);
+  // Hitung maxPageIndex (bukan totalPages)
+  let maxPageIndex = 0;
+  if (visibleCards === 1) {
+    maxPageIndex = items.length - 1;
+  } else {
+    maxPageIndex = items.length > visibleCards ? Math.ceil((items.length - visibleCards) / 2) : 0;
+  }
+  const canNext = currentPage < maxPageIndex;
+  const canPrev = currentPage > 0;
 
   const getTranslateX = () => {
     return -(currentPage * (cardWidth + GAP) * Math.floor(visibleCards));
   };
-
-  const canPrev = currentPage > 0;
-  const canNext = currentPage < totalPages - 1;
 
   return (
     <section className="w-full">

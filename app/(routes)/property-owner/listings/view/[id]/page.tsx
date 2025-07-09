@@ -1,550 +1,580 @@
-"use client"
-import React, { useEffect, useState, useRef } from 'react';
-import SectionAboutProperty from '@/app/_components/property-owner/listings/SectionAboutProperty';
-import { PerkProperty, PropertyOwnerListingForm } from '@/app/_types/property-owner-listing';
-import SectionContacts from '@/app/_components/property-owner/listings/SectionContacts';
-import SectionDocuments from '@/app/_components/property-owner/listings/SectionDocuments';
-import SectionPerks from '@/app/_components/property-owner/listings/SectionPerks';
-import SectionListingInfo from '@/app/_components/property-owner/listings/SectionListingInfo';
-import SectionReview from '@/app/_components/property-owner/listings/SectionReview';
-import { DEFAULT_LNG, DEFAULT_LAT, useGlobalContext } from '@/app/_providers/GlobalContextProvider';
-import { validateAboutProperty, validateContacts, validateDocuments, validatePerks, validateListingInfo } from '@/app/_utils/validation';
-import { toast } from 'react-hot-toast';
-import SectionLocation from '@/app/_components/property-owner/listings/SectionLocation';
-import { Steps, Step } from '@/app/_components/property-owner/listings/Steps';
-import ModalSubmitListing from '@/app/_components/property-owner/listings/ModalSubmitListing';
-import { IModalNotif } from '@/app/_types/modalNotif';
-import { getListCountries, getListProvinces, getListCities, getListSubDistrict } from '@/app/_services/locations';
-import { DataCity, DataCountry, DataProvice, DataSubDistrict } from '@/app/_types/locations';
-// import { getPropertyOwnerListingById, updatePropertyOwnerListing } from '@/app/_services/property';
-import ModalNotif from '@/app/_components/property-owner/listings/ModalNotif';
-import { getPropertyOwnerById } from '@/app/_services/property';
-import { useParams } from 'next/navigation';
-import { PropertyOwnerListingForm as OriginalPropertyOwnerListingForm } from '@/app/_types/property-owner-listing';
-import { FaArrowLeft } from 'react-icons/fa';
-import { useRouter } from 'next/navigation';
-import ModalConfirmation from '@/app/_components/property-owner/listings/ModalConfirmation';
-import { DocumentType } from '@/app/_types/property-owner-listing';
-import { photoStorage } from '@/app/_utils/photoStorage';
+"use client";
+import React, { useEffect, useState, useRef } from "react";
+import ImageGallery from "@/app/_components/property/ImageGallery";
+import { FaBed, FaBath, FaGlobe } from "react-icons/fa";
+import { PiRuler } from "react-icons/pi";
+import { FaArrowLeft } from "react-icons/fa6";
+import { FiExternalLink } from "react-icons/fi";
+import { useParams, useRouter } from "next/navigation";
+import { IoIosArrowDown } from "react-icons/io";
+import Image from "next/image";
+import dynamic from "next/dynamic";
+import SectionPerks from "@/app/_components/property/SectionPerks";
+import SectionContacts from "@/app/_components/property/SectionContacts";
+import SectionDocuments from "@/app/_components/property/SectionDocuments";
+import PropertyExtraContent from "@/app/_components/property/SectionLinks";
+import SectionRecommendation from "@/app/_components/property/SectionRecommendation";
+import SectionFaq from "@/app/_components/property/SectionFaq";
+import ModalBuyToken from "@/app/_components/property/ModalBuyToken";
+import { createFractionalizeExecute, createFractionalizeInquiry, getPropertyOwnerById } from "@/app/_services/property";
+import { DataProperty, FractionalizeType, IDataBuyToken, IRequestCreateFractionalizeInquiry, LeaseType, PropertyStatus } from "@/app/_types/property";
+import ModalProceedPayment from "@/app/_components/property/ModalProceedPayment";
+import ModalNotif from "@/app/_components/property/ModalNotif";
+import { IModalNotif } from "@/app/_types/modalNotif";
+import Link from "next/link";
+import { formatNumber, getPropertyType, toTitleCaseLocation } from "@/app/_helpers";
+import { useGlobalContext } from '@/app/_providers/GlobalContextProvider';
+import { AiOutlinePieChart } from "react-icons/ai";
+import { MdPayment } from "react-icons/md";
+import { LuPen } from "react-icons/lu";
+import WalletIcon from "@/app/_assets/svg/wallet-icon.svg";
+import ModalFractionalizeProperty from "@/app/_components/property-owner/payment/ModalFractionalizeProperty";
+import ModalNotifFractionalize from "@/app/_components/property-owner/payment/ModalNotif";
 
-// Helper to get comma-separated IDs
-const getCommaSeparatedIds = (arr: (number | string)[]) => arr.filter(Boolean).join(',');
+const MapBoxLocation = dynamic(() => import("@/app/_components/property/MapboxLocation"), {
+  ssr: false,
+});
 
-const STEPS = [
-  { id: 1, name: "About Property" },
-  { id: 2, name: "Location" },
-  { id: 3, name: "Contacts" },
-  { id: 4, name: "Documents" },
-  { id: 5, name: "Perks" },
-  { id: 6, name: "Listing Info" },
-  { id: 7, name: "Review & Submit" }
+const TAB_LIST = [
+  { key: "about", label: "About" },
+  { key: "location", label: "Location" },
+  { key: "contacts", label: "Contacts" },
+  { key: "documents", label: "Documents" },
+  { key: "links", label: "Links" },
+  { key: "perks", label: "Perks" },
+  { key: "recommendation", label: "Recommendation" },
 ];
 
-interface EditPropertyOwnerListingForm extends Omit<OriginalPropertyOwnerListingForm, 'documents'> {
-  documents: DocumentType[];
-}
-
-interface MapboxFeature {
-  place_type: string[];
-  text: string;
-  place_name: string;
-  center: number[];
-  id?: string;
-  context?: {
-    text: string;
-    id: string;
-  }[];
-}
-
-// Tambahkan helper reverse geocoding
-async function getLocationDetails(form: EditPropertyOwnerListingForm): Promise<EditPropertyOwnerListingForm> {
-  try {
-    const response = await fetch(
-      `https://api.mapbox.com/geocoding/v5/mapbox.places/${form.location.lng},${form.location.lat}.json?access_token=${process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN}&language=id`
-    );
-    const data = await response.json();
-    if (data.features && data.features.length > 0) {
-      const mainFeature: MapboxFeature = data.features[0];
-      const city = data.features.find((f: MapboxFeature) => f.place_type.includes('place'))?.text || '';
-      const country = data.features.find((f: MapboxFeature) => f.place_type.includes('country'))?.text || '';
-      const subdistrict = data.features.find((f: MapboxFeature) => f.place_type.includes('locality'))?.text;
-      const region = data.features.find((f: MapboxFeature) => f.place_type.includes('region') || f.place_type.includes('state'))?.text;
-      const addressParts = [
-        mainFeature.text,
-        subdistrict,
-        city,
-        region,
-        country,
-      ].filter(Boolean);
-      const address = addressParts.join(', ');
-      return {
-        ...form,
-        address: address,
-        city: city,
-        country: country,
-        region: region || '',
-        subdistrict: subdistrict || ''
-      };
-    }
-  } catch (error) {
-    console.error('Error fetching location details:', error);
+const getStatusBadge = (status: number) => {
+  switch (status) {
+    case PropertyStatus.PENDING:
+      return (
+        <div className="rounded- inline-block rounded bg-yellow-100 px-3 py-1 text-xs font-semibold text-yellow-800">
+          PENDING
+        </div>
+      );
+    case PropertyStatus.APPROVED:
+      return (
+        <div className="inline-block rounded rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold text-blue-800">
+          APPROVED
+        </div>
+      );
+    case PropertyStatus.REJECTED:
+      return (
+        <div className="inline-block rounded rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-800">
+          REJECTED
+        </div>
+      );
+    case PropertyStatus.PAID:
+      return (
+        <div className="inline-block rounded rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">
+          ACTIVE UNLISTED
+        </div>
+      );
+    case PropertyStatus.PUBLISHED:
+      return (
+        <div className="inline-block rounded rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">
+          ACTIVE LISTED
+        </div>
+      );
+    default:
+      return null;
   }
-  return form;
-}
+};
 
-export default function EditListingPage() {
-  const params = useParams();
-  const { state, dispatch } = useGlobalContext();
+const PropertyPage = () => {
   const router = useRouter();
-  const [activeStep, setActiveStep] = useState(0);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isLoadingSubmit, setIsLoadingSubmit] = useState(false);
-  const [visibleModalSubmitListing, setVisibleModalSubmitListing] = useState(false);
+  const { id } = useParams();
+  const { state } = useGlobalContext();
+
+  const [visibleModalBuyToken, setVisibleModalBuyToken] = useState(false);
+  const [visibleModalProceedPayment, setVisibleModalProceedPayment] = useState(false);
+  const [visibleModalNotif, setVisibleModalNotif] = useState(false);
+  const [property, setProperty] = useState<DataProperty | undefined>();
+  const [dataBuyToken, setDataBuyToken] = useState<IDataBuyToken | undefined>({
+    tokenCount: 0,
+    price: 0,
+    shares: 0
+  });
   const [dataNotif, setDataNotif] = useState<IModalNotif>({
     type: "success",
-    title: "Property listing updated successfully",
-    description: "Your property listing has been updated. You can view the changes in My Portfolio page."
+    title: "Success",
+    description: "You have successfully bought the token",
   });
-  const [visibleModalNotif, setVisibleModalNotif] = useState(false);
-  const [deletedDocumentIds, setDeletedDocumentIds] = useState<(number | string)[]>([]);
-  const [deletedMediaIds] = useState<(number | string)[]>([]);
-  const [deletedPerkIds] = useState<(number | string)[]>([]);
-  const [form, setForm] = useState<EditPropertyOwnerListingForm>({
-    ...state.listingForm,
-    photos: state.listingForm?.photos ?? Array(7).fill(null),
-    location: {
-      lat: state.listingForm?.location?.lat ?? DEFAULT_LAT,
-      lng: state.listingForm?.location?.lng ?? DEFAULT_LNG,
-    },
-    documents: (state.listingForm?.documents as DocumentType[]) ?? [""],
-    perks: state.listingForm?.perks ?? [
-      {
-        minimumToken: 0,
-        maximumToken: 0,
-        description: "",
-      },
-    ],
-  });
-  const [showBackConfirmation, setShowBackConfirmation] = useState(false);
-  const [errorLeaseDuration, setErrorLeaseDuration] = useState("");
-  const leaveConfirmedRef = useRef(false);
+  const [isMounted, setIsMounted] = useState(false);
+  const [activeTab, setActiveTab] = useState("about");
+  const [showFullDescription, setShowFullDescription] = useState(false);
+  const [isOverflowing, setIsOverflowing] = useState(false);
 
-  useEffect(() => {
-    const fetchPropertyData = async () => {
-      try {
-        setIsLoading(true);
-        const response = await getPropertyOwnerById(params.id as string);
-        if (response && response.data) {
-          const d = response.data;
-          const transformedData: PropertyOwnerListingForm = {
-            airbnbLink: d.airbnbListingLink,
-            propertyName: d.name,
-            description: d.description,
-            propertyType: d.type,
-            leaseType: d.leaseType === 2 ? "leasehold" : "freehold",
-            leaseDuration: String(d.leaseDuration ?? ""),
-            address: d.address,
-            country: d.countryId ? String(d.countryId) : "",
-            region: d.provinceId ? String(d.provinceId) : "",
-            city: d.cityId ? String(d.cityId) : "",
-            subdistrict: d.subdistrictId ? String(d.subdistrictId) : "",
-            location: {
-              lat: d.latitude ?? 0,
-              lng: d.longitude ?? 0,
-            },
-            bedroom: d.bedroomCount,
-            bathroom: d.bathroomCount,
-            area: d.landArea,
-            propertyManager: d.propertyManagerContact,
-            notary: d.notaryContact,
-            realtor: d.realtorContact,
-            totalAmountNeeded: d.value,
-            financingDuration: d.financingDuration,
-            minPurchase: d.minPurchase,
-            photos: d.medias ? d.medias.map((m) => m.url) : [],
-            documents: d.documents ? d.documents.map((doc) => ({ id: doc.id, url: doc.url, title: doc.title })) : [],
-            perks: d.perks
-              ? d.perks.map((perk) => ({
-                  id: perk.id,
-                  minToken: perk.minToken,
-                  maxToken: perk.maxToken,
-                  description: perk.description,
-                }))
-              : [],
-          };
+  // Section refs
+  const aboutRef = useRef<HTMLDivElement | null>(null);
+  const paragraphRef = useRef<HTMLDivElement | null>(null);
+  const locationRef = useRef<HTMLDivElement | null>(null);
+  const contactsRef = useRef<HTMLDivElement | null>(null);
+  const documentsRef = useRef<HTMLDivElement | null>(null);
+  const linksRef = useRef<HTMLDivElement | null>(null);
+  const perksRef = useRef<HTMLDivElement | null>(null);
+  const recommendationRef = useRef<HTMLDivElement | null>(null);
 
-          dispatch({ listingForm: transformedData });
-          setForm(transformedData);
-        }
-      } catch (error) {
-        console.error('Error fetching property:', error);
-        toast.error('Failed to fetch property data. Please try again.');
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchPropertyData();
-  }, [params.id, dispatch]);
-
-  const steps: Step[] = STEPS.map((step, index) => ({
-    ...step,
-    status: index < activeStep ? "complete" : index === activeStep ? "current" : "upcoming"
-  }));
-
-  const handleStepClick = async (targetStep: number) => {
-    setActiveStep(targetStep);
+  // Map tab key to ref
+  const sectionRefs: Record<string, React.RefObject<HTMLDivElement | null>> = {
+    about: aboutRef,
+    location: locationRef,
+    contacts: contactsRef,
+    documents: documentsRef,
+    links: linksRef,
+    perks: perksRef,
+    recommendation: recommendationRef,
   };
 
-  const handleNext = (updatedForm?: EditPropertyOwnerListingForm) => {
-    if (updatedForm) {console.log("next")}
-    console.log("next")
-    setActiveStep(prev => prev + 1);
-  };
-
-  const handleBack = () => {
-    setShowBackConfirmation(true);
-  };
-
-  const handleConfirmBack = () => {
-    // Clear localStorage
-    for (let i = 0; i < 7; i++) {
-      localStorage.removeItem(`property_photo_${i}`);
+  // Scroll to section on tab click
+  const handleTabClick = (key: string) => {
+    setActiveTab(key);
+    const ref = sectionRefs[key];
+    if (ref && ref.current) {
+      ref.current.scrollIntoView({ behavior: "smooth", block: "start" });
     }
-    // Clear photos using the new utility
-    photoStorage.completeCleanup();
-    // Clear form data from context
-    dispatch({ listingForm: undefined });
-    leaveConfirmedRef.current = true;
-    // Navigate back
-    router.back();
   };
 
-  // Warn user before closing tab/browser if not on last step
+  // Update active tab on scroll
   useEffect(() => {
-    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
-      if (activeStep < STEPS.length - 1) {
-        if (!leaveConfirmedRef.current) {
-          e.preventDefault();
-          e.returnValue = '';
-          return '';
-        } else {
-          for (let i = 0; i < 7; i++) {
-            localStorage.removeItem(`property_photo_${i}`);
-          }
-          photoStorage.completeCleanup();
-          dispatch({ listingForm: undefined });
+    const handleScroll = () => {
+      const offsets = TAB_LIST.map(({ key }) => {
+        const ref = sectionRefs[key];
+        if (ref && ref.current) {
+          const rect = ref.current.getBoundingClientRect();
+          return { key, top: rect.top };
         }
-      }
-    };
-    window.addEventListener('beforeunload', handleBeforeUnload);
-    return () => {
-      window.removeEventListener('beforeunload', handleBeforeUnload);
-    };
-  }, [activeStep, dispatch]);
-
-  const handleSubmit = async () => {
-    const sectionValidators = [
-      validateAboutProperty,
-      () => ({ success: true, errors: {} }), // Location (skip for now)
-      validateContacts,
-      validateDocuments,
-      validatePerks,
-      validateListingInfo,
-    ];
-    for (let i = 0; i < sectionValidators.length; i++) {
-      if (i === 1) continue;
-      const result = sectionValidators[i](form);
-      if (!result.success) {
-        setActiveStep(i);
-        Object.values(result.errors).filter((e): e is string => typeof e === 'string').forEach(error => toast.error(error));
-        return;
-      }
-
-      if (i === sectionValidators.length - 1) {
-        if (form.leaseType === "leasehold") {
-          if (form.leaseDuration === 0 || form.leaseDuration === null || form.leaseDuration === undefined || form.leaseDuration === "") {
-            toast.error("Lease duration is required.");
-            setActiveStep(0);
-            setErrorLeaseDuration("Lease duration is required.");
-            return;
-          }
-        }
-      }
-    }
-    // Ambil data lokasi terbaru dari Mapbox
-    const updatedFormRaw = await getLocationDetails(form);
-    // Pastikan semua field string
-    const updatedForm = {
-      ...updatedFormRaw,
-      country: updatedFormRaw.country || '',
-      region: updatedFormRaw.region || '',
-      city: updatedFormRaw.city || '',
-      subdistrict: updatedFormRaw.subdistrict || '',
-      address: updatedFormRaw.address || '',
-    };
-    setForm(updatedForm);
-    dispatch({ listingForm: updatedForm });
-
-    try {
-      setIsLoadingSubmit(true)
-      const responseCountry = await getListCountries();
-      const countryId = responseCountry.data.find((country: DataCountry) => country.name.toLowerCase() === updatedForm.country.toLowerCase())?.id;
-
-      const responseProvince = await getListProvinces(countryId as unknown as number);
-      const provinceId = responseProvince.data.find((province: DataProvice) => province.name.toLowerCase() === updatedForm.region.toLowerCase())?.id;
-
-      const responseCity = await getListCities(provinceId as unknown as number);
-      let cityId = responseCity.data.find((city: DataCity) => city.name.toLowerCase() === updatedForm.city.toLowerCase())?.id
-      if (!cityId) {
-        cityId = responseCity.data.find((city: DataCity) => city.name.toLowerCase().includes(updatedForm.city.toLowerCase()))?.id
-      }
-
-      const responseSubdistrict = await getListSubDistrict(cityId as unknown as number);
-      const subdistrictId = responseSubdistrict.data.find((subdistrict: DataSubDistrict) => subdistrict.name.toLowerCase() === updatedForm.subdistrict.toLowerCase())?.id;
-
-      const formData = new FormData();
-      
-      // Add basic property information
-      formData.append('id', params.id as string);
-      formData.append('name', updatedForm.propertyName);
-      formData.append('description', updatedForm.description);
-      formData.append('type', String(updatedForm.propertyType));
-      formData.append('leaseType', updatedForm.leaseType === "leasehold" ? "2" : "1");
-      formData.append('leaseDuration', isNaN(Number(updatedForm.leaseDuration)) ? "0" : String(updatedForm.leaseDuration));
-      if (updatedForm.airbnbLink) {
-        formData.append('airbnbListingLink', updatedForm.airbnbLink);
-      }
-      formData.append('address', updatedForm.address);
-      formData.append('countryId', String(countryId));
-      if (subdistrictId) {
-        formData.append('subdistrictId', String(subdistrictId));
-      }
-      formData.append('latitude', String(updatedForm.location.lat));
-      formData.append('longitude', String(updatedForm.location.lng));
-      formData.append('bedroomCount', String(updatedForm.bedroom));
-      formData.append('bathroomCount', String(updatedForm.bathroom));
-      formData.append('landArea', String(updatedForm.area));
-      formData.append('propertyManagerContact', updatedForm.propertyManager);
-      formData.append('notaryContact', updatedForm.notary);
-      formData.append('realtorContact', updatedForm.realtor);
-      formData.append('value', String(updatedForm.totalAmountNeeded));
-      formData.append('financingDuration', String(updatedForm.financingDuration));
-      formData.append('minPurchase', String(updatedForm.minPurchase));
-
-      // Add documents (edit/create logic)
-      updatedForm.documents.forEach((document: DocumentType, index: number) => {
-        if (document && document.id !== null && document.id !== undefined) {
-          formData.append(`documents.${index}.id`, String(document.id));
-        }
-        formData.append(`documents.${index}.url`, document.url);
-        formData.append(`documents.${index}.title`, document.title);
+        return { key, top: Infinity };
       });
-      if (deletedDocumentIds.length > 0) {
-        formData.append('deletedDocumentId', getCommaSeparatedIds(deletedDocumentIds));
-      }
-
-      // Add perks (edit/create logic)
-      updatedForm.perks.forEach((perk: PerkProperty, index: number) => {
-        if ((perk.maxToken === 0 || perk.maxToken === null || perk.maxToken === undefined) && (perk.description === "" || perk.description === null || perk.description === undefined)) {
-          return;
-        }
-        if (perk && perk.id !== null && perk.id !== undefined) {
-          formData.append(`perks.${index}.id`, String(perk.id));
-        }
-        formData.append(`perks.${index}.minToken`, String(perk.minToken));
-        formData.append(`perks.${index}.maxToken`, String(perk.maxToken));
-        formData.append(`perks.${index}.description`, perk.description);
-      });
-      if (deletedPerkIds.length > 0) {
-        formData.append('deletedPerkId', getCommaSeparatedIds(deletedPerkIds));
-      }
-
-      // Add photos (edit/create logic)
-      updatedForm.photos.forEach((photo: { id?: number|string, url?: string } | string | File | null, index: number) => {
-        if (!photo) return;
-        if (photo instanceof File) {
-          formData.append(`photos.${index}`, photo);
-        } else if (typeof photo === 'string') {
-          // If it's a URL, send as .url
-          if (photo.startsWith('http://') || photo.startsWith('https://')) {
-            formData.append(`photos.${index}`, photo);
-          } else if (photo.startsWith('data:image')) {
-            // If base64, convert to File
-            const base64Data = photo.split(',')[1];
-            if (!base64Data) return;
-            try {
-              const byteCharacters = atob(base64Data);
-              const byteArrays = [];
-              for (let i = 0; i < byteCharacters.length; i++) {
-                byteArrays.push(byteCharacters.charCodeAt(i));
-              }
-              const byteArray = new Uint8Array(byteArrays);
-              const blob = new Blob([byteArray], { type: 'image/jpeg' });
-              const file = new File([blob], `photo_${index}.jpg`, { type: 'image/jpeg' });
-              formData.append(`photos.${index}`, file);
-            } catch (e) {
-              console.error('Invalid base64 photo at index', index, e);
-              return;
-            }
-          }
-        } else if (photo && typeof photo === 'object' && 'url' in photo && typeof photo.url === 'string') {
-          // If object with url (from API), treat as existing
-          formData.append(`photos.${index}`, photo.url);
-        }
-      });
-      if (deletedMediaIds.length > 0) {
-        formData.append('deletedMediaId', getCommaSeparatedIds(deletedMediaIds));
-      }
-      formData.forEach((value, key) => {
-        console.log(key, value, "key, value")
-      });
-
-      // const response = await updatePropertyOwnerListing(formData);
-      if (true) {
-        setVisibleModalNotif(true);
-        setDataNotif({
-          type: "success",
-          title: "Property listing updated successfully",
-          description: "Your property listing has been updated. You can view the changes in My Portfolio page."
-        });
-      }// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (error: any) {
-      console.error('Error submitting property:', error);
-      if (error?.response?.data?.message) {
-        toast.error(error.response.data.message);
+      // Find the last section whose top is less than 120px from the top (header height + margin)
+      const visible = offsets.filter((o) => o.top < 120);
+      if (visible.length > 0) {
+        setActiveTab(visible[visible.length - 1].key);
       } else {
-        toast.error('Failed to update property listing. Please try again.');
+        setActiveTab(TAB_LIST[0].key);
       }
-      setVisibleModalNotif(true)
-      setDataNotif({
-        type: "error",
-        title: "Failed to update property listing. Please try again.",
-        description: "Please try again. If the problem persists, please contact support."
+    };
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  useEffect(() => {
+    getPropertyOwnerById(id as string)
+      .then((res) => {
+        setProperty(res.data as unknown as DataProperty);
       })
+      .catch((err) => {
+        console.log(err);
+      });
+  }, [id]);
+
+  useEffect(() => {
+    const el = paragraphRef.current;
+    if (el) {
+      const lineHeight = parseFloat(getComputedStyle(el).lineHeight);
+      const maxLines = 2;
+      const maxHeight = lineHeight * maxLines;
+      if (el.scrollHeight > maxHeight) {
+        setIsOverflowing(true);
+      }
+    }
+  }, [property?.description]);
+
+  useEffect(() => {
+    if (!property) return;
+  }, [dataBuyToken])
+
+  const [isModalFractionalizeOpen, setIsModalFractionalizeOpen] = useState(false);
+  const [isLoadingFractionalize, setIsLoadingFractionalize] = useState(false);
+  const [modalNotifData, setModalNotifData] = useState<IModalNotif>({
+    type: "success",
+    title: "Success",
+    description: "You have successfully bought the token",
+  });
+  const [isModalNotifOpen, setIsModalNotifOpen] = useState(false);
+
+  const handleOpenFractionalize = async () => {
+    setIsModalFractionalizeOpen(true);
+  };
+
+  const handleFractionalize = async (type: number) => {
+    setIsLoadingFractionalize(true);
+    try {
+      // setIsModalFractionalizeOpen(false);
+      const data: IRequestCreateFractionalizeInquiry = {
+        id: property?.id as number,
+        fraction:
+          type === 10
+            ? FractionalizeType.FRACTIONALIZE_10
+            : type === 100
+              ? FractionalizeType.FRACTIONALIZE_100
+              : FractionalizeType.FRACTIONALIZE_1000,
+      };
+      const response = await createFractionalizeInquiry(data);
+
+      await createFractionalizeExecute(data);
+
+      setModalNotifData({
+        type: "success",
+        title: "Fractionalize Success",
+        description: `Your property has been successfully fractionalized ${response.data.tokenAmount} ERC-1155 tokens`,
+      });
+      setIsModalNotifOpen(true);
+    } catch (error) {
+      let message = "Fractionalize failed";
+      if (
+        typeof error === "object" &&
+        error &&
+        "response" in error &&
+        (error as { response?: { data?: { message?: string } } }).response?.data?.message
+      ) {
+        message = (error as { response?: { data?: { message?: string } } }).response?.data
+          ?.message as string;
+      }
+      setModalNotifData({
+        type: "error",
+        title: "Fractionalize Failed",
+        description: message,
+      });
+      setIsModalNotifOpen(true);
     } finally {
-      setIsLoadingSubmit(false)
-      setVisibleModalSubmitListing(false)
+      setIsModalFractionalizeOpen(false);
+      setIsLoadingFractionalize(false);
     }
   };
 
-  if (isLoading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center">
-        <div className="text-center flex flex-col items-center">
-          <div className="mb-4 h-12 w-12 animate-spin rounded-full border-4 border-t-4 border-gray-200 border-t-[#00272C]"></div>
-          <p className="text-gray-600">Loading property data...</p>
-        </div>
-      </div>
-    );
-  }
+  if (!state.user) return null;
+
+  if (!isMounted) return null;
 
   return (
-    <div className="container mx-auto py-8 px-6">
-      <button
-        onClick={handleBack}
-        className="flex items-center text-black mb-4 border border-[#D9DFDF] text-sm rounded-xl px-[15px] py-[6.5px] cursor-pointer"
-      >
-        <FaArrowLeft />
-        <span className="ml-2.25">Back</span>
-      </button>
-      <div className="grid grid-cols-12 gap-8">
-        <div className="col-span-3 max-md:hidden">
-          <Steps steps={steps} onStepClick={handleStepClick} />
+    <div className="min-h-screen bg-white">
+      <div className="mx-auto max-w-[1120px] rounded-lg p-6">
+        {/* Header */}
+        <button
+          onClick={() => router.back()}
+          className="mb-4 flex cursor-pointer items-center rounded-xl border border-[#D9DFDF] px-[15px] py-[6.5px] text-sm text-black"
+        >
+          <FaArrowLeft />
+          <span className="ml-2.25">Back</span>
+        </button>
+
+        {/* Image Gallery */}
+        <ImageGallery photos={(property?.medias ?? []).map((media) => media.url)} />
+
+        <div className="mx-auto mt-6 flex max-w-6xl flex-col gap-8 md:flex-row">
+          {/* Left/Main Content */}
+          <div className="max-w-[614px] flex-1">
+            {/* Title & Info */}
+            <h1 className="mb-1 text-2xl font-bold">{property?.name}</h1>
+            <div className="mb-3 text-sm text-[#6D6D6D]">
+              {getPropertyType(property?.type || 0)} in {toTitleCaseLocation(property?.city?.name || '')}, {toTitleCaseLocation(property?.country?.name || '')} |{" "}
+              {property?.leaseType === LeaseType.FREEHOLD ? "Freehold" : "Leasehold"}
+            </div>
+            {/* Property Info Badges */}
+            <div className="mb-6 flex flex-wrap items-end justify-between gap-2">
+              <div className="flex gap-2">
+                <span className="flex h-8 items-center gap-2 rounded-lg bg-[#F5F5F4] px-3 py-1 text-xs">
+                  <FaBed className="text-[#00272C]" /> {property?.bedroomCount} Bedroom
+                </span>
+                <span className="flex h-8 items-center gap-2 rounded-lg bg-[#F5F5F4] px-3 py-1 text-xs">
+                  <FaBath className="text-[#00272C]" /> {property?.bathroomCount} Bathroom
+                </span>
+                <span className="flex h-8 items-center gap-2 rounded-lg bg-[#F5F5F4] px-3 py-1 text-xs">
+                  <PiRuler className="text-[#00272C]" /> {property?.landArea} m²
+                </span>
+              </div>
+              <div className="flex gap-2">
+              {
+                property?.airbnbListingLink ? (
+                  <>
+                    <Link
+                      href={property?.airbnbListingLink || ""}
+                      target="_blank"
+                      className="font-openSans flex items-center gap-2 rounded-xl border border-[#D9DFDF] px-4 py-[9px] text-sm font-semibold"
+                    >
+                      <FaGlobe /> Website Link <FiExternalLink />
+                    </Link>
+                  </>
+                ) : null
+              }
+              </div>
+            </div>
+            {/* Tabs */}
+            <div className="mb-6 flex w-full max-w-full gap-6 overflow-x-auto border-b border-[#E7E7E7] text-sm font-semibold">
+              {TAB_LIST.map((tab) => (
+                <button
+                  key={tab.key}
+                  className={
+                    activeTab === tab.key
+                      ? "cursor-pointer border-b-2 border-[#00272C] pb-2 text-[#00272C]"
+                      : "cursor-pointer pb-2 text-[#6D6D6D]"
+                  }
+                  onClick={() => handleTabClick(tab.key)}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+            {/* About Section */}
+            <div ref={aboutRef} className="mb-6 scroll-mt-32 border-b border-[#D9DFDF] pb-6">
+              <h2 className="mb-4 text-lg font-semibold">About the property</h2>
+              <p
+                ref={paragraphRef}
+                className={`mb-4 text-sm text-[#222] ${!showFullDescription ? 'line-clamp-3' : ''}`}
+                style={
+                  !showFullDescription
+                    ? {
+                      display: '-webkit-box',
+                      WebkitLineClamp: 3,
+                      WebkitBoxOrient: 'vertical',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                    }
+                    : {}
+                }
+              >
+                {property?.description}
+              </p>
+
+              {isOverflowing && (
+                <button
+                  className="mt-4 flex cursor-pointer items-center gap-2 text-sm font-semibold text-[#00272C]"
+                  onClick={() => setShowFullDescription((prev) => !prev)}
+                >
+                  {showFullDescription ? 'View less' : 'View more'}
+                  <IoIosArrowDown
+                    style={{
+                      transform: showFullDescription ? 'rotate(180deg)' : 'none',
+                      transition: 'transform 0.2s',
+                    }}
+                  />
+                </button>
+              )}
+            </div>
+            {/* Purchase card mobile */}
+            <div className="w-full mb-6 flex-shrink-0 lg:hidden border-b border-[#D9DFDF] pb-6">
+              <div className="relative rounded-xl border border-[#F2F2F280] bg-white p-6 shadow-md">
+                <div className="mb-2 text-sm text-[#6D6D6D]">Ownership Token Price</div>
+                <div className="mb-4 flex items-center gap-2">
+                  <Image
+                    src="https://assets.coingecko.com/coins/images/6319/standard/usdc.png?1696506694"
+                    alt="USDC"
+                    width={24}
+                    height={24}
+                    className="object-contain"
+                  />
+                  <span className="text-2xl font-bold">{formatNumber(property?.tokenPrice || 0)} USDC</span>
+                </div>
+                <div className="flex flex-col gap-3 rounded-lg bg-[#F7F9FB] p-3">
+                  <div className="flex justify-between text-xs">
+                    <span className="text-[#222222]">Value</span>
+                    <span className="font-semibold text-[#222]">
+                      $ {formatNumber(property?.value || 0)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-xs">
+                    <span className="text-[#222222]">Fundraising Duration</span>
+                    <span className="font-semibold text-[#222]">{property?.leaseDuration} Days</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            {/* Location Section */}
+            <div ref={locationRef} className="mb-4 scroll-mt-32">
+              <h2 className="mb-4 text-lg font-semibold">Location</h2>
+              <div className="mb-4 h-[240px] w-full overflow-hidden rounded-xl border border-[#E7E7E7]">
+                <MapBoxLocation lng={115.1731} lat={-8.8182} />
+              </div>
+              <div className="text-sm text-[#6D6D6D]">{property?.address}</div>
+            </div>
+
+            <hr className="my-6 border-[#E7E7E7]" />
+
+            <div ref={perksRef} className="scroll-mt-32">
+              <SectionPerks perks={property?.perks || []} />
+            </div>
+
+            <hr className="my-6 border-[#E7E7E7]" />
+
+            <div ref={contactsRef} className="scroll-mt-32">
+              <SectionContacts
+                realtorContact={property?.realtorContact || ""}
+                notaryContact={property?.notaryContact || ""}
+                propertyManagerContact={property?.propertyManagerContact || ""}
+              />
+            </div>
+
+            <hr className="my-6 border-[#E7E7E7]" />
+
+            <div ref={documentsRef} className="scroll-mt-32">
+              <SectionDocuments documents={property?.documents || []} />
+            </div>
+
+            <hr className="my-6 border-[#E7E7E7]" />
+
+            <div ref={linksRef} className="scroll-mt-32">
+              <PropertyExtraContent
+                links={property?.links || []}
+                marketDatas={property?.marketDatas || []}
+              />
+            </div>
+
+            <hr className="my-6 border-[#E7E7E7]" />
+
+            <div ref={recommendationRef} className="scroll-mt-32">
+              <SectionRecommendation propertyId={id as string} />
+            </div>
+
+            <hr className="my-6 border-[#E7E7E7]" />
+
+            <SectionFaq />
+          </div>
+          {/* Right/Sidebar */}
+          <div className="w-full flex-shrink-0 max-lg:hidden md:w-[340px]">
+            <div className="relative rounded-xl border border-[#F2F2F280] bg-white px-3 py-4 shadow-md">
+              <div className="mb-2 text-sm text-[#6D6D6D]">Ownership Token Price</div>
+              <div className="mb-4 flex items-center gap-2">
+                <Image
+                  src="https://assets.coingecko.com/coins/images/6319/standard/usdc.png?1696506694"
+                  alt="USDC"
+                  width={24}
+                  height={24}
+                  className="object-contain"
+                />
+                <span className="text-2xl font-bold">{formatNumber(property?.tokenPrice || 0)} USDC</span>
+              </div>
+              <div className="flex flex-col gap-3 rounded-lg bg-[#F7F9FB] p-3">
+                <div className="flex justify-between text-xs">
+                  <span className="text-[#222222]">Value</span>
+                  <span className="font-semibold text-[#222]">
+                    $ {formatNumber(property?.value || 0)}
+                  </span>
+                </div>
+                <div className="flex justify-between text-xs">
+                  <span className="text-[#222222]">Fundraising Duration</span>
+                  <span className="font-semibold text-[#222]">{property?.leaseDuration} Days</span>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
-        <div className="col-span-9 max-md:col-span-12 max-md:px-4">
-          {activeStep === 0 && (
-            <SectionAboutProperty
-              form={form}
-              setForm={setForm}
-              onNext={handleNext}
-              draggedPhotoIdx={null}
-              setDraggedPhotoIdx={() => {}}
-              errorLeaseDuration={errorLeaseDuration}
-              setErrorLeaseDuration={setErrorLeaseDuration}
-              disabledProps={true}
-            />
+      </div>
+      <div className="mx-auto max-w-[1400px] bg-[#FFFFFF33] text-center text-sm text-[#6D6D6D] flex justify-between mt-8 border-t border-[#E7E7E7] p-6">
+        <div className="flex flex-col gap-2">
+          <span>You&apos;re viewing a preview for {property?.name}</span>
+          <div className="flex items-start">{getStatusBadge(property?.status || 0)}</div>
+        </div>
+
+        <div className="max-md:mt-2 z-20">
+          {/* Action Buttons */}
+          {property?.status === PropertyStatus.PENDING && (
+            <div className="flex space-x-2">
+              <button
+                className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-black hover:bg-gray-200/80 transition-all duration-300"
+                onClick={e => {
+                  e.stopPropagation();
+                  router.push(`/property-owner/listings/edit/${property.id}`)
+                }}
+              >
+                <LuPen size={16} /> Edit
+              </button>
+            </div>
           )}
-          {activeStep === 1 && (
-            <SectionLocation
-              form={form}
-              setForm={setForm}
-              onNext={handleNext}
-              onPrev={() => setActiveStep(prev => prev - 1)}
-              disabledProps={true}
-            />
-          )}
-          {activeStep === 2 && (
-            <SectionContacts
-              form={form}
-              setForm={setForm}
-              onNext={handleNext}
-              onPrev={() => setActiveStep(prev => prev - 1)}
-              disabledProps={true}
-            />
-          )}
-          {activeStep === 3 && (
-            <SectionDocuments
-              form={form}
-              setForm={setForm}
-              onPrev={() => setActiveStep(2)}
-              onNext={handleNext}
-              onRemoveDocumentWithId={(id) => setDeletedDocumentIds(prev => [...prev, id])}
-              disabledProps={true}
-            />
-          )}
-          {activeStep === 4 && (
-            <SectionPerks
-              form={form}
-              setForm={setForm}
-              onPrev={() => setActiveStep(3)}
-              onNext={handleNext}
-              disabledProps={true}
-            />
-          )}
-          {activeStep === 5 && (
-            <SectionListingInfo
-              form={form}
-              setForm={setForm}
-              onPrev={() => setActiveStep(4)}
-              onNext={handleNext}
-              disabledProps={true}
-            />
-          )}
-          {activeStep === 6 && (
-            <SectionReview
-              handleSubmit={() => {
-                console.log("handleSubmit")
+          {property?.status === PropertyStatus.APPROVED && (
+            <button
+              className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-black hover:bg-gray-200/80 transition-all duration-300"
+              onClick={e => {
+                e.stopPropagation();
+                router.push(`/property-owner/payment/${property.id}`)
               }}
-              onPrev={() => setActiveStep(5)}
-              form={form}
-              disabledProps={true}
-            />
+            >
+              <MdPayment size={16} /> Payment
+            </button>
+          )}
+          {property?.status === PropertyStatus.PAID && (
+            <button
+              className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-black hover:bg-gray-200/80 transition-all duration-300"
+              onClick={e => {
+                e.stopPropagation();
+                handleOpenFractionalize()
+              }}
+            >
+              <AiOutlinePieChart size={16} /> Put on sale
+            </button>
+          )}
+          {property?.status === PropertyStatus.PUBLISHED && (
+            <button
+              className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-black hover:bg-gray-200/80 transition-all duration-300"
+              onClick={e => {
+                e.stopPropagation();
+                router.push(`/property-owner/listings/multisig-wallet/${property.id}`)
+              }}
+            >
+              <Image src={WalletIcon} alt="wallet-icon" className="h-4 w-4" /> Property
+              Wallet
+            </button>
+          )}
+          {property?.status === PropertyStatus.REJECTED && (
+            <button
+              className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-black hover:bg-gray-200/80 transition-all duration-300"
+              onClick={e => {
+                e.stopPropagation();
+                router.push(`/property-owner/listings/edit/${property.id}`)
+              }}
+            >
+              <LuPen /> Revise
+            </button>
           )}
         </div>
       </div>
-      <ModalSubmitListing
-        visible={visibleModalSubmitListing}
-        setVisible={setVisibleModalSubmitListing}
-        form={form}
-        setDataNotif={setDataNotif}
-        setVisibleModalNotif={setVisibleModalNotif}
-        handleSubmit={handleSubmit}
-        isLoading={isLoadingSubmit}
-      />
       <ModalNotif
         isOpen={visibleModalNotif}
-        onClose={() => setVisibleModalNotif(false)}
-        form={form}
+        onClose={setVisibleModalNotif}
+        property={property as DataProperty}
         data={dataNotif}
+        dataBuyToken={dataBuyToken}
       />
-      <ModalConfirmation
-        isOpen={showBackConfirmation}
-        onClose={() => setShowBackConfirmation(false)}
-        onConfirm={handleConfirmBack}
-        title="Leave this page?"
-        description="If you leave this page, your unsaved changes will be lost. Are you sure you want to continue?"
+      <ModalBuyToken
+        visible={visibleModalBuyToken}
+        setVisible={setVisibleModalBuyToken}
+        property={property as DataProperty}
+        setDataBuyToken={setDataBuyToken}
+        setVisibleModalProceedPayment={setVisibleModalProceedPayment}
+      />
+      <ModalProceedPayment
+        visible={visibleModalProceedPayment}
+        setVisible={setVisibleModalProceedPayment}
+        property={property as DataProperty}
+        dataBuyToken={dataBuyToken}
+        setDataNotif={setDataNotif}
+        setVisibleModalNotif={setVisibleModalNotif}
+      />
+
+      <ModalFractionalizeProperty
+        isOpen={isModalFractionalizeOpen}
+        onClose={() => setIsModalFractionalizeOpen(false)}
+        onFractionalize={handleFractionalize}
+        price={property?.value || 0}
+        address={property?.safeAddress || ""}
+        propertyName={property?.name || ""}
+        isLoading={isLoadingFractionalize}
+      />
+
+      <ModalNotifFractionalize
+        isOpen={isModalNotifOpen}
+        onClose={() => setIsModalNotifOpen(false)}
+        data={modalNotifData}
+        onFractionalize={() => setIsModalNotifOpen(false)}
+        isFractionalize={true}
       />
     </div>
   );
-} 
+};
+
+export default PropertyPage;
