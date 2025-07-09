@@ -23,7 +23,7 @@ import ModalProceedPayment from "@/app/_components/property/ModalProceedPayment"
 import ModalNotif from "@/app/_components/property/ModalNotif";
 import { IModalNotif } from "@/app/_types/modalNotif";
 import Link from "next/link";
-import { formatNumber, getPropertyType, safePercent, toTitleCaseLocation } from "@/app/_helpers";
+import { formatNumber, getPropertyType, parseFormattedNumber, safePercent, toTitleCaseLocation } from "@/app/_helpers";
 import { useGlobalContext } from '@/app/_providers/GlobalContextProvider';
 
 const MapBoxLocation = dynamic(() => import("@/app/_components/property/MapboxLocation"), {
@@ -180,13 +180,13 @@ const PropertyPage = () => {
             <div className="mb-6 flex flex-wrap items-end justify-between gap-2">
               <div className="flex gap-2">
                 <span className="flex h-8 items-center gap-2 rounded-lg bg-[#F5F5F4] px-3 py-1 text-xs">
-                  <FaBed className="text-[#00272C]" /> {property?.bedroomCount} Bedroom
+                  <FaBed className="text-[#00272C]" /> {formatNumber(parseFormattedNumber(String(property?.bedroomCount || 0)))} Bedroom
                 </span>
                 <span className="flex h-8 items-center gap-2 rounded-lg bg-[#F5F5F4] px-3 py-1 text-xs">
-                  <FaBath className="text-[#00272C]" /> {property?.bathroomCount} Bathroom
+                  <FaBath className="text-[#00272C]" /> {formatNumber(parseFormattedNumber(String(property?.bathroomCount || 0)))} Bathroom
                 </span>
                 <span className="flex h-8 items-center gap-2 rounded-lg bg-[#F5F5F4] px-3 py-1 text-xs">
-                  <PiRuler className="text-[#00272C]" /> {property?.landArea} m²
+                  <PiRuler className="text-[#00272C]" /> {formatNumber(parseFormattedNumber(String(property?.landArea || 0)))} m²
                 </span>
               </div>
               <div className="flex gap-2">
@@ -283,7 +283,7 @@ const PropertyPage = () => {
                       <span>Value</span>
                     </div>
                     <div className="flex items-center gap-1 text-sm font-semibold text-[#222]">
-                      <AiOutlineTag size={14} />${property?.value?.toLocaleString()}
+                      <AiOutlineTag size={14} />${formatNumber(property?.value || 0)}
                     </div>
                   </div>
                   <div className="flex flex-col gap-1">
@@ -412,7 +412,7 @@ const PropertyPage = () => {
                     <span>Value</span>
                   </div>
                   <div className="flex items-center gap-1 text-sm font-semibold text-[#222]">
-                    <AiOutlineTag size={14} />${property?.value?.toLocaleString()}
+                    <AiOutlineTag size={14} />${formatNumber(property?.value || 0)}
                   </div>
                 </div>
                 <div className="flex flex-col gap-1">
@@ -446,12 +446,12 @@ const PropertyPage = () => {
                 <div className="flex justify-between text-xs">
                   <span className="text-[#222222]">Remaining</span>
                   <span className="font-semibold text-[#222]">
-                    {property?.tokenPurchased}/{property?.tokenTotal} Token
+                    {formatNumber(parseFormattedNumber(String(property?.tokenPurchased || 0)))}/{formatNumber(parseFormattedNumber(String(property?.tokenTotal || 0)))} Token
                   </span>
                 </div>
                 <div className="flex justify-between text-xs">
                   <span className="text-[#222222]">Min. Purchase</span>
-                  <span className="font-semibold text-[#222]">{property?.minPurchase} Token</span>
+                  <span className="font-semibold text-[#222]">{formatNumber(parseFormattedNumber(String(property?.minPurchase || 0)))} Token</span>
                 </div>
               </div>
               <div className="mb-4 rounded-lg bg-[#F7F9FB] p-3 text-center text-xs text-[#222222]">

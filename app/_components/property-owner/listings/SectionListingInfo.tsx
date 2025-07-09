@@ -95,7 +95,7 @@ export default function SectionListingInfo({ form, setForm, onPrev, onNext, disa
                 id="financingDuration"
                 name="financingDuration"
                 placeholder="0"
-                value={form.financingDuration || 0}
+                value={formatNumber(parseFormattedNumber(String(form.financingDuration || 0)))}
                 onChange={handleInputChange}
                 min={0}
                 className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"

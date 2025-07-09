@@ -265,15 +265,20 @@ export default function CreateListingPage() {
       console.error('Error submitting property:', error);
       if (error?.response?.data?.message) {
         toast.error(error.response.data.message);
+        setDataNotif({
+          type: "error",
+          title: "Property listing submission failed",
+          description: `${error.response.data.message}. Please try again. If the problem persists, please contact support.`
+        })
       } else {
         toast.error('Failed to submit property listing. Please try again.');
+        setDataNotif({
+          type: "error",
+          title: "Property listing submission failed",
+          description: "Please try again. If the problem persists, please contact support."
+        })
       }
       setVisibleModalNotif(true)
-      setDataNotif({
-        type: "error",
-        title: "Property listing submission failed",
-        description: "Please try again. If the problem persists, please contact support."
-      })
     } finally {
       setVisibleModalSubmitListing(false)
       setIsLoading(false)

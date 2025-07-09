@@ -7,6 +7,7 @@ import { TextArea } from '../../TextArea';
 import { IoIosArrowDown, IoIosArrowUp } from 'react-icons/io';
 import { InputNumber } from '../../InputNumber';
 import { validatePerks } from '@/app/_utils/validation';
+import { formatNumber, parseFormattedNumber } from '@/app/_helpers';
 
 interface SectionPerksProps {
   form: PropertyOwnerListingForm;
@@ -97,7 +98,7 @@ export default function SectionPerks({ form, setForm, onPrev, onNext, disabledPr
                     id={`minToken-${idx}`}
                     name={`minToken-${idx}`}
                     placeholder="0"
-                    value={perk.minToken}
+                    value={formatNumber(parseFormattedNumber(String(perk.minToken || 0)))}
                     onChange={disabledProps ? () => {} : e => handlePerkChange(idx, 'minToken', e.target.value)}
                     min={0}
                     className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
@@ -133,7 +134,7 @@ export default function SectionPerks({ form, setForm, onPrev, onNext, disabledPr
                     id={`maxToken-${idx}`}
                     name={`maxToken-${idx}`}
                     placeholder="0"
-                    value={perk.maxToken}
+                    value={formatNumber(parseFormattedNumber(String(perk.maxToken || 0)))}
                     onChange={disabledProps ? () => {} : e => handlePerkChange(idx, 'maxToken', e.target.value)}
                     min={0}
                     className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"

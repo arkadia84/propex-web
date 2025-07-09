@@ -15,6 +15,7 @@ import { SectionAboutPropertyProps } from '@/app/_types/property-owner-listing';
 import dynamic from 'next/dynamic';
 import { validateAboutProperty } from '@/app/_utils/validation';
 import { photoStorage } from '@/app/_utils/photoStorage';
+import { formatNumber, parseFormattedNumber } from '@/app/_helpers';
 
 const Select = dynamic(() => import('@/app/_components/Select'), { ssr: false });
 
@@ -378,7 +379,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setFo
                 id="bedroom"
                 name="bedroom"
                 placeholder='0'
-                value={form.bedroom}
+                value={formatNumber(parseFormattedNumber(String(form.bedroom || 0)))}
                 onChange={handleInputChange}
                 min={0}
                 className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
@@ -417,7 +418,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setFo
                 id="bathroom"
                 name="bathroom"
                 placeholder='0'
-                value={form.bathroom}
+                value={formatNumber(parseFormattedNumber(String(form.bathroom || 0)))}
                 onChange={handleInputChange}
                 min={0}
                 className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
@@ -456,7 +457,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setFo
                 id="area"
                 name="area"
                 placeholder='0'
-                value={form.area}
+                value={formatNumber(parseFormattedNumber(String(form.area || 0)))}
                 onChange={handleInputChange}
                 min={0}
                 className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"

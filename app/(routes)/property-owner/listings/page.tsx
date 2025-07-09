@@ -273,7 +273,7 @@ const MyListings = () => {
                       <div>
                         <p className="text-[8px] lg:text-xs text-[#6D6D6D]">Fundraising Duration</p>
                         <p className="text-xs lg:text-sm font-semibold text-[#222222]">
-                          {listing.financingDuration} Days
+                          {formatNumber(listing.financingDuration)} Days
                         </p>
                       </div>
                     </div>

@@ -15,7 +15,7 @@ import dynamic from "next/dynamic";
 import { getProperty } from "../../_services/property";
 import { DataProperty, PropertyParams } from "../../_types/property";
 import PropertyCardSkeleton from "../../_components/home/PropertyCardSkeleton";
-import { getPropertyType } from "@/app/_helpers";
+import { formatNumber, getPropertyType } from "@/app/_helpers";
 
 const PropertyMap = dynamic(() => import("@/app/_components/home/PropertyMap"), { ssr: false });
 
@@ -162,7 +162,7 @@ export default function HomePage() {
             <div className="flex-1 overflow-y-auto px-4">
               <div className="mt-4 mb-4">
                 <p className="text-xs font-semibold text-[#222222]">
-                  Showing {properties.length || 0} Properties
+                  Showing {formatNumber(properties.length || 0)} Properties
                 </p>
               </div>
 

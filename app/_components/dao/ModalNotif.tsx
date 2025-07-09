@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import IconChecked from "@/app/_assets/svg/IconChecked";
 import IconCross from "@/app/_assets/svg/IconCross";
 import IconAbstain from "@/app/_assets/svg/IconAbstain";
+import { formatNumber, parseFormattedNumber } from "@/app/_helpers";
 
 interface ModalNotifProps {
   isOpen: boolean;
@@ -77,17 +78,17 @@ const ModalNotif: React.FC<ModalNotifProps> = ({ isOpen, onClose, data, proposal
                   {proposal.votingPeriod && (
                     <div className="bg-[#F7F9FB] rounded-lg px-3 py-2 flex flex-col items-start">
                       <span className="text-[10px] text-[#6D6D6D]">Voting Period</span>
-                      <span className="text-xs font-semibold text-[#222]">{proposal.votingPeriod}</span>
+                      <span className="text-xs font-semibold text-[#222]">{formatNumber(parseFormattedNumber(String(proposal.votingPeriod || 0)))}</span>
                     </div>
                   )}
                   <div className="bg-[#F7F9FB] rounded-lg px-3 py-2 flex flex-col items-start">
                     <span className="text-[10px] text-[#6D6D6D]">Threshold</span>
-                    <span className="text-xs font-semibold text-[#222]">{proposal.threshold}</span>
+                    <span className="text-xs font-semibold text-[#222]">{formatNumber(parseFormattedNumber(String(proposal.threshold || 0)))}</span>
                   </div>
                   {proposal.ownedToken && (
                     <div className="bg-[#F7F9FB] rounded-lg px-3 py-2 flex flex-col items-start">
                       <span className="text-[10px] text-[#6D6D6D]">You Own</span>
-                      <span className="text-xs font-semibold text-[#222]">{proposal.ownedToken}</span>
+                      <span className="text-xs font-semibold text-[#222]">{formatNumber(parseFormattedNumber(String(proposal.ownedToken || 0)))}</span>
                     </div>
                   )}
                 </div>

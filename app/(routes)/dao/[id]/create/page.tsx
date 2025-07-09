@@ -18,7 +18,7 @@ import { DataProperty } from '@/app/_types/property';
 import Image from 'next/image';
 import { getListPortfolio } from '@/app/_services/portfolio';
 import { PortfolioItem } from '@/app/_types/portfolio';
-import { toTitleCaseLocation } from '@/app/_helpers';
+import { formatNumber, parseFormattedNumber, toTitleCaseLocation } from '@/app/_helpers';
 
 export default function CreateDaoProposalPage() {
   const router = useRouter();
@@ -197,15 +197,15 @@ export default function CreateDaoProposalPage() {
                 <div className="flex justify-between text-xs text-gray-700 bg-[#F7F9FB] gap-3 py-2 px-3 rounded-lg">
                   <div className="border-r border-[#D9DFDF] pr-3">
                     <div className="font-bold">Value</div>
-                    <div>${propertyInfo.value?.toLocaleString()}</div>
+                    <div>${formatNumber(propertyInfo.value)}</div>
                   </div>
                   <div className='border-r border-[#D9DFDF] pr-3'>
                     <div className="font-bold">Fractionalization</div>
-                    <div>{propertyInfo.tokenTotal} Token</div>
+                    <div>{formatNumber(propertyInfo.tokenTotal)} Token</div>
                   </div>
                   <div>
                     <div className="font-bold">Fundraising Duration</div>
-                    <div>{propertyInfo.leaseDuration} Days</div>
+                    <div>{formatNumber(propertyInfo.leaseDuration)} Days</div>
                   </div>
                 </div>
               </div>
@@ -242,7 +242,7 @@ export default function CreateDaoProposalPage() {
                   id="votingPeriod"
                   name="votingPeriod"
                   placeholder="0"
-                  value={form.votingPeriod}
+                  value={formatNumber(parseFormattedNumber(String(form.votingPeriod || 0)))}
                   onChange={e => handleNumberChange('votingPeriod', e.target.value)}
                   min={1}
                   className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
@@ -274,7 +274,7 @@ export default function CreateDaoProposalPage() {
                   id="threshold"
                   name="threshold"
                   placeholder="0"
-                  value={form.threshold}
+                  value={formatNumber(parseFormattedNumber(String(form.threshold || 0)))}
                   onChange={e => handleNumberChange('threshold', e.target.value)}
                   min={1}
                   className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
@@ -402,11 +402,11 @@ export default function CreateDaoProposalPage() {
             <div className="flex justify-between text-xs text-gray-700">
               <div>
                 <div className="font-bold">Voting Period</div>
-                <div>{form.votingPeriod || '-'} Days</div>
+                <div>{formatNumber(parseFormattedNumber(String(form.votingPeriod || 0)))} Days</div>
               </div>
               <div>
                 <div className="font-bold">Threshold</div>
-                <div>{form.threshold || '-'} Token</div>
+                <div>{formatNumber(parseFormattedNumber(String(form.threshold || 0)))} Token</div>
               </div>
             </div>
           </div>
@@ -426,8 +426,8 @@ export default function CreateDaoProposalPage() {
         image={propertyInfo?.medias?.[0]?.url || "/images/summer-breeze-resort.png"}
         title={form.title || 'Proposal Title'}
         submitter={state.user?.name || ''}
-        votingPeriod={form.votingPeriod ? `${form.votingPeriod} Days` : '-'}
-        threshold={form.threshold ? `${form.threshold} Token` : '-'}
+        votingPeriod={form.votingPeriod ? `${formatNumber(parseFormattedNumber(String(form.votingPeriod || 0)))} Days` : '-'}
+        threshold={form.threshold ? `${formatNumber(parseFormattedNumber(String(form.threshold || 0)))} Token` : '-'}
       />
 
       <ModalNotif

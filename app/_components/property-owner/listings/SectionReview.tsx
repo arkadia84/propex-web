@@ -12,7 +12,7 @@ import SectionContacts from '@/app/_components/property/SectionContacts';
 import SectionDocuments from '@/app/_components/property/SectionDocuments';
 import { PropertyOwnerListingForm } from '@/app/_types/property-owner-listing';
 import Link from 'next/link';
-import { getPropertyType, updateValuePrice } from '@/app/_helpers';
+import { formatNumber, getPropertyType, updateValuePrice } from '@/app/_helpers';
 
 const MapBoxLocation = dynamic(() => import("@/app/_components/property/MapboxLocation"), { ssr: false })
 
@@ -118,13 +118,13 @@ const SectionReview = ({
             <div className="flex justify-between items-end flex-wrap gap-2 mb-6">
               <div className='flex gap-2'>
                 <span className="flex items-center gap-2 bg-[#F5F5F4] px-3 py-1 rounded-lg text-xs h-8">
-                  <FaBed className="text-[#00272C]" /> {form?.bedroom} Bedroom
+                  <FaBed className="text-[#00272C]" /> {formatNumber(form?.bedroom)} Bedroom
                 </span>
                 <span className="flex items-center gap-2 bg-[#F5F5F4] px-3 py-1 rounded-lg text-xs h-8">
-                  <FaBath className="text-[#00272C]" /> {form?.bathroom} Bathroom
+                  <FaBath className="text-[#00272C]" /> {formatNumber(form?.bathroom)} Bathroom
                 </span>
                 <span className="flex items-center gap-2 bg-[#F5F5F4] px-3 py-1 rounded-lg text-xs h-8">
-                  <PiRuler className="text-[#00272C]" /> {form?.area} m²
+                  <PiRuler className="text-[#00272C]" /> {formatNumber(form?.area)} m²
                 </span>
               </div>
               {
@@ -217,7 +217,7 @@ const SectionReview = ({
               </div>
               <div className='flex justify-between items-center'>
                 <p className='text-xs'>Fundraising Duration</p>
-                <p className='text-sm font-semibold'>{form?.financingDuration} Days</p>
+                <p className='text-sm font-semibold'>{formatNumber(form?.financingDuration)} Days</p>
               </div>
             </div>
 

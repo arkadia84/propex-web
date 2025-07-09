@@ -4,7 +4,7 @@ import Modal from '@/app/_components/Modal';
 import { IModalNotif } from "@/app/_types/modalNotif";
 import { PropertyOwnerListingForm } from "@/app/_types/property-owner-listing";
 import { FaCheck } from "react-icons/fa6";
-import { getPropertyType, updateValuePrice } from "@/app/_helpers";
+import { formatNumber, getPropertyType, updateValuePrice } from "@/app/_helpers";
 
 interface IModalSubmitListingProps {
   visible: boolean,
@@ -90,7 +90,7 @@ const ModalSubmitListing: FC<IModalSubmitListingProps> = ({
 
                 {/* Fundraising Duration */}
                 <div>
-                  <p className="font-semibold text-sm text-[#222222]">{form.financingDuration} Days</p>
+                  <p className="font-semibold text-sm text-[#222222]">{formatNumber(form.financingDuration)} Days</p>
                 </div>
               </div>
             </div>

@@ -22,7 +22,7 @@ import ModalProceedPayment from "@/app/_components/property/ModalProceedPayment"
 import ModalNotif from "@/app/_components/property/ModalNotif";
 import { IModalNotif } from "@/app/_types/modalNotif";
 import Link from "next/link";
-import { formatNumber, getPropertyType, toTitleCaseLocation } from "@/app/_helpers";
+import { formatNumber, getPropertyType, parseFormattedNumber, toTitleCaseLocation } from "@/app/_helpers";
 import { useGlobalContext } from '@/app/_providers/GlobalContextProvider';
 import { AiOutlinePieChart } from "react-icons/ai";
 import { MdPayment } from "react-icons/md";
@@ -257,7 +257,7 @@ const PropertyPage = () => {
       <div className="mx-auto max-w-[1120px] rounded-lg p-6">
         {/* Header */}
         <button
-          onClick={() => router.back()}
+          onClick={() => router.replace("/property-owner/listings")}
           className="mb-4 flex cursor-pointer items-center rounded-xl border border-[#D9DFDF] px-[15px] py-[6.5px] text-sm text-black"
         >
           <FaArrowLeft />
@@ -280,13 +280,13 @@ const PropertyPage = () => {
             <div className="mb-6 flex flex-wrap items-end justify-between gap-2">
               <div className="flex gap-2">
                 <span className="flex h-8 items-center gap-2 rounded-lg bg-[#F5F5F4] px-3 py-1 text-xs">
-                  <FaBed className="text-[#00272C]" /> {property?.bedroomCount} Bedroom
+                  <FaBed className="text-[#00272C]" /> {formatNumber(parseFormattedNumber(String(property?.bedroomCount || 0)))} Bedroom
                 </span>
                 <span className="flex h-8 items-center gap-2 rounded-lg bg-[#F5F5F4] px-3 py-1 text-xs">
-                  <FaBath className="text-[#00272C]" /> {property?.bathroomCount} Bathroom
+                  <FaBath className="text-[#00272C]" /> {formatNumber(parseFormattedNumber(String(property?.bathroomCount || 0)))} Bathroom
                 </span>
                 <span className="flex h-8 items-center gap-2 rounded-lg bg-[#F5F5F4] px-3 py-1 text-xs">
-                  <PiRuler className="text-[#00272C]" /> {property?.landArea} m²
+                  <PiRuler className="text-[#00272C]" /> {formatNumber(parseFormattedNumber(String(property?.landArea || 0)))} m²
                 </span>
               </div>
               <div className="flex gap-2">
@@ -380,7 +380,7 @@ const PropertyPage = () => {
                   </div>
                   <div className="flex justify-between text-xs">
                     <span className="text-[#222222]">Fundraising Duration</span>
-                    <span className="font-semibold text-[#222]">{property?.leaseDuration} Days</span>
+                    <span className="font-semibold text-[#222]">{formatNumber(parseFormattedNumber(String(property?.leaseDuration || 0)))} Days</span>
                   </div>
                 </div>
               </div>
@@ -458,7 +458,7 @@ const PropertyPage = () => {
                 </div>
                 <div className="flex justify-between text-xs">
                   <span className="text-[#222222]">Fundraising Duration</span>
-                  <span className="font-semibold text-[#222]">{property?.leaseDuration} Days</span>
+                  <span className="font-semibold text-[#222]">{formatNumber(parseFormattedNumber(String(property?.leaseDuration || 0)))} Days</span>
                 </div>
               </div>
             </div>

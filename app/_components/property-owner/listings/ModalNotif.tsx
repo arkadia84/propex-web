@@ -5,7 +5,7 @@ import Modal from "@/app/_components/Modal";
 import { PropertyOwnerListingForm } from "@/app/_types/property-owner-listing";
 import { useRouter } from "next/navigation";
 import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
-import { getPropertyType, updateValuePrice } from "@/app/_helpers";
+import { formatNumber, getPropertyType, updateValuePrice } from "@/app/_helpers";
 import { photoStorage } from '@/app/_utils/photoStorage';
 
 interface ModalNotifProps {
@@ -152,7 +152,7 @@ const ModalNotif: React.FC<ModalNotifProps> = ({
 
                 {/* Fundraising Duration */}
                 <div>
-                  <p className="font-semibold text-sm text-[#222222]">{form.financingDuration} Days</p>
+                  <p className="font-semibold text-sm text-[#222222]">{formatNumber(form.financingDuration)} Days</p>
                 </div>
               </div>
             </div>
