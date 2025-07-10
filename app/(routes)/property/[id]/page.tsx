@@ -394,7 +394,7 @@ const PropertyPage = () => {
           </div>
           {/* Right/Sidebar */}
           <div className="w-full flex-shrink-0 max-lg:hidden md:w-[340px]">
-            <div className="relative rounded-xl border border-[#F2F2F280] bg-white p-6 shadow-md">
+            <div className="sticky top-8 z-10 relative rounded-xl border border-[#F2F2F280] bg-white p-6 shadow-md">
               <div className="mb-2 text-sm text-[#6D6D6D]">Ownership Token Price</div>
               <div className="mb-4 flex items-center gap-2">
                 <Image

@@ -192,7 +192,7 @@ const MyListings = () => {
             {tabCounts.map((tab, idx) => (
               <div
                 key={tab.id}
-                className={`flex flex-col lg:items-center gap-1 pb-2 ${idx === tabCounts.length - 1 ? "" : "border-r border-[#D9DFDF] pr-4"}`}
+                className={`flex flex-col gap-1 ${idx === tabCounts.length - 1 ? "" : "border-r border-[#D9DFDF] pr-6"}`}
               >
                 <span className={`text-sm text-[#6D6D6D] max-lg:text-[10px]`}>{tab.label}</span>
                 <span className="font-semibold text-black max-lg:text-xs">{tab.count} Listings</span>
@@ -201,7 +201,7 @@ const MyListings = () => {
           </div>
           {listings.length > 0 && (
             <button
-              className="h-[48px] cursor-pointer rounded-xl bg-[#00272C] px-6 py-2 font-semibold text-white max-md:mt-2 whitespace-nowrap hover:bg-[#00272C]/80 transition-all duration-300"
+              className="cursor-pointer rounded-xl bg-[#00272C] px-6 py-[13px] font-semibold text-white max-md:mt-2 whitespace-nowrap hover:bg-[#00272C]/80 transition-all duration-300"
               onClick={() => router.push("/property-owner/listings/create")}
             >
               List your Properties

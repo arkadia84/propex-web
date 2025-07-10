@@ -254,7 +254,7 @@ const PropertyPage = () => {
 
   return (
     <div className="min-h-screen bg-white">
-      <div className="mx-auto max-w-[1120px] rounded-lg p-6">
+      <div className="mx-auto max-w-[1120px] rounded-lg p-6 max-md:pb-[141px] pb-[110px]">
         {/* Header */}
         <button
           onClick={() => router.replace("/property-owner/listings")}
@@ -267,7 +267,7 @@ const PropertyPage = () => {
         {/* Image Gallery */}
         <ImageGallery photos={(property?.medias ?? []).map((media) => media.url)} />
 
-        <div className="mx-auto mt-6 flex max-w-6xl flex-col gap-8 md:flex-row">
+        <div className="mx-auto mt-6 flex max-w-6xl flex-col gap-8 md:flex-row relative">
           {/* Left/Main Content */}
           <div className="max-w-[614px] flex-1">
             {/* Title & Info */}
@@ -437,7 +437,7 @@ const PropertyPage = () => {
           </div>
           {/* Right/Sidebar */}
           <div className="w-full flex-shrink-0 max-lg:hidden md:w-[340px]">
-            <div className="relative rounded-xl border border-[#F2F2F280] bg-white px-3 py-4 shadow-md">
+            <div className="sticky top-8 z-10 relative rounded-xl border border-[#F2F2F280] bg-white px-3 py-4 shadow-md">
               <div className="mb-2 text-sm text-[#6D6D6D]">Ownership Token Price</div>
               <div className="mb-4 flex items-center gap-2">
                 <Image
@@ -465,72 +465,74 @@ const PropertyPage = () => {
           </div>
         </div>
       </div>
-      <div className="mx-auto max-w-[1400px] bg-[#FFFFFF33] text-center text-sm text-[#6D6D6D] flex justify-between mt-8 border-t border-[#E7E7E7] p-6">
-        <div className="flex flex-col gap-2">
-          <span>You&apos;re viewing a preview for {property?.name}</span>
-          <div className="flex items-start">{getStatusBadge(property?.status || 0)}</div>
-        </div>
+      <div className="fixed bottom-0 w-full mx-auto bg-white text-center text-sm text-[#6D6D6D] flex justify-between border-t border-[#E7E7E7] px-6 py-4 gap-4 z-20">
+        <div className="flex justify-between w-full">
+          <div className="flex flex-col gap-2 text-left">
+            <span>You&apos;re viewing a preview for <span className="font-semibold">{property?.name}</span></span>
+            <div className="flex items-start">{getStatusBadge(property?.status || 0)}</div>
+          </div>
 
-        <div className="max-md:mt-2 z-20">
-          {/* Action Buttons */}
-          {property?.status === PropertyStatus.PENDING && (
-            <div className="flex space-x-2">
+          <div className="max-md:mt-2 z-20">
+            {/* Action Buttons */}
+            {property?.status === PropertyStatus.PENDING && (
+              <div className="flex space-x-2">
+                <button
+                  className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-black hover:bg-gray-200/80 transition-all duration-300"
+                  onClick={e => {
+                    e.stopPropagation();
+                    router.push(`/property-owner/listings/edit/${property.id}`)
+                  }}
+                >
+                  <LuPen size={16} /> Edit
+                </button>
+              </div>
+            )}
+            {property?.status === PropertyStatus.APPROVED && (
               <button
                 className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-black hover:bg-gray-200/80 transition-all duration-300"
+                onClick={e => {
+                  e.stopPropagation();
+                  router.push(`/property-owner/payment/${property.id}`)
+                }}
+              >
+                <MdPayment size={16} /> Payment
+              </button>
+            )}
+            {property?.status === PropertyStatus.PAID && (
+              <button
+                className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-black hover:bg-gray-200/80 transition-all duration-300"
+                onClick={e => {
+                  e.stopPropagation();
+                  handleOpenFractionalize()
+                }}
+              >
+                <AiOutlinePieChart size={16} /> Put on sale
+              </button>
+            )}
+            {property?.status === PropertyStatus.PUBLISHED && (
+              <button
+                className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-black hover:bg-gray-200/80 transition-all duration-300"
+                onClick={e => {
+                  e.stopPropagation();
+                  router.push(`/property-owner/listings/multisig-wallet/${property.id}`)
+                }}
+              >
+                <Image src={WalletIcon} alt="wallet-icon" className="h-4 w-4" /> Property
+                Wallet
+              </button>
+            )}
+            {property?.status === PropertyStatus.REJECTED && (
+              <button
+                className="flex cursor-pointer items-center gap-[10px] rounded-[10px] border border-[#00272C] px-6 py-[10px] font-semibold text-black hover:bg-gray-200/80 transition-all duration-300"
                 onClick={e => {
                   e.stopPropagation();
                   router.push(`/property-owner/listings/edit/${property.id}`)
                 }}
               >
-                <LuPen size={16} /> Edit
+                <LuPen /> Revise
               </button>
-            </div>
-          )}
-          {property?.status === PropertyStatus.APPROVED && (
-            <button
-              className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-black hover:bg-gray-200/80 transition-all duration-300"
-              onClick={e => {
-                e.stopPropagation();
-                router.push(`/property-owner/payment/${property.id}`)
-              }}
-            >
-              <MdPayment size={16} /> Payment
-            </button>
-          )}
-          {property?.status === PropertyStatus.PAID && (
-            <button
-              className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-black hover:bg-gray-200/80 transition-all duration-300"
-              onClick={e => {
-                e.stopPropagation();
-                handleOpenFractionalize()
-              }}
-            >
-              <AiOutlinePieChart size={16} /> Put on sale
-            </button>
-          )}
-          {property?.status === PropertyStatus.PUBLISHED && (
-            <button
-              className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-black hover:bg-gray-200/80 transition-all duration-300"
-              onClick={e => {
-                e.stopPropagation();
-                router.push(`/property-owner/listings/multisig-wallet/${property.id}`)
-              }}
-            >
-              <Image src={WalletIcon} alt="wallet-icon" className="h-4 w-4" /> Property
-              Wallet
-            </button>
-          )}
-          {property?.status === PropertyStatus.REJECTED && (
-            <button
-              className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-black hover:bg-gray-200/80 transition-all duration-300"
-              onClick={e => {
-                e.stopPropagation();
-                router.push(`/property-owner/listings/edit/${property.id}`)
-              }}
-            >
-              <LuPen /> Revise
-            </button>
-          )}
+            )}
+          </div>
         </div>
       </div>
       <ModalNotif

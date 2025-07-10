@@ -150,7 +150,7 @@ const Header = () => {
           {/* Wallet Address or Connect Wallet Button */}
           {userInfo && (
             <button
-              className="hidden sm:flex items-center gap-2 rounded-lg border border-[#D9DFDF] bg-white px-3 py-2 text-sm font-medium text-[#222] transition hover:bg-[#F7F9FB] cursor-pointer"
+              className="hidden sm:flex items-center gap-2 rounded-lg border border-[#D9DFDF] bg-white px-2 py-2 text-sm text-[#222] transition hover:bg-[#F7F9FB] cursor-pointer"
               onClick={() => router.push("/wallet")}
             >
               <PiWalletLight size={18} className="text-[#00272C]" />
@@ -162,7 +162,7 @@ const Header = () => {
           {state?.token ? (
             <div className="relative" ref={dropdownRef}>
               <button
-                className="flex items-center gap-2 rounded-xl border border-[#D9DFDF] bg-white px-3 py-2 text-sm font-medium text-[#222] transition hover:bg-[#F7F9FB] cursor-pointer"
+                className="flex items-center gap-2 rounded-xl border border-[#D9DFDF] bg-white px-2 py-2 text-sm text-[#222] transition hover:bg-[#F7F9FB] cursor-pointer"
                 onClick={() => setOpen((v) => !v)}
                 aria-haspopup="true"
                 aria-expanded={open}
