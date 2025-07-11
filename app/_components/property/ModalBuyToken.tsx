@@ -4,7 +4,7 @@ import { FiMinus, FiPlus, FiCheck } from "react-icons/fi";
 import Modal from "../Modal";
 import { DataProperty, IDataBuyToken, LeaseType } from "@/app/_types/property";
 import { formatNumber, safePercent } from "@/app/_helpers";
-import { FEE_PLATFORM } from "@/app/_constants/fee";
+import { appConfig } from "@/app/_libs/config";
 
 interface IModalBuyTokenProps {
   visible: boolean;
@@ -114,7 +114,7 @@ const ModalBuyToken: FC<IModalBuyTokenProps> = ({
     if (!property) return;
     let price = property.tokenPrice * Number(tokenCount);
     if (isInvestor) {
-      price = price + (price * FEE_PLATFORM);
+      price = price + (price * appConfig.FEE_PLATFORM);
     }
 
     const tempDataBuyToken = {

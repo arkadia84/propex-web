@@ -8,6 +8,7 @@ import ModalTermsAndConditions from "./ModalTermsAndConditions"
 import ModalAccountCreated from "./ModalAccountCreated"
 import { RegisterStep, getStepStatus } from "@/app/_constants/register"
 import { usePathname } from "next/navigation"
+import { useGlobalContext } from "@/app/_providers/GlobalContextProvider"
 
 interface RegisterFormProps {
   currentStep: number
@@ -23,6 +24,8 @@ const RegisterForm:FC<RegisterFormProps> = ({ currentStep, onNext, onPrevious })
     setIsMounted(true);
   }, [])
 
+  const { state } = useGlobalContext();
+
   useEffect(() => {
     // Update steps status based on current path
     setSteps(getStepStatus(pathname));
@@ -35,7 +38,7 @@ const RegisterForm:FC<RegisterFormProps> = ({ currentStep, onNext, onPrevious })
     lastName: "",
     email: "",
     role: "",
-    isVerified: false
+    isVerified: state?.user?.verified || false
   })
 
   const updateFormData = (data: Partial<typeof formData>) => {
@@ -95,9 +98,9 @@ const RegisterForm:FC<RegisterFormProps> = ({ currentStep, onNext, onPrevious })
       <ModalTermsAndConditions
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        name={formData.firstName + " " + formData.lastName}
-        email={formData.email}
-        userType={formData.role}
+        name={state?.user?.name || ""}
+        email={state?.user?.email || ""}
+        userType={Number(state?.user?.role) === 2 ? "Property Owner" : "Investor"}
         setIsModalAccountCreatedOpen={setIsModalAccountCreatedOpen}
       />
 

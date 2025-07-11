@@ -6,7 +6,7 @@ import { DataProperty, IDataBuyToken, LeaseType } from "@/app/_types/property";
 import { IModalNotif } from "@/app/_types/modalNotif";
 import { formatNumber, safePercent } from "@/app/_helpers";
 import { createInvestorPayment } from "@/app/_services/property";
-import { FEE_PLATFORM } from "@/app/_constants/fee";
+import { appConfig } from "@/app/_libs/config";
 
 interface IModalProceedPaymentProps {
   visible: boolean,
@@ -59,7 +59,7 @@ const ModalProceedPayment: FC<IModalProceedPaymentProps> = ({
     : "0.00";
 
   // 5% platform fee
-  const totalPrice = property ? (property.tokenPrice * Number(dataBuyToken?.tokenCount || 0)) + (property.tokenPrice * Number(dataBuyToken?.tokenCount || 0) * FEE_PLATFORM) : 0;
+  const totalPrice = property ? (property.tokenPrice * Number(dataBuyToken?.tokenCount || 0)) + (property.tokenPrice * Number(dataBuyToken?.tokenCount || 0) * appConfig.FEE_PLATFORM) : 0;
 
   return (
     <Modal
@@ -130,7 +130,7 @@ const ModalProceedPayment: FC<IModalProceedPaymentProps> = ({
           <div className="flex items-center justify-between text-xs">
             <span className="text-[#222222]">Platform Fee</span>
             <span className="font-semibold text-[#222222]">
-              {FEE_PLATFORM * 100}%
+              {appConfig.FEE_PLATFORM * 100}%
             </span>
           </div>
         </div>
@@ -146,14 +146,14 @@ const ModalProceedPayment: FC<IModalProceedPaymentProps> = ({
         <button
           onClick={() => setVisible(false)}
           disabled={isLoading}
-          className="bg-white text-black border border-[#00272C] px-8 py-3 rounded-xl font-semibold text-sm disabled:opacity-60 transition-colors cursor-pointer flex items-center gap-2"
+          className="bg-white text-black border border-[#00272C] px-4 py-[9.5px] rounded-xl font-semibold text-sm disabled:opacity-60 transition-colors cursor-pointer flex items-center gap-2"
         >
           Cancel
         </button>
         <button
           onClick={() => handleConfirmPayment()}
           disabled={isLoading}
-          className="bg-[#00272C] text-white px-8 py-3 rounded-xl font-semibold text-sm disabled:opacity-60 transition-colors cursor-pointer flex items-center gap-2"
+          className="bg-[#00272C] text-white px-4 py-[9.5px] rounded-xl font-semibold text-sm disabled:opacity-60 transition-colors cursor-pointer flex items-center gap-2"
         >
           {isLoading ? (
             <>

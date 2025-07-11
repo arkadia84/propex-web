@@ -107,7 +107,7 @@ export default function ProfileCard({ user, amount, onSendClick, onReceiveClick,
         >
             <div className="bg-emerald-800 p-8 rounded-2xl"
                 style={{
-                    backgroundImage: `linear-gradient(269.96deg, #00272CCC, #00272CCC), url(${image})`,
+                    backgroundImage: image !== "/images/bg-profile-card.png" ? `linear-gradient(269.96deg, #00272CCC, #00272CCC), url(${image})` : `url(${image})`,
                     backgroundSize: "cover",
                     backgroundPosition: "center",
                 }}>
