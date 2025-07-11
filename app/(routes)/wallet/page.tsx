@@ -85,7 +85,7 @@ const Wallet = () => {
         <div className="space-y-4">
           <div className="flex flex-col items-center">
             <div className="w-full max-w-lg mt-4">
-              {userInfo && (<ProfileCard user={userInfo} amount={balance} onSendClick={() => setShowSendDialog(true)} onReceiveClick={() => setShowReceiveDialog(true)} />)}
+              {userInfo && (<ProfileCard user={userInfo} amount={balance} onSendClick={() => setShowSendDialog(true)} onReceiveClick={() => setShowReceiveDialog(true)} image="/images/bg-profile-card.png" />)}
               <div className="mt-8">
                 <TabNavigation 
                   activeTab={activeTab} 

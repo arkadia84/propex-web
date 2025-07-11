@@ -106,6 +106,7 @@ const Wallet = () => {
                   isMultiSig={true}
                   onSendClick={() => setShowSendDialog(true)}
                   onReceiveClick={() => setShowReceiveDialog(true)}
+                  image={data.medias?.[0]?.url || "/images/bg-profile-card.png"}
                 />
               )}
               <div className="mt-8">

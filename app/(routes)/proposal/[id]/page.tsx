@@ -15,7 +15,7 @@ import { getListPortfolio } from '@/app/_services/portfolio';
 import { PortfolioItem } from '@/app/_types/portfolio';
 import ModalConfirmationVote from '@/app/_components/dao/ModalConfirmationVote';
 import ModalNotif from '@/app/_components/dao/ModalNotif';
-import { getPropertyType, safePercent, toTitleCaseLocation } from '@/app/_helpers';
+import { formatNumber, getPropertyType, parseFormattedNumber, safePercent, toTitleCaseLocation } from '@/app/_helpers';
 
 const PropertyProposal = () => {
   const router = useRouter();
@@ -252,7 +252,7 @@ const PropertyProposal = () => {
             </div>
           </div>
 
-          <div className='shadow-xl rounded-xl py-4 px-3 h-[373px]'>
+          <div className='relative sticky top-0 z-10 shadow-xl rounded-xl py-4 px-3 h-[373px]'>
             <div className="flex justify-between items-center py-2 px-3 bg-[#F5F5F4] rounded-lg mb-4">
               <p className="text-sm text-[#6D6D6D]">You Own</p>
               {/* TODO: Integrate real ownership data if available */}
@@ -354,8 +354,8 @@ const PropertyProposal = () => {
         image={property?.medias?.[0]?.url || "/images/villa-ombak-biru.png"}
         title={proposal?.title || ''}
         submitter={proposal?.user?.name || ''}
-        ownedToken={`${portfolioItem?.amount || 0} Token`}
-        threshold={`${proposal?.treshold || 0} Token`}
+        ownedToken={`${formatNumber(parseFormattedNumber(String(portfolioItem?.amount || 0)))} Token`}
+        threshold={`${formatNumber(parseFormattedNumber(String(proposal?.treshold || 0)))} Token`}
         selectedLabel={selectedLabel || ''}
         voteOption={voteOption as "support" | "reject" | "abstain"}
       />
@@ -363,13 +363,13 @@ const PropertyProposal = () => {
         isOpen={showNotifModal}
         onClose={setShowNotifModal}
         data={notifData}
-        proposal={proposal ? {
+        proposal={{
           image: property?.medias?.[0]?.url || "/images/villa-ombak-biru.png",
-          title: proposal.title,
-          submitter: proposal.user?.name || '',
-          threshold: `${proposal.treshold || 0} Token`,
-          ownedToken: `${portfolioItem?.property.tokenPurchased || 0} Token`,
-        } : undefined}
+          title: proposal?.title || '',
+          submitter: proposal?.user?.name || '',
+          threshold: `${proposal?.treshold || 0}`,
+          ownedToken: `${portfolioItem?.amount || 0}`,
+        }}
         propertyId={property?.id || 0}
         yourVote={voteOption || ''}
         voteOption={voteOption as "support" | "reject" | "abstain"}

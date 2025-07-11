@@ -15,6 +15,7 @@ interface ProfileCardProps {
     onSendClick?: () => void;
     onReceiveClick?: () => void;
     isMultiSig?: boolean;
+    image: string;
 }
 
 // Custom 3D Card Wrapper with smooth lerp animation
@@ -85,7 +86,7 @@ function ProfileCard3D({ children }: { children: React.ReactNode }) {
     );
 }
 
-export default function ProfileCard({ user, amount, onSendClick, onReceiveClick, isMultiSig = false }: ProfileCardProps) {
+export default function ProfileCard({ user, amount, onSendClick, onReceiveClick, isMultiSig = false, image }: ProfileCardProps) {
     const [copied, setCopied] = useState(false);
 
     const copyAddress = () => {
@@ -106,7 +107,7 @@ export default function ProfileCard({ user, amount, onSendClick, onReceiveClick,
         >
             <div className="bg-emerald-800 p-8 rounded-2xl"
                 style={{
-                    backgroundImage: "url('/images/bg-profile-card.png')",
+                    backgroundImage: `linear-gradient(269.96deg, #00272CCC, #00272CCC), url(${image})`,
                     backgroundSize: "cover",
                     backgroundPosition: "center",
                 }}>

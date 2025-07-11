@@ -15,7 +15,7 @@ interface ModalNotifProps {
 const ModalNotif: React.FC<ModalNotifProps> = ({ isOpen, onClose, data, onFractionalize, isFractionalize }) => {
   const router = useRouter();
   return (
-    <Modal isOpen={isOpen} onClose={() => onClose(false)} title="">
+    <Modal isOpen={isOpen} onClose={() => onClose(false)} title="" hideHeader>
       <div className="flex flex-col px-5 pt-5 pb-0">
         {/* Green Image/Illustration */}
         <div className="mb-5 w-full overflow-hidden rounded-2xl">

@@ -6,6 +6,7 @@ import { DataProperty, IDataBuyToken, LeaseType } from "@/app/_types/property";
 import { IModalNotif } from "@/app/_types/modalNotif";
 import { formatNumber, safePercent } from "@/app/_helpers";
 import { createInvestorPayment } from "@/app/_services/property";
+import { FEE_PLATFORM } from "@/app/_constants/fee";
 
 interface IModalProceedPaymentProps {
   visible: boolean,
@@ -56,6 +57,9 @@ const ModalProceedPayment: FC<IModalProceedPaymentProps> = ({
   const ownershipPercentage = property
     ? safePercent(Number(dataBuyToken?.tokenCount || 0), property.tokenTotal)
     : "0.00";
+
+  // 5% platform fee
+  const totalPrice = property ? (property.tokenPrice * Number(dataBuyToken?.tokenCount || 0)) + (property.tokenPrice * Number(dataBuyToken?.tokenCount || 0) * FEE_PLATFORM) : 0;
 
   return (
     <Modal
@@ -116,12 +120,18 @@ const ModalProceedPayment: FC<IModalProceedPaymentProps> = ({
             <span className="text-[#222222]">Price in USDC</span>
             <span className="flex items-center gap-1 font-semibold text-[#222222]">
               <Image src="https://assets.coingecko.com/coins/images/6319/standard/usdc.png?1696506694" alt="usdc" width={16} height={16} />
-              {formatNumber(dataBuyToken?.price || 0)} USDC
+              {formatNumber(totalPrice)} USDC
             </span>
           </div>
           <div className="flex justify-between items-center text-xs">
             <span className="text-[#222222]">Ownership</span>
             <span className="font-semibold text-[#222222]">{ownershipPercentage}%</span>
+          </div>
+          <div className="flex items-center justify-between text-xs">
+            <span className="text-[#222222]">Platform Fee</span>
+            <span className="font-semibold text-[#222222]">
+              {FEE_PLATFORM * 100}%
+            </span>
           </div>
         </div>
 

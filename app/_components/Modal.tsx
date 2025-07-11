@@ -7,10 +7,11 @@ interface IModalProps {
   isOpen: boolean,
   onClose: () => void,
   title: string,
-  children: React.ReactNode
+  children: React.ReactNode,
+  hideHeader?: boolean
 }
 
-const Modal:FC<IModalProps> = ({ isOpen, onClose, title, children }) => {
+const Modal:FC<IModalProps> = ({ isOpen, onClose, title, children, hideHeader = false }) => {
   const modalRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -61,14 +62,16 @@ const Modal:FC<IModalProps> = ({ isOpen, onClose, title, children }) => {
             transition={{ duration: 0.3 }}
           >
             {/* Header */}
-            <div className="flex items-center justify-between p-4 border-b border-[#D9DFDF]">
-              <button onClick={onClose} className="cursor-pointer">
-                <FiX size={16} />
-              </button>
-              <h2 className="text-md font-openSans font-semibold text-center flex-grow">{title}</h2>
-              <div className="w-8"></div> {/* Spacer for centering */}
-            </div>
-
+            {
+              hideHeader ? null :
+                <div className="flex items-center justify-between p-4 border-b border-[#D9DFDF]">
+                  <button onClick={onClose} className="cursor-pointer">
+                    <FiX size={16} />
+                  </button>
+                  <h2 className="text-md font-openSans font-semibold text-center flex-grow">{title}</h2>
+                  <div className="w-8"></div>
+                </div>
+            }
             {children}
           </motion.div>
         </motion.div>

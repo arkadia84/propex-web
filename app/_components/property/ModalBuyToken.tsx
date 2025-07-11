@@ -4,6 +4,7 @@ import { FiMinus, FiPlus, FiCheck } from "react-icons/fi";
 import Modal from "../Modal";
 import { DataProperty, IDataBuyToken, LeaseType } from "@/app/_types/property";
 import { formatNumber, safePercent } from "@/app/_helpers";
+import { FEE_PLATFORM } from "@/app/_constants/fee";
 
 interface IModalBuyTokenProps {
   visible: boolean;
@@ -11,6 +12,7 @@ interface IModalBuyTokenProps {
   setVisibleModalProceedPayment: (visible: boolean) => void;
   property: DataProperty;
   setDataBuyToken: (data: IDataBuyToken) => void;
+  isInvestor?: boolean;
 }
 
 const ModalBuyToken: FC<IModalBuyTokenProps> = ({
@@ -19,6 +21,7 @@ const ModalBuyToken: FC<IModalBuyTokenProps> = ({
   setVisibleModalProceedPayment,
   property,
   setDataBuyToken,
+  isInvestor = false,
 }) => {
   // State
   const [tokenCount, setTokenCount] = useState<number | string>(property?.minPurchase || 1);
@@ -109,11 +112,15 @@ const ModalBuyToken: FC<IModalBuyTokenProps> = ({
   // Update data when token count changes
   useEffect(() => {
     if (!property) return;
+    let price = property.tokenPrice * Number(tokenCount);
+    if (isInvestor) {
+      price = price + (price * FEE_PLATFORM);
+    }
 
     const tempDataBuyToken = {
       tokenCount: Number(tokenCount),
       shares: (Number(tokenCount) / property.tokenTotal) * 100,
-      price: property.tokenPrice * Number(tokenCount),
+      price: price,
     };
 
     setDataBuyToken(tempDataBuyToken);
@@ -121,7 +128,7 @@ const ModalBuyToken: FC<IModalBuyTokenProps> = ({
 
   return (
     <Modal isOpen={visible} onClose={() => setVisible(false)} title="Buy Token">
-      <div className="px-5 py-6 pb-0">
+      <div className="px-5 py-6 pb-0 mb-[13px]">
         {/* Property Card */}
         <PropertyCard property={property} soldPercentage={soldPercentage} />
 
@@ -172,7 +179,7 @@ const PropertyCard: FC<{ property: DataProperty; soldPercentage: string }> = ({
   property,
   soldPercentage,
 }) => (
-  <div className="mb-6 flex gap-4 rounded-xl border border-[#F2F2F280] bg-white p-3 shadow-md max-lg:flex-col lg:items-center">
+  <div className="mb-4 flex gap-4 rounded-xl border border-[#F2F2F280] bg-white p-3 shadow-md max-lg:flex-col lg:items-center">
     <div className="relative h-[150px] w-full flex-shrink-0 overflow-hidden rounded-lg lg:h-[107px] lg:w-36.5">
       <Image
         src={property?.medias?.[0]?.url || "/images/villa-ombak-biru.png"}

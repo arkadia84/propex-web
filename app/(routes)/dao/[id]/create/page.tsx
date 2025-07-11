@@ -81,7 +81,13 @@ export default function CreateDaoProposalPage() {
     submitter: string;
     votingPeriod: string;
     threshold: string;
-  } | undefined>(undefined);
+  }>({
+    image: "",
+    title: "",
+    submitter: "",
+    votingPeriod: "",
+    threshold: "",
+  });
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -139,8 +145,8 @@ export default function CreateDaoProposalPage() {
         image: propertyInfo?.medias?.[0]?.url || "/images/summer-breeze-resort.png",
         title: form.title || 'Proposal Title',
         submitter: state.user?.name || '',
-        votingPeriod: form.votingPeriod ? `${form.votingPeriod} Days` : '-',
-        threshold: form.threshold ? `${form.threshold} Token` : '-',
+        votingPeriod: form.votingPeriod ? `${form?.votingPeriod || 0}` : '-',
+        threshold: form.threshold ? `${form?.threshold || 0}` : '-',
       });
       setShowNotifModal(true);
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
