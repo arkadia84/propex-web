@@ -115,7 +115,7 @@ const ModalNotif: React.FC<ModalNotifProps> = ({
 
         {/* Property Card */}
         <div
-          className="flex rounded-xl box-shadow-card-modal-buy-token p-2 gap-3 w-full h-full"
+          className="flex rounded-xl box-shadow-card-modal-buy-token p-2 gap-3 w-full h-full mb-5"
         >
           {/* Property Image */}
           <div className="w-[128px] h-[85px]">
@@ -159,11 +159,13 @@ const ModalNotif: React.FC<ModalNotifProps> = ({
           </div>
         </div>
 
+        {/* <div></div> */}
+
         <div className="w-full flex flex-col sm:flex-row items-center justify-between p-4 border-t border-[#D9DFDF]">
           <div className="w-full flex gap-4 justify-end">
             <button
               onClick={handleButtonClick}
-              className={`px-6 py-2 rounded-lg text-white font-semibold bg-[#00272C] hover:bg-[#001a1e] cursor-pointer`}
+              className={`text-sm px-4 py-[9.5px] rounded-xl text-white font-semibold bg-[#00272C] hover:bg-[#001a1e] cursor-pointer`}
             >
               {data.type === "success" ? "Go to My Portfolio" : "Contact Us"}
             </button>

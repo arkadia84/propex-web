@@ -103,14 +103,14 @@ const ModalSubmitListing: FC<IModalSubmitListingProps> = ({
       <div className="box-shadow-footer-modal-buy-token w-full flex flex-row justify-end gap-3 px-5 py-4">
         <button
           onClick={() => setVisible(false)}
-          className="bg-white text-black border border-[#00272C] px-8 py-3 rounded-xl font-semibold text-sm disabled:opacity-60 transition-colors cursor-pointer flex items-center gap-2"
+          className="bg-white text-black border border-[#00272C] px-4 py-[9.5px] rounded-xl font-semibold text-sm disabled:opacity-60 transition-colors cursor-pointer flex items-center gap-2"
         >
           Cancel
         </button>
         <button
           onClick={() => handleSubmit()}
           disabled={isLoading}
-          className="bg-[#00272C] disabled:opacity-60 text-white px-8 py-3 rounded-xl font-semibold text-sm transition-colors cursor-pointer flex items-center gap-2"
+          className="bg-[#00272C] disabled:opacity-60 text-white px-4 py-[9.5px] rounded-xl font-semibold text-sm transition-colors cursor-pointer flex items-center gap-2"
         >
           {isLoading ? (
             <>
