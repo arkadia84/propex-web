@@ -1,5 +1,5 @@
 import Image from "next/image";
-import React from "react";
+import React, { useState } from "react";
 import Modal from "../Modal";
 import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
 import { DataProperty, LeaseType } from "@/app/_types/property";
@@ -7,17 +7,52 @@ import { IModalNotif } from "@/app/_types/modalNotif";
 import { useRouter } from "next/navigation";
 import { IDataBuyToken } from "@/app/_types/property";
 import { formatNumber, updateValuePrice } from "@/app/_helpers";
+import { createInvestorPayment } from "@/app/_services/property";
 interface ModalNotifProps {
   isOpen: boolean;
   onClose: (visible: boolean) => void;
   property: DataProperty;
   data: IModalNotif;
   dataBuyToken?: IDataBuyToken;
+  setVisibleModalNotif?: (visible: boolean) => void;
+  setDataNotif?: (data: IModalNotif) => void;
 }
 
-const ModalNotif: React.FC<ModalNotifProps> = ({ isOpen, onClose, property, data, dataBuyToken }) => {
+const ModalNotif: React.FC<ModalNotifProps> = ({ isOpen, onClose, property, data, dataBuyToken, setVisibleModalNotif, setDataNotif }) => {
   const { state } = useGlobalContext();
   const router = useRouter();
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleRetry = async () => {
+    try {
+      setIsLoading(true);
+      await createInvestorPayment({
+        id: property.id,
+        amount: dataBuyToken?.tokenCount || 0,
+      });
+      if (setVisibleModalNotif && setDataNotif) {
+        setVisibleModalNotif(true);
+        setDataNotif({
+          type: "success",
+          title: "Token Purchase Success",
+          description: "Your payment has been received. You can view your property in your portfolio page"
+        });
+      }
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } catch (error: any) {
+      if (setVisibleModalNotif && setDataNotif) {
+        setVisibleModalNotif(true);
+        setDataNotif({
+          type: "error",
+        title: "Token Purchase Failed",
+        description: error?.response?.data?.message + " Please contact us for payment guidance." || error?.message + " Please contact us for payment guidance." || "Something went wrong. Please contact us for payment guidance."
+      });
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
   return (
     <Modal isOpen={isOpen} onClose={() => onClose(false)} title="" hideHeader>
       <div className="flex flex-col px-5 pt-5 pb-0">
@@ -130,7 +165,7 @@ const ModalNotif: React.FC<ModalNotifProps> = ({ isOpen, onClose, property, data
         </div>
 
         <div className="flex w-full flex-col items-center justify-between border-t border-[#D9DFDF] p-4 sm:flex-row">
-          <div className="flex w-full justify-end gap-4">
+          <div className="flex w-full justify-end gap-3">
             <button
               onClick={() => {
                 if (data.type === "success") {
@@ -139,10 +174,21 @@ const ModalNotif: React.FC<ModalNotifProps> = ({ isOpen, onClose, property, data
                   window.location.href = "mailto:hello@propex.app";
                 }
               }}
-              className={`cursor-pointer rounded-xl bg-[#00272C] px-4 py-[9.5px] font-semibold text-white hover:bg-[#001a1e]`}
+              className={`text-sm cursor-pointer rounded-xl ${data.type === "success" ? "bg-[#00272C] hover:bg-[#001a1e]" : "bg-white !text-black border border-[#00272C] hover:opacity-50"} px-4 py-[9.5px] font-semibold text-white`}
             >
-              {data.type === "success" ? "View Property" : "Contact Us"}
+              {data.type === "success" ? "View Portfolio" : "Contact Us"}
             </button>
+            {
+              data.type === "error" && (
+                <button
+                  onClick={handleRetry}
+                  disabled={isLoading}
+                  className={`text-sm cursor-pointer rounded-xl bg-[#00272C] px-4 py-[9.5px] font-semibold text-white hover:bg-[#001a1e] disabled:opacity-50`}
+                >
+                  {isLoading ? "Processing..." : "Retry"}
+                </button>
+              )
+            }
           </div>
         </div>
       </div>

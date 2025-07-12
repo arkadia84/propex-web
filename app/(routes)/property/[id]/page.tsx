@@ -478,6 +478,8 @@ const PropertyPage = () => {
         property={property as DataProperty}
         data={dataNotif}
         dataBuyToken={dataBuyToken}
+        setDataNotif={setDataNotif}
+        setVisibleModalNotif={setVisibleModalNotif}
       />
       <ModalBuyToken
         visible={visibleModalBuyToken}

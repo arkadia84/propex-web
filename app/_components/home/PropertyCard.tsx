@@ -197,8 +197,7 @@ const PropertyCard = ({ property }: { property: Property }) => {
                 <p className="text-xs text-[#222222]">
                   <span className="font-openSans font-semibold">
                     {property.pricePerToken ? formatNumber(property.pricePerToken) : "0"}
-                  </span>{" "}
-                  / Token
+                  </span>
                 </p>
               </div>
               {/* <p className="text-[10px] text-[#6D6D6D]">Min. {property.minToken || 3} Token</p> */}

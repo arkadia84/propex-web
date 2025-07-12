@@ -117,13 +117,6 @@ const ModalProceedPayment: FC<IModalProceedPaymentProps> = ({
             </span>
           </div>
           <div className="flex justify-between items-center text-xs">
-            <span className="text-[#222222]">Price in USDC</span>
-            <span className="flex items-center gap-1 font-semibold text-[#222222]">
-              <Image src="https://assets.coingecko.com/coins/images/6319/standard/usdc.png?1696506694" alt="usdc" width={16} height={16} />
-              {formatNumber(totalPrice)} USDC
-            </span>
-          </div>
-          <div className="flex justify-between items-center text-xs">
             <span className="text-[#222222]">Ownership</span>
             <span className="font-semibold text-[#222222]">{ownershipPercentage}%</span>
           </div>
@@ -131,6 +124,13 @@ const ModalProceedPayment: FC<IModalProceedPaymentProps> = ({
             <span className="text-[#222222]">Platform Fee</span>
             <span className="font-semibold text-[#222222]">
               {appConfig.FEE_PLATFORM * 100}%
+            </span>
+          </div>
+          <div className="flex justify-between items-center text-xs">
+            <span className="text-[#222222]">Price in Total</span>
+            <span className="flex items-center gap-1 font-semibold text-[#222222]">
+              <Image src="https://assets.coingecko.com/coins/images/6319/standard/usdc.png?1696506694" alt="usdc" width={16} height={16} />
+              {formatNumber(totalPrice)} USDC
             </span>
           </div>
         </div>

@@ -467,6 +467,8 @@ export default function PaymentPage() {
         data={modalNotifData}
         onFractionalize={handleOpenFractionalize}
         isFractionalize={isFractionalize}
+        onProceed={handleConfirmPayment}
+        isLoading={isLoadingPayment}
       />
       <ModalFractionalizeProperty
         isOpen={isModalFractionalizeOpen}
