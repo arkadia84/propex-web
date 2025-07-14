@@ -72,6 +72,7 @@ const ModalNotif: React.FC<ModalNotifProps> = ({ isOpen, onClose, data, onFracti
                   onClick={() => {
                     router.push("/property-owner/listings");
                   }}
+                  className={`cursor-pointer rounded-xl bg-[#00272C] hover:bg-[#001a1e] text-white border border-[#00272C] px-4 py-2 font-semibold text-[#00272C] flex items-center gap-2`}
                 >
                   Close
                 </button>
