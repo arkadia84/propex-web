@@ -4,6 +4,7 @@ import { IModalNotif } from "@/app/_types/modalNotif";
 import Modal from "../../Modal";
 import { VscPieChart } from "react-icons/vsc";
 import { useRouter } from "next/navigation";
+import { useHideHeaderModal } from "@/app/_helpers/hooksHideHeader";
 interface ModalNotifProps {
   isOpen: boolean;
   onClose: (visible: boolean) => void;
@@ -16,15 +17,23 @@ interface ModalNotifProps {
 
 const ModalNotif: React.FC<ModalNotifProps> = ({ isOpen, onClose, data, onFractionalize, isFractionalize, onProceed, isLoading }) => {
   const router = useRouter();
+  const hideHeader = useHideHeaderModal();
+
   return (
-    <Modal isOpen={isOpen} onClose={() => {
-      if (data.type === "success" && isFractionalize) {
-        onClose(false);
-        router.push("/property-owner/listings");
-      } else {
-        onClose(false);
-      }
-    }} title="" hideHeader>
+    <Modal
+      isOpen={isOpen}
+      onClose={() => {
+        if (data.type === "success" && isFractionalize) {
+          onClose(false);
+          router.push("/property-owner/listings");
+        } else {
+          onClose(false);
+        }
+      }}
+      title=""
+      hideHeader={hideHeader}
+      classNameContent="max-md:min-h-screen"
+    >
       <div className="flex flex-col px-5 pt-5 pb-0">
         {/* Green Image/Illustration */}
         <div className="mb-5 w-full overflow-hidden rounded-2xl">

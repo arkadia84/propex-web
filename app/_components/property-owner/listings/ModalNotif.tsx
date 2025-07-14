@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
 import { formatNumber, getPropertyType, updateValuePrice } from "@/app/_helpers";
 import { photoStorage } from '@/app/_utils/photoStorage';
+import { useHideHeaderModal } from "@/app/_helpers/hooksHideHeader";
 
 interface ModalNotifProps {
   isOpen: boolean;
@@ -23,6 +24,7 @@ const ModalNotif: React.FC<ModalNotifProps> = ({
 }) => {
   const router = useRouter();
   const { dispatch } = useGlobalContext();
+  const hideHeader = useHideHeaderModal();
 
   const cleanup = () => {
     // Clear localStorage
@@ -84,9 +86,8 @@ const ModalNotif: React.FC<ModalNotifProps> = ({
       isOpen={isOpen}
       onClose={handleClose}
       title=""
-      hideHeader
-      className="max-md:px-2"
-      classNameContent="max-md:rounded-xl"
+      hideHeader={hideHeader}
+      classNameContent="max-md:min-h-screen"
     >
       <div className="flex flex-col px-5 pt-5 pb-0">
         {/* Green Image/Illustration */}

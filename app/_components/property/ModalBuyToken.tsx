@@ -131,8 +131,6 @@ const ModalBuyToken: FC<IModalBuyTokenProps> = ({
       isOpen={visible}
       onClose={() => setVisible(false)}
       title="Buy Token"
-      className="max-md:px-4"
-      classNameContent="max-md:rounded-xl"
     >
       <div className="px-5 py-6 pb-0 mb-[13px]">
         {/* Property Card */}

@@ -66,8 +66,6 @@ const ModalProceedPayment: FC<IModalProceedPaymentProps> = ({
       isOpen={visible}
       onClose={() => setVisible(false)}
       title="Proceed Payment"
-      className="max-md:px-4"
-      classNameContent="max-md:rounded-xl"
     >
       <div className="py-6 px-5 pb-0">
         {/* Property Card */}

@@ -57,10 +57,10 @@ const ModalConfirmationVote: React.FC<ModalConfirmationVoteProps> = ({
       <div className="flex flex-col pt-6 pb-0 w-full px-0">
         {/* Proposal Card */}
         <div className="flex max-md:flex-col max-md:items-start items-center gap-4 bg-white border border-[#E5E5E5] rounded-xl p-2 mx-[20px] mb-6">
-          <div className="w-[125px] h-[113px] rounded-lg overflow-hidden">
+          <div className="w-[125px] h-[113px] max-md:w-full max-md:h-[130px] rounded-lg overflow-hidden">
             <Image src={image} alt="Proposal" width={125} height={110} className="object-cover w-full h-full" />
           </div>
-          <div className="flex-1 flex flex-col gap-1">
+          <div className="flex-1 flex flex-col gap-1 max-md:w-full">
             <div className="font-bold text-base text-[#222] leading-tight">{title}</div>
             <div className="text-xs text-[#6D6D6D] mb-2">Submitted by {submitter}</div>
             <div className="flex bg-[#F7F9FB] rounded-lg max-w-[186px]">

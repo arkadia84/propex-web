@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { IDataBuyToken } from "@/app/_types/property";
 import { formatNumber, updateValuePrice } from "@/app/_helpers";
 import { createInvestorPayment } from "@/app/_services/property";
+import { useHideHeaderModal } from "@/app/_helpers/hooksHideHeader";
 interface ModalNotifProps {
   isOpen: boolean;
   onClose: (visible: boolean) => void;
@@ -22,6 +23,8 @@ const ModalNotif: React.FC<ModalNotifProps> = ({ isOpen, onClose, property, data
   const { state } = useGlobalContext();
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
+
+  const hideHeader = useHideHeaderModal();
 
   const handleRetry = async () => {
     try {
@@ -58,9 +61,8 @@ const ModalNotif: React.FC<ModalNotifProps> = ({ isOpen, onClose, property, data
       isOpen={isOpen}
       onClose={() => onClose(false)}
       title=""
-      hideHeader
-      className="max-md:px-4"
-      classNameContent="max-md:rounded-xl"
+      hideHeader={hideHeader}
+      classNameContent="max-md:min-h-screen"
     >
       <div className="flex flex-col px-5 pt-5 pb-0">
         {/* Green Image/Illustration */}

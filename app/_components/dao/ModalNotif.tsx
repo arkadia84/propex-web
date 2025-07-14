@@ -7,6 +7,7 @@ import IconChecked from "@/app/_assets/svg/IconChecked";
 import IconCross from "@/app/_assets/svg/IconCross";
 import IconAbstain from "@/app/_assets/svg/IconAbstain";
 import { formatNumber, parseFormattedNumber } from "@/app/_helpers";
+import { useHideHeaderModal } from "@/app/_helpers/hooksHideHeader";
 
 interface ModalNotifProps {
   isOpen: boolean;
@@ -34,14 +35,20 @@ const getVoteIcon = (voteLabel: string) => {
 
 const ModalNotif: React.FC<ModalNotifProps> = ({ isOpen, onClose, data, proposal, propertyId, voteOption, selectedLabel }) => {
   const router = useRouter();
-
+  const hideHeader = useHideHeaderModal();
   return (
-    <Modal isOpen={isOpen} onClose={() => {
-      if (data.type === "success") {
-        router.push(`/dao/${propertyId}`);
-      }
-      onClose(false);
-    }} title="" hideHeader>
+    <Modal
+      isOpen={isOpen}
+      onClose={() => {
+        if (data.type === "success") {
+          router.push(`/dao/${propertyId}`);
+        }
+        onClose(false);
+      }}
+      title=""
+      hideHeader={hideHeader}
+      classNameContent="max-md:min-h-screen"
+    >
       <div className="flex flex-col px-5 pt-5 pb-0">
         {/* Green Image/Illustration */}
         <div className="mb-5 w-full overflow-hidden rounded-2xl">
@@ -73,11 +80,11 @@ const ModalNotif: React.FC<ModalNotifProps> = ({ isOpen, onClose, data, proposal
         {/* Proposal Card (jika success dan ada proposal) */}
         {data.type === "success" && proposal && (
           <div className="flex flex-col">
-            <div className="flex items-center gap-3 bg-white border border-[#E5E5E5] rounded-xl p-2">
-              <div className="w-[125px] h-[113px] rounded-lg overflow-hidden">
+            <div className="flex items-center gap-3 bg-white border border-[#E5E5E5] rounded-xl p-2 max-md:flex-col">
+              <div className="w-[125px] h-[113px] rounded-lg overflow-hidden max-md:w-full max-md:h-[130px]">
                 <Image src={proposal.image} alt="Proposal" width={125} height={113} className="object-cover w-full h-full" />
               </div>
-              <div className="flex-1 flex flex-col gap-1">
+              <div className="flex-1 flex flex-col gap-1 max-md:w-full">
                 <div className="font-bold text-base text-[#222] leading-tight">{proposal.title}</div>
                 <div className="text-xs text-[#6D6D6D] mb-2">Submitted by {proposal.submitter}</div>
                 <div className="flex">
