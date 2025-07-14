@@ -17,7 +17,14 @@ interface ModalNotifProps {
 const ModalNotif: React.FC<ModalNotifProps> = ({ isOpen, onClose, data, onFractionalize, isFractionalize, onProceed, isLoading }) => {
   const router = useRouter();
   return (
-    <Modal isOpen={isOpen} onClose={() => onClose(false)} title="" hideHeader>
+    <Modal isOpen={isOpen} onClose={() => {
+      if (data.type === "success" && isFractionalize) {
+        onClose(false);
+        router.push("/property-owner/listings");
+      } else {
+        onClose(false);
+      }
+    }} title="" hideHeader>
       <div className="flex flex-col px-5 pt-5 pb-0">
         {/* Green Image/Illustration */}
         <div className="mb-5 w-full overflow-hidden rounded-2xl">
@@ -57,6 +64,16 @@ const ModalNotif: React.FC<ModalNotifProps> = ({ isOpen, onClose, data, onFracti
                   className={`text-sm cursor-pointer rounded-xl bg-white border border-[#00272C] px-4 py-[9.5px] font-semibold text-[#00272C] flex items-center gap-2`}
                 >
                   I&apos;ll do it later
+                </button>
+              )
+            }
+            {data.type === "success" && isFractionalize && (
+                <button
+                  onClick={() => {
+                    router.push("/property-owner/listings");
+                  }}
+                >
+                  Close
                 </button>
               )
             }
