@@ -53,13 +53,13 @@ export default function ModalConfirmation({
         <div className="flex justify-end gap-3">
           <button
             onClick={onClose}
-            className="px-4 py-2 text-gray-600 hover:text-gray-800 cursor-pointer transition-colors duration-200"
+            className="text-sm font-semibold px-4 py-[9.5px] text-gray-600 hover:text-gray-800 cursor-pointer transition-colors duration-200"
           >
             Cancel
           </button>
           <button
             onClick={onConfirm}
-            className="px-4 py-2 bg-[#00272C] text-white rounded-lg hover:bg-[#001A1D] cursor-pointer transition-colors duration-200"
+            className="text-sm font-semibold px-4 py-[9.5px] bg-[#00272C] text-white rounded-xl hover:bg-[#001A1D] cursor-pointer transition-colors duration-200"
           >
             Confirm
           </button>

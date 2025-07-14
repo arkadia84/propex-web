@@ -3,6 +3,7 @@ import WalletIcon from "@/app/_assets/svg/wallet-icon.svg";
 import ModalFractionalizeProperty from "@/app/_components/property-owner/payment/ModalFractionalizeProperty";
 import ModalNotif from "@/app/_components/property-owner/payment/ModalNotif";
 import { formatNumber } from "@/app/_helpers";
+import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
 import {
   createFractionalizeExecute,
   createFractionalizeInquiry,
@@ -15,6 +16,7 @@ import {
   IRequestCreateFractionalizeInquiry,
   PropertyStatus,
 } from "@/app/_types/property";
+import { photoStorage } from "@/app/_utils/photoStorage";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -30,7 +32,7 @@ const tabs = [
 
 const MyListings = () => {
   const router = useRouter();
-
+  const { dispatch } = useGlobalContext();
   const [listings, setListings] = useState<DataPropertyOwner[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingFractionalize, setIsLoadingFractionalize] = useState(false);
@@ -176,6 +178,21 @@ const MyListings = () => {
       setIsLoadingFractionalize(false);
     }
   };
+
+  const cleanUp = () => {
+    // remove photo from local storage
+    for (let i = 0; i < 7; i++) {
+      localStorage.removeItem(`property_photo_${i}`);
+    }
+
+    photoStorage.completeCleanup();
+    dispatch({ listingForm: undefined });
+  }
+
+  const handleListYourProperty = () => {
+    cleanUp();
+    router.push("/property-owner/listings/create");
+  }
   
 
   return (
@@ -202,7 +219,7 @@ const MyListings = () => {
           {listings.length > 0 && (
             <button
               className="cursor-pointer rounded-xl bg-[#00272C] px-6 py-[13px] font-semibold text-white max-md:mt-2 whitespace-nowrap hover:bg-[#00272C]/80 transition-all duration-300"
-              onClick={() => router.push("/property-owner/listings/create")}
+              onClick={handleListYourProperty}
             >
               List your Properties
             </button>
@@ -285,6 +302,7 @@ const MyListings = () => {
                             className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-black hover:bg-gray-200/80 transition-all duration-300"
                             onClick={e => {
                               e.stopPropagation();
+                              cleanUp()
                               router.push(`/property-owner/listings/edit/${listing.id}`)
                             }}
                           >
@@ -359,7 +377,7 @@ const MyListings = () => {
             <p className="mb-6 text-sm text-gray-500">List your property now</p>
             <button
               className="h-[48px] cursor-pointer rounded-xl bg-[#00272C] px-6 py-2 font-semibold text-white hover:bg-[#00272C]/80 transition-all duration-300"
-              onClick={() => router.push("/property-owner/listings/create")}
+              onClick={handleListYourProperty}
             >
               List your Properties
             </button>
