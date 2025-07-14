@@ -177,8 +177,8 @@ const PropertyProposal = () => {
           <div>
             {/* Property Card */}
             <div className="rounded-xl border border-[#D9DFDF] p-2 mb-8">
-              <div className="flex items-center gap-3">
-                <div className="w-[164px] h-[82px] relative">
+              <div className="flex items-center gap-3 max-md:flex-col max-md:w-full">
+                <div className="w-[164px] h-[82px] relative max-md:w-full max-md:h-[120px]">
                   {loadingProperty ? (
                     <div className="w-full h-full bg-gray-200 animate-pulse rounded-lg" />
                   ) : property?.medias?.[0]?.url ? (
@@ -199,7 +199,7 @@ const PropertyProposal = () => {
                     />
                   )}
                 </div>
-                <div className="flex-1">
+                <div className="flex-1 max-md:w-full">
                   <h2 className="font-openSans font-semibold">{loadingProperty ? <span className="bg-gray-200 animate-pulse rounded w-32 h-6 inline-block" /> : property?.name || '-'}</h2>
                   <p className="text-xs text-[#6D6D6D]">
                     {loadingProperty ? <span className="bg-gray-200 animate-pulse rounded w-24 h-4 inline-block" /> : property ? `${getPropertyType(property.type)} in ${toTitleCaseLocation(property.city?.name)}, ${property.country?.name} | ${property.leaseType === 1 ? 'Freehold' : 'Leasehold'}` : '-'}
@@ -228,18 +228,18 @@ const PropertyProposal = () => {
               </div>
               <h1 className="text-2xl font-openSans font-semibold mb-6">{loadingProposal ? <span className="bg-gray-200 animate-pulse rounded w-48 h-8 inline-block" /> : proposal?.title || '-'}</h1>
               {/* Proposal Timeline */}
-              <div className="grid grid-cols-3 gap-4 mb-8">
+              <div className="grid grid-cols-3 gap-4 mb-8 max-md:grid-cols-2">
                 <div className='bg-[#F7F9FB] rounded-lg py-2 px-3'>
                   <p className="text-xs text-[#6D6D6D] mb-1">Threshold</p>
-                  <p className="text-[#222222] font-openSans font-semibold text-sm">{loadingProposal ? <span className="bg-gray-200 animate-pulse rounded w-12 h-4 inline-block" /> : proposal?.treshold + ' Token'}</p>
+                  <p className="text-[#222222] font-openSans font-semibold text-sm max-md:text-xs">{loadingProposal ? <span className="bg-gray-200 animate-pulse rounded w-12 h-4 inline-block" /> : proposal?.treshold + ' Token'}</p>
                 </div>
                 <div className='bg-[#F7F9FB] rounded-lg py-2 px-3'>
                   <p className="text-xs text-[#6D6D6D] mb-1">Starts</p>
-                  <p className="text-[#222222] font-openSans font-semibold text-sm">{loadingProposal ? <span className="bg-gray-200 animate-pulse rounded w-24 h-4 inline-block" /> : proposal ? new Date(proposal.createdAt).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }) : '-'}</p>
+                  <p className="text-[#222222] font-openSans font-semibold text-sm max-md:text-xs">{loadingProposal ? <span className="bg-gray-200 animate-pulse rounded w-24 h-4 inline-block" /> : proposal ? new Date(proposal.createdAt).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }) : '-'}</p>
                 </div>
                 <div className='bg-[#F7F9FB] rounded-lg py-2 px-3'>
                   <p className="text-xs text-[#6D6D6D] mb-1">Ended</p>
-                  <p className="text-[#222222] font-openSans font-semibold text-sm">{loadingProposal ? <span className="bg-gray-200 animate-pulse rounded w-24 h-4 inline-block" /> : proposal ? new Date(proposal.endedAt).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }) : '-'}</p>
+                  <p className="text-[#222222] font-openSans font-semibold text-sm max-md:text-xs">{loadingProposal ? <span className="bg-gray-200 animate-pulse rounded w-24 h-4 inline-block" /> : proposal ? new Date(proposal.endedAt).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }) : '-'}</p>
                 </div>
               </div>
               {/* Proposal Content */}

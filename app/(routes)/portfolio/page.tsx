@@ -98,7 +98,7 @@ const MyPortfolio = () => {
                     </div>
     
                     {/* Informasi Properti */}
-                    <div className="max-md:mt-2 flex-1 px-4">
+                    <div className="max-md:mt-2 flex-1 px-4 max-md:px-0 max-md:w-full">
                       <h2 className="text-[#222222] font-openSans font-semibold">{property.name}</h2>
                       <p className="text-sm text-[#6D6D6D]">
                         {/* You can add more info here if needed */}

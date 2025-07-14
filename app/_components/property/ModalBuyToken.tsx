@@ -330,7 +330,7 @@ const FooterActions: FC<{
   onBuyClick: () => void;
   tokenCount: number;
 }> = ({ agreed, setAgreed, onBuyClick, tokenCount }) => (
-  <div className="box-shadow-footer-modal-buy-token flex w-full flex-col items-center justify-between gap-3 px-5 py-4 md:flex-row">
+  <div className="box-shadow-footer-modal-buy-token flex w-full flex-col items-center justify-between gap-3 px-5 py-4 md:flex-row max-sm:pb-12">
     <label className="flex cursor-pointer items-center gap-2 select-none">
       <span
         className={`flex h-5 w-5 items-center justify-center rounded border-2 ${agreed ? "border-[#00272C] bg-[#00272C]" : "border-[#D9DFDF] bg-white"}`}

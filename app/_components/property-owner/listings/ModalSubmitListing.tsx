@@ -50,6 +50,8 @@ const ModalSubmitListing: FC<IModalSubmitListingProps> = ({
       isOpen={visible}
       onClose={() => setVisible(false)}
       title="Submit Listing"
+      className="max-md:px-2"
+      classNameContent="max-md:rounded-xl"
     >
       <div className="py-6 px-5 pb-0">
         <div

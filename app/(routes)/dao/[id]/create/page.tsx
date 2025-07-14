@@ -162,7 +162,7 @@ export default function CreateDaoProposalPage() {
   };
 
   return (
-    <div className="container mx-auto py-8 flex flex-col lg:flex-row gap-8">
+    <div className="container mx-auto py-8 flex flex-col lg:flex-row gap-8 max-md:gap-0">
       <div className="flex-1 w-full">
         <button
           onClick={() => router.back()}
@@ -195,12 +195,12 @@ export default function CreateDaoProposalPage() {
                 width={96}
                 height={80}
               />
-              <div>
+              <div className='max-md:w-full'>
                 <div className="font-semibold text-lg">{propertyInfo.name}</div>
                 <div className="text-xs text-gray-500 mb-4">
                   {toTitleCaseLocation(propertyInfo.city?.name)}, {toTitleCaseLocation(propertyInfo.country?.name)} | {propertyInfo.leaseType === 1 ? 'Freehold' : 'Leasehold'}
                 </div>
-                <div className="flex justify-between text-xs text-gray-700 bg-[#F7F9FB] gap-3 py-2 px-3 rounded-lg">
+                <div className="flex justify-between max-md:justify-start text-xs text-gray-700 bg-[#F7F9FB] gap-3 py-2 px-3 rounded-lg">
                   <div className="border-r border-[#D9DFDF] pr-3">
                     <div className="font-bold">Value</div>
                     <div>${formatNumber(propertyInfo.value)}</div>
@@ -400,7 +400,7 @@ export default function CreateDaoProposalPage() {
         </form>
       </div>
       {/* Right: Summary & Submit */}
-      <div className="lg:w-1/3 w-full mt-8 lg:mt-0">
+      <div className="lg:w-1/3 w-full mt-6 lg:mt-0 max-md:mb-8">
         <div className="bg-white rounded-xl shadow p-6 sticky top-8">
           <div className="mb-4">
             <div className="text-sm text-gray-500">Ownership Token</div>

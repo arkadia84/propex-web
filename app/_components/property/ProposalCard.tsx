@@ -49,7 +49,7 @@ const ProposalCard = ({ proposal }: { proposal: Proposal }) => {
     >
       {/* Header */}
       <div className="w-full flex justify-between items-center max-md:flex-col max-md:items-start">
-        <div className='flex flex-row gap-2 max-md:mb-4'>
+        <div className='flex flex-row gap-2 max-md:mb-4 max-md:w-full max-md:justify-between'>
           <div>
             <p className="text-xs text-[#6D6D6D] mb-1">Proposal by {proposal.user.name}</p>
             {/* Title */}
@@ -66,7 +66,7 @@ const ProposalCard = ({ proposal }: { proposal: Proposal }) => {
           </div>
         </div>
 
-        <div className='flex items-center gap-12 max-md:flex-col max-md:gap-4 max-md:items-start'>
+        <div className='flex items-center gap-12 max-md:flex-col max-md:gap-4 max-md:items-start max-md:w-full'>
           {/* End Date */}
           <div className='text-right max-md:text-left max-md:hidden'>
             <p className="text-xs text-[#6D6D6D] text-right">
@@ -77,10 +77,10 @@ const ProposalCard = ({ proposal }: { proposal: Proposal }) => {
             </span>
           </div>
 
-          <div>
+          <div className='max-md:w-full'>
             <div className="flex justify-between items-center">
               {/* Vote Bar */}
-              <div className={`flex items-center justify-between w-[260px]`}>
+              <div className={`flex items-center justify-between w-[260px] max-md:w-full`}>
                 {/* Votes For */}
                 <span className="text-xs text-[#222222] font-openSans font-semibold flex gap-1">
                   <div className='w-4 h-4'>

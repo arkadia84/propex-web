@@ -9,9 +9,11 @@ interface IModalProps {
   title: string,
   children: React.ReactNode,
   hideHeader?: boolean
+  className?: string
+  classNameContent?: string
 }
 
-const Modal:FC<IModalProps> = ({ isOpen, onClose, title, children, hideHeader = false }) => {
+const Modal:FC<IModalProps> = ({ isOpen, onClose, title, children, hideHeader = false, className = '', classNameContent = '' }) => {
   const modalRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -47,7 +49,7 @@ const Modal:FC<IModalProps> = ({ isOpen, onClose, title, children, hideHeader = 
     <AnimatePresence>
       {isOpen && (
         <motion.div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#00000080]"
+          className={`fixed inset-0 z-50 flex items-center justify-center bg-[#00000080] ${className}`}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -55,7 +57,7 @@ const Modal:FC<IModalProps> = ({ isOpen, onClose, title, children, hideHeader = 
         >
           <motion.div
             ref={modalRef}
-            className="bg-white rounded-3xl max-md:rounded-none overflow-hidden w-full max-w-lg md:max-w-[554px] max-h-[100vh] overflow-y-auto shadow-lg"
+            className={`bg-white rounded-3xl max-md:rounded-none overflow-hidden w-full max-w-lg md:max-w-[554px] max-h-[100vh] overflow-y-auto shadow-lg ${classNameContent}`}
             initial={{ y: -50, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: -50, opacity: 0 }}

@@ -268,7 +268,7 @@ const SectionLocation: React.FC<SectionLocationProps> = ({ onPrev, onNext, form,
           className={`border border-[#00272C] text-black px-6 py-2 rounded-xl font-semibold cursor-pointer max-md:text-xs disabled:opacity-60 disabled:cursor-not-allowed`} 
           onClick={onPrev}
         >
-          Previous: About Property
+          Previous<span className="max-md:hidden"> : About Property</span>
         </button>
         <button 
           type="button" 

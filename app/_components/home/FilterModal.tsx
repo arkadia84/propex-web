@@ -440,10 +440,10 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
           <div className='bg-[#F8F8F7] py-3 pl-4 pr-2 rounded-xl mb-3'>
             <h3 className="font-openSans font-semibold">Type of Place</h3>
           </div>
-          <div className="flex gap-2">
+          <div className="flex gap-2 max-md:flex-wrap">
             <button
               onClick={() => handleTypeSelection('villa')}
-              className={`flex-1 border rounded-lg py-2 px-4 flex items-center justify-center gap-2 cursor-pointer ${selectedTypes.includes('villa')
+              className={`flex-1 border rounded-lg py-2 px-4 flex items-center justify-center gap-2 cursor-pointer max-md:max-w-[92.5px] ${selectedTypes.includes('villa')
                 ? 'bg-[#00272C] text-white border-[#00272C]'
                 : 'border-gray-300 hover:bg-gray-50'
                 }`}
@@ -452,7 +452,7 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
             </button>
             <button
               onClick={() => handleTypeSelection('apartment')}
-              className={`flex-1 border rounded-lg py-2 px-4 flex items-center justify-center gap-2 cursor-pointer ${selectedTypes.includes('apartment')
+              className={`flex-1 border rounded-lg py-2 px-4 flex items-center justify-center gap-2 cursor-pointer max-md:max-w-[111px] ${selectedTypes.includes('apartment')
                 ? 'bg-[#00272C] text-white border-[#00272C]'
                 : 'border-gray-300 hover:bg-gray-50'
                 }`}
@@ -461,7 +461,7 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
             </button>
             <button
               onClick={() => handleTypeSelection('hotel')}
-              className={`flex-1 border rounded-lg py-2 px-4 flex items-center justify-center gap-2 cursor-pointer ${selectedTypes.includes('hotel')
+              className={`flex-1 border rounded-lg py-2 px-4 flex items-center justify-center gap-2 cursor-pointer max-md:max-w-[92.5px] ${selectedTypes.includes('hotel')
                 ? 'bg-[#00272C] text-white border-[#00272C]'
                 : 'border-gray-300 hover:bg-gray-50'
                 }`}
@@ -470,7 +470,7 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
             </button>
             <button
               onClick={() => handleTypeSelection('land')}
-              className={`flex-1 border rounded-lg py-2 px-4 flex items-center justify-center gap-2 cursor-pointer ${selectedTypes.includes('land')
+              className={`flex-1 border rounded-lg py-2 px-4 flex items-center justify-center gap-2 cursor-pointer max-md:max-w-[92.5px] ${selectedTypes.includes('land')
                 ? 'bg-[#00272C] text-white border-[#00272C]'
                 : 'border-gray-300 hover:bg-gray-50'
                 }`}
@@ -678,7 +678,7 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
       {/* Footer */}
       <div
         style={{ boxShadow: "0px 4px 16px 0px #00000026" }}
-        className="flex items-center justify-between py-4 px-5"
+        className="flex items-center justify-between py-4 px-5 max-md:pb-12"
       >
         <button
           onClick={handleClearAll}

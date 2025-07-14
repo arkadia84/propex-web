@@ -485,7 +485,7 @@ export default function EditListingPage() {
         <div className="col-span-3 max-md:hidden">
           <Steps steps={steps} onStepClick={handleStepClick} />
         </div>
-        <div className="col-span-9 max-md:col-span-12 max-md:px-4">
+        <div className="col-span-9 max-md:col-span-12 max-md:px-4 max-md:pl-0">
           {activeStep === 0 && (
             <SectionAboutProperty
               form={form}

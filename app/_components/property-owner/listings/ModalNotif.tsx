@@ -80,7 +80,14 @@ const ModalNotif: React.FC<ModalNotifProps> = ({
   const photoUrl = getFirstPhotoUrl();
 
   return (
-    <Modal isOpen={isOpen} onClose={handleClose} title="" hideHeader>
+    <Modal
+      isOpen={isOpen}
+      onClose={handleClose}
+      title=""
+      hideHeader
+      className="max-md:px-2"
+      classNameContent="max-md:rounded-xl"
+    >
       <div className="flex flex-col px-5 pt-5 pb-0">
         {/* Green Image/Illustration */}
         <div className="w-full rounded-2xl overflow-hidden mb-5">

@@ -95,7 +95,7 @@ const Wallet = () => {
 
   return (
     <div className="bg-[#F8F8F7]">
-      <div className="mx-auto max-w-[1120px] p-6">
+      <div className="mx-auto max-w-[1120px] p-6 max-md:px-4">
         <div className="space-y-4">
           <div className="flex flex-col items-center">
             <div className="mt-4 w-full max-w-lg">
