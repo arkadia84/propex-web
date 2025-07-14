@@ -66,6 +66,8 @@ const ModalProceedPayment: FC<IModalProceedPaymentProps> = ({
       isOpen={visible}
       onClose={() => setVisible(false)}
       title="Proceed Payment"
+      className="max-md:px-4"
+      classNameContent="max-md:rounded-xl"
     >
       <div className="py-6 px-5 pb-0">
         {/* Property Card */}
@@ -142,7 +144,7 @@ const ModalProceedPayment: FC<IModalProceedPaymentProps> = ({
         </div>
       </div>
       {/* Terms & Buy Button */}
-      <div className="box-shadow-footer-modal-buy-token w-full flex flex-row justify-center lg:justify-end gap-3 px-5 py-4">
+      <div className="box-shadow-footer-modal-buy-token w-full flex flex-row justify-center lg:justify-end gap-3 px-5 py-4 max-md:pb-12">
         <button
           onClick={() => setVisible(false)}
           disabled={isLoading}
