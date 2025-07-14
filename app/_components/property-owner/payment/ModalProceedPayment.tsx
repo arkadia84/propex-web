@@ -35,7 +35,7 @@ const ModalProceedPayment: React.FC<ModalProceedPaymentProps> = ({
         <div className="mb-4 w-full px-[20px]">
           <div className="flex items-center gap-4 rounded-lg bg-[#F7F9FB] p-4">
             <div className="flex-1">
-              <div className="text-xs text-[#222]">Payment Amount</div>
+              <div className="text-xs text-[#222]">Amount Due</div>
             </div>
             <div className="flex items-center gap-1">
               <Image

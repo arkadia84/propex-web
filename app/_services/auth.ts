@@ -38,6 +38,10 @@ export const requestWhatsappOtp = async (data: IRequestWhatsapp) =>
     .post<IRequestWhatsapp, AxiosResponse<IResponseData<string>>>("/auth/request-whatsapp-otp", data)
     .then((res) => res.data);
 
+export const postVerifiedStatus = async (data: { verified: boolean }) =>
+  await propexAPI
+    .post<{ verified: boolean }, AxiosResponse<IResponseData<string>>>("/auth/verified", data)
+    .then((res) => res.data);
 // User Info
 
 export const postSelectRole = async (data: IRequestRole) =>

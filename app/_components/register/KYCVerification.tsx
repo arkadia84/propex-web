@@ -6,6 +6,8 @@ import Image from "next/image";
 import { appConfig } from "@/app/_libs/config";
 import { useRouter } from "next/navigation";
 import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
+import { postVerifiedStatus } from "@/app/_services/auth";
+import toast from "react-hot-toast";
 
 const clientId = process.env.NEXT_PUBLIC_CLIENT_ID;
 
@@ -134,11 +136,19 @@ export function KYCVerification({
             appConfig.isDevelopment === "development" ? (
               <Button
                 type="button"
-                onClick={() => {
-                  if (state?.user?.role === 2) {
-                    router.push("/property-owner/listings");
-                  } else {
-                    router.push("/home");
+                onClick={async () => {
+                  try {
+                    await postVerifiedStatus({ verified: true });
+                    if (state?.user?.role === 2) {
+                      router.push("/property-owner/listings");
+                    } else {
+                      router.push("/home");
+                    }
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                  } catch (error: any) {
+                    if (error?.response?.data?.message) {
+                      toast.error(error.response.data.message);
+                    }
                   }
                 }}
                 className="md:w-[200px] text-white"
