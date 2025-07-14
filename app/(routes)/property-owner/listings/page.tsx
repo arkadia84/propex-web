@@ -218,7 +218,7 @@ const MyListings = () => {
           </div>
           {listings.length > 0 && (
             <button
-              className="cursor-pointer rounded-xl bg-[#00272C] px-6 py-[13px] font-semibold text-white max-md:mt-2 whitespace-nowrap hover:bg-[#00272C]/80 transition-all duration-300"
+              className="cursor-pointer rounded-xl bg-[#00272C] px-6 py-[13px] font-semibold text-white text-base max-md:mt-5 whitespace-nowrap hover:bg-[#00272C]/80 transition-all duration-300"
               onClick={handleListYourProperty}
             >
               List your Properties
@@ -376,7 +376,7 @@ const MyListings = () => {
             <h3 className="mb-1 text-lg font-medium">You don{"'"}t have any listing</h3>
             <p className="mb-6 text-sm text-gray-500">List your property now</p>
             <button
-              className="h-[48px] cursor-pointer rounded-xl bg-[#00272C] px-6 py-2 font-semibold text-white hover:bg-[#00272C]/80 transition-all duration-300"
+              className="cursor-pointer rounded-xl bg-[#00272C] px-6 py-2 font-semibold text-white text-base hover:bg-[#00272C]/80 transition-all duration-300"
               onClick={handleListYourProperty}
             >
               List your Properties
