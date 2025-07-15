@@ -355,31 +355,33 @@ const PropertyPage = () => {
             </div>
             {/* Purchase card mobile */}
             <div className="w-full mb-6 flex-shrink-0 lg:hidden border-b border-[#D9DFDF] pb-6">
-              <div className="relative rounded-xl border border-[#F2F2F280] bg-white p-6 shadow-md">
-                <div className="mb-2 text-sm text-[#6D6D6D]">Ownership Token Price</div>
-                <div className="mb-4 flex items-center gap-2">
-                  <Image
-                    src="https://assets.coingecko.com/coins/images/6319/standard/usdc.png?1696506694"
-                    alt="USDC"
-                    width={24}
-                    height={24}
-                    className="object-contain"
-                  />
-                  <span className="text-2xl font-bold">{formatNumber(property?.tokenPrice || 0)} USDC</span>
-                </div>
-                <div className="flex flex-col gap-3 rounded-lg bg-[#F7F9FB] p-3">
-                  <div className="flex justify-between text-xs">
-                    <span className="text-[#222222]">Value</span>
-                    <span className="font-semibold text-[#222]">
-                      $ {formatNumber(property?.value || 0)}
-                    </span>
+              {property?.status === PropertyStatus.PUBLISHED && (
+                <div className="relative rounded-xl border border-[#F2F2F280] bg-white p-6 shadow-md">
+                  <div className="mb-2 text-sm text-[#6D6D6D]">Ownership Token Price</div>
+                  <div className="mb-4 flex items-center gap-2">
+                    <Image
+                      src="https://assets.coingecko.com/coins/images/6319/standard/usdc.png?1696506694"
+                      alt="USDC"
+                      width={24}
+                      height={24}
+                      className="object-contain"
+                    />
+                    <span className="text-2xl font-bold">{formatNumber(property?.tokenPrice || 0)} USDC</span>
                   </div>
-                  <div className="flex justify-between text-xs">
-                    <span className="text-[#222222]">Fundraising Duration</span>
-                    <span className="font-semibold text-[#222]">{formatNumber(parseFormattedNumber(String(property?.leaseDuration || 0)))} Days</span>
+                  <div className="flex flex-col gap-3 rounded-lg bg-[#F7F9FB] p-3">
+                    <div className="flex justify-between text-xs">
+                      <span className="text-[#222222]">Value</span>
+                      <span className="font-semibold text-[#222]">
+                        $ {formatNumber(property?.value || 0)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between text-xs">
+                      <span className="text-[#222222]">Fundraising Duration</span>
+                      <span className="font-semibold text-[#222]">{formatNumber(parseFormattedNumber(String(property?.leaseDuration || 0)))} Days</span>
+                    </div>
                   </div>
                 </div>
-              </div>
+                )}
             </div>
             {/* Location Section */}
             <div ref={locationRef} className="mb-4 scroll-mt-32">
@@ -416,7 +418,7 @@ const PropertyPage = () => {
 
             <div ref={linksRef} className="scroll-mt-32">
               <PropertyExtraContent
-                links={property?.links || []}
+                links={property?.links?.filter((link) => link.url) || []}
                 marketDatas={property?.marketDatas || []}
               />
             </div>
@@ -427,31 +429,33 @@ const PropertyPage = () => {
           </div>
           {/* Right/Sidebar */}
           <div className="w-full flex-shrink-0 max-lg:hidden md:w-[340px]">
-            <div className="sticky top-8 z-10 relative rounded-xl border border-[#F2F2F280] bg-white px-3 py-4 shadow-md">
-              <div className="mb-2 text-sm text-[#6D6D6D]">Ownership Token Price</div>
-              <div className="mb-4 flex items-center gap-2">
-                <Image
-                  src="https://assets.coingecko.com/coins/images/6319/standard/usdc.png?1696506694"
-                  alt="USDC"
-                  width={24}
-                  height={24}
-                  className="object-contain"
-                />
-                <span className="text-2xl font-bold">{formatNumber(property?.tokenPrice || 0)} USDC</span>
-              </div>
-              <div className="flex flex-col gap-3 rounded-lg bg-[#F7F9FB] p-3">
-                <div className="flex justify-between text-xs">
-                  <span className="text-[#222222]">Value</span>
-                  <span className="font-semibold text-[#222]">
-                    $ {formatNumber(property?.value || 0)}
-                  </span>
+            {property?.status === PropertyStatus.PUBLISHED && (
+              <div className="sticky top-8 z-10 relative rounded-xl border border-[#F2F2F280] bg-white px-3 py-4 shadow-md">
+                <div className="mb-2 text-sm text-[#6D6D6D]">Ownership Token Price</div>
+                <div className="mb-4 flex items-center gap-2">
+                  <Image
+                    src="https://assets.coingecko.com/coins/images/6319/standard/usdc.png?1696506694"
+                    alt="USDC"
+                    width={24}
+                    height={24}
+                    className="object-contain"
+                  />
+                  <span className="text-2xl font-bold">{formatNumber(property?.tokenPrice || 0)} USDC</span>
                 </div>
-                <div className="flex justify-between text-xs">
-                  <span className="text-[#222222]">Fundraising Duration</span>
-                  <span className="font-semibold text-[#222]">{formatNumber(parseFormattedNumber(String(property?.leaseDuration || 0)))} Days</span>
+                <div className="flex flex-col gap-3 rounded-lg bg-[#F7F9FB] p-3">
+                  <div className="flex justify-between text-xs">
+                    <span className="text-[#222222]">Value</span>
+                    <span className="font-semibold text-[#222]">
+                      $ {formatNumber(property?.value || 0)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-xs">
+                    <span className="text-[#222222]">Fundraising Duration</span>
+                    <span className="font-semibold text-[#222]">{formatNumber(parseFormattedNumber(String(property?.leaseDuration || 0)))} Days</span>
+                  </div>
                 </div>
               </div>
-            </div>
+            )}
           </div>
         </div>
       </div>
