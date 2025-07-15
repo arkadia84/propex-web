@@ -78,7 +78,7 @@ export function Pagination({ currentPage, totalPages, onPageChange, className = 
                 variant={currentPage === page ? "default" : "outline"}
                 size="sm"
                 onClick={() => onPageChange(page as number)}
-                className="w-8 h-8 p-0"
+                className={`w-8 h-8 p-0 ${currentPage === page ? "bg-[#00272C] text-white" : ""}`}
               >
                 {page}
               </Button>

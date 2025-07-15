@@ -255,9 +255,9 @@ export default function TransactionCard({ transaction, fetchAllTransactions }: T
                     {formatTimestamp(transaction.createdAt)}
                 </p>
             </div>
-            <div className="flex flex-row w-full justify-between py-2 rounded-lg mt-4 items-center">
-                <StatusBadgeTransaction status={getStatus()} />
-                <div className="flex flex-row gap-2 items-center">
+            <div className={`flex flex-row w-full justify-between py-2 rounded-lg mt-4 items-center ${showActionButtons ? 'max-md:flex-col items-start gap-2 max-md:gap-4' : ''}`}>
+                <div className='flex flex-row gap-2 items-center justify-between w-full h-[32px]'>
+                    <StatusBadgeTransaction status={getStatus()} />
                     {(transaction.transactionHash) && (
                         <Button
                             variant="ghost"
@@ -269,33 +269,35 @@ export default function TransactionCard({ transaction, fetchAllTransactions }: T
                             <ExternalLink className="h-4 w-4" />
                         </Button>
                     )}
+                </div>
+                <div className="flex flex-row gap-2 items-center">
                     {showActionButtons && (
                         <>
-                        <Button
-                            variant="outline"
-                            className="text-xs border-[#990000] text-[#990000] hover:bg-[#990000]/10 rounded-xl max-h-[32px] !px-4 !py-[9px]"
-                            onClick={handleReject}
-                            disabled={loadingReject || loadingApprove}
-                        >
-                            {loadingReject ? (
-                                <span className="animate-spin mr-1 w-4 h-4 border-2 border-b-2 border-red-500 rounded-full inline-block align-middle"></span>
-                            ) : (
-                                <IoIosClose className="w-6 h-6 mr-1 color-red-500" />
-                            )}
-                            Reject
-                        </Button>
-                        <Button
-                            className="text-xs border-[#00272C] text-white max-h-[32px] rounded-xl !px-4 !py-[9px] bg-[#00272C] hover:bg-[#00272C]/80"
-                            onClick={handleApprove}
-                            disabled={loadingApprove || loadingReject}
-                        >
-                            {loadingApprove ? (
-                                <span className="animate-spin mr-1 w-4 h-4 border-2 border-b-2 border-white rounded-full inline-block align-middle"></span>
-                            ) : (
-                                <IoIosCheckmark className="w-6 h-6 mr-1" />
-                            )}
-                            Approve
-                        </Button>
+                            <Button
+                                variant="outline"
+                                className="text-xs border-[#990000] text-[#990000] hover:bg-[#990000]/10 rounded-xl max-h-[32px] !px-4 !py-[9px]"
+                                onClick={handleReject}
+                                disabled={loadingReject || loadingApprove}
+                            >
+                                {loadingReject ? (
+                                    <span className="animate-spin mr-1 w-4 h-4 border-2 border-b-2 border-red-500 rounded-full inline-block align-middle"></span>
+                                ) : (
+                                    <IoIosClose className="w-6 h-6 mr-1 color-red-500" />
+                                )}
+                                Reject
+                            </Button>
+                            <Button
+                                className="text-xs border-[#00272C] text-white max-h-[32px] rounded-xl !px-4 !py-[9px] bg-[#00272C] hover:bg-[#00272C]/80"
+                                onClick={handleApprove}
+                                disabled={loadingApprove || loadingReject}
+                            >
+                                {loadingApprove ? (
+                                    <span className="animate-spin mr-1 w-4 h-4 border-2 border-b-2 border-white rounded-full inline-block align-middle"></span>
+                                ) : (
+                                    <IoIosCheckmark className="w-6 h-6 mr-1" />
+                                )}
+                                Approve
+                            </Button>
                         </>
                     )}
                 </div>
