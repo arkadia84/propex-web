@@ -377,7 +377,7 @@ const PropertyPage = () => {
 
             <div ref={linksRef} className="scroll-mt-32">
               <PropertyExtraContent
-                links={property?.links || []}
+                links={property?.links?.filter((link) => link.url) || []}
                 marketDatas={property?.marketDatas || []}
               />
             </div>
