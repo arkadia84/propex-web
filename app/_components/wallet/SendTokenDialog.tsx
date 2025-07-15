@@ -157,7 +157,7 @@ export default function SendTokenDialog({
       case "input":
         return (
           <>
-            <div className="space-y-6 px-5">
+            <div className="space-y-6 px-5 max-md:px-0">
               <div className="space-y-2">
                 <Label className="text-base font-semibold">Send</Label>
                 <div className="relative flex flex-col gap-4 rounded-lg border border-[#D9E1EC] p-4">
@@ -329,7 +329,7 @@ export default function SendTokenDialog({
                       <span className="font-semibold">{amount} USDC</span>
                     </div>
                   </div>
-                  <div className="flex items-center justify-between text-xs">
+                  <div className="flex items-center justify-between text-xs max-md:gap-2">
                     <span className="text-gray-600">To</span>
                     <span className="font-semibold max-md:text-[11px]">{address}</span>
                   </div>

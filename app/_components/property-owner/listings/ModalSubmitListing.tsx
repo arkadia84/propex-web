@@ -51,22 +51,22 @@ const ModalSubmitListing: FC<IModalSubmitListingProps> = ({
       onClose={() => setVisible(false)}
       title="Submit Listing"
     >
-      <div className="py-6 px-5 pb-0">
+      <div className="py-6 px-5 pb-0 max-md:px-4">
         <div
-          className="flex rounded-xl box-shadow-card-modal-buy-token p-2 gap-3 w-full h-full"
+          className="flex rounded-xl box-shadow-card-modal-buy-token p-2 gap-3 w-full h-full max-md:flex-col"
         >
           {/* Property Image */}
-          <div className="w-[128px] h-[85px]">
+          <div className="w-[128px] h-[85px] max-md:w-full max-md:h-[150px]">
             {photoUrl ? (
               <Image
                 src={photoUrl}
                 alt={form.propertyName || "Property"}
                 width={128}
                 height={85}
-                className="rounded-xl object-cover w-[128px] h-[85px]"
+                className="rounded-xl object-cover w-[128px] h-[85px] max-md:w-full max-md:h-[150px]"
               />
             ) : (
-              <div className="w-[128px] h-[85px] rounded-xl bg-gray-200 flex items-center justify-center">
+              <div className="w-[128px] h-[85px] rounded-xl bg-gray-200 flex items-center justify-center max-md:w-full max-md:h-[150px]">
                 <span className="text-gray-500 text-xs text-center">No Image</span>
               </div>
             )}
