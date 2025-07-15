@@ -110,7 +110,7 @@ export default function SectionRecommendation({ propertyId }: SectionRecommendat
   }
 
   return (
-    <section className="w-full max-w-full px-4 md:px-0 md:max-w-[614px] mx-auto">
+    <section className="w-full max-w-full px-4 md:px-0 md:max-w-[614px] mx-auto max-md:px-0">
       <Carousel
         items={recommendations}
         renderItem={renderLinkItem}

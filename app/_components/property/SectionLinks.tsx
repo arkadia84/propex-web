@@ -137,7 +137,7 @@ export default function PropertyExtraContent({
   marketDatas: IMarketData[];
 }) {
   return (
-    <div className="w-full max-w-full px-4 md:px-0 md:max-w-[614px] mx-auto">
+    <div className="w-full max-w-full px-4 md:px-0 md:max-w-[614px] mx-auto max-md:px-0">
       <LinksSection links={links} />
       <hr className="my-6 border-[#E7E7E7]" />
       <MarketDataSection marketDatas={marketDatas} />
