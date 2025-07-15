@@ -29,7 +29,6 @@ const TAB_LIST = [
   { key: "contacts", label: "Contacts" },
   { key: "documents", label: "Documents" },
   { key: "perks", label: "Perks" },
-  { key: "recommendation", label: "Recommendation" },
 ];
 
 const SectionReview = ({
@@ -44,7 +43,6 @@ const SectionReview = ({
   const contactsRef = useRef<HTMLDivElement | null>(null);
   const documentsRef = useRef<HTMLDivElement | null>(null);
   const perksRef = useRef<HTMLDivElement | null>(null);
-  const recommendationRef = useRef<HTMLDivElement | null>(null);
 
   // Map tab key to ref
   const sectionRefs: Record<string, React.RefObject<HTMLDivElement | null>> = {
@@ -53,7 +51,6 @@ const SectionReview = ({
     contacts: contactsRef,
     documents: documentsRef,
     perks: perksRef,
-    recommendation: recommendationRef,
   };
 
   const [activeTab, setActiveTab] = React.useState("about");

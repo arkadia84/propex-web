@@ -13,7 +13,6 @@ import SectionPerks from "@/app/_components/property/SectionPerks";
 import SectionContacts from "@/app/_components/property/SectionContacts";
 import SectionDocuments from "@/app/_components/property/SectionDocuments";
 import PropertyExtraContent from "@/app/_components/property/SectionLinks";
-import SectionRecommendation from "@/app/_components/property/SectionRecommendation";
 import SectionFaq from "@/app/_components/property/SectionFaq";
 import ModalBuyToken from "@/app/_components/property/ModalBuyToken";
 import { createFractionalizeExecute, createFractionalizeInquiry, getPropertyOwnerById } from "@/app/_services/property";
@@ -42,7 +41,6 @@ const TAB_LIST = [
   { key: "documents", label: "Documents" },
   { key: "links", label: "Links" },
   { key: "perks", label: "Perks" },
-  { key: "recommendation", label: "Recommendation" },
 ];
 
 const getStatusBadge = (status: number) => {
@@ -114,7 +112,6 @@ const PropertyPage = () => {
   const documentsRef = useRef<HTMLDivElement | null>(null);
   const linksRef = useRef<HTMLDivElement | null>(null);
   const perksRef = useRef<HTMLDivElement | null>(null);
-  const recommendationRef = useRef<HTMLDivElement | null>(null);
 
   // Map tab key to ref
   const sectionRefs: Record<string, React.RefObject<HTMLDivElement | null>> = {
@@ -124,7 +121,6 @@ const PropertyPage = () => {
     documents: documentsRef,
     links: linksRef,
     perks: perksRef,
-    recommendation: recommendationRef,
   };
 
   // Scroll to section on tab click
@@ -423,12 +419,6 @@ const PropertyPage = () => {
                 links={property?.links || []}
                 marketDatas={property?.marketDatas || []}
               />
-            </div>
-
-            <hr className="my-6 border-[#E7E7E7]" />
-
-            <div ref={recommendationRef} className="scroll-mt-32">
-              <SectionRecommendation propertyId={id as string} />
             </div>
 
             <hr className="my-6 border-[#E7E7E7]" />
