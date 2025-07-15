@@ -306,11 +306,11 @@ export default function PaymentPage() {
         {/* Card */}
         <div className="payment-card-property mb-8 rounded-xl p-2">
           {/* Property Info */}
-          <div className="payment-card-property-active mb-4 flex w-full items-center gap-3 rounded-xl p-2">
+          <div className="payment-card-property-active mb-4 flex w-full items-center gap-3 rounded-xl p-2 max-md:flex-col ">
             <Image
               src={property.medias?.[0]?.url || "/images/placeholder.png"}
               alt={property.name}
-              className="h-[111px] min-w-[146px] rounded-lg object-cover"
+              className="h-[111px] min-w-[146px] rounded-lg object-cover max-md:w-full max-md:h-[150px]"
               width={146}
               height={111}
             />

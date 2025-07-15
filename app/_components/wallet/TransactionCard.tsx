@@ -154,7 +154,7 @@ export default function TransactionCard({ transaction, fetchAllTransactions }: T
 
     const handleExploreBlockchain = () => {
         // Use transactionHash if available
-        const hash = transaction.id.toString();
+        const hash = transaction.transactionHash;
         if (hash) {
             const url = `https://jiffyscan.xyz/userOpHash/${hash}`;
             window.open(url, '_blank');

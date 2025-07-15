@@ -362,7 +362,7 @@ export default function SendTokenDialog({
       case "success":
         return (
           <>
-            <div className="flex flex-col items-center px-5 pt-6">
+            <div className="flex flex-col items-center px-5 pt-6 max-md:px-0">
               <div className="mb-4 flex w-full items-center justify-center">
                 <Image
                   src={SuccessModal}
@@ -376,7 +376,7 @@ export default function SendTokenDialog({
                 <h3 className="mb-2 text-xl font-semibold">Send Token Success</h3>
                 <p className="text-sm text-gray-500">Your transaction has been completed</p>
               </div>
-              <div className="w-full space-y-3 rounded-xl bg-[#F7F9FB] p-4 text-xs">
+              <div className="w-full space-y-3 rounded-xl bg-[#F7F9FB] p-4 text-xs max-md:px-2">
                 <div className="flex items-center justify-between">
                   <span className="text-gray-600">You send</span>
                   <div className="flex items-center">
@@ -414,10 +414,10 @@ export default function SendTokenDialog({
                 </div>
               </div>
             </div>
-            <div className="flex justify-end border-t border-t-[#D9E1EC] p-5">
+            <div className="flex justify-end border-t border-t-[#D9E1EC] py-4 px-5">
               <Button
                 onClick={handleClose}
-                className="cursor-pointer rounded-xl bg-[#00272C] text-white hover:bg-emerald-700"
+                className="cursor-pointer rounded-xl bg-[#00272C] text-white hover:bg-emerald-700 text-sm py-[9.5px] px-4"
               >
                 Close
               </Button>
