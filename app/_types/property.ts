@@ -291,6 +291,7 @@ export enum PropertyStatus {
   REJECTED = 3,
   PAID = 4,
   PUBLISHED = 5,
+  REFUNDED = 6,
 }
 
 export interface IRequestCreatePaymentInquiry {

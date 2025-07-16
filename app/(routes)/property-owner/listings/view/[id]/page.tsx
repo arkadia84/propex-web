@@ -75,6 +75,12 @@ const getStatusBadge = (status: number) => {
           ACTIVE LISTED
         </div>
       );
+    case PropertyStatus.REFUNDED:
+      return (
+        <div className="inline-block rounded rounded-full bg-purple-100 px-3 py-1 text-xs font-semibold text-purple-800">
+          REFUNDED
+        </div>
+      );
     default:
       return null;
   }
