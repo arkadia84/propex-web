@@ -127,7 +127,7 @@ const ModalProceedPayment: FC<IModalProceedPaymentProps> = ({
             </span>
           </div>
           <div className="flex justify-between items-center text-xs">
-            <span className="text-[#222222]">Price in Total</span>
+            <span className="text-[#222222]">Amount to pay</span>
             <span className="flex items-center gap-1 font-semibold text-[#222222]">
               <Image src="https://assets.coingecko.com/coins/images/6319/standard/usdc.png?1696506694" alt="usdc" width={16} height={16} />
               {formatNumber(totalPrice)} USDC

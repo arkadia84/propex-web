@@ -22,7 +22,7 @@ import {
 } from "@/app/_types/property";
 import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import toast from "react-hot-toast";
 import { FaCheck } from "react-icons/fa";
 import { IoBedOutline } from "react-icons/io5";
@@ -96,8 +96,8 @@ export default function PaymentPage() {
     fetchProperty();
   }, [id]);
 
-  const handlePromoBlur = async () => {
-    if (promo.trim() === "") {
+  const validatePromoCode = useCallback(async (promoCode: string) => {
+    if (promoCode.trim() === "") {
       setPromoStatus("idle");
       setPromoInfo(null);
       setPromoError("");
@@ -112,7 +112,7 @@ export default function PaymentPage() {
     try {
       const data: IRequestCreatePaymentInquiry = {
         id: property?.id as number,
-        promoCode: promo,
+        promoCode: promoCode,
       };
       const response = await createPaymentInquiry(data);
       if (response && response.data) {
@@ -147,8 +147,19 @@ export default function PaymentPage() {
       setPromoError("Promo code is invalid or expired");
       setPromoValue(0);
       setTotal(listingFee);
-    } 
-  };
+    }
+  }, [property?.id, listingFee]);
+
+  // Auto-validate promo code when user stops typing
+  useEffect(() => {
+    const timeoutId = setTimeout(() => {
+      if (promo.trim() !== "") {
+        validatePromoCode(promo);
+      }
+    }, 500); // Wait 500ms after user stops typing
+
+    return () => clearTimeout(timeoutId);
+  }, [promo, validatePromoCode]);
 
   const handleProceedPayment = async () => {
     setIsLoading(true);
@@ -365,7 +376,6 @@ export default function PaymentPage() {
                     setPromoInfo(null);
                     setPromoValue(0);
                   }}
-                  onBlur={handlePromoBlur}
                   className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
                 />
               </div>
