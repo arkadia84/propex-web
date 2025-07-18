@@ -346,7 +346,7 @@ const PropertyPage = () => {
             <div ref={locationRef} className="mb-4 scroll-mt-32">
               <h2 className="mb-4 text-lg font-semibold">Location</h2>
               <div className="mb-4 h-[240px] w-full overflow-hidden rounded-xl border border-[#E7E7E7]">
-                <MapBoxLocation lng={115.1731} lat={-8.8182} />
+                <MapBoxLocation lng={property?.longitude || 0} lat={property?.latitude || 0} />
               </div>
               <div className="text-sm text-[#6D6D6D]">{property?.address}</div>
             </div>

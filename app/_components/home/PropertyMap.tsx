@@ -93,6 +93,92 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
     propertiesRef.current = properties;
   }, [properties]);
 
+  // Auto-fit map to show the densest cluster of properties (ignore outliers)
+  useEffect(() => {
+    if (!properties || properties.length === 0) return;
+    const coords = properties
+      .map((p) => p.coordinates)
+      .filter((c): c is [number, number] => Array.isArray(c) && c.length === 2);
+    if (coords.length === 0) return;
+    if (coords.length === 1) {
+      setViewState((prev) => ({
+        ...prev,
+        longitude: coords[0][0],
+        latitude: coords[0][1],
+        zoom: 13,
+      }));
+      return;
+    }
+    // --- Clustering by radius (50km) ---
+    const R = 6371; // Earth radius in km
+    function haversine([lon1, lat1]: [number, number], [lon2, lat2]: [number, number]) {
+      const dLat = ((lat2 - lat1) * Math.PI) / 180;
+      const dLon = ((lon2 - lon1) * Math.PI) / 180;
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos((lat1 * Math.PI) / 180) *
+          Math.cos((lat2 * Math.PI) / 180) *
+          Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return R * c;
+    }
+    const threshold = 50; // km
+    let bestCluster: [number, number][] = [];
+    coords.forEach((coord) => {
+      const cluster = coords.filter((c) => haversine(coord, c) <= threshold);
+      if (cluster.length > bestCluster.length) {
+        bestCluster = cluster;
+      }
+    });
+    if (bestCluster.length === 1) {
+      setViewState((prev) => ({
+        ...prev,
+        longitude: bestCluster[0][0],
+        latitude: bestCluster[0][1],
+        zoom: 13,
+      }));
+      return;
+    }
+    // Fit to bounding box of best cluster
+    const lons = bestCluster.map((c) => c[0]);
+    const lats = bestCluster.map((c) => c[1]);
+    const minLon = Math.min(...lons);
+    const maxLon = Math.max(...lons);
+    const minLat = Math.min(...lats);
+    const maxLat = Math.max(...lats);
+    const centerLon = (minLon + maxLon) / 2;
+    const centerLat = (minLat + maxLat) / 2;
+    // Simple fit bounds zoom calculation (approximate)
+    const WORLD_DIM = { height: 512, width: 512 };
+    const ZOOM_MAX = 16;
+    function lngLatToWorld([lng, lat]: [number, number]) {
+      const sin = Math.sin((lat * Math.PI) / 180);
+      return [
+        (lng + 180) / 360 * WORLD_DIM.width,
+        (0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)) * WORLD_DIM.height,
+      ];
+    }
+    const nw = lngLatToWorld([minLon, maxLat]);
+    const se = lngLatToWorld([maxLon, minLat]);
+    const dx = Math.abs(se[0] - nw[0]);
+    const dy = Math.abs(se[1] - nw[1]);
+    const padding = 40; // px
+    const mapWidth = window.innerWidth - padding * 2;
+    const mapHeight = window.innerHeight - padding * 2;
+    function getZoom(mapPx: number, worldPx: number, fraction: number) {
+      return Math.floor(Math.log2(mapPx / worldPx / fraction));
+    }
+    const zoomX = getZoom(mapWidth, dx, 1);
+    const zoomY = getZoom(mapHeight, dy, 1);
+    const zoom = Math.min(zoomX, zoomY, ZOOM_MAX);
+    setViewState((prev) => ({
+      ...prev,
+      longitude: centerLon,
+      latitude: centerLat,
+      zoom: isFinite(zoom) ? zoom : 11,
+    }));
+  }, [properties]);
+
   // Effect untuk resize map
   // useEffect(() => {
   //   if (map) {
