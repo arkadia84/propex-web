@@ -6,6 +6,7 @@ import { IWallet } from '@/app/_types/wallet';
 import { useMemo } from 'react';
 import { IMultiSigWallet } from '@/app/_types/property';
 import { formatNumber } from '@/app/_helpers';
+import { usePathname } from 'next/navigation';
 
 interface TokenCardProps {
     token: IWallet | IMultiSigWallet;
@@ -13,6 +14,8 @@ interface TokenCardProps {
 }
 
 export default function TokenCard({ token, index }: TokenCardProps) {
+
+    const pathname = usePathname();
 
     const tokenImage = useMemo(() => {
         if (token.symbol === "USDC") {
@@ -40,7 +43,7 @@ export default function TokenCard({ token, index }: TokenCardProps) {
                         )}
                     </div>
                     <div className="ml-4">
-                        <h3 className="font-semibold text-[#222222]">{token.symbol}</h3>
+                        <h3 className="font-semibold text-[#222222]">{token.symbol === "USDT" && pathname === "/wallet" ? "Mock USDT" : token.symbol}</h3>
                         <p className="text-xs text-[#6D6D6D]">{formatNumber(Number(token.balance))} {token.symbol}</p>
                     </div>
                 </div>
