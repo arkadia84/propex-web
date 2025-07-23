@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { FiUsers } from 'react-icons/fi';
 import { useRouter } from 'next/navigation';
 import { getListPortfolio, getPortfolioStats } from '@/app/_services/portfolio';
-import { PortfolioItem, IResponsePortfolioStats } from '@/app/_types/portfolio';
+import { PortfolioItem, IResponsePortfolioStats, PortfolioProperty } from '@/app/_types/portfolio';
 import { toTitleCaseLocation } from '@/app/_helpers';
 
 const MyPortfolio = () => {
@@ -47,6 +47,10 @@ const MyPortfolio = () => {
 
   if (isLoading) {
     return <div className="min-h-screen flex items-center justify-center">Loading...</div>;
+  }
+
+  const getPercentageOwnership = (amount: number, property: PortfolioProperty) => {
+    return (amount / property.tokenTotal) * 100;
   }
 
   return (
@@ -116,7 +120,7 @@ const MyPortfolio = () => {
                           <div>
                             <p className="text-xs text-[#6D6D6D] whitespace-nowrap">You Own</p>
                             <p className='text-[#6D6D6D] text-xs'>
-                              <span className="font-openSans font-semibold text-[#222222]">{item.amount} Tokens</span>
+                              <span className="font-openSans font-semibold text-[#222222]">{getPercentageOwnership(item.amount, property).toFixed(2)}% ({item.amount} Tokens)</span>
                             </p>
                           </div>
                         </div>
