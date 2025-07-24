@@ -151,6 +151,7 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
     // Simple fit bounds zoom calculation (approximate)
     const WORLD_DIM = { height: 512, width: 512 };
     const ZOOM_MAX = 16;
+    const MIN_ZOOM = 13;
     function lngLatToWorld([lng, lat]: [number, number]) {
       const sin = Math.sin((lat * Math.PI) / 180);
       return [
@@ -171,11 +172,12 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
     const zoomX = getZoom(mapWidth, dx, 1);
     const zoomY = getZoom(mapHeight, dy, 1);
     const zoom = Math.min(zoomX, zoomY, ZOOM_MAX);
+    const finalZoom = zoom > MIN_ZOOM ? MIN_ZOOM : zoom;
     setViewState((prev) => ({
       ...prev,
       longitude: centerLon,
       latitude: centerLat,
-      zoom: isFinite(zoom) ? zoom : 11,
+      zoom: isFinite(finalZoom) ? finalZoom : MIN_ZOOM,
     }));
   }, [properties]);
 
