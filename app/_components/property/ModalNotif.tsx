@@ -17,9 +17,10 @@ interface ModalNotifProps {
   dataBuyToken?: IDataBuyToken;
   setVisibleModalNotif?: (visible: boolean) => void;
   setDataNotif?: (data: IModalNotif) => void;
+  balance?: number;
 }
 
-const ModalNotif: React.FC<ModalNotifProps> = ({ isOpen, onClose, property, data, dataBuyToken, setVisibleModalNotif, setDataNotif }) => {
+const ModalNotif: React.FC<ModalNotifProps> = ({ isOpen, onClose, property, data, dataBuyToken, setVisibleModalNotif, setDataNotif, balance = 0 }) => {
   const { state } = useGlobalContext();
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
@@ -47,8 +48,8 @@ const ModalNotif: React.FC<ModalNotifProps> = ({ isOpen, onClose, property, data
         setVisibleModalNotif(true);
         setDataNotif({
           type: "error",
-        title: "Token Purchase Failed",
-        description: error?.response?.data?.message + " Please contact us for payment guidance." || error?.message + " Please contact us for payment guidance." || "Something went wrong. Please contact us for payment guidance."
+          title: balance < (dataBuyToken?.price || 0) ? "Insufficient Balance" : "Token Purchase Failed",
+          description: error?.response?.data?.message + " Please contact us for payment guidance." || error?.message + " Please contact us for payment guidance." || "Something went wrong. Please contact us for payment guidance."
       });
       }
     } finally {

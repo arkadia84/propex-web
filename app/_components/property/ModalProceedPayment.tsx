@@ -15,6 +15,7 @@ interface IModalProceedPaymentProps {
   dataBuyToken?: IDataBuyToken;
   setDataNotif: (data: IModalNotif) => void;
   setVisibleModalNotif: (visible: boolean) => void;
+  balance?: number;
 }
 
 const ModalProceedPayment: FC<IModalProceedPaymentProps> = ({
@@ -23,7 +24,8 @@ const ModalProceedPayment: FC<IModalProceedPaymentProps> = ({
   property,
   dataBuyToken,
   setDataNotif,
-  setVisibleModalNotif
+  setVisibleModalNotif,
+  balance = 0
 }) => {
   const [isLoading, setIsLoading] = useState(false);
   
@@ -45,7 +47,7 @@ const ModalProceedPayment: FC<IModalProceedPaymentProps> = ({
       setVisibleModalNotif(true);
       setDataNotif({
         type: "error",
-        title: "Token Purchase Failed",
+        title: balance < totalPrice ? "Insufficient Balance" : "Token Purchase Failed",
         description: error?.response?.data?.message + " Please contact us for payment guidance." || error?.message + " Please contact us for payment guidance." || "Something went wrong. Please contact us for payment guidance."
       });
     } finally {

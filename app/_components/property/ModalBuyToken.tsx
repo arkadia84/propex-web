@@ -5,6 +5,7 @@ import Modal from "../Modal";
 import { DataProperty, IDataBuyToken, LeaseType } from "@/app/_types/property";
 import { formatNumber, safePercent } from "@/app/_helpers";
 import { appConfig } from "@/app/_libs/config";
+import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
 
 interface IModalBuyTokenProps {
   visible: boolean;
@@ -27,6 +28,8 @@ const ModalBuyToken: FC<IModalBuyTokenProps> = ({
   const [tokenCount, setTokenCount] = useState<number | string>(property?.minPurchase || 1);
   const [sliderValue, setSliderValue] = useState(0);
   const [agreed, setAgreed] = useState(true);
+
+  const { state } = useGlobalContext();
 
   // Calculate max token available for purchase
   const maxAvailableTokens = property?.tokenTotal - property?.tokenPurchased || 0;
@@ -161,7 +164,8 @@ const ModalBuyToken: FC<IModalBuyTokenProps> = ({
         </div>
 
         {/* Price & Shares Summary */}
-        <PriceSummary totalPrice={totalPrice} ownershipPercentage={ownershipPercentage} />
+        {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+        <PriceSummary totalPrice={totalPrice} ownershipPercentage={ownershipPercentage} balance={state?.user?.wallets?.find((wallet: any) => wallet.symbol === "USDC")?.balance || 0} />
       </div>
 
       {/* Terms & Buy Button */}
@@ -301,10 +305,23 @@ const TokenSlider: FC<{
 const PriceSummary: FC<{
   totalPrice: number;
   ownershipPercentage: string;
-}> = ({ totalPrice, ownershipPercentage }) => (
+  balance: number | string;
+}> = ({ totalPrice, ownershipPercentage, balance }) => (
   <div className="flex flex-col gap-2 rounded-lg bg-[#F5F5F4] px-5 py-4">
     <div className="flex items-center justify-between text-xs">
-      <span className="text-[#222222]">Price in USDC</span>
+      <span className="text-[#222222]">Balance</span>
+      <span className="flex items-center gap-1 font-semibold text-[#222222]">
+        <Image
+          src="https://assets.coingecko.com/coins/images/6319/standard/usdc.png?1696506694"
+          alt="usdc"
+          width={16}
+          height={16}
+        />
+        {formatNumber(Number(balance))} USDC
+      </span>
+    </div>
+    <div className="flex items-center justify-between text-xs">
+      <span className="text-[#222222]">Amount to Pay</span>
       <span className="flex items-center gap-1 font-semibold text-[#222222]">
         <Image
           src="https://assets.coingecko.com/coins/images/6319/standard/usdc.png?1696506694"
@@ -359,7 +376,7 @@ const FooterActions: FC<{
       disabled={!agreed || tokenCount <= 0}
       onClick={onBuyClick}
     >
-      Buy Token
+      Buy Now
     </button>
   </div>
 );

@@ -338,7 +338,7 @@ const PropertyPage = () => {
                   disabled={property?.tokenPurchased === property?.tokenTotal}
                   className="w-full cursor-pointer rounded-lg bg-[#00272C] py-3 text-sm font-semibold text-white disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  {property?.tokenPurchased === property?.tokenTotal ? "Sold Out" : "Buy Token"}
+                  {property?.tokenPurchased === property?.tokenTotal ? "Sold Out" : "Purchase"}
                 </button>
               </div>
             </div>
@@ -466,7 +466,7 @@ const PropertyPage = () => {
                 disabled={property?.tokenPurchased === property?.tokenTotal}
                 className="w-full cursor-pointer rounded-lg bg-[#00272C] py-3 text-sm font-semibold text-white disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {property?.tokenPurchased === property?.tokenTotal ? "Sold Out" : "Buy Token"}
+                {property?.tokenPurchased === property?.tokenTotal ? "Sold Out" : "Purchase"}
               </button>
             </div>
           </div>
@@ -480,6 +480,8 @@ const PropertyPage = () => {
         dataBuyToken={dataBuyToken}
         setDataNotif={setDataNotif}
         setVisibleModalNotif={setVisibleModalNotif}
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        balance={state?.user?.wallets?.find((wallet: any) => wallet.symbol === "USDC")?.balance || 0}
       />
       <ModalBuyToken
         visible={visibleModalBuyToken}
@@ -496,6 +498,8 @@ const PropertyPage = () => {
         dataBuyToken={dataBuyToken}
         setDataNotif={setDataNotif}
         setVisibleModalNotif={setVisibleModalNotif}
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        balance={state?.user?.wallets?.find((wallet: any) => wallet.symbol === "USDC")?.balance || 0}
       />
     </div>
   );
