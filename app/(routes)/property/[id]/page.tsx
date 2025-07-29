@@ -481,7 +481,7 @@ const PropertyPage = () => {
         setDataNotif={setDataNotif}
         setVisibleModalNotif={setVisibleModalNotif}
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        balance={state?.user?.wallets?.find((wallet: any) => wallet.symbol === "USDC")?.balance || 0}
+        balance={Number(state?.user?.wallets?.find((wallet: any) => wallet.symbol === "USDC")?.balance || 0)}
       />
       <ModalBuyToken
         visible={visibleModalBuyToken}
@@ -499,7 +499,7 @@ const PropertyPage = () => {
         setDataNotif={setDataNotif}
         setVisibleModalNotif={setVisibleModalNotif}
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        balance={state?.user?.wallets?.find((wallet: any) => wallet.symbol === "USDC")?.balance || 0}
+        balance={Number(state?.user?.wallets?.find((wallet: any) => wallet.symbol === "USDC")?.balance || 0)}
       />
     </div>
   );
