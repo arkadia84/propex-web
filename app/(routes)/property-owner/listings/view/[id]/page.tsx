@@ -29,6 +29,7 @@ import { LuPen } from "react-icons/lu";
 import WalletIcon from "@/app/_assets/svg/wallet-icon.svg";
 import ModalFractionalizeProperty from "@/app/_components/property-owner/payment/ModalFractionalizeProperty";
 import ModalNotifFractionalize from "@/app/_components/property-owner/payment/ModalNotif";
+import ModalTermsAndConditions from "@/app/_components/register/ModalTermsAndConditions";
 
 const MapBoxLocation = dynamic(() => import("@/app/_components/property/MapboxLocation"), {
   ssr: false,
@@ -109,6 +110,7 @@ const PropertyPage = () => {
   const [activeTab, setActiveTab] = useState("about");
   const [showFullDescription, setShowFullDescription] = useState(false);
   const [isOverflowing, setIsOverflowing] = useState(false);
+  const [visibleModalTermsAndConditions, setVisibleModalTermsAndConditions] = useState(false);
 
   // Section refs
   const aboutRef = useRef<HTMLDivElement | null>(null);
@@ -548,6 +550,7 @@ const PropertyPage = () => {
         property={property as DataProperty}
         setDataBuyToken={setDataBuyToken}
         setVisibleModalProceedPayment={setVisibleModalProceedPayment}
+        setVisibleModalTermsAndConditions={setVisibleModalTermsAndConditions}
       />
       <ModalProceedPayment
         visible={visibleModalProceedPayment}
@@ -574,6 +577,18 @@ const PropertyPage = () => {
         data={modalNotifData}
         onFractionalize={() => setIsModalNotifOpen(false)}
         isFractionalize={true}
+      />
+
+      <ModalTermsAndConditions
+        title="Terms and Conditions"
+        isOpen={visibleModalTermsAndConditions}
+        onClose={() => setVisibleModalTermsAndConditions(false)}
+        email={state?.user?.email || ""}
+        name={state?.user?.name || ""}
+        userType="Buyer"
+        setIsModalAccountCreatedOpen={setVisibleModalTermsAndConditions}
+        showFooter={false}
+        showProfile={false}
       />
     </div>
   );

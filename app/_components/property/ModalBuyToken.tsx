@@ -14,6 +14,7 @@ interface IModalBuyTokenProps {
   property: DataProperty;
   setDataBuyToken: (data: IDataBuyToken) => void;
   isInvestor?: boolean;
+  setVisibleModalTermsAndConditions: (visible: boolean) => void;
 }
 
 const ModalBuyToken: FC<IModalBuyTokenProps> = ({
@@ -23,6 +24,7 @@ const ModalBuyToken: FC<IModalBuyTokenProps> = ({
   property,
   setDataBuyToken,
   isInvestor = false,
+  setVisibleModalTermsAndConditions,
 }) => {
   // State
   const [tokenCount, setTokenCount] = useState<number | string>(property?.minPurchase || 1);
@@ -175,6 +177,10 @@ const ModalBuyToken: FC<IModalBuyTokenProps> = ({
         tokenCount={Number(tokenCount)}
         onBuyClick={() => {
           setVisibleModalProceedPayment(true);
+          setVisible(false);
+        }}
+        setVisibleModalTermsAndConditions={() => {
+          setVisibleModalTermsAndConditions(true);
           setVisible(false);
         }}
       />
@@ -350,7 +356,8 @@ const FooterActions: FC<{
   setAgreed: (value: boolean) => void;
   onBuyClick: () => void;
   tokenCount: number;
-}> = ({ agreed, setAgreed, onBuyClick, tokenCount }) => (
+  setVisibleModalTermsAndConditions: () => void;
+}> = ({ agreed, setAgreed, onBuyClick, tokenCount, setVisibleModalTermsAndConditions }) => (
   <div className="box-shadow-footer-modal-buy-token flex w-full flex-col items-center justify-between gap-3 px-5 py-4 md:flex-row max-sm:pb-12">
     <label className="flex cursor-pointer items-center gap-2 select-none">
       <span
@@ -360,7 +367,10 @@ const FooterActions: FC<{
       </span>
       <span className="text-sm text-[#222]">
         I have agreed to{" "}
-        <a href="#" className="text-[#00272C] underline">
+        <a href="#" className="text-[#00272C] underline" onClick={(e) => {
+          e.preventDefault();
+          setVisibleModalTermsAndConditions();
+        }}>
           Terms & Conditions
         </a>
       </span>

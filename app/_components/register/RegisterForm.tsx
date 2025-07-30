@@ -102,6 +102,9 @@ const RegisterForm:FC<RegisterFormProps> = ({ currentStep, onNext, onPrevious })
         email={state?.user?.email || ""}
         userType={Number(state?.user?.role) === 2 ? "Property Owner" : "Investor"}
         setIsModalAccountCreatedOpen={setIsModalAccountCreatedOpen}
+        title="Create your Profile"
+        showFooter={true}
+        showProfile={true}
       />
 
       <ModalAccountCreated

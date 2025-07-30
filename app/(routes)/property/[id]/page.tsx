@@ -25,6 +25,7 @@ import { IModalNotif } from "@/app/_types/modalNotif";
 import Link from "next/link";
 import { formatNumber, getPropertyType, parseFormattedNumber, safePercent, toTitleCaseLocation } from "@/app/_helpers";
 import { useGlobalContext } from '@/app/_providers/GlobalContextProvider';
+import ModalTermsAndConditions from "@/app/_components/register/ModalTermsAndConditions";
 
 const MapBoxLocation = dynamic(() => import("@/app/_components/property/MapboxLocation"), {
   ssr: false,
@@ -63,6 +64,7 @@ const PropertyPage = () => {
   const [activeTab, setActiveTab] = useState("about");
   const [showFullDescription, setShowFullDescription] = useState(false);
   const [isOverflowing, setIsOverflowing] = useState(false);
+  const [visibleModalTermsAndConditions, setVisibleModalTermsAndConditions] = useState(false);
 
   // Section refs
   const aboutRef = useRef<HTMLDivElement | null>(null);
@@ -490,6 +492,7 @@ const PropertyPage = () => {
         setDataBuyToken={setDataBuyToken}
         setVisibleModalProceedPayment={setVisibleModalProceedPayment}
         isInvestor={true}
+        setVisibleModalTermsAndConditions={setVisibleModalTermsAndConditions}
       />
       <ModalProceedPayment
         visible={visibleModalProceedPayment}
@@ -500,6 +503,17 @@ const PropertyPage = () => {
         setVisibleModalNotif={setVisibleModalNotif}
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         balance={Number(state?.user?.wallets?.find((wallet: any) => wallet.symbol === "USDC")?.balance || 0)}
+      />
+      <ModalTermsAndConditions
+        title="Terms and Conditions"
+        isOpen={visibleModalTermsAndConditions}
+        onClose={() => setVisibleModalTermsAndConditions(false)}
+        email={state?.user?.email || ""}
+        name={state?.user?.name || ""}
+        userType="Buyer"
+        setIsModalAccountCreatedOpen={setVisibleModalTermsAndConditions}
+        showFooter={false}
+        showProfile={false}
       />
     </div>
   );
