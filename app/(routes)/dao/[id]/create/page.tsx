@@ -1,8 +1,8 @@
 "use client";
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Input } from '@/app/_components/Input';
 import { InputNumber } from '@/app/_components/InputNumber';
-import { TextArea } from '@/app/_components/TextArea';
+import { QuillTextEditor } from '@/app/_components/quill/QuillTextEditor';
 import { Label } from '@/app/_components/Label';
 import { IoIosArrowUp, IoIosArrowDown } from 'react-icons/io';
 import ModalConfirmProposal from '@/app/_components/dao/ModalConfirmProposal';
@@ -19,6 +19,7 @@ import Image from 'next/image';
 import { getListPortfolio } from '@/app/_services/portfolio';
 import { PortfolioItem } from '@/app/_types/portfolio';
 import { formatNumber, parseFormattedNumber, toTitleCaseLocation } from '@/app/_helpers';
+import { hasQuillContent } from '@/app/_utils/quillUtils';
 
 export default function CreateDaoProposalPage() {
   const router = useRouter();
@@ -54,7 +55,7 @@ export default function CreateDaoProposalPage() {
     title: '',
     votingPeriod: '',
     threshold: '',
-    description: '',
+    description: JSON.stringify({ ops: [{ insert: '\n' }] }),
     supportLabel: 'Yes, I support this',
     rejectLabel: `No, I don't support this`,
     abstainLabel: '',
@@ -95,6 +96,11 @@ export default function CreateDaoProposalPage() {
     setErrors(prev => ({ ...prev, [name]: '' }));
   };
 
+  const handleDescriptionChange = useCallback((value: string) => {
+    setForm(prev => ({ ...prev, description: value }));
+    setErrors(prev => ({ ...prev, description: '' }));
+  }, []);
+
   const handleNumberChange = (name: string, value: string) => {
     setForm({ ...form, [name]: value });
     setErrors(prev => ({ ...prev, [name]: '' }));
@@ -105,7 +111,7 @@ export default function CreateDaoProposalPage() {
       title: !form.title ? 'Proposal title is required' : '',
       votingPeriod: !form.votingPeriod || Number(form.votingPeriod) <= 0 ? 'Voting period must be greater than 0' : '',
       threshold: !form.threshold || Number(form.threshold) <= 0 ? 'Threshold must be greater than 0' : '',
-      description: !form.description ? 'Description is required' : '',
+      description: !hasQuillContent(form.description) ? 'Description is required' : '',
       supportLabel: !form.supportLabel ? 'Support label is required' : '',
       rejectLabel: !form.rejectLabel ? 'Reject label is required' : '',
       abstainLabel: showAbstainChoice && !form.abstainLabel ? 'Abstain label is required' : '',
@@ -308,13 +314,12 @@ export default function CreateDaoProposalPage() {
           {/* Proposal Description */}
           <div className={`border rounded-lg px-4 py-2 mb-4 bg-white ${errors.description ? 'border-red-500' : 'border-[#D9DFDF]'}`}> 
             <Label className="text-[#6D6D6D] text-xs" htmlFor="description">Description</Label>
-            <TextArea
-              id="description"
-              name="description"
-              placeholder="Input Proposal Description"
+            <QuillTextEditor
               value={form.description}
-              onChange={handleInputChange}
+              onChange={handleDescriptionChange}
+              placeholder="Input Proposal Description"
               className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
+              error={!!errors.description}
             />
           </div>
           {errors.description && <p className="text-sm text-red-500 mt-1 mb-2">{errors.description}</p>}

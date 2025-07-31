@@ -15,6 +15,7 @@ import { getListPortfolio } from '@/app/_services/portfolio';
 import { PortfolioItem } from '@/app/_types/portfolio';
 import ModalConfirmationVote from '@/app/_components/dao/ModalConfirmationVote';
 import ModalNotif from '@/app/_components/dao/ModalNotif';
+import { QuillReadOnlyRenderer } from '@/app/_components/quill/QuillReadOnlyRenderer';
 import { formatNumber, getPropertyType, parseFormattedNumber, safePercent, toTitleCaseLocation } from '@/app/_helpers';
 
 const PropertyProposal = () => {
@@ -244,9 +245,17 @@ const PropertyProposal = () => {
               </div>
               {/* Proposal Content */}
               <div className="space-y-4">
-                <p className="text-[#222222] text-sm">
-                  {loadingProposal ? <span className="bg-gray-200 animate-pulse rounded w-full h-6 inline-block" /> : proposal?.description || '-'}
-                </p>
+                {loadingProposal ? (
+                  <div className="animate-pulse">
+                    <div className="bg-gray-200 rounded w-full h-6 mb-2"></div>
+                    <div className="bg-gray-200 rounded w-3/4 h-4"></div>
+                  </div>
+                ) : (
+                  <QuillReadOnlyRenderer
+                    value={proposal?.description || ''}
+                    className="text-[#222222] text-sm"
+                  />
+                )}
                 {/* You can add more sections here if needed, e.g. Initiations, Motivation, etc. */}
               </div>
             </div>

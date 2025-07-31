@@ -13,6 +13,8 @@ import SectionDocuments from '@/app/_components/property/SectionDocuments';
 import { PropertyOwnerListingForm } from '@/app/_types/property-owner-listing';
 import Link from 'next/link';
 import { formatNumber, getPropertyType, updateValuePrice } from '@/app/_helpers';
+import { QuillReadOnlyRenderer } from '@/app/_components/quill/QuillReadOnlyRenderer';
+import { quillContentToText } from '@/app/_utils/quillDeltaParser';
 
 const MapBoxLocation = dynamic(() => import("@/app/_components/property/MapboxLocation"), { ssr: false })
 
@@ -55,6 +57,17 @@ const SectionReview = ({
 
   const [activeTab, setActiveTab] = React.useState("about");
   const [showFullDescription, setShowFullDescription] = React.useState(false);
+
+  // Get plain text from Quill content for length checking
+  const descriptionText = useMemo(() => {
+    if (!form?.description) return '';
+    return quillContentToText(form.description);
+  }, [form?.description]);
+
+  // Check if description needs "View more" button
+  const needsViewMore = useMemo(() => {
+    return descriptionText.length > 150; // Show "View more" if text is longer than 150 characters
+  }, [descriptionText]);
 
   // Update active tab on scroll
   useEffect(() => {
@@ -151,13 +164,13 @@ const SectionReview = ({
             {/* About Section */}
             <div ref={aboutRef} className="mb-6 border-b border-[#D9DFDF] pb-6">
               <h2 className="font-semibold mb-4 text-lg">About the property</h2>
-              <p
-                className={`mb-4 text-sm text-[#222] ${!showFullDescription ? 'line-clamp-3' : ''}`}
-                style={!showFullDescription ? { display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden', textOverflow: 'ellipsis' } : {}}
-              >
-                {form?.description}
-              </p>
-              {form?.description && form.description.length > 0 && (
+              <div className={`${!showFullDescription && needsViewMore ? 'max-h-[120px] overflow-hidden' : ''}`}>
+                <QuillReadOnlyRenderer
+                  value={form?.description || ''}
+                  className="text-sm text-[#222] mb-4"
+                />
+              </div>
+              {needsViewMore && (
                 <button
                   className="mt-4 flex cursor-pointer items-center gap-2 text-sm font-semibold text-[#00272C]"
                   onClick={() => setShowFullDescription((prev) => !prev)}

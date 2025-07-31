@@ -8,7 +8,29 @@ export const aboutPropertySchema = z.object({
   //   return true;
   // }, 'Lease Duration is required for leasehold properties'),
   propertyName: z.string().min(1, 'Property Name is required'),
-  description: z.string().min(1, 'Description is required'),
+  description: z.string().refine((val) => {
+    // Handle both plain text and Quill JSON content
+    if (!val || val.trim() === '') return false;
+    
+    // If it's Quill JSON content, check if it has actual content
+    try {
+      const parsed = JSON.parse(val);
+      if (parsed.ops && Array.isArray(parsed.ops)) {
+        // Check if any operation has actual text content
+        return parsed.ops.some((op: { insert?: string }) => {
+          if (op.insert && typeof op.insert === 'string') {
+            return op.insert.trim() !== '' && op.insert !== '\n';
+          }
+          return false;
+        });
+      }
+    } catch {
+      // If not valid JSON, treat as plain text
+      return val.trim() !== '';
+    }
+    
+    return val.trim() !== '';
+  }, 'Description is required'),
   // bedroom: z.number().min(1, 'Bedrooms is required'),
   // bathroom: z.number().min(1, 'Bathrooms is required'),
   area: z.number().min(1, 'Property Area is required'),

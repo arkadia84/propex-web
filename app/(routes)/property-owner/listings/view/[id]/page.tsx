@@ -30,6 +30,8 @@ import WalletIcon from "@/app/_assets/svg/wallet-icon.svg";
 import ModalFractionalizeProperty from "@/app/_components/property-owner/payment/ModalFractionalizeProperty";
 import ModalNotifFractionalize from "@/app/_components/property-owner/payment/ModalNotif";
 import ModalTermsAndConditions from "@/app/_components/register/ModalTermsAndConditions";
+import { QuillReadOnlyRenderer } from "@/app/_components/quill/QuillReadOnlyRenderer";
+import { quillContentToText } from "@/app/_utils/quillDeltaParser";
 
 const MapBoxLocation = dynamic(() => import("@/app/_components/property/MapboxLocation"), {
   ssr: false,
@@ -109,12 +111,10 @@ const PropertyPage = () => {
   const [isMounted, setIsMounted] = useState(false);
   const [activeTab, setActiveTab] = useState("about");
   const [showFullDescription, setShowFullDescription] = useState(false);
-  const [isOverflowing, setIsOverflowing] = useState(false);
   const [visibleModalTermsAndConditions, setVisibleModalTermsAndConditions] = useState(false);
 
   // Section refs
   const aboutRef = useRef<HTMLDivElement | null>(null);
-  const paragraphRef = useRef<HTMLDivElement | null>(null);
   const locationRef = useRef<HTMLDivElement | null>(null);
   const contactsRef = useRef<HTMLDivElement | null>(null);
   const documentsRef = useRef<HTMLDivElement | null>(null);
@@ -130,6 +130,17 @@ const PropertyPage = () => {
     links: linksRef,
     perks: perksRef,
   };
+
+  // Get plain text from Quill content for length checking
+  const descriptionText = React.useMemo(() => {
+    if (!property?.description) return '';
+    return quillContentToText(property.description);
+  }, [property?.description]);
+
+  // Check if description needs "View more" button
+  const needsViewMore = React.useMemo(() => {
+    return descriptionText.length > 150; // Show "View more" if text is longer than 150 characters
+  }, [descriptionText]);
 
   // Scroll to section on tab click
   const handleTabClick = (key: string) => {
@@ -176,18 +187,6 @@ const PropertyPage = () => {
         console.log(err);
       });
   }, [id]);
-
-  useEffect(() => {
-    const el = paragraphRef.current;
-    if (el) {
-      const lineHeight = parseFloat(getComputedStyle(el).lineHeight);
-      const maxLines = 2;
-      const maxHeight = lineHeight * maxLines;
-      if (el.scrollHeight > maxHeight) {
-        setIsOverflowing(true);
-      }
-    }
-  }, [property?.description]);
 
   useEffect(() => {
     if (!property) return;
@@ -328,25 +327,13 @@ const PropertyPage = () => {
             {/* About Section */}
             <div ref={aboutRef} className="mb-6 scroll-mt-32 border-b border-[#D9DFDF] pb-6">
               <h2 className="mb-4 text-lg font-semibold">About the property</h2>
-              <p
-                ref={paragraphRef}
-                className={`mb-4 text-sm text-[#222] ${!showFullDescription ? 'line-clamp-3' : ''}`}
-                style={
-                  !showFullDescription
-                    ? {
-                      display: '-webkit-box',
-                      WebkitLineClamp: 3,
-                      WebkitBoxOrient: 'vertical',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                    }
-                    : {}
-                }
-              >
-                {property?.description}
-              </p>
-
-              {isOverflowing && (
+              <div className={`${!showFullDescription && needsViewMore ? 'max-h-[120px] overflow-hidden' : ''}`}>
+                <QuillReadOnlyRenderer
+                  value={property?.description || ''}
+                  className="text-sm text-[#222] mb-4"
+                />
+              </div>
+              {needsViewMore && (
                 <button
                   className="mt-4 flex cursor-pointer items-center gap-2 text-sm font-semibold text-[#00272C]"
                   onClick={() => setShowFullDescription((prev) => !prev)}
