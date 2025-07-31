@@ -164,7 +164,7 @@ const SectionReview = ({
             {/* About Section */}
             <div ref={aboutRef} className="mb-6 border-b border-[#D9DFDF] pb-6">
               <h2 className="font-semibold mb-4 text-lg">About the property</h2>
-              <div className={`${!showFullDescription && needsViewMore ? 'max-h-[120px] overflow-hidden' : ''}`}>
+              <div className={`${!showFullDescription && needsViewMore ? 'max-h-[60px] overflow-hidden' : ''}`}>
                 <QuillReadOnlyRenderer
                   value={form?.description || ''}
                   className="text-sm text-[#222] mb-4"

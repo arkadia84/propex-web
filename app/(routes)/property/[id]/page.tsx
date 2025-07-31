@@ -231,7 +231,7 @@ const PropertyPage = () => {
             {/* About Section */}
             <div ref={aboutRef} className="mb-6 scroll-mt-32 border-b border-[#D9DFDF] pb-6">
               <h2 className="mb-4 text-lg font-semibold">About the property</h2>
-              <div className={`${!showFullDescription && needsViewMore ? 'max-h-[120px] overflow-hidden' : ''}`}>
+              <div className={`${!showFullDescription && needsViewMore ? 'max-h-[60px] overflow-hidden' : ''}`}>
                 <QuillReadOnlyRenderer
                   value={property?.description || ''}
                   className="text-sm text-[#222] mb-4"
