@@ -19,7 +19,7 @@
 /* Editor area styling - Match Editor */
 .quill-readonly-container .ql-editor {
   border: none;
-  padding: 12px;
+  padding: 0px;
   min-height: 120px;
   overflow-y: auto;
   font-size: 14px;

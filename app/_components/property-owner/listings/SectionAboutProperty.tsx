@@ -2,7 +2,6 @@
 import React, { useEffect, useState } from 'react';
 import { Input } from '@/app/_components/Input';
 import { InputNumber } from '@/app/_components/InputNumber';
-import { TextArea } from '@/app/_components/TextArea';
 import { Label } from '@/app/_components/Label';
 import IconHouse from '@/app/_assets/svg/IconHouse';
 import { IoIosArrowUp, IoIosArrowDown } from 'react-icons/io';
@@ -16,6 +15,8 @@ import dynamic from 'next/dynamic';
 import { validateAboutProperty } from '@/app/_utils/validation';
 import { photoStorage } from '@/app/_utils/photoStorage';
 import { formatNumber, parseFormattedNumber } from '@/app/_helpers';
+import { QuillTextEditor } from '@/app/_components/quill/QuillTextEditor';
+import { hasQuillContent } from '@/app/_utils/quillUtils';
 
 const Select = dynamic(() => import('@/app/_components/Select'), { ssr: false });
 
@@ -141,6 +142,12 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setFo
     setErrors(prev => ({ ...prev, [name]: '' }));
   };
 
+  // Handle Quill description change
+  const handleDescriptionChange = (value: string) => {
+    setForm({ ...form, description: value });
+    setErrors(prev => ({ ...prev, description: '' }));
+  };
+
   const handlePhotoChange = async (idx: number, file: File | null) => {
     const newPhotos = [...form.photos];
     
@@ -187,7 +194,13 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setFo
   };
 
   const validateForm = () => {
-    const result = validateAboutProperty(form);
+    // Custom validation for Quill content
+    const formToValidate = {
+      ...form,
+      description: hasQuillContent(form.description) ? form.description : ''
+    };
+    
+    const result = validateAboutProperty(formToValidate);
     if (!result.success) {
       setErrors(result.errors);
       return false;
@@ -352,15 +365,13 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setFo
           <div className={`border rounded-lg px-4 py-2 ${errors.description ? 'border-red-500' : 'border-[#D9DFDF]'} flex items-center gap-4 bg-white ${disabledProps ? 'opacity-60' : ''}`}>
             <div className="w-full flex-1">
               <Label className="text-[#6D6D6D] text-xs" htmlFor="description">Description <span className="text-red-500">*</span></Label>
-              <TextArea
-                id="description"
-                name="description"
-                placeholder='Input Property Description'
+              <QuillTextEditor
                 value={form.description}
-                onChange={handleInputChange}
-                rows={3}
+                onChange={handleDescriptionChange}
+                placeholder="Input Property Description"
                 className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
                 disabled={disabledProps}
+                error={!!errors.description}
               />
             </div>
           </div>
