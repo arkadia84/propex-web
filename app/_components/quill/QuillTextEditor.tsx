@@ -163,7 +163,7 @@ export const QuillTextEditor: React.FC<QuillTextEditorProps> = ({
     )}>
       <div 
         ref={handleEditorRef}
-        className="min-h-[120px] max-h-[300px] overflow-y-auto"
+        className="min-h-[120px] max-h-[300px] overflow-y-auto font-openSans"
       />
     </div>
   );

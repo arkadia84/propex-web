@@ -117,7 +117,7 @@ export const QuillReadOnlyRenderer: React.FC<QuillReadOnlyRendererProps> = ({
     )}>
       <div 
         ref={handleEditorRef}
-        className="min-h-[120px] overflow-y-auto"
+        className="min-h-[120px] overflow-y-auto font-openSans"
       />
     </div>
   );
