@@ -7,6 +7,7 @@ import Header from "./_components/Header";
 import { Providers } from "./providers";
 import { EmailPopup } from "./_components/EmailPopup";
 import { Toaster } from "react-hot-toast";
+import "quill/dist/quill.snow.css";
 
 export const metadata: Metadata = {
   title: "Propex",
