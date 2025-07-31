@@ -23,6 +23,30 @@ export const QuillReadOnlyRenderer: React.FC<QuillReadOnlyRendererProps> = ({
     setEditorNode(node);
   }, []);
 
+  // Helper function to determine content type and set it properly
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const setContent = useCallback((quillInstance: { setContents: (delta: any) => void; setText: (text: string) => void }, content: string) => {
+    if (!content || content.trim() === '') {
+      quillInstance.setText('');
+      return;
+    }
+
+    // Try to parse as JSON (Quill Delta format)
+    try {
+      const parsed = JSON.parse(content);
+      if (parsed && typeof parsed === 'object' && parsed.ops && Array.isArray(parsed.ops)) {
+        // Valid Quill Delta format
+        quillInstance.setContents(parsed);
+      } else {
+        // Invalid JSON or not Quill format, treat as plain text
+        quillInstance.setText(content);
+      }
+    } catch {
+      // Not valid JSON, treat as plain text
+      quillInstance.setText(content);
+    }
+  }, []);
+
   // Initialize Quill editor
   const initializeQuill = useCallback(async () => {
     if (!editorNode || !mountedRef.current) return;
@@ -43,14 +67,9 @@ export const QuillReadOnlyRenderer: React.FC<QuillReadOnlyRendererProps> = ({
         },
       });
 
-      // Set initial content
+      // Set initial content using helper function
       if (value) {
-        try {
-          const delta = JSON.parse(value);
-          quillRef.current.setContents(delta);
-        } catch {
-          quillRef.current.setText(value);
-        }
+        setContent(quillRef.current, value);
       }
 
       // Ensure read-only state
@@ -61,7 +80,7 @@ export const QuillReadOnlyRenderer: React.FC<QuillReadOnlyRendererProps> = ({
     } catch (error) {
       console.error('Failed to initialize read-only Quill:', error);
     }
-  }, [editorNode, value]);
+  }, [editorNode, value, setContent]);
 
   // Cleanup function
   const cleanupQuill = useCallback(() => {
@@ -96,19 +115,9 @@ export const QuillReadOnlyRenderer: React.FC<QuillReadOnlyRendererProps> = ({
   // Update value when it changes externally
   useEffect(() => {
     if (isInitialized && quillRef.current && value && mountedRef.current) {
-      try {
-        const delta = JSON.parse(value);
-        const currentDelta = quillRef.current.getContents();
-        
-        // Only update if content is different
-        if (JSON.stringify(delta) !== JSON.stringify(currentDelta)) {
-          quillRef.current.setContents(delta);
-        }
-      } catch {
-        // If not valid JSON, ignore
-      }
+      setContent(quillRef.current, value);
     }
-  }, [value, isInitialized]);
+  }, [value, isInitialized, setContent]);
 
   return (
     <div className={cn(

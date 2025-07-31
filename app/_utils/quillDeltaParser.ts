@@ -233,11 +233,16 @@ export function deltaToText(delta: QuillDelta): string {
 export function quillContentToText(content: string): string {
   if (!content) return '';
 
+  // If content is already a plain string, return it
+  if (typeof content === 'string' && !content.trim().startsWith('{')) {
+    return content.trim();
+  }
+
   try {
     const delta = JSON.parse(content) as QuillDelta;
     return deltaToText(delta);
-  } catch (error) {
-    console.error('Error parsing Quill content:', error);
-    return content; // Return original content as fallback
+  } catch {
+    // If not valid JSON, return the original content as plain text
+    return content.trim();
   }
 } 
