@@ -59,7 +59,7 @@ const PropertyCard = ({ property }: { property: Property }) => {
       onClick={() => router.push("/property/" + property.id)}
       className="relative z-0 w-[240px] cursor-pointer rounded-xl border border-[#F2F2F280] bg-white p-2 max-sm:w-full flex flex-col h-full"
     >
-      <div className="flex-1 flex flex-col">
+      <div className="flex-1 flex flex-col relative">
         {/* Label Status */}
         {property.status.title && (
           <div className="font-openSans shadow-card-status absolute -top-2 left-4 z-10 flex items-center gap-1 rounded-full bg-white px-3 py-1 text-sm font-semibold text-black">
@@ -149,26 +149,26 @@ const PropertyCard = ({ property }: { property: Property }) => {
               />
             ))}
           </div>
-          {/* Avatars Pembeli */}
-          <div className="absolute -bottom-2 left-2 mt-3 flex items-center -space-x-[10px]">
-            {property.avatars.map((avatar: string, index: number) => (
-              <Image
-                key={index}
-                src={avatar}
-                alt={`Buyer ${index + 1}`}
-                width={30}
-                height={30}
-                className="h-[30px] w-[30px] rounded-full border border-white"
-              />
-            ))}
-            <div className="font-openSans flex gap-1 rounded-full border border-white bg-[#F6FFDC] px-2 py-1 text-xs font-semibold text-[#222222]">
-              <FiUsers />
-              {property.extraBuyers}
-            </div>
-          </div>
         </div>
 
-        <div className="mt-4 px-3">
+        <div className="mt-4 px-3 relative">
+          {/* Avatars Pembeli - Moved outside image container */}
+            <div className="absolute -top-[55%] -translate-y-[55%] left-2 z-20 flex items-center -space-x-[10px]">
+              {property.avatars.map((avatar: string, index: number) => (
+                <Image
+                  key={index}
+                  src={avatar}
+                  alt={`Buyer ${index + 1}`}
+                  width={30}
+                  height={30}
+                  className="h-[30px] w-[30px] rounded-full border-2 border-white shadow-sm"
+                />
+              ))}
+              <div className="font-openSans flex gap-1 rounded-full border-2 border-white bg-[#F6FFDC] px-2 py-1 text-xs font-semibold text-[#222222] shadow-sm">
+                <FiUsers />
+                {property.extraBuyers}
+              </div>
+            </div>
           {/* Nama Properti */}
           <h2 className="font-openSans text-sm font-semibold text-[#222222] line-clamp-1">
             {property.title || "Property Name"}
