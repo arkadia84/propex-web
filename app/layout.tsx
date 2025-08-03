@@ -6,8 +6,6 @@ import Script from "next/script";
 import Header from "./_components/Header";
 import { Providers } from "./providers";
 import { EmailPopup } from "./_components/EmailPopup";
-import { Toaster } from "react-hot-toast";
-import "quill/dist/quill.snow.css";
 import { appConfig } from "./_libs/config";
 
 export const metadata: Metadata = {
@@ -43,7 +41,6 @@ export default function RootLayout({
           <Header />
           {children}
           <EmailPopup />
-          <Toaster />
         </Providers>
         {/* </Web3Provider> */}
 
