@@ -1,15 +1,26 @@
 import type { Metadata } from "next";
-import { openSans, poppins } from '@/app/_helpers/font';
+import { openSans, poppins } from "@/app/_helpers/font";
 import "../style/index.css";
 import Script from "next/script";
 // import { Web3Provider } from "./_providers/Web3Provider";
 import Header from "./_components/Header";
 import { Providers } from "./providers";
 import { EmailPopup } from "./_components/EmailPopup";
+import { Toaster } from "react-hot-toast";
+import "quill/dist/quill.snow.css";
+import { appConfig } from "./_libs/config";
 
 export const metadata: Metadata = {
   title: "Propex",
   description: "Revolutionize real estate investment",
+  metadataBase: new URL(appConfig.appUrl || "https://propex.app"),
+  openGraph: {
+    images: [
+      {
+        url: "/images/propex-og.png",
+      },
+    ],
+  },
 };
 
 export default function RootLayout({
@@ -19,18 +30,20 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${openSans.variable} ${poppins.variable}`}>
-      {/* <head>
-        <Script
-          src="https://accounts.google.com/gsi/client"
-          strategy="beforeInteractive"
-        />
-      </head> */}
+      <head>
+        <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <link rel="shortcut icon" href="/favicon.ico" />
+        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+        <link rel="manifest" href="/site.webmanifest" />
+      </head>
       <body suppressHydrationWarning>
         {/* <Web3Provider> */}
         <Providers>
           <Header />
           {children}
           <EmailPopup />
+          <Toaster />
         </Providers>
         {/* </Web3Provider> */}
 
@@ -71,7 +84,6 @@ export default function RootLayout({
               })(window, document);
           `}
         </Script>
-
       </body>
     </html>
   );
