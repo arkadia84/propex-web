@@ -1,57 +1,59 @@
-import { z } from 'zod';
+import { z } from "zod";
 
 export const aboutPropertySchema = z.object({
-  propertyType: z.number().min(1, 'Property Type is required'),
-  leaseType: z.string().min(1, 'Lease Type is required'),
+  propertyType: z.number().min(1, "Property Type is required"),
+  leaseType: z.string().min(1, "Lease Type is required"),
   // leaseDuration: z.string().refine((val) => {
   //   if (val === 'leasehold') return val.length > 0;
   //   return true;
   // }, 'Lease Duration is required for leasehold properties'),
-  propertyName: z.string().min(1, 'Property Name is required'),
+  propertyName: z.string().min(1, "Property Name is required"),
   description: z.string().refine((val) => {
     // Handle both plain text and Quill JSON content
-    if (!val || val.trim() === '') return false;
-    
+    if (!val || val.trim() === "") return false;
+
     // If it's Quill JSON content, check if it has actual content
     try {
       const parsed = JSON.parse(val);
       if (parsed.ops && Array.isArray(parsed.ops)) {
         // Check if any operation has actual text content
         return parsed.ops.some((op: { insert?: string }) => {
-          if (op.insert && typeof op.insert === 'string') {
-            return op.insert.trim() !== '' && op.insert !== '\n';
+          if (op.insert && typeof op.insert === "string") {
+            return op.insert.trim() !== "" && op.insert !== "\n";
           }
           return false;
         });
       }
     } catch {
       // If not valid JSON, treat as plain text
-      return val.trim() !== '';
+      return val.trim() !== "";
     }
-    
-    return val.trim() !== '';
-  }, 'Description is required'),
+
+    return val.trim() !== "";
+  }, "Description is required"),
   // bedroom: z.number().min(1, 'Bedrooms is required'),
   // bathroom: z.number().min(1, 'Bathrooms is required'),
-  area: z.number().min(1, 'Property Area is required'),
+  area: z.number().min(1, "Property Area is required"),
   photos: z.array(z.any()).refine((photos) => {
-    return photos.slice(0, 3).every(photo => photo !== null && photo !== '');
-  }, 'Main Photo, Photo 2 and Photo 3 are required'),
+    return photos.slice(0, 3).every((photo) => photo !== null && photo !== "");
+  }, "Main Photo, Photo 2 and Photo 3 are required"),
 });
 
 export const contactsSchema = z.object({
-  propertyManager: z.string().min(1, 'Property Manager is required'),
-  notary: z.string().min(1, 'Notary is required'),
-  realtor: z.string().min(1, 'Property Owner is required'),
+  propertyManager: z.string().min(1, "Property Manager is required"),
+  notary: z.string().min(1, "Notary is required"),
+  realtor: z.string().min(1, "Property Owner is required"),
 });
 
 export const documentsSchema = z.object({
-  documents: z.array(
-    z.object({
-      url: z.string().min(1, 'Document link is required'),
-      title: z.string().min(1, 'Document title is required'),
-    })
-  ).min(1, 'At least one document is required'),
+  documents: z
+    .array(
+      z.object({
+        url: z.string().min(1, "Document link is required"),
+        title: z.string().min(1, "Document title is required"),
+      })
+    )
+    .min(1, "At least one document is required"),
 });
 
 // export const perksSchema = z.object({
@@ -149,7 +151,7 @@ export const validatePerks = () => {
     if (error instanceof z.ZodError) {
       const errors: Record<number, Record<string, string>> = {};
       error.errors.forEach((err) => {
-        if (err.path && err.path[0] === 'perks' && typeof err.path[1] === 'number') {
+        if (err.path && err.path[0] === "perks" && typeof err.path[1] === "number") {
           const idx = err.path[1] as number;
           if (!errors[idx]) errors[idx] = {};
           errors[idx][err.path[2] as string] = err.message;
@@ -162,31 +164,33 @@ export const validatePerks = () => {
 };
 
 export const propertyListingSchema = z.object({
-  propertyType: z.number().min(1, 'Property Type is required'),
-  leaseType: z.string().min(1, 'Lease Type is required'),
+  propertyType: z.number().min(1, "Property Type is required"),
+  leaseType: z.string().min(1, "Lease Type is required"),
   // leaseDuration: z.string().refine((val) => {
   //   if (val === 'leasehold') {
   //     return val.length > 0;
   //   }
   //   return true;
   // }, 'Lease Duration is required for leasehold properties'),
-  propertyName: z.string().min(1, 'Property Name is required'),
-  description: z.string().min(1, 'Description is required'),
+  propertyName: z.string().min(1, "Property Name is required"),
+  description: z.string().min(1, "Description is required"),
   // bedroom: z.number().min(1, 'Bedrooms is required'),
   // bathroom: z.number().min(1, 'Bathrooms is required'),
-  area: z.number().min(1, 'Property Area is required'),
-  propertyManager: z.string().min(1, 'Property Manager is required'),
-  notary: z.string().min(1, 'Notary is required'),
-  realtor: z.string().min(1, 'Property Owner is required'),
+  area: z.number().min(1, "Property Area is required"),
+  propertyManager: z.string().min(1, "Property Manager is required"),
+  notary: z.string().min(1, "Notary is required"),
+  realtor: z.string().min(1, "Property Owner is required"),
   photos: z.array(z.any()).refine((photos) => {
-    return photos.slice(0, 3).every(photo => photo !== null && photo !== '');
-  }, 'Main Photo, Photo 2 and Photo 3 are required'),
-  documents: z.array(
-    z.object({
-      url: z.string().min(1, 'Document link is required'),
-      title: z.string().min(1, 'Document title is required'),
-    })
-  ).min(1, 'At least one document is required'),
+    return photos.slice(0, 3).every((photo) => photo !== null && photo !== "");
+  }, "Main Photo, Photo 2 and Photo 3 are required"),
+  documents: z
+    .array(
+      z.object({
+        url: z.string().min(1, "Document link is required"),
+        title: z.string().min(1, "Document title is required"),
+      })
+    )
+    .min(1, "At least one document is required"),
   // Add other fields as needed
 });
 
@@ -199,7 +203,7 @@ export const validatePropertyListing = (form: any) => {
     return { success: true, errors: {} };
   } catch (error) {
     if (error instanceof z.ZodError) {
-      console.log(error, "error")
+      console.log(error, "error");
       const errors: Record<string, string> = {};
       error.errors.forEach((err) => {
         if (err.path) {
@@ -217,8 +221,10 @@ export const validatePropertyListing = (form: any) => {
 };
 
 export const listingInfoSchema = z.object({
-  totalAmountNeeded: z.number().min(1, 'Total amount needed is required and must be greater than 0'),
-  financingDuration: z.number().min(1, 'Financing duration is required and must be at least 1 day'),
+  totalAmountNeeded: z
+    .number()
+    .min(1, "Total amount needed is required and must be greater than 0"),
+  financingDuration: z.number().min(1, "Financing duration is required and must be at least 1 day"),
 });
 
 export const validateListingInfo = (form: unknown) => {
@@ -241,4 +247,39 @@ export const validateListingInfo = (form: unknown) => {
     }
     return { success: false, errors: {} };
   }
-}; 
+};
+
+export const performanceSchema = z.object({
+  averageDailyRate: z.number().min(1, "Average daily rate is required and must be greater than 0"),
+  occupanceRate: z.number().min(1, "Occupance rate is required and must be greater than 0"),
+  pastAPY: z.number().min(1, "Past APY is required and must be greater than 0"),
+  grossRentalIncome: z
+    .number()
+    .min(1, "Gross rental income is required and must be greater than 0"),
+  netOperatingIncome: z
+    .number()
+    .min(1, "Net operating income is required and must be greater than 0"),
+  expensesAnnual: z.number().min(1, "Expenses annual is required and must be greater than 0"),
+});
+
+export const validatePerformance = (form: { performance: unknown }) => {
+  try {
+    performanceSchema.parse(form.performance);
+    return { success: true, errors: {} };
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      const errors: Record<string, string> = {};
+      error.errors.forEach((err) => {
+        if (err.path) {
+          if (err.message === "Required") {
+            errors[err.path[0]] = `${err.path[0]} is required`;
+          } else {
+            errors[err.path[0]] = err.message;
+          }
+        }
+      });
+      return { success: false, errors };
+    }
+    return { success: false, errors: {} };
+  }
+};

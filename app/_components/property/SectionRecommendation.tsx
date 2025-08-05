@@ -28,6 +28,7 @@ interface Property {
   soldAmount: number;
   totalTokens: number;
   type: "Villa" | "Apartment" | "Hotel" | "Yacht" | "Land"
+  financingDuration: number;
 }
 
 interface SectionRecommendationProps {

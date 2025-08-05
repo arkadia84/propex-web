@@ -145,12 +145,12 @@ const MyPortfolio = () => {
                           </div>
                         </div>
     
-                        {/* Tombol View DAO */}
+                        {/* Tombol Discuss */}
                         <button
                           className="bg-[#00272C] text-white px-6 py-[9.5px] rounded-xl text-sm whitespace-nowrap font-openSans font-semibold cursor-pointer"
                           onClick={() => router.push(`/dao/${property.id}`)}
                         >
-                          View DAO
+                          Discuss
                         </button>
                       </div>
                     </div>

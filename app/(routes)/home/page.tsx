@@ -41,6 +41,7 @@ interface Property {
   soldAmount: number;
   totalTokens: number;
   type: "Villa" | "Apartment" | "Hotel" | "Yacht" | "Land";
+  financingDuration: number;
 }
 
 export default function HomePage() {
@@ -93,12 +94,8 @@ export default function HomePage() {
             : undefined,
         soldAmount: property.tokenPurchased,
         totalTokens: property.tokenTotal,
-        type: getPropertyType(property.type) as
-          | "Villa"
-          | "Apartment"
-          | "Hotel"
-          | "Yacht"
-          | "Land",
+        type: getPropertyType(property.type) as "Villa" | "Apartment" | "Hotel" | "Yacht" | "Land",
+        financingDuration: property.financingDuration,
       })) as Property[];
       setProperties(mappedProperties);
     } catch (error) {
@@ -125,7 +122,7 @@ export default function HomePage() {
       {/* Mobile View */}
       <div className="relative flex h-[calc(100vh-72px)] flex-col md:hidden">
         {/* Map */}
-        <div className="relative flex-1  h-[calc(100vh-72px)]">
+        <div className="relative h-[calc(100vh-72px)] flex-1">
           <PropertyMap
             properties={properties}
             selectedPropertyId={selectedPropertyId}

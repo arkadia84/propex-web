@@ -1,34 +1,45 @@
-"use client"
-import React, { useEffect, useState, useRef } from 'react';
-import SectionAboutProperty from '@/app/_components/property-owner/listings/SectionAboutProperty';
-import { PerkProperty, PropertyOwnerListingForm } from '@/app/_types/property-owner-listing';
-import SectionContacts from '@/app/_components/property-owner/listings/SectionContacts';
-import SectionDocuments from '@/app/_components/property-owner/listings/SectionDocuments';
-import SectionPerks from '@/app/_components/property-owner/listings/SectionPerks';
-import SectionListingInfo from '@/app/_components/property-owner/listings/SectionListingInfo';
-import SectionReview from '@/app/_components/property-owner/listings/SectionReview';
-import { DEFAULT_LNG, DEFAULT_LAT, useGlobalContext } from '@/app/_providers/GlobalContextProvider';
-import { validateAboutProperty, validateContacts, validateDocuments, validatePerks, validateListingInfo } from '@/app/_utils/validation';
-import { toast } from 'react-hot-toast';
-import SectionLocation from '@/app/_components/property-owner/listings/SectionLocation';
-import { Steps, Step } from '@/app/_components/property-owner/listings/Steps';
-import ModalSubmitListing from '@/app/_components/property-owner/listings/ModalSubmitListing';
-import { IModalNotif } from '@/app/_types/modalNotif';
-import { getListCountries, getListProvinces, getListCities, getListSubDistrict } from '@/app/_services/locations';
-import { DataCity, DataCountry, DataProvice, DataSubDistrict } from '@/app/_types/locations';
+"use client";
+import React, { useEffect, useState, useRef } from "react";
+import SectionAboutProperty from "@/app/_components/property-owner/listings/SectionAboutProperty";
+import { PerkProperty, PropertyOwnerListingForm } from "@/app/_types/property-owner-listing";
+import SectionContacts from "@/app/_components/property-owner/listings/SectionContacts";
+import SectionDocuments from "@/app/_components/property-owner/listings/SectionDocuments";
+import SectionPerks from "@/app/_components/property-owner/listings/SectionPerks";
+import SectionListingInfo from "@/app/_components/property-owner/listings/SectionListingInfo";
+import SectionReview from "@/app/_components/property-owner/listings/SectionReview";
+import { DEFAULT_LNG, DEFAULT_LAT, useGlobalContext } from "@/app/_providers/GlobalContextProvider";
+import {
+  validateAboutProperty,
+  validateContacts,
+  validateDocuments,
+  validatePerks,
+  validateListingInfo,
+} from "@/app/_utils/validation";
+import { toast } from "react-hot-toast";
+import SectionLocation from "@/app/_components/property-owner/listings/SectionLocation";
+import { Steps, Step } from "@/app/_components/property-owner/listings/Steps";
+import ModalSubmitListing from "@/app/_components/property-owner/listings/ModalSubmitListing";
+import { IModalNotif } from "@/app/_types/modalNotif";
+import {
+  getListCountries,
+  getListProvinces,
+  getListCities,
+  getListSubDistrict,
+} from "@/app/_services/locations";
+import { DataCity, DataCountry, DataProvice, DataSubDistrict } from "@/app/_types/locations";
 // import { getPropertyOwnerListingById, updatePropertyOwnerListing } from '@/app/_services/property';
-import ModalNotif from '@/app/_components/property-owner/listings/ModalNotif';
-import { getPropertyOwnerById } from '@/app/_services/property';
-import { useParams } from 'next/navigation';
-import { PropertyOwnerListingForm as OriginalPropertyOwnerListingForm } from '@/app/_types/property-owner-listing';
-import { FaArrowLeft } from 'react-icons/fa';
-import { useRouter } from 'next/navigation';
-import ModalConfirmation from '@/app/_components/property-owner/listings/ModalConfirmation';
-import { DocumentType } from '@/app/_types/property-owner-listing';
-import { photoStorage } from '@/app/_utils/photoStorage';
+import ModalNotif from "@/app/_components/property-owner/listings/ModalNotif";
+import { getPropertyOwnerById } from "@/app/_services/property";
+import { useParams } from "next/navigation";
+import { PropertyOwnerListingForm as OriginalPropertyOwnerListingForm } from "@/app/_types/property-owner-listing";
+import { FaArrowLeft } from "react-icons/fa";
+import { useRouter } from "next/navigation";
+import ModalConfirmation from "@/app/_components/property-owner/listings/ModalConfirmation";
+import { DocumentType } from "@/app/_types/property-owner-listing";
+import { photoStorage } from "@/app/_utils/photoStorage";
 
 // Helper to get comma-separated IDs
-const getCommaSeparatedIds = (arr: (number | string)[]) => arr.filter(Boolean).join(',');
+const getCommaSeparatedIds = (arr: (number | string)[]) => arr.filter(Boolean).join(",");
 
 const STEPS = [
   { id: 1, name: "About Property" },
@@ -37,10 +48,10 @@ const STEPS = [
   { id: 4, name: "Documents" },
   { id: 5, name: "Perks" },
   { id: 6, name: "Listing Info" },
-  { id: 7, name: "Review & Submit" }
+  { id: 7, name: "Review & Submit" },
 ];
 
-interface EditPropertyOwnerListingForm extends Omit<OriginalPropertyOwnerListingForm, 'documents'> {
+interface EditPropertyOwnerListingForm extends Omit<OriginalPropertyOwnerListingForm, "documents"> {
   documents: DocumentType[];
 }
 
@@ -57,7 +68,9 @@ interface MapboxFeature {
 }
 
 // Tambahkan helper reverse geocoding
-async function getLocationDetails(form: EditPropertyOwnerListingForm): Promise<EditPropertyOwnerListingForm> {
+async function getLocationDetails(
+  form: EditPropertyOwnerListingForm
+): Promise<EditPropertyOwnerListingForm> {
   try {
     const response = await fetch(
       `https://api.mapbox.com/geocoding/v5/mapbox.places/${form.location.lng},${form.location.lat}.json?access_token=${process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN}&language=id`
@@ -65,29 +78,29 @@ async function getLocationDetails(form: EditPropertyOwnerListingForm): Promise<E
     const data = await response.json();
     if (data.features && data.features.length > 0) {
       const mainFeature: MapboxFeature = data.features[0];
-      const city = data.features.find((f: MapboxFeature) => f.place_type.includes('place'))?.text || '';
-      const country = data.features.find((f: MapboxFeature) => f.place_type.includes('country'))?.text || '';
-      const subdistrict = data.features.find((f: MapboxFeature) => f.place_type.includes('locality'))?.text;
-      const region = data.features.find((f: MapboxFeature) => f.place_type.includes('region') || f.place_type.includes('state'))?.text;
-      const addressParts = [
-        mainFeature.text,
-        subdistrict,
-        city,
-        region,
-        country,
-      ].filter(Boolean);
-      const address = addressParts.join(', ');
+      const city =
+        data.features.find((f: MapboxFeature) => f.place_type.includes("place"))?.text || "";
+      const country =
+        data.features.find((f: MapboxFeature) => f.place_type.includes("country"))?.text || "";
+      const subdistrict = data.features.find((f: MapboxFeature) =>
+        f.place_type.includes("locality")
+      )?.text;
+      const region = data.features.find(
+        (f: MapboxFeature) => f.place_type.includes("region") || f.place_type.includes("state")
+      )?.text;
+      const addressParts = [mainFeature.text, subdistrict, city, region, country].filter(Boolean);
+      const address = addressParts.join(", ");
       return {
         ...form,
         address: address,
         city: city,
         country: country,
-        region: region || '',
-        subdistrict: subdistrict || ''
+        region: region || "",
+        subdistrict: subdistrict || "",
       };
     }
   } catch (error) {
-    console.error('Error fetching location details:', error);
+    console.error("Error fetching location details:", error);
   }
   return form;
 }
@@ -103,7 +116,8 @@ export default function EditListingPage() {
   const [dataNotif, setDataNotif] = useState<IModalNotif>({
     type: "success",
     title: "Property listing updated successfully",
-    description: "Your property listing has been updated. You can view the changes in My Portfolio page."
+    description:
+      "Your property listing has been updated. You can view the changes in My Portfolio page.",
   });
   const [visibleModalNotif, setVisibleModalNotif] = useState(false);
   const [deletedDocumentIds, setDeletedDocumentIds] = useState<(number | string)[]>([]);
@@ -162,7 +176,9 @@ export default function EditListingPage() {
             financingDuration: d.financingDuration,
             minPurchase: d.minPurchase,
             photos: d.medias ? d.medias.map((m) => m.url) : [],
-            documents: d.documents ? d.documents.map((doc) => ({ id: doc.id, url: doc.url, title: doc.title })) : [],
+            documents: d.documents
+              ? d.documents.map((doc) => ({ id: doc.id, url: doc.url, title: doc.title }))
+              : [],
             perks: d.perks
               ? d.perks.map((perk) => ({
                   id: perk.id,
@@ -171,14 +187,24 @@ export default function EditListingPage() {
                   description: perk.description,
                 }))
               : [],
+
+            performance: {
+              averageDailyRate: d.averageDailyRate || 0,
+              occupanceRate: d.occupanceRate,
+              pastAPY: d.pastAPY,
+              grossRentalIncome: d.grossRentalIncome,
+              netOperatingIncome: d.netOperatingIncome,
+              expensesAnnual: d.expensesAnnual,
+            },
+            minimumRaise: d.minimumRaise,
           };
 
           dispatch({ listingForm: transformedData });
           setForm(transformedData);
         }
       } catch (error) {
-        console.error('Error fetching property:', error);
-        toast.error('Failed to fetch property data. Please try again.');
+        console.error("Error fetching property:", error);
+        toast.error("Failed to fetch property data. Please try again.");
       } finally {
         setIsLoading(false);
       }
@@ -189,7 +215,7 @@ export default function EditListingPage() {
 
   const steps: Step[] = STEPS.map((step, index) => ({
     ...step,
-    status: index < activeStep ? "complete" : index === activeStep ? "current" : "upcoming"
+    status: index < activeStep ? "complete" : index === activeStep ? "current" : "upcoming",
   }));
 
   const handleStepClick = async (targetStep: number) => {
@@ -197,9 +223,11 @@ export default function EditListingPage() {
   };
 
   const handleNext = (updatedForm?: EditPropertyOwnerListingForm) => {
-    if (updatedForm) {console.log("next")}
-    console.log("next")
-    setActiveStep(prev => prev + 1);
+    if (updatedForm) {
+      console.log("next");
+    }
+    console.log("next");
+    setActiveStep((prev) => prev + 1);
   };
 
   const handleBack = () => {
@@ -226,8 +254,8 @@ export default function EditListingPage() {
       if (activeStep < STEPS.length - 1) {
         if (!leaveConfirmedRef.current) {
           e.preventDefault();
-          e.returnValue = '';
-          return '';
+          e.returnValue = "";
+          return "";
         } else {
           for (let i = 0; i < 7; i++) {
             localStorage.removeItem(`property_photo_${i}`);
@@ -237,9 +265,9 @@ export default function EditListingPage() {
         }
       }
     };
-    window.addEventListener('beforeunload', handleBeforeUnload);
+    window.addEventListener("beforeunload", handleBeforeUnload);
     return () => {
-      window.removeEventListener('beforeunload', handleBeforeUnload);
+      window.removeEventListener("beforeunload", handleBeforeUnload);
     };
   }, [activeStep, dispatch]);
 
@@ -257,13 +285,20 @@ export default function EditListingPage() {
       const result = sectionValidators[i](form);
       if (!result.success) {
         setActiveStep(i);
-        Object.values(result.errors).filter((e): e is string => typeof e === 'string').forEach(error => toast.error(error));
+        Object.values(result.errors)
+          .filter((e): e is string => typeof e === "string")
+          .forEach((error) => toast.error(error));
         return;
       }
 
       if (i === sectionValidators.length - 1) {
         if (form.leaseType === "leasehold") {
-          if (form.leaseDuration === 0 || form.leaseDuration === null || form.leaseDuration === undefined || form.leaseDuration === "") {
+          if (
+            form.leaseDuration === 0 ||
+            form.leaseDuration === null ||
+            form.leaseDuration === undefined ||
+            form.leaseDuration === ""
+          ) {
             toast.error("Lease duration is required.");
             setActiveStep(0);
             setErrorLeaseDuration("Lease duration is required.");
@@ -277,60 +312,74 @@ export default function EditListingPage() {
     // Pastikan semua field string
     const updatedForm = {
       ...updatedFormRaw,
-      country: updatedFormRaw.country || '',
-      region: updatedFormRaw.region || '',
-      city: updatedFormRaw.city || '',
-      subdistrict: updatedFormRaw.subdistrict || '',
-      address: updatedFormRaw.address || '',
+      country: updatedFormRaw.country || "",
+      region: updatedFormRaw.region || "",
+      city: updatedFormRaw.city || "",
+      subdistrict: updatedFormRaw.subdistrict || "",
+      address: updatedFormRaw.address || "",
     };
     setForm(updatedForm);
     dispatch({ listingForm: updatedForm });
 
     try {
-      setIsLoadingSubmit(true)
+      setIsLoadingSubmit(true);
       const responseCountry = await getListCountries();
-      const countryId = responseCountry.data.find((country: DataCountry) => country.name.toLowerCase() === updatedForm.country.toLowerCase())?.id;
+      const countryId = responseCountry.data.find(
+        (country: DataCountry) => country.name.toLowerCase() === updatedForm.country.toLowerCase()
+      )?.id;
 
       const responseProvince = await getListProvinces(countryId as unknown as number);
-      const provinceId = responseProvince.data.find((province: DataProvice) => province.name.toLowerCase() === updatedForm.region.toLowerCase())?.id;
+      const provinceId = responseProvince.data.find(
+        (province: DataProvice) => province.name.toLowerCase() === updatedForm.region.toLowerCase()
+      )?.id;
 
       const responseCity = await getListCities(provinceId as unknown as number);
-      let cityId = responseCity.data.find((city: DataCity) => city.name.toLowerCase() === updatedForm.city.toLowerCase())?.id
+      let cityId = responseCity.data.find(
+        (city: DataCity) => city.name.toLowerCase() === updatedForm.city.toLowerCase()
+      )?.id;
       if (!cityId) {
-        cityId = responseCity.data.find((city: DataCity) => city.name.toLowerCase().includes(updatedForm.city.toLowerCase()))?.id
+        cityId = responseCity.data.find((city: DataCity) =>
+          city.name.toLowerCase().includes(updatedForm.city.toLowerCase())
+        )?.id;
       }
 
       const responseSubdistrict = await getListSubDistrict(cityId as unknown as number);
-      const subdistrictId = responseSubdistrict.data.find((subdistrict: DataSubDistrict) => subdistrict.name.toLowerCase() === updatedForm.subdistrict.toLowerCase())?.id;
+      const subdistrictId = responseSubdistrict.data.find(
+        (subdistrict: DataSubDistrict) =>
+          subdistrict.name.toLowerCase() === updatedForm.subdistrict.toLowerCase()
+      )?.id;
 
       const formData = new FormData();
-      
+
       // Add basic property information
-      formData.append('id', params.id as string);
-      formData.append('name', updatedForm.propertyName);
-      formData.append('description', updatedForm.description);
-      formData.append('type', String(updatedForm.propertyType));
-      formData.append('leaseType', updatedForm.leaseType === "leasehold" ? "2" : "1");
-      formData.append('leaseDuration', isNaN(Number(updatedForm.leaseDuration)) ? "0" : String(updatedForm.leaseDuration));
+      formData.append("id", params.id as string);
+      formData.append("name", updatedForm.propertyName);
+      formData.append("description", updatedForm.description);
+      formData.append("type", String(updatedForm.propertyType));
+      formData.append("leaseType", updatedForm.leaseType === "leasehold" ? "2" : "1");
+      formData.append(
+        "leaseDuration",
+        isNaN(Number(updatedForm.leaseDuration)) ? "0" : String(updatedForm.leaseDuration)
+      );
       if (updatedForm.airbnbLink) {
-        formData.append('airbnbListingLink', updatedForm.airbnbLink);
+        formData.append("airbnbListingLink", updatedForm.airbnbLink);
       }
-      formData.append('address', updatedForm.address);
-      formData.append('countryId', String(countryId));
+      formData.append("address", updatedForm.address);
+      formData.append("countryId", String(countryId));
       if (subdistrictId) {
-        formData.append('subdistrictId', String(subdistrictId));
+        formData.append("subdistrictId", String(subdistrictId));
       }
-      formData.append('latitude', String(updatedForm.location.lat));
-      formData.append('longitude', String(updatedForm.location.lng));
-      formData.append('bedroomCount', String(updatedForm.bedroom));
-      formData.append('bathroomCount', String(updatedForm.bathroom));
-      formData.append('landArea', String(updatedForm.area));
-      formData.append('propertyManagerContact', updatedForm.propertyManager);
-      formData.append('notaryContact', updatedForm.notary);
-      formData.append('realtorContact', updatedForm.realtor);
-      formData.append('value', String(updatedForm.totalAmountNeeded));
-      formData.append('financingDuration', String(updatedForm.financingDuration));
-      formData.append('minPurchase', String(updatedForm.minPurchase));
+      formData.append("latitude", String(updatedForm.location.lat));
+      formData.append("longitude", String(updatedForm.location.lng));
+      formData.append("bedroomCount", String(updatedForm.bedroom));
+      formData.append("bathroomCount", String(updatedForm.bathroom));
+      formData.append("landArea", String(updatedForm.area));
+      formData.append("propertyManagerContact", updatedForm.propertyManager);
+      formData.append("notaryContact", updatedForm.notary);
+      formData.append("realtorContact", updatedForm.realtor);
+      formData.append("value", String(updatedForm.totalAmountNeeded));
+      formData.append("financingDuration", String(updatedForm.financingDuration));
+      formData.append("minPurchase", String(updatedForm.minPurchase));
 
       // Add documents (edit/create logic)
       updatedForm.documents.forEach((document: DocumentType, index: number) => {
@@ -341,12 +390,15 @@ export default function EditListingPage() {
         formData.append(`documents.${index}.title`, document.title);
       });
       if (deletedDocumentIds.length > 0) {
-        formData.append('deletedDocumentId', getCommaSeparatedIds(deletedDocumentIds));
+        formData.append("deletedDocumentId", getCommaSeparatedIds(deletedDocumentIds));
       }
 
       // Add perks (edit/create logic)
       updatedForm.perks.forEach((perk: PerkProperty, index: number) => {
-        if ((perk.maxToken === 0 || perk.maxToken === null || perk.maxToken === undefined) && (perk.description === "" || perk.description === null || perk.description === undefined)) {
+        if (
+          (perk.maxToken === 0 || perk.maxToken === null || perk.maxToken === undefined) &&
+          (perk.description === "" || perk.description === null || perk.description === undefined)
+        ) {
           return;
         }
         if (perk && perk.id !== null && perk.id !== undefined) {
@@ -357,47 +409,54 @@ export default function EditListingPage() {
         formData.append(`perks.${index}.description`, perk.description);
       });
       if (deletedPerkIds.length > 0) {
-        formData.append('deletedPerkId', getCommaSeparatedIds(deletedPerkIds));
+        formData.append("deletedPerkId", getCommaSeparatedIds(deletedPerkIds));
       }
 
       // Add photos (edit/create logic)
-      updatedForm.photos.forEach((photo: { id?: number|string, url?: string } | string | File | null, index: number) => {
-        if (!photo) return;
-        if (photo instanceof File) {
-          formData.append(`photos.${index}`, photo);
-        } else if (typeof photo === 'string') {
-          // If it's a URL, send as .url
-          if (photo.startsWith('http://') || photo.startsWith('https://')) {
+      updatedForm.photos.forEach(
+        (photo: { id?: number | string; url?: string } | string | File | null, index: number) => {
+          if (!photo) return;
+          if (photo instanceof File) {
             formData.append(`photos.${index}`, photo);
-          } else if (photo.startsWith('data:image')) {
-            // If base64, convert to File
-            const base64Data = photo.split(',')[1];
-            if (!base64Data) return;
-            try {
-              const byteCharacters = atob(base64Data);
-              const byteArrays = [];
-              for (let i = 0; i < byteCharacters.length; i++) {
-                byteArrays.push(byteCharacters.charCodeAt(i));
+          } else if (typeof photo === "string") {
+            // If it's a URL, send as .url
+            if (photo.startsWith("http://") || photo.startsWith("https://")) {
+              formData.append(`photos.${index}`, photo);
+            } else if (photo.startsWith("data:image")) {
+              // If base64, convert to File
+              const base64Data = photo.split(",")[1];
+              if (!base64Data) return;
+              try {
+                const byteCharacters = atob(base64Data);
+                const byteArrays = [];
+                for (let i = 0; i < byteCharacters.length; i++) {
+                  byteArrays.push(byteCharacters.charCodeAt(i));
+                }
+                const byteArray = new Uint8Array(byteArrays);
+                const blob = new Blob([byteArray], { type: "image/jpeg" });
+                const file = new File([blob], `photo_${index}.jpg`, { type: "image/jpeg" });
+                formData.append(`photos.${index}`, file);
+              } catch (e) {
+                console.error("Invalid base64 photo at index", index, e);
+                return;
               }
-              const byteArray = new Uint8Array(byteArrays);
-              const blob = new Blob([byteArray], { type: 'image/jpeg' });
-              const file = new File([blob], `photo_${index}.jpg`, { type: 'image/jpeg' });
-              formData.append(`photos.${index}`, file);
-            } catch (e) {
-              console.error('Invalid base64 photo at index', index, e);
-              return;
             }
+          } else if (
+            photo &&
+            typeof photo === "object" &&
+            "url" in photo &&
+            typeof photo.url === "string"
+          ) {
+            // If object with url (from API), treat as existing
+            formData.append(`photos.${index}`, photo.url);
           }
-        } else if (photo && typeof photo === 'object' && 'url' in photo && typeof photo.url === 'string') {
-          // If object with url (from API), treat as existing
-          formData.append(`photos.${index}`, photo.url);
         }
-      });
+      );
       if (deletedMediaIds.length > 0) {
-        formData.append('deletedMediaId', getCommaSeparatedIds(deletedMediaIds));
+        formData.append("deletedMediaId", getCommaSeparatedIds(deletedMediaIds));
       }
       formData.forEach((value, key) => {
-        console.log(key, value, "key, value")
+        console.log(key, value, "key, value");
       });
 
       // const response = await updatePropertyOwnerListing(formData);
@@ -406,32 +465,33 @@ export default function EditListingPage() {
         setDataNotif({
           type: "success",
           title: "Property listing updated successfully",
-          description: "Your property listing has been updated. You can view the changes in My Portfolio page."
+          description:
+            "Your property listing has been updated. You can view the changes in My Portfolio page.",
         });
-      }// eslint-disable-next-line @typescript-eslint/no-explicit-any
+      } // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
-      console.error('Error submitting property:', error);
+      console.error("Error submitting property:", error);
       if (error?.response?.data?.message) {
         toast.error(error.response.data.message);
       } else {
-        toast.error('Failed to update property listing. Please try again.');
+        toast.error("Failed to update property listing. Please try again.");
       }
-      setVisibleModalNotif(true)
+      setVisibleModalNotif(true);
       setDataNotif({
         type: "error",
         title: "Failed to update property listing. Please try again.",
-        description: "Please try again. If the problem persists, please contact support."
-      })
+        description: "Please try again. If the problem persists, please contact support.",
+      });
     } finally {
-      setIsLoadingSubmit(false)
-      setVisibleModalSubmitListing(false)
+      setIsLoadingSubmit(false);
+      setVisibleModalSubmitListing(false);
     }
   };
 
   if (isLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center">
-        <div className="text-center flex flex-col items-center">
+        <div className="flex flex-col items-center text-center">
           <div className="mb-4 h-12 w-12 animate-spin rounded-full border-4 border-t-4 border-gray-200 border-t-[#00272C]"></div>
           <p className="text-gray-600">Loading property data...</p>
         </div>
@@ -440,10 +500,10 @@ export default function EditListingPage() {
   }
 
   return (
-    <div className="container mx-auto py-8 px-6">
+    <div className="container mx-auto px-6 py-8">
       <button
         onClick={handleBack}
-        className="flex items-center text-black mb-4 border border-[#D9DFDF] text-sm rounded-xl px-[15px] py-[6.5px] cursor-pointer"
+        className="mb-4 flex cursor-pointer items-center rounded-xl border border-[#D9DFDF] px-[15px] py-[6.5px] text-sm text-black"
       >
         <FaArrowLeft />
         <span className="ml-2.25">Back</span>
@@ -470,7 +530,7 @@ export default function EditListingPage() {
               form={form}
               setForm={setForm}
               onNext={handleNext}
-              onPrev={() => setActiveStep(prev => prev - 1)}
+              onPrev={() => setActiveStep((prev) => prev - 1)}
               disabledProps={true}
             />
           )}
@@ -479,7 +539,7 @@ export default function EditListingPage() {
               form={form}
               setForm={setForm}
               onNext={handleNext}
-              onPrev={() => setActiveStep(prev => prev - 1)}
+              onPrev={() => setActiveStep((prev) => prev - 1)}
               disabledProps={true}
             />
           )}
@@ -489,7 +549,7 @@ export default function EditListingPage() {
               setForm={setForm}
               onPrev={() => setActiveStep(2)}
               onNext={handleNext}
-              onRemoveDocumentWithId={(id) => setDeletedDocumentIds(prev => [...prev, id])}
+              onRemoveDocumentWithId={(id) => setDeletedDocumentIds((prev) => [...prev, id])}
               disabledProps={true}
             />
           )}
@@ -514,7 +574,7 @@ export default function EditListingPage() {
           {activeStep === 6 && (
             <SectionReview
               handleSubmit={() => {
-                console.log("handleSubmit")
+                console.log("handleSubmit");
               }}
               onPrev={() => setActiveStep(5)}
               form={form}
@@ -547,4 +607,4 @@ export default function EditListingPage() {
       />
     </div>
   );
-} 
+}

@@ -22,6 +22,7 @@ import { FaArrowLeft } from 'react-icons/fa';
 import { useRouter } from 'next/navigation';
 import ModalConfirmation from '@/app/_components/property-owner/listings/ModalConfirmation';
 import { photoStorage } from '@/app/_utils/photoStorage';
+import SectionPerformance from '@/app/_components/property-owner/listings/SectionPerformance';
 
 const STEPS = [
   { id: 1, name: "About Property" },
@@ -29,8 +30,9 @@ const STEPS = [
   { id: 3, name: "Contacts" },
   { id: 4, name: "Documents" },
   { id: 5, name: "Perks" },
-  { id: 6, name: "Listing Info" },
-  { id: 7, name: "Review & Submit" }
+  { id: 6, name: "Performance" },
+  { id: 7, name: "Listing Info" },
+  { id: 8, name: "Review & Submit" }
 ];
 
 export default function CreateListingPage() {
@@ -60,6 +62,14 @@ export default function CreateListingPage() {
         description: "",
       },
     ],
+    performance: {
+      averageDailyRate: 0,
+      occupanceRate: 0,
+      pastAPY: 0,
+      grossRentalIncome: 0,
+      netOperatingIncome: 0,
+      expensesAnnual: 0,
+    }
   });
   const [showBackConfirmation, setShowBackConfirmation] = useState(false);
   const [errorLeaseDuration, setErrorLeaseDuration] = useState("");
@@ -205,6 +215,7 @@ export default function CreateListingPage() {
       formData.append('value', String(form.totalAmountNeeded));
       formData.append('financingDuration', String(form.financingDuration));
       formData.append('minPurchase', String(1));
+      formData.append('minimumRaise', String(form.minimumRaise));
 
       // Add documents
       (form.documents as DocumentType[]).forEach((document: DocumentType, index: number) => {
@@ -222,6 +233,14 @@ export default function CreateListingPage() {
           formData.append(`perks.${index}.description`, perk?.description || "");
         }
       });
+
+      // Add performance
+      formData.append('averageDailyRate', String(form.performance.averageDailyRate));
+      formData.append('occupanceRate', String(form.performance.occupanceRate));
+      formData.append('pastAPY', String(form.performance.pastAPY));
+      formData.append('grossRentalIncome', String(form.performance.grossRentalIncome));
+      formData.append('netOperatingIncome', String(form.performance.netOperatingIncome));
+      formData.append('expensesAnnual', String(form.performance.expensesAnnual));
 
       // Add photos
       form.photos.forEach((photo: string | File | null, index: number) => {
@@ -394,7 +413,7 @@ export default function CreateListingPage() {
             />
           )}
           {activeStep === 5 && (
-            <SectionListingInfo
+            <SectionPerformance
               form={form}
               setForm={setForm}
               onPrev={() => setActiveStep(4)}
@@ -402,9 +421,17 @@ export default function CreateListingPage() {
             />
           )}
           {activeStep === 6 && (
+            <SectionListingInfo
+              form={form}
+              setForm={setForm}
+              onPrev={() => setActiveStep(5)}
+              onNext={handleNext}
+            />
+          )}
+          {activeStep === 7 && (
             <SectionReview
               handleSubmit={showModalSubmitListing}
-              onPrev={() => setActiveStep(5)}
+              onPrev={() => setActiveStep(6)}
               form={form}
             />
           )}

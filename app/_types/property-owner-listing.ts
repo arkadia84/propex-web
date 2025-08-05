@@ -1,4 +1,4 @@
-export type DocumentType = { id?: number|string, url: string, title: string };
+export type DocumentType = { id?: number | string; url: string; title: string };
 export interface PropertyOwnerListingForm {
   propertyType: number;
   leaseType: string;
@@ -27,13 +27,24 @@ export interface PropertyOwnerListingForm {
   subdistrict: string;
   region: string;
   minPurchase: number;
+  minimumRaise: number;
+  performance: PropertyPerformance;
 }
 
 export interface PerkProperty {
-  id?: number|string|null;
+  id?: number | string | null;
   minToken: number;
   maxToken: number;
   description: string;
+}
+
+export interface PropertyPerformance {
+  averageDailyRate: number;
+  occupanceRate: number;
+  pastAPY: number;
+  grossRentalIncome: number;
+  netOperatingIncome: number;
+  expensesAnnual: number;
 }
 
 export interface SectionAboutPropertyProps {
@@ -93,4 +104,4 @@ export interface SectionReviewProps {
   onPrev: () => void;
   form: PropertyOwnerListingForm;
   disabledProps?: boolean;
-} 
+}

@@ -83,6 +83,16 @@ export interface DataProperty {
   airbnbListingLink: string;
   ownerships: PortfolioOwnership[];
   safeAddress: string;
+  financingDuration: number;
+  averageDailyRate: number;
+  occupanceRate: number;
+  pastAPY: number;
+  grossRentalIncome: number;
+  netOperatingIncome: number;
+  expensesAnnual: number;
+  minimumRaise: number;
+  endDate: Date;
+  
 }
 
 export interface DataOwners {
@@ -229,6 +239,13 @@ export interface DataPropertyOwner {
   isNFTCreated: boolean;
   tokenAvailable: number;
   safeAddress?: string | null | undefined;
+  averageDailyRate: number;
+  occupanceRate: number;
+  pastAPY: number;
+  grossRentalIncome: number;
+  netOperatingIncome: number;
+  expensesAnnual: number;
+  minimumRaise: number;
 }
 export interface Media {
   id: number;

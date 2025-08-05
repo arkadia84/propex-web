@@ -15,14 +15,30 @@ import SectionDocuments from "@/app/_components/property/SectionDocuments";
 import PropertyExtraContent from "@/app/_components/property/SectionLinks";
 import SectionFaq from "@/app/_components/property/SectionFaq";
 import ModalBuyToken from "@/app/_components/property/ModalBuyToken";
-import { createFractionalizeExecute, createFractionalizeInquiry, getPropertyOwnerById } from "@/app/_services/property";
-import { DataProperty, FractionalizeType, IDataBuyToken, IRequestCreateFractionalizeInquiry, LeaseType, PropertyStatus } from "@/app/_types/property";
+import {
+  createFractionalizeExecute,
+  createFractionalizeInquiry,
+  getPropertyOwnerById,
+} from "@/app/_services/property";
+import {
+  DataProperty,
+  FractionalizeType,
+  IDataBuyToken,
+  IRequestCreateFractionalizeInquiry,
+  LeaseType,
+  PropertyStatus,
+} from "@/app/_types/property";
 import ModalProceedPayment from "@/app/_components/property/ModalProceedPayment";
 import ModalNotif from "@/app/_components/property/ModalNotif";
 import { IModalNotif } from "@/app/_types/modalNotif";
 import Link from "next/link";
-import { formatNumber, getPropertyType, parseFormattedNumber, toTitleCaseLocation } from "@/app/_helpers";
-import { useGlobalContext } from '@/app/_providers/GlobalContextProvider';
+import {
+  formatNumber,
+  getPropertyType,
+  parseFormattedNumber,
+  toTitleCaseLocation,
+} from "@/app/_helpers";
+import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
 import { AiOutlinePieChart } from "react-icons/ai";
 import { MdPayment } from "react-icons/md";
 import { LuPen } from "react-icons/lu";
@@ -32,6 +48,7 @@ import ModalNotifFractionalize from "@/app/_components/property-owner/payment/Mo
 import ModalTermsAndConditions from "@/app/_components/register/ModalTermsAndConditions";
 import { QuillReadOnlyRenderer } from "@/app/_components/quill/QuillReadOnlyRenderer";
 import { quillContentToText } from "@/app/_utils/quillDeltaParser";
+import SectionPropertyPerformance from "@/app/_components/property/SectionPropertyPerformance";
 
 const MapBoxLocation = dynamic(() => import("@/app/_components/property/MapboxLocation"), {
   ssr: false,
@@ -44,6 +61,7 @@ const TAB_LIST = [
   { key: "documents", label: "Documents" },
   { key: "links", label: "Links" },
   { key: "perks", label: "Perks" },
+  { key: "performance", label: "Performance" },
 ];
 
 const getStatusBadge = (status: number) => {
@@ -101,7 +119,7 @@ const PropertyPage = () => {
   const [dataBuyToken, setDataBuyToken] = useState<IDataBuyToken | undefined>({
     tokenCount: 0,
     price: 0,
-    shares: 0
+    shares: 0,
   });
   const [dataNotif, setDataNotif] = useState<IModalNotif>({
     type: "success",
@@ -120,6 +138,7 @@ const PropertyPage = () => {
   const documentsRef = useRef<HTMLDivElement | null>(null);
   const linksRef = useRef<HTMLDivElement | null>(null);
   const perksRef = useRef<HTMLDivElement | null>(null);
+  const performanceRef = useRef<HTMLDivElement | null>(null);
 
   // Map tab key to ref
   const sectionRefs: Record<string, React.RefObject<HTMLDivElement | null>> = {
@@ -133,7 +152,7 @@ const PropertyPage = () => {
 
   // Get plain text from Quill content for length checking
   const descriptionText = React.useMemo(() => {
-    if (!property?.description) return '';
+    if (!property?.description) return "";
     return quillContentToText(property.description);
   }, [property?.description]);
 
@@ -190,7 +209,7 @@ const PropertyPage = () => {
 
   useEffect(() => {
     if (!property) return;
-  }, [dataBuyToken])
+  }, [dataBuyToken]);
 
   const [isModalFractionalizeOpen, setIsModalFractionalizeOpen] = useState(false);
   const [isLoadingFractionalize, setIsLoadingFractionalize] = useState(false);
@@ -257,7 +276,7 @@ const PropertyPage = () => {
 
   return (
     <div className="min-h-screen bg-white">
-      <div className="mx-auto max-w-[1120px] rounded-lg p-6 max-md:pb-[141px] pb-[110px]">
+      <div className="mx-auto max-w-[1120px] rounded-lg p-6 pb-[110px] max-md:pb-[141px]">
         {/* Header */}
         <button
           onClick={() => router.replace("/property-owner/listings")}
@@ -270,31 +289,36 @@ const PropertyPage = () => {
         {/* Image Gallery */}
         <ImageGallery photos={(property?.medias ?? []).map((media) => media.url)} />
 
-        <div className="mx-auto mt-6 flex max-w-6xl flex-col gap-8 md:flex-row relative">
+        <div className="relative mx-auto mt-6 flex max-w-6xl flex-col gap-8 md:flex-row">
           {/* Left/Main Content */}
           <div className="max-w-[614px] flex-1">
             {/* Title & Info */}
             <h1 className="mb-1 text-2xl font-bold">{property?.name}</h1>
             <div className="mb-3 text-sm text-[#6D6D6D]">
-              {getPropertyType(property?.type || 0)} in {toTitleCaseLocation(property?.city?.name || '')}, {toTitleCaseLocation(property?.country?.name || '')} |{" "}
+              {getPropertyType(property?.type || 0)} in{" "}
+              {toTitleCaseLocation(property?.city?.name || "")},{" "}
+              {toTitleCaseLocation(property?.country?.name || "")} |{" "}
               {property?.leaseType === LeaseType.FREEHOLD ? "Freehold" : "Leasehold"}
             </div>
             {/* Property Info Badges */}
             <div className="mb-6 flex flex-wrap items-end justify-between gap-2">
               <div className="flex gap-2">
                 <span className="flex h-8 items-center gap-2 rounded-lg bg-[#F5F5F4] px-3 py-1 text-xs">
-                  <FaBed className="text-[#00272C]" /> {formatNumber(parseFormattedNumber(String(property?.bedroomCount || 0)))} Bedroom
+                  <FaBed className="text-[#00272C]" />{" "}
+                  {formatNumber(parseFormattedNumber(String(property?.bedroomCount || 0)))} Bedroom
                 </span>
                 <span className="flex h-8 items-center gap-2 rounded-lg bg-[#F5F5F4] px-3 py-1 text-xs">
-                  <FaBath className="text-[#00272C]" /> {formatNumber(parseFormattedNumber(String(property?.bathroomCount || 0)))} Bathroom
+                  <FaBath className="text-[#00272C]" />{" "}
+                  {formatNumber(parseFormattedNumber(String(property?.bathroomCount || 0)))}{" "}
+                  Bathroom
                 </span>
                 <span className="flex h-8 items-center gap-2 rounded-lg bg-[#F5F5F4] px-3 py-1 text-xs">
-                  <PiRuler className="text-[#00272C]" /> {formatNumber(parseFormattedNumber(String(property?.landArea || 0)))} m²
+                  <PiRuler className="text-[#00272C]" />{" "}
+                  {formatNumber(parseFormattedNumber(String(property?.landArea || 0)))} m²
                 </span>
               </div>
               <div className="flex gap-2">
-              {
-                property?.airbnbListingLink ? (
+                {property?.airbnbListingLink ? (
                   <>
                     <Link
                       href={property?.airbnbListingLink || ""}
@@ -304,8 +328,7 @@ const PropertyPage = () => {
                       <FaGlobe /> Website Link <FiExternalLink />
                     </Link>
                   </>
-                ) : null
-              }
+                ) : null}
               </div>
             </div>
             {/* Tabs */}
@@ -327,10 +350,12 @@ const PropertyPage = () => {
             {/* About Section */}
             <div ref={aboutRef} className="mb-6 scroll-mt-32 border-b border-[#D9DFDF] pb-6">
               <h2 className="mb-4 text-lg font-semibold">About the property</h2>
-              <div className={`${!showFullDescription && needsViewMore ? 'max-h-[60px] overflow-hidden' : ''}`}>
+              <div
+                className={`${!showFullDescription && needsViewMore ? "max-h-[60px] overflow-hidden" : ""}`}
+              >
                 <QuillReadOnlyRenderer
-                  value={property?.description || ''}
-                  className="text-sm text-[#222] mb-4"
+                  value={property?.description || ""}
+                  className="mb-4 text-sm text-[#222]"
                 />
               </div>
               {needsViewMore && (
@@ -338,18 +363,18 @@ const PropertyPage = () => {
                   className="mt-4 flex cursor-pointer items-center gap-2 text-sm font-semibold text-[#00272C]"
                   onClick={() => setShowFullDescription((prev) => !prev)}
                 >
-                  {showFullDescription ? 'View less' : 'View more'}
+                  {showFullDescription ? "View less" : "View more"}
                   <IoIosArrowDown
                     style={{
-                      transform: showFullDescription ? 'rotate(180deg)' : 'none',
-                      transition: 'transform 0.2s',
+                      transform: showFullDescription ? "rotate(180deg)" : "none",
+                      transition: "transform 0.2s",
                     }}
                   />
                 </button>
               )}
             </div>
             {/* Purchase card mobile */}
-            <div className="w-full mb-6 flex-shrink-0 lg:hidden border-b border-[#D9DFDF] pb-6">
+            <div className="mb-6 w-full flex-shrink-0 border-b border-[#D9DFDF] pb-6 lg:hidden">
               {property?.status === PropertyStatus.PUBLISHED && (
                 <div className="relative rounded-xl border border-[#F2F2F280] bg-white p-6 shadow-md">
                   <div className="mb-2 text-sm text-[#6D6D6D]">Ownership Token Price</div>
@@ -361,7 +386,9 @@ const PropertyPage = () => {
                       height={24}
                       className="object-contain"
                     />
-                    <span className="text-2xl font-bold">{formatNumber(property?.tokenPrice || 0)} USDC</span>
+                    <span className="text-2xl font-bold">
+                      {formatNumber(property?.tokenPrice || 0)} USDC
+                    </span>
                   </div>
                   <div className="flex flex-col gap-3 rounded-lg bg-[#F7F9FB] p-3">
                     <div className="flex justify-between text-xs">
@@ -372,11 +399,14 @@ const PropertyPage = () => {
                     </div>
                     <div className="flex justify-between text-xs">
                       <span className="text-[#222222]">Fundraising Duration</span>
-                      <span className="font-semibold text-[#222]">{formatNumber(parseFormattedNumber(String(property?.leaseDuration || 0)))} Days</span>
+                      <span className="font-semibold text-[#222]">
+                        {formatNumber(parseFormattedNumber(String(property?.leaseDuration || 0)))}{" "}
+                        Days
+                      </span>
                     </div>
                   </div>
                 </div>
-                )}
+              )}
             </div>
             {/* Location Section */}
             <div ref={locationRef} className="mb-4 scroll-mt-32">
@@ -391,6 +421,21 @@ const PropertyPage = () => {
 
             <div ref={perksRef} className="scroll-mt-32">
               <SectionPerks perks={property?.perks || []} />
+            </div>
+
+            <hr className="my-6 border-[#E7E7E7]" />
+
+            <div ref={performanceRef} className="scroll-mt-32">
+              <SectionPropertyPerformance
+                propertyPerformance={{
+                  averageDailyRate: property?.averageDailyRate || 0,
+                  occupanceRate: property?.occupanceRate || 0,
+                  pastAPY: property?.pastAPY || 0,
+                  grossRentalIncome: property?.grossRentalIncome || 0,
+                  netOperatingIncome: property?.netOperatingIncome || 0,
+                  expensesAnnual: property?.expensesAnnual || 0,
+                }}
+              />
             </div>
 
             <hr className="my-6 border-[#E7E7E7]" />
@@ -425,7 +470,7 @@ const PropertyPage = () => {
           {/* Right/Sidebar */}
           <div className="w-full flex-shrink-0 max-lg:hidden md:w-[340px]">
             {property?.status === PropertyStatus.PUBLISHED && (
-              <div className="sticky top-8 z-10 relative rounded-xl border border-[#F2F2F280] bg-white px-3 py-4 shadow-md">
+              <div className="relative sticky top-8 z-10 rounded-xl border border-[#F2F2F280] bg-white px-3 py-4 shadow-md">
                 <div className="mb-2 text-sm text-[#6D6D6D]">Ownership Token Price</div>
                 <div className="mb-4 flex items-center gap-2">
                   <Image
@@ -435,7 +480,9 @@ const PropertyPage = () => {
                     height={24}
                     className="object-contain"
                   />
-                  <span className="text-2xl font-bold">{formatNumber(property?.tokenPrice || 0)} USDC</span>
+                  <span className="text-2xl font-bold">
+                    {formatNumber(property?.tokenPrice || 0)} USDC
+                  </span>
                 </div>
                 <div className="flex flex-col gap-3 rounded-lg bg-[#F7F9FB] p-3">
                   <div className="flex justify-between text-xs">
@@ -446,7 +493,10 @@ const PropertyPage = () => {
                   </div>
                   <div className="flex justify-between text-xs">
                     <span className="text-[#222222]">Fundraising Duration</span>
-                    <span className="font-semibold text-[#222]">{formatNumber(parseFormattedNumber(String(property?.leaseDuration || 0)))} Days</span>
+                    <span className="font-semibold text-[#222]">
+                      {formatNumber(parseFormattedNumber(String(property?.leaseDuration || 0)))}{" "}
+                      Days
+                    </span>
                   </div>
                 </div>
               </div>
@@ -454,22 +504,25 @@ const PropertyPage = () => {
           </div>
         </div>
       </div>
-      <div className="fixed bottom-0 w-full mx-auto bg-white text-center text-sm text-[#6D6D6D] flex justify-between border-t border-[#E7E7E7] px-6 py-4 gap-4 z-20">
-        <div className="flex justify-between w-full">
+      <div className="fixed bottom-0 z-20 mx-auto flex w-full justify-between gap-4 border-t border-[#E7E7E7] bg-white px-6 py-4 text-center text-sm text-[#6D6D6D]">
+        <div className="flex w-full justify-between">
           <div className="flex flex-col gap-2 text-left">
-            <span>You&apos;re viewing a preview for <span className="font-semibold">{property?.name}</span></span>
+            <span>
+              You&apos;re viewing a preview for{" "}
+              <span className="font-semibold">{property?.name}</span>
+            </span>
             <div className="flex items-start">{getStatusBadge(property?.status || 0)}</div>
           </div>
 
-          <div className="max-md:mt-2 z-20">
+          <div className="z-20 max-md:mt-2">
             {/* Action Buttons */}
             {property?.status === PropertyStatus.PENDING && (
               <div className="flex space-x-2">
                 <button
-                  className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-black hover:bg-gray-200/80 transition-all duration-300"
-                  onClick={e => {
+                  className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-black transition-all duration-300 hover:bg-gray-200/80"
+                  onClick={(e) => {
                     e.stopPropagation();
-                    router.push(`/property-owner/listings/edit/${property.id}`)
+                    router.push(`/property-owner/listings/edit/${property.id}`);
                   }}
                 >
                   <LuPen size={16} /> Edit
@@ -478,10 +531,10 @@ const PropertyPage = () => {
             )}
             {property?.status === PropertyStatus.APPROVED && (
               <button
-                className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-black hover:bg-gray-200/80 transition-all duration-300"
-                onClick={e => {
+                className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-black transition-all duration-300 hover:bg-gray-200/80"
+                onClick={(e) => {
                   e.stopPropagation();
-                  router.push(`/property-owner/payment/${property.id}`)
+                  router.push(`/property-owner/payment/${property.id}`);
                 }}
               >
                 <MdPayment size={16} /> Payment
@@ -489,10 +542,10 @@ const PropertyPage = () => {
             )}
             {property?.status === PropertyStatus.PAID && (
               <button
-                className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-black hover:bg-gray-200/80 transition-all duration-300"
-                onClick={e => {
+                className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-black transition-all duration-300 hover:bg-gray-200/80"
+                onClick={(e) => {
                   e.stopPropagation();
-                  handleOpenFractionalize()
+                  handleOpenFractionalize();
                 }}
               >
                 <AiOutlinePieChart size={16} /> Put on sale
@@ -500,22 +553,21 @@ const PropertyPage = () => {
             )}
             {property?.status === PropertyStatus.PUBLISHED && (
               <button
-                className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-black hover:bg-gray-200/80 transition-all duration-300"
-                onClick={e => {
+                className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-black transition-all duration-300 hover:bg-gray-200/80"
+                onClick={(e) => {
                   e.stopPropagation();
-                  router.push(`/property-owner/listings/multisig-wallet/${property.id}`)
+                  router.push(`/property-owner/listings/multisig-wallet/${property.id}`);
                 }}
               >
-                <Image src={WalletIcon} alt="wallet-icon" className="h-4 w-4" /> Property
-                Wallet
+                <Image src={WalletIcon} alt="wallet-icon" className="h-4 w-4" /> Property Wallet
               </button>
             )}
             {property?.status === PropertyStatus.REJECTED && (
               <button
-                className="flex cursor-pointer items-center gap-[10px] rounded-[10px] border border-[#00272C] px-6 py-[10px] font-semibold text-black hover:bg-gray-200/80 transition-all duration-300"
-                onClick={e => {
+                className="flex cursor-pointer items-center gap-[10px] rounded-[10px] border border-[#00272C] px-6 py-[10px] font-semibold text-black transition-all duration-300 hover:bg-gray-200/80"
+                onClick={(e) => {
                   e.stopPropagation();
-                  router.push(`/property-owner/listings/edit/${property.id}`)
+                  router.push(`/property-owner/listings/edit/${property.id}`);
                 }}
               >
                 <LuPen /> Revise

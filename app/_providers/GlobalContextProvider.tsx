@@ -102,6 +102,15 @@ export const initialGlobalState: GlobalState = {
     subdistrict: '',
     region: '',
     minPurchase: 0, 
+    minimumRaise: 0,
+    performance: {
+      averageDailyRate: 0,
+      occupanceRate: 0,
+      pastAPY: 0,
+      grossRentalIncome: 0,
+      netOperatingIncome: 0,
+      expensesAnnual: 0,
+    },
   },
 };
 
@@ -141,6 +150,15 @@ export const initialListingForm: PropertyOwnerListingForm = {
   subdistrict: '',
   region: '', 
   minPurchase: 0,
+  minimumRaise: 0,
+  performance: {
+    averageDailyRate: 0,
+    occupanceRate: 0,
+    pastAPY: 0,
+    grossRentalIncome: 0,
+    netOperatingIncome: 0,
+    expensesAnnual: 0,
+  },
 }
 
 export interface InitialContext {
