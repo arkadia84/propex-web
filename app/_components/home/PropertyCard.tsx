@@ -3,7 +3,7 @@ import Image from "next/image";
 import { FiChevronLeft, FiChevronRight, FiUsers } from "react-icons/fi";
 import { IoMdPricetags } from "react-icons/io";
 import { useRouter } from "next/navigation";
-import { cn } from "@/app/_libs/utils";
+import { calculateFinancingDuration, cn } from "@/app/_libs/utils";
 import { motion, AnimatePresence } from "framer-motion";
 import { formatNumber, toTitleCaseLocation } from "@/app/_helpers";
 interface PropertyStatus {
@@ -26,6 +26,7 @@ interface Property {
   extraBuyers: number;
   coordinates?: number[]; // [longitude, latitude]
   financingDuration: number;
+  publishedAt?: string | null;
 }
 
 const PropertyCard = ({ property }: { property: Property }) => {
@@ -171,8 +172,12 @@ const PropertyCard = ({ property }: { property: Property }) => {
             </div>
           </div>
           {/* Financing Duration */}
-          <span className="font-openSans text-[#00272C] mb-1 font-bold rounded-full text-[10px] flex h-4.5 w-fit items-center justify-center bg-[#E6ECED] px-1 leading-[135%]">
-            {property.financingDuration <= 1 ? "1 Day Left" : `${property.financingDuration} Days Left`}
+          <span className="font-openSans mb-1 flex h-4.5 w-fit items-center justify-center rounded-full bg-[#E6ECED] px-1 text-[10px] leading-[135%] font-bold text-[#00272C]">
+            {property.publishedAt
+              ? calculateFinancingDuration(property.publishedAt, property.financingDuration) <= 1
+                ? "1 Day Left"
+                : `${calculateFinancingDuration(property.publishedAt, property.financingDuration)} Days Left`
+              : `${property.financingDuration} Days Left`}
           </span>
           {/* Nama Properti */}
           <h2 className="font-openSans line-clamp-1 text-sm font-semibold text-[#222222]">

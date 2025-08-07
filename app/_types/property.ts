@@ -92,7 +92,7 @@ export interface DataProperty {
   expensesAnnual: number;
   minimumRaise: number;
   endDate: Date;
-  
+  publishedAt: string;
 }
 
 export interface DataOwners {
