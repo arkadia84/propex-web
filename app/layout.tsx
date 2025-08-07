@@ -1,14 +1,13 @@
-import type { Metadata } from "next";
 import { openSans, poppins } from "@/app/_helpers/font";
-import "../style/index.css";
+import type { Metadata } from "next";
 import Script from "next/script";
+import "../style/index.css";
 // import { Web3Provider } from "./_providers/Web3Provider";
-import Header from "./_components/Header";
-import { Providers } from "./providers";
-import { EmailPopup } from "./_components/EmailPopup";
-import { Toaster } from "react-hot-toast";
 import "quill/dist/quill.snow.css";
+import { Toaster } from "react-hot-toast";
+import Header from "./_components/Header";
 import { appConfig } from "./_libs/config";
+import { Providers } from "./providers";
 
 export const metadata: Metadata = {
   title: "Propex",
@@ -42,7 +41,6 @@ export default function RootLayout({
         <Providers>
           <Header />
           {children}
-          <EmailPopup />
           <Toaster />
         </Providers>
         {/* </Web3Provider> */}
