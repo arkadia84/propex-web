@@ -38,6 +38,7 @@ import SectionPropertyPerformance from "@/app/_components/property/SectionProper
 import { IconInfo } from "@/app/_assets/svg/IconInfo";
 import { AnimatePresence, motion } from "framer-motion";
 import { useClickOutside } from "@/app/_hooks/useClickOutside";
+import { calculateFinancingDuration } from "@/app/_libs/utils";
 
 const MapBoxLocation = dynamic(() => import("@/app/_components/property/MapboxLocation"), {
   ssr: false,
@@ -276,8 +277,13 @@ const PropertyPage = () => {
                 <div className="mb-2 flex items-center justify-between text-sm text-[#6D6D6D]">
                   <span>Ownership Token Price</span>
                   <span className="font-openSans flex h-4.5 w-fit items-center justify-center rounded-full bg-[#E6ECED] px-1 text-[10px] leading-[135%] font-bold">
-                    {property?.financingDuration && property?.financingDuration <= 1
-                      ? "1 Day Left"
+                    {property?.publishedAt
+                      ? calculateFinancingDuration(
+                          property?.publishedAt,
+                          property?.financingDuration
+                        ) <= 1
+                        ? "1 Day Left"
+                        : `${calculateFinancingDuration(property?.publishedAt, property?.financingDuration)} Days Left`
                       : `${property?.financingDuration} Days Left`}
                   </span>
                 </div>
@@ -453,8 +459,13 @@ const PropertyPage = () => {
               <div className="mb-2 flex items-center justify-between text-sm text-[#6D6D6D]">
                 <span>Ownership Token Price</span>
                 <span className="font-openSans flex h-4.5 w-fit items-center justify-center rounded-full bg-[#E6ECED] px-1 text-[10px] leading-[135%] font-bold text-[#00272C]">
-                  {property?.financingDuration && property?.financingDuration <= 1
-                    ? "1 Day Left"
+                  {property?.publishedAt
+                    ? calculateFinancingDuration(
+                        property?.publishedAt,
+                        property?.financingDuration
+                      ) <= 1
+                      ? "1 Day Left"
+                      : `${calculateFinancingDuration(property?.publishedAt, property?.financingDuration)} Days Left`
                     : `${property?.financingDuration} Days Left`}
                 </span>
               </div>
