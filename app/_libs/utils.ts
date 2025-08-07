@@ -62,3 +62,27 @@ export const navigateTo = (url: string) => {
   else if (isExternalUrl) window.open(url, "_blank");
   else scrollToSection(url);
 };
+
+/**
+ * Calculates the number of days left in a financing period, given the published date and total duration.
+ * 
+ * @param publishedAt - The date the financing started (ISO string or date string).
+ * @param totalDays - The total number of days for the financing period.
+ * @returns The number of days left. If the period has ended, returns 0.
+ * 
+ * Example:
+ *   If publishedAt is 3 days ago and totalDays is 10, returns 7.
+ *   If publishedAt is 12 days ago and totalDays is 10, returns 0.
+ */
+export function calculateFinancingDuration(publishedAt: string, totalDays: number): number {
+  const startDate = new Date(publishedAt);
+  const now = new Date();
+  // Calculate the difference in milliseconds
+  const diffTime = now.getTime() - startDate.getTime();
+  // Convert milliseconds to days
+  const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+  // Calculate days left
+  const daysLeft = totalDays - diffDays;
+  // If the period has ended, return 0
+  return daysLeft > 0 ? daysLeft : 0;
+}

@@ -54,6 +54,9 @@ export const GoogleWalletItem = ({
 
     const initializeGoogleSignIn = () => {
       if (window.google && buttonRef.current) {
+        // Explicitly disable auto-select to prevent automatic account detection
+        window.google.accounts.id.disableAutoSelect();
+
         window.google.accounts.id.initialize({
           client_id: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
           callback: handleCallback,
@@ -66,6 +69,7 @@ export const GoogleWalletItem = ({
           size: "large",
           text: "signin_with",
           locale: "en",
+          auto_select: false,
         });
 
         const btn = buttonRef.current?.querySelector("span");
