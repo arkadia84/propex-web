@@ -15,11 +15,11 @@ import { shortenAddress } from "../_libs/utils";
 
 // Function to get initials from name
 const getInitials = (name: string) => {
-  if (!name) return '';
+  if (!name) return "";
   return name
-    .split(' ')
-    .map(word => word[0])
-    .join('')
+    .split(" ")
+    .map((word) => word[0])
+    .join("")
     .toUpperCase();
 };
 
@@ -51,9 +51,10 @@ const listMenu = [
 ];
 
 const Header = () => {
+  const { state } = useGlobalContext();
+  const { logout } = useUnifiedAuth();
   const router = useRouter();
   const pathname = usePathname();
-  const { state, dispatch } = useGlobalContext();
 
   // Drawer state
   const drawerRef = useRef<HTMLDivElement>(null);
@@ -188,7 +189,7 @@ const Header = () => {
                     className="w-full rounded-b-xl px-4 py-3 text-left text-red-600 transition hover:bg-[#F7F9FB] cursor-pointer"
                     onClick={() => {
                       setOpen(false);
-                      dispatch({ token: null, user: null });
+                      logout();
                       router.push("/login");
                     }}
                   >

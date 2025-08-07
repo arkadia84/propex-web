@@ -1,5 +1,7 @@
-import { useEffect } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { WalletProps } from "../wallets/useWallets";
+import { GoogleAuthResponse } from "@/app/_types/auth";
+import { usePathname } from "next/navigation";
 
 export const InjectedWalletItem = ({
   wallet,
@@ -21,40 +23,83 @@ export const GoogleWalletItem = ({
   callback,
   ...props
 }: {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  callback: (response: any) => void;
+  callback: (response: GoogleAuthResponse) => Promise<void>;
 } & React.HTMLAttributes<HTMLDivElement>) => {
+  const [loading, setLoading] = useState(false);
+  const buttonRef = useRef<HTMLDivElement>(null);
+  const pathname = usePathname();
+
+  const handleCallback = useCallback(
+    async (response: GoogleAuthResponse) => {
+      try {
+        setLoading(true);
+        await callback(response);
+      } catch (error) {
+        console.error(error);
+      } finally {
+        if (pathname === "/login") {
+          setLoading(true);
+        } else {
+          setLoading(false);
+        }
+      }
+    },
+    [callback, pathname]
+  );
+
+  console.log({ loading });
+
   useEffect(() => {
+    let script: HTMLScriptElement | null = null;
+
     const initializeGoogleSignIn = () => {
-      if (window.google) {
+      if (window.google && buttonRef.current) {
         window.google.accounts.id.initialize({
           client_id: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
-          callback: callback,
+          callback: handleCallback,
           auto_select: false,
         });
 
-        window.google.accounts.id.renderButton(document.getElementById("googleSignInButton"), {
+        window.google.accounts.id.renderButton(buttonRef.current, {
           type: "standard",
           theme: "outline",
           size: "large",
-          text: " ",
+          text: "signin_with",
+          locale: "en",
         });
+
+        const btn = buttonRef.current?.querySelector("span");
+        if (btn) {
+          btn.innerText = loading ? "Signing in..." : "Sign in with Google";
+        }
       }
     };
 
-    // Load Google script
-    const script = document.createElement("script");
-    script.src = "https://accounts.google.com/gsi/client";
-    script.async = true;
-    script.defer = true;
-    script.onload = initializeGoogleSignIn;
-    document.body.appendChild(script);
+    if (!window.google) {
+      script = document.createElement("script");
+      script.src = "https://accounts.google.com/gsi/client";
+      script.async = true;
+      script.defer = true;
+      script.onload = initializeGoogleSignIn;
+      document.body.appendChild(script);
+    } else {
+      initializeGoogleSignIn();
+    }
 
     return () => {
-      document.body.removeChild(script);
+      if (script) {
+        document.body.removeChild(script);
+      }
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [handleCallback, loading]);
 
-  return <div id="googleSignInButton" {...props} />;
+  // Optionally, you could overlay a loading spinner or disable pointer events when loading
+  return (
+    <div
+      ref={buttonRef}
+      aria-busy={loading}
+      style={loading ? { pointerEvents: "none", opacity: 0.7 } : undefined}
+      {...props}
+    />
+  );
 };

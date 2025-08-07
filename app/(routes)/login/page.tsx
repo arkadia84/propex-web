@@ -38,7 +38,7 @@ declare global {
 export default function AuthPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [showOtp, setShowOtp] = useState(false);
-  const [loginMethod, setLoginMethod] = useState<'email' | 'whatsapp'>('email');
+  const [loginMethod, setLoginMethod] = useState<"email" | "whatsapp">("email");
   const [timer, setTimer] = useState(15); // 15 seconds
   const [canResend, setCanResend] = useState(false);
   const [email, setEmail] = useState("");
@@ -47,7 +47,13 @@ export default function AuthPage() {
   const [error, setError] = useState<string | null>(null);
   const otpInputs = useRef<(HTMLInputElement | null)[]>([]);
 
-  const { loginGoogle, handleRequestEmailOtp, handleRequestWhatsappOtp, loginEmail, loginWhatsapp } = useUnifiedAuth();
+  const {
+    loginGoogle,
+    handleRequestEmailOtp,
+    handleRequestWhatsappOtp,
+    loginEmail,
+    loginWhatsapp,
+  } = useUnifiedAuth();
   const { state } = useGlobalContext();
   const router = useRouter();
 
@@ -163,9 +169,9 @@ export default function AuthPage() {
   };
 
   const handleOtpPaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
-    const pasted = e.clipboardData.getData('Text').replace(/[^0-9]/g, '');
+    const pasted = e.clipboardData.getData("Text").replace(/[^0-9]/g, "");
     if (pasted.length === 6) {
-      const newOtpValues = pasted.split('');
+      const newOtpValues = pasted.split("");
       setOtpValues(newOtpValues);
       setOtpValue("otp", pasted);
       // Fokus ke input terakhir
@@ -178,16 +184,16 @@ export default function AuthPage() {
     try {
       setError(null);
       setIsLoading(true);
-      if (loginMethod === 'email') {
+      if (loginMethod === "email") {
         await loginEmail(formData.otp);
       } else {
         await loginWhatsapp(formData.otp);
       }
-      
+
       // Reset form after successful verification
       setOtpValues(["", "", "", "", "", ""]);
       setShowOtp(false);
-       /* eslint-disable  @typescript-eslint/no-explicit-any */
+      /* eslint-disable  @typescript-eslint/no-explicit-any */
     } catch (error: any) {
       console.error("Error verifying OTP:", error);
       if (error?.message) {
@@ -205,7 +211,7 @@ export default function AuthPage() {
     try {
       setError(null);
       setIsLoading(true);
-      if (loginMethod === 'email') {
+      if (loginMethod === "email") {
         await handleRequestEmailOtp(email);
       } else {
         await handleRequestWhatsappOtp(phoneNumber);
@@ -242,9 +248,9 @@ export default function AuthPage() {
     clearOtpErrors();
   };
 
-  // Check user info
+  // Check user info and handle redirection
   useEffect(() => {
-    if (state.user) {
+    if (state.user && state.token) {
       if (state.user.role && !state.user.verified) {
         router.push("/register/kyc");
       } else if (state.user.role === 1) {
@@ -255,173 +261,178 @@ export default function AuthPage() {
         router.push("/register/profile");
       }
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.user]);
+  }, [state.user, state.token, router]);
 
   return (
-    <div className="flex min-h-screen w-full flex-col bg-white lg:flex-row">
-      {/* SECTION KIRI */}
-      <div className="flex min-h-screen w-full flex-col items-center justify-center bg-white px-4 py-8 lg:w-1/2">
-        <div className="w-full max-w-md">
-          {/* Title & Subtitle */}
-          <h1 className="mb-2 text-3xl font-bold">Sign in / Register</h1>
-          <p className="mb-8 text-base text-[#6D6D6D]">Your Blockchain Wallet with one click</p>
+    <>
+      {/* <LoadingState isLoading={true} /> */}
+      <div className="flex min-h-screen w-full flex-col bg-white lg:flex-row">
+        {/* SECTION KIRI */}
+        <div className="flex min-h-screen w-full flex-col items-center justify-center bg-white px-4 py-8 lg:w-1/2">
+          <div className="w-full max-w-md">
+            {/* Title & Subtitle */}
+            <h1 className="mb-2 text-3xl font-bold">Sign in / Register</h1>
+            <p className="mb-8 text-base text-[#6D6D6D]">Your Blockchain Wallet with one click</p>
 
-          {/* Social Auth */}
-          <div className="mb-6 flex gap-4">
-            <GoogleWalletItem callback={loginGoogle} />
-          </div>
+            {/* Social Auth */}
+            <div className="mb-6 flex gap-4">
+              <GoogleWalletItem callback={loginGoogle} />
+            </div>
 
-          {!showOtp ? (
-            loginMethod === 'email' ? (
-              // Email Input Form
-              <form onSubmit={handleSubmitEmail(handleRequestOtp)}>
-                <div className="mb-4">
-                  <label className="mb-2 block text-sm font-semibold text-[#222]">Email</label>
-                  <input
-                    type="email"
-                    placeholder="Enter your Email"
-                    className="w-full rounded-lg border border-[#D9DFDF] px-4 py-3 text-sm transition focus:border-[#00272C] focus:outline-none"
-                    {...registerEmail("email")}
-                  />
-                  {emailErrors.email && (
-                    <p className="mt-1 text-sm text-red-600">{emailErrors.email.message}</p>
-                  )}
-                </div>
-
-                <button
-                  type="submit"
-                  className="mb-4 flex w-full cursor-pointer items-center justify-center rounded-lg bg-[#00272C] py-3 text-base font-semibold text-white transition hover:bg-[#004851] disabled:cursor-not-allowed disabled:opacity-50"
-                  disabled={isLoading}
-                >
-                  {isLoading ? "Loading..." : "Continue"}
-                </button>
-
-                <p className="text-center text-sm text-gray-500 mb-4">
-                  <button
-                    type="button"
-                    onClick={() => setLoginMethod('whatsapp')}
-                    className="text-[#004851] hover:underline cursor-pointer"
-                  >
-                    Login with WhatsApp
-                  </button>
-                </p>
-              </form>
-            ) : (
-              // WhatsApp Input Form
-              <form onSubmit={handleSubmitWhatsapp(handleWhatsappOtpRequest)}>
-                <div className="mb-4">
-                  <label className="mb-2 block text-sm font-semibold text-[#222]">Whatsapp Number</label>
-                  <input
-                    type="tel"
-                    placeholder="Whatsapp Number: ex 6281234567890"
-                    className="w-full rounded-lg border border-[#D9DFDF] px-4 py-3 text-sm transition focus:border-[#00272C] focus:outline-none"
-                    {...registerWhatsapp("phoneNumber")}
-                  />
-                  {whatsappErrors.phoneNumber && (
-                    <p className="mt-1 text-sm text-red-600">{whatsappErrors.phoneNumber.message}</p>
-                  )}
-                </div>
-
-                <button
-                  type="submit"
-                  className="mb-4 flex w-full cursor-pointer items-center justify-center rounded-lg bg-[#00272C] py-3 text-base font-semibold text-white transition hover:bg-[#004851] disabled:cursor-not-allowed disabled:opacity-50"
-                  disabled={isLoading}
-                >
-                  {isLoading ? "Loading..." : "Continue"}
-                </button>
-
-                <p className="text-center text-sm text-gray-500 mb-4">
-                  <button
-                    type="button"
-                    onClick={() => setLoginMethod('email')}
-                    className="text-[#004851] hover:underline cursor-pointer"
-                  >
-                    Login with Email
-                  </button>
-                </p>
-              </form>
-            )
-          ) : (
-            // OTP Input Form
-            <form onSubmit={handleSubmitOtp(handleVerifyOtp)}>
-              <div className="mb-4">
-                <button
-                  type="button"
-                  onClick={handleBack}
-                  className="mb-4 flex items-center text-[#00272C] hover:opacity-80 cursor-pointer"
-                >
-                  <IoChevronBack size={24} />
-                </button>
-                <label className="mb-2 block text-sm font-semibold text-[#222]">Enter OTP</label>
-                <p className="mb-2 text-sm text-gray-500">
-                  We&apos;ve sent a verification code to {loginMethod === 'email' ? email : phoneNumber}
-                </p>
-                {error && (
-                  <p className="mb-2 text-sm text-red-600">{error}</p>
-                )}
-                <div className="mb-2 flex justify-center gap-2">
-                  {otpValues.map((value, index) => (
+            {!showOtp ? (
+              loginMethod === "email" ? (
+                // Email Input Form
+                <form onSubmit={handleSubmitEmail(handleRequestOtp)}>
+                  <div className="mb-4">
+                    <label className="mb-2 block text-sm font-semibold text-[#222]">Email</label>
                     <input
-                      key={index}
-                      type="text"
-                      maxLength={1}
-                      value={value}
-                      ref={setInputRef(index)}
-                      onChange={(e) => handleOtpChange(index, e.target.value)}
-                      onKeyDown={(e) => handleKeyDown(index, e)}
-                      onPaste={handleOtpPaste}
-                      className="h-12 w-12 rounded-lg border border-[#D9DFDF] text-center text-lg transition focus:border-[#00272C] focus:outline-none"
+                      type="email"
+                      placeholder="Enter your Email"
+                      className="w-full rounded-lg border border-[#D9DFDF] px-4 py-3 text-sm transition focus:border-[#00272C] focus:outline-none"
+                      {...registerEmail("email")}
                     />
-                  ))}
-                </div>
-                {otpErrors.otp && (
-                  <p className="mt-1 text-sm text-red-600">{otpErrors.otp.message}</p>
-                )}
-                <div className="mt-2 flex items-center justify-between text-sm">
-                  <span className="text-gray-500">Time remaining: {formatTime(timer)}</span>
+                    {emailErrors.email && (
+                      <p className="mt-1 text-sm text-red-600">{emailErrors.email.message}</p>
+                    )}
+                  </div>
+
+                  <button
+                    type="submit"
+                    className="mb-4 flex w-full cursor-pointer items-center justify-center rounded-lg bg-[#00272C] py-3 text-base font-semibold text-white transition hover:bg-[#004851] disabled:cursor-not-allowed disabled:opacity-50"
+                    disabled={isLoading}
+                  >
+                    {isLoading ? "Loading..." : "Continue"}
+                  </button>
+
+                  <p className="mb-4 text-center text-sm text-gray-500">
+                    <button
+                      type="button"
+                      onClick={() => setLoginMethod("whatsapp")}
+                      className="cursor-pointer text-[#004851] hover:underline"
+                    >
+                      Login with WhatsApp
+                    </button>
+                  </p>
+                </form>
+              ) : (
+                // WhatsApp Input Form
+                <form onSubmit={handleSubmitWhatsapp(handleWhatsappOtpRequest)}>
+                  <div className="mb-4">
+                    <label className="mb-2 block text-sm font-semibold text-[#222]">
+                      Whatsapp Number
+                    </label>
+                    <input
+                      type="tel"
+                      placeholder="Whatsapp Number: ex 6281234567890"
+                      className="w-full rounded-lg border border-[#D9DFDF] px-4 py-3 text-sm transition focus:border-[#00272C] focus:outline-none"
+                      {...registerWhatsapp("phoneNumber")}
+                    />
+                    {whatsappErrors.phoneNumber && (
+                      <p className="mt-1 text-sm text-red-600">
+                        {whatsappErrors.phoneNumber.message}
+                      </p>
+                    )}
+                  </div>
+
+                  <button
+                    type="submit"
+                    className="mb-4 flex w-full cursor-pointer items-center justify-center rounded-lg bg-[#00272C] py-3 text-base font-semibold text-white transition hover:bg-[#004851] disabled:cursor-not-allowed disabled:opacity-50"
+                    disabled={isLoading}
+                  >
+                    {isLoading ? "Loading..." : "Continue"}
+                  </button>
+
+                  <p className="mb-4 text-center text-sm text-gray-500">
+                    <button
+                      type="button"
+                      onClick={() => setLoginMethod("email")}
+                      className="cursor-pointer text-[#004851] hover:underline"
+                    >
+                      Login with Email
+                    </button>
+                  </p>
+                </form>
+              )
+            ) : (
+              // OTP Input Form
+              <form onSubmit={handleSubmitOtp(handleVerifyOtp)}>
+                <div className="mb-4">
                   <button
                     type="button"
-                    onClick={handleResendOtp}
-                    className={`text-[#00272C] ${!canResend ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
-                    disabled={!canResend}
+                    onClick={handleBack}
+                    className="mb-4 flex cursor-pointer items-center text-[#00272C] hover:opacity-80"
                   >
-                    Resend OTP
+                    <IoChevronBack size={24} />
                   </button>
+                  <label className="mb-2 block text-sm font-semibold text-[#222]">Enter OTP</label>
+                  <p className="mb-2 text-sm text-gray-500">
+                    We&apos;ve sent a verification code to{" "}
+                    {loginMethod === "email" ? email : phoneNumber}
+                  </p>
+                  {error && <p className="mb-2 text-sm text-red-600">{error}</p>}
+                  <div className="mb-2 flex justify-center gap-2">
+                    {otpValues.map((value, index) => (
+                      <input
+                        key={index}
+                        type="text"
+                        maxLength={1}
+                        value={value}
+                        ref={setInputRef(index)}
+                        onChange={(e) => handleOtpChange(index, e.target.value)}
+                        onKeyDown={(e) => handleKeyDown(index, e)}
+                        onPaste={handleOtpPaste}
+                        className="h-12 w-12 rounded-lg border border-[#D9DFDF] text-center text-lg transition focus:border-[#00272C] focus:outline-none"
+                      />
+                    ))}
+                  </div>
+                  {otpErrors.otp && (
+                    <p className="mt-1 text-sm text-red-600">{otpErrors.otp.message}</p>
+                  )}
+                  <div className="mt-2 flex items-center justify-between text-sm">
+                    <span className="text-gray-500">Time remaining: {formatTime(timer)}</span>
+                    <button
+                      type="button"
+                      onClick={handleResendOtp}
+                      className={`text-[#00272C] ${!canResend ? "cursor-not-allowed opacity-50" : "cursor-pointer"}`}
+                      disabled={!canResend}
+                    >
+                      Resend OTP
+                    </button>
+                  </div>
                 </div>
-              </div>
 
-              <button
-                type="submit"
-                className="mb-4 flex w-full items-center justify-center rounded-lg bg-[#00272C] py-3 text-base font-semibold text-white transition hover:bg-[#004851] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
-                disabled={isLoading}
-              >
-                {isLoading ? "Loading..." : "Verify OTP"}
-              </button>
-            </form>
-          )}
+                <button
+                  type="submit"
+                  className="mb-4 flex w-full cursor-pointer items-center justify-center rounded-lg bg-[#00272C] py-3 text-base font-semibold text-white transition hover:bg-[#004851] disabled:cursor-not-allowed disabled:opacity-50"
+                  disabled={isLoading}
+                >
+                  {isLoading ? "Loading..." : "Verify OTP"}
+                </button>
+              </form>
+            )}
 
-          {/* Powered by */}
-          <div className="mt-2 flex items-center justify-center gap-2 text-center text-xs text-[#A1A7C4]">
-            Powered by <IconXellar />
+            {/* Powered by */}
+            <div className="mt-2 flex items-center justify-center gap-2 text-center text-xs text-[#A1A7C4]">
+              Powered by <IconXellar />
+            </div>
+          </div>
+        </div>
+
+        {/* SECTION KANAN */}
+        <div className="hidden min-h-screen w-1/2 items-end justify-end rounded-tl-2xl bg-[url(/images/login-right-section.jpg)] bg-cover lg:flex">
+          <div className="max-w-4xl-2xl w-full overflow-hidden pl-[83px]">
+            <div className="relative flex h-[600px] w-full items-center justify-center">
+              <Image
+                src="/images/propex-marketplace-preview.jpg"
+                alt="Propex Marketplace Preview"
+                fill
+                className="rounded-tl-2xl object-cover"
+                priority
+              />
+            </div>
           </div>
         </div>
       </div>
-
-      {/* SECTION KANAN */}
-      <div className="hidden min-h-screen w-1/2 items-end justify-end rounded-tl-2xl bg-[url(/images/login-right-section.jpg)] bg-cover lg:flex">
-        <div className="max-w-4xl-2xl w-full overflow-hidden pl-[83px]">
-          <div className="relative flex h-[600px] w-full items-center justify-center">
-            <Image
-              src="/images/propex-marketplace-preview.jpg"
-              alt="Propex Marketplace Preview"
-              fill
-              className="rounded-tl-2xl object-cover"
-              priority
-            />
-          </div>
-        </div>
-      </div>
-    </div>
+    </>
   );
 }

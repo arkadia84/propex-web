@@ -5,7 +5,12 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { WalletProps } from "@/app/_libs/wallet-kit";
 import { useConnect, useAccount, useDisconnect, useChainId, useSignMessage } from "wagmi";
-import { authLogin, generateNonce, requestEmailOtp, requestWhatsappOtp } from "@/app/_services/auth";
+import {
+  authLogin,
+  generateNonce,
+  requestEmailOtp,
+  requestWhatsappOtp,
+} from "@/app/_services/auth";
 import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
 import { DataUserInfo, GoogleAuthResponse } from "@/app/_types/auth";
 import useSWR from "swr";
@@ -16,7 +21,7 @@ import { SiweMessage } from "siwe";
 interface UnifiedAuthContextType {
   isLoggedIn: boolean;
   loginWallet: (wallet: WalletProps) => void;
-  loginGoogle: (credential: GoogleAuthResponse) => void;
+  loginGoogle: (credential: GoogleAuthResponse) => Promise<void>;
   loginEmail: (otp: string) => void;
   loginWhatsapp: (otp: string) => void;
   handleRequestEmailOtp: (email: string) => void;
@@ -50,6 +55,7 @@ export const UnifiedAuthProvider = ({ children }: { children: React.ReactNode })
   });
 
   useEffect(() => {
+    console.log("UnifiedAuthProvider - Updating user in global state:", userInfo);
     dispatch({ user: userInfo });
   }, [userInfo]);
 
@@ -57,7 +63,7 @@ export const UnifiedAuthProvider = ({ children }: { children: React.ReactNode })
     connect({ connector: wallet.connector });
   };
 
-  const loginGoogle = async (credential: GoogleAuthResponse) => {
+  const loginGoogle = async (credential: GoogleAuthResponse): Promise<void> => {
     setIsLoading(true);
     try {
       const res = await authLogin({
@@ -69,10 +75,13 @@ export const UnifiedAuthProvider = ({ children }: { children: React.ReactNode })
         tokenGoogle: credential.credential,
         loginMethod: "google",
       });
-      // Register
+
+      // Handle redirection based on user status
       if (res.data.newUser) {
         router.push("/register/profile");
       }
+
+      console.log(res.data);
     } catch (err) {
       console.error("Google login failed:", err);
       logout();
@@ -90,10 +99,18 @@ export const UnifiedAuthProvider = ({ children }: { children: React.ReactNode })
         otp,
       });
       setVerificationToken(null);
-      if (res.data.newUser) {
-        router.push("/register/profile");
-      }
+      console.log("UnifiedAuthProvider - Email login successful:", res.data);
       dispatch({ token: res.data.token, loginMethod: "email" });
+
+      // Handle redirection based on user status
+      if (res.data.newUser) {
+        console.log("UnifiedAuthProvider - New user, redirecting to profile");
+        router.push("/register/profile");
+      } else {
+        console.log("UnifiedAuthProvider - Existing user, letting AuthGuard handle redirection");
+        // For existing users, let AuthGuard handle the redirection
+        // The user data will be fetched by SWR and AuthGuard will redirect accordingly
+      }
     } catch (err) {
       console.error("Email login failed:", err);
     } finally {
@@ -110,10 +127,12 @@ export const UnifiedAuthProvider = ({ children }: { children: React.ReactNode })
         otp,
       });
       setVerificationToken(null);
+      dispatch({ token: res.data.token, loginMethod: "whatsapp" });
+
+      // Handle redirection based on user status
       if (res.data.newUser) {
         router.push("/register/profile");
       }
-      dispatch({ token: res.data.token, loginMethod: "whatsapp" });
     } catch (err) {
       console.error("WhatsApp login failed:", err);
     } finally {
