@@ -252,13 +252,13 @@ export default function AuthPage() {
   useEffect(() => {
     if (state.user && state.token) {
       if (state.user.role && !state.user.verified) {
-        router.push("/register/kyc");
+        window.location.href = "/register/kyc";
       } else if (state.user.role === 1) {
-        router.push("/home");
+        window.location.href = "/home";
       } else if (state.user.role === 2) {
-        router.push("/property-owner/listings");
+        window.location.href = "/property-owner/listings";
       } else {
-        router.push("/register/profile");
+        window.location.href = "/register/profile";
       }
     }
   }, [state.user, state.token, router]);
