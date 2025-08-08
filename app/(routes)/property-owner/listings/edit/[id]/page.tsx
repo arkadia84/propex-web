@@ -522,13 +522,15 @@ export default function EditListingPage() {
           title:
             status === PropertyStatus.APPROVED ||
             status === PropertyStatus.PAID ||
-            status === PropertyStatus.PUBLISHED
+            status === PropertyStatus.PUBLISHED ||
+            status === PropertyStatus.PENDING
               ? "Changes Success"
               : "Property listing updated successfully",
           description:
             status === PropertyStatus.APPROVED ||
             status === PropertyStatus.PAID ||
-            status === PropertyStatus.PUBLISHED
+            status === PropertyStatus.PUBLISHED ||
+            status === PropertyStatus.PENDING
               ? "Your changes for this property has been applied."
               : "Your property listing has been updated. You can view the changes in My Portfolio page.",
         });

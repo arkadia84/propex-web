@@ -29,7 +29,7 @@ interface SectionReviewProps {
   onPrev: () => void;
   form: PropertyOwnerListingForm;
   disabledProps?: boolean;
-  status: PropertyStatus | null;
+  status?: PropertyStatus | null;
 }
 
 const TAB_LIST = [

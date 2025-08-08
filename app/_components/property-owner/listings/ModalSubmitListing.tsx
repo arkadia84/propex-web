@@ -15,7 +15,7 @@ interface IModalSubmitListingProps {
   setVisibleModalNotif: (visible: boolean) => void;
   handleSubmit: () => void;
   isLoading: boolean;
-  status: PropertyStatus | null;
+  status?: PropertyStatus | null;
 }
 
 const ModalSubmitListing: FC<IModalSubmitListingProps> = ({
@@ -52,7 +52,7 @@ const ModalSubmitListing: FC<IModalSubmitListingProps> = ({
     <Modal
       isOpen={visible}
       onClose={() => setVisible(false)}
-      title={status === PropertyStatus.APPROVED || status === PropertyStatus.PAID || status === PropertyStatus.PUBLISHED ? "Save Changes" : "Submit Listing"}
+      title={status === PropertyStatus.APPROVED || status === PropertyStatus.PAID || status === PropertyStatus.PUBLISHED || status === PropertyStatus.PENDING ? "Save Changes" : "Submit Listing"}
     >
       <div className="py-6 px-5 pb-0 max-md:px-4">
         <div
