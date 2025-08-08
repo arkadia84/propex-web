@@ -129,7 +129,10 @@ export default function SectionListingInfo({
               className={`rounded-lg border px-4 py-2 ${errors.minimumRaise ? "border-red-500" : "border-[#D9DFDF]"} flex items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
             >
               <div className="w-full flex-1">
-                <Label className="text-xs flex items-center gap-2 text-[#6D6D6D]" htmlFor="minimumRaise">
+                <Label
+                  className="flex items-center gap-2 text-xs text-[#6D6D6D]"
+                  htmlFor="minimumRaise"
+                >
                   Minimum Raised (USD) <InfoMinimumRaised /> <span className="text-red-500">*</span>
                 </Label>
                 <InputNumber
@@ -263,14 +266,17 @@ export default function SectionListingInfo({
   );
 }
 
-
 function InfoMinimumRaised() {
   const [isOpen, setIsOpen] = useState(false);
   const infoRef = useRef<HTMLDivElement>(null);
   useClickOutside(infoRef, () => setIsOpen(false));
   return (
     <div className="relative flex items-center justify-center">
-      <button type="button" className="cursor-pointer text-[#222222]" onClick={() => setIsOpen(!isOpen)}>
+      <button
+        type="button"
+        className="cursor-pointer text-[#222222]"
+        onClick={() => setIsOpen(!isOpen)}
+      >
         <IconInfo />
       </button>
       <AnimatePresence>
@@ -300,9 +306,8 @@ function InfoMinimumRaised() {
             <div className="absolute bottom-full left-1/2 z-10 -mb-px w-[8.5px] -translate-x-1/2 rotate-180 border-b-2 border-[#f5f5f4]" />
 
             <p className="font-openSans font-regular text-center text-[10px] leading-[135%] text-[#222222]">
-              Minimum Raised is the minimum amount of funds required for the property listing to
-              continue. If this amount isn&apos;t met before the deadline, all contributors will be
-              refunded
+              Minimum Target: is the minimum amount of funds required for the sale to be valid. If
+              this amount isn&apos;t met before the deadline, all contributors will be refunded
             </p>
           </motion.div>
         )}

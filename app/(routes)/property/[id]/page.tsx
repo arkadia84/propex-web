@@ -658,9 +658,8 @@ function InfoMinimumRaised() {
             <div className="absolute bottom-full left-1/2 z-10 -mb-px w-[8.5px] -translate-x-1/2 rotate-180 border-b-2 border-[#f5f5f4]" />
 
             <p className="font-openSans font-regular text-center text-[10px] leading-[135%] text-[#222222]">
-              Minimum Raised is the minimum amount of funds required for the property listing to
-              continue. If this amount isn&apos;t met before the deadline, all contributors will be
-              refunded
+              Minimum Target: is the minimum amount of funds required for the sale to be valid. If
+              this amount isn&apos;t met before the deadline, all contributors will be refunded
             </p>
           </motion.div>
         )}

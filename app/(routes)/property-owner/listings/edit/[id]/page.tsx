@@ -39,6 +39,7 @@ import ModalConfirmation from "@/app/_components/property-owner/listings/ModalCo
 import { DocumentType } from "@/app/_types/property-owner-listing";
 import { photoStorage } from "@/app/_utils/photoStorage";
 import SectionPerformance from "@/app/_components/property-owner/listings/SectionPerformance";
+import { PropertyStatus } from "@/app/_types/property";
 
 // Helper to get comma-separated IDs
 const getCommaSeparatedIds = (arr: (number | string)[]) => arr.filter(Boolean).join(",");
@@ -152,6 +153,7 @@ export default function EditListingPage() {
   });
   const [showBackConfirmation, setShowBackConfirmation] = useState(false);
   const [errorLeaseDuration, setErrorLeaseDuration] = useState("");
+  const [status, setStatus] = useState<PropertyStatus | null>(null);
   const leaveConfirmedRef = useRef(false);
 
   useEffect(() => {
@@ -161,6 +163,7 @@ export default function EditListingPage() {
         const response = await getPropertyOwnerById(params.id as string);
         if (response && response.data) {
           const d = response.data;
+
           const transformedData: PropertyOwnerListingForm = {
             airbnbLink: d.airbnbListingLink,
             propertyName: d.name,
@@ -208,6 +211,8 @@ export default function EditListingPage() {
               expensesAnnual: d.expensesAnnual,
             },
           };
+
+          setStatus(d.status);
 
           dispatch({ listingForm: transformedData });
           setForm(transformedData);
@@ -514,9 +519,18 @@ export default function EditListingPage() {
         setVisibleModalNotif(true);
         setDataNotif({
           type: "success",
-          title: "Property listing updated successfully",
+          title:
+            status === PropertyStatus.APPROVED ||
+            status === PropertyStatus.PAID ||
+            status === PropertyStatus.PUBLISHED
+              ? "Changes Success"
+              : "Property listing updated successfully",
           description:
-            "Your property listing has been updated. You can view the changes in My Portfolio page.",
+            status === PropertyStatus.APPROVED ||
+            status === PropertyStatus.PAID ||
+            status === PropertyStatus.PUBLISHED
+              ? "Your changes for this property has been applied."
+              : "Your property listing has been updated. You can view the changes in My Portfolio page.",
         });
       } // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
@@ -625,6 +639,11 @@ export default function EditListingPage() {
               setForm={setForm}
               onPrev={() => setActiveStep(5)}
               onNext={handleNext}
+              disabledProps={
+                status === PropertyStatus.APPROVED ||
+                status === PropertyStatus.PAID ||
+                status === PropertyStatus.PUBLISHED
+              }
             />
           )}
           {activeStep === 7 && (
@@ -632,6 +651,7 @@ export default function EditListingPage() {
               handleSubmit={showModalSubmitListing}
               onPrev={() => setActiveStep(6)}
               form={form}
+              status={status}
             />
           )}
         </div>
@@ -644,6 +664,7 @@ export default function EditListingPage() {
         setVisibleModalNotif={setVisibleModalNotif}
         handleSubmit={handleSubmit}
         isLoading={isLoadingSubmit}
+        status={status}
       />
       <ModalNotif
         isOpen={visibleModalNotif}
@@ -655,7 +676,7 @@ export default function EditListingPage() {
         isOpen={showBackConfirmation}
         onClose={() => setShowBackConfirmation(false)}
         onConfirm={handleConfirmBack}
-        title="Leave this page?"
+        title={"Leave this page?"}
         description="If you leave this page, your unsaved changes will be lost. Are you sure you want to continue?"
       />
     </div>

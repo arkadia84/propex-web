@@ -193,13 +193,12 @@ const MyListings = () => {
 
     photoStorage.completeCleanup();
     dispatch({ listingForm: undefined });
-  }
+  };
 
   const handleListYourProperty = () => {
     cleanUp();
     router.push("/property-owner/listings/create");
-  }
-  
+  };
 
   return (
     <div className="bg-white p-6">
@@ -210,21 +209,23 @@ const MyListings = () => {
         </div>
 
         {/* Listings Info */}
-        <div className="mb-5 flex items-end justify-between max-md:flex-col max-md:items-start max-lg:w-full">
-          <div className="flex max-lg:justify-center gap-6 rounded-xl bg-[#F7F9FB] px-4 lg:px-6 py-3 max-lg:w-full">
+        <div className="mb-5 flex items-end justify-between max-lg:w-full max-md:flex-col max-md:items-start">
+          <div className="flex gap-6 rounded-xl bg-[#F7F9FB] px-4 py-3 max-lg:w-full max-lg:justify-center lg:px-6">
             {tabCounts.map((tab, idx) => (
               <div
                 key={tab.id}
                 className={`flex flex-col gap-1 ${idx === tabCounts.length - 1 ? "" : "border-r border-[#D9DFDF] pr-6"}`}
               >
                 <span className={`text-sm text-[#6D6D6D] max-lg:text-[10px]`}>{tab.label}</span>
-                <span className="font-semibold text-black max-lg:text-xs">{tab.count} Listings</span>
+                <span className="font-semibold text-black max-lg:text-xs">
+                  {tab.count} Listings
+                </span>
               </div>
             ))}
           </div>
           {listings.length > 0 && (
             <button
-              className="cursor-pointer rounded-xl bg-[#00272C] px-6 py-[13px] font-semibold text-white text-base max-md:mt-5 whitespace-nowrap hover:bg-[#00272C]/80 transition-all duration-300"
+              className="cursor-pointer rounded-xl bg-[#00272C] px-6 py-[13px] text-base font-semibold whitespace-nowrap text-white transition-all duration-300 hover:bg-[#00272C]/80 max-md:mt-5"
               onClick={handleListYourProperty}
             >
               List your Properties
@@ -242,17 +243,17 @@ const MyListings = () => {
             {listings.map((listing) => (
               <div
                 key={listing.id}
-                className="relative box-shadow-card-modal-buy-token flex h-full w-full gap-3 rounded-xl p-2 max-md:flex-col cursor-pointer"
+                className="box-shadow-card-modal-buy-token relative flex h-full w-full cursor-pointer gap-3 rounded-xl p-2 max-md:flex-col"
                 onClick={() => router.push(`/property-owner/listings/view/${listing.id}`)}
               >
                 {/* Property Image */}
-                <div className="h-[149px] lg:w-[320px] w-full">
+                <div className="h-[149px] w-full lg:w-[320px]">
                   <Image
                     src={listing.medias[0]?.url || "/images/placeholder-property.jpg"}
                     alt={listing.name}
                     width={320}
                     height={149}
-                    className="h-[149px] lg:w-[320px] w-full rounded-xl object-cover"
+                    className="h-[149px] w-full rounded-xl object-cover lg:w-[320px]"
                   />
                 </div>
 
@@ -268,16 +269,18 @@ const MyListings = () => {
                       {listing.address} |{" "}
                       {listing.leaseType === 1
                         ? "Freehold"
-                        : `Leasehold ${listing.leaseDuration ? `(${listing.leaseDuration} Years)` : ''}`}
+                        : `Leasehold ${listing.leaseDuration ? `(${listing.leaseDuration} Years)` : ""}`}
                     </p>
                   </div>
 
-                  <div className="flex items-end justify-between max-md:flex-col max-md:items-start z-10">
-                    <div className={`flex gap-3 max-lg:justify-center rounded-lg bg-[#F7F9FB] px-3 py-2`}>
+                  <div className="z-10 flex items-end justify-between max-md:flex-col max-md:items-start">
+                    <div
+                      className={`flex gap-3 rounded-lg bg-[#F7F9FB] px-3 py-2 max-lg:justify-center`}
+                    >
                       {/* Value */}
                       <div className="border-r border-[#D9DFDF] pr-3">
-                        <p className="text-[8px] lg:text-xs text-[#6D6D6D]">Value</p>
-                        <p className="text-xs lg:text-sm font-semibold text-[#222222]">
+                        <p className="text-[8px] text-[#6D6D6D] lg:text-xs">Value</p>
+                        <p className="text-xs font-semibold text-[#222222] lg:text-sm">
                           {formatCurrency(listing.value)}
                         </p>
                       </div>
@@ -285,8 +288,8 @@ const MyListings = () => {
                       {/* Tokenization if active */}
                       {listing.status === PropertyStatus.PUBLISHED && (
                         <div className="border-r border-[#D9DFDF] pr-3">
-                          <p className="text-[8px] lg:text-xs  text-[#6D6D6D]">Tokenization</p>
-                          <p className="text-xs lg:text-sm font-semibold text-[#222222]">
+                          <p className="text-[8px] text-[#6D6D6D] lg:text-xs">Tokenization</p>
+                          <p className="text-xs font-semibold text-[#222222] lg:text-sm">
                             {formatNumber(listing.tokenTotal)} Tokens
                           </p>
                         </div>
@@ -294,22 +297,22 @@ const MyListings = () => {
 
                       {/* Fundraising Duration */}
                       <div>
-                        <p className="text-[8px] lg:text-xs text-[#6D6D6D]">Fundraising Duration</p>
-                        <p className="text-xs lg:text-sm font-semibold text-[#222222]">
+                        <p className="text-[8px] text-[#6D6D6D] lg:text-xs">Fundraising Duration</p>
+                        <p className="text-xs font-semibold text-[#222222] lg:text-sm">
                           {formatNumber(listing.financingDuration)} Days
                         </p>
                       </div>
                     </div>
-                    <div className="max-md:mt-2 z-20">
+                    <div className="z-20 max-md:mt-2">
                       {/* Action Buttons */}
                       {listing.status === PropertyStatus.PENDING && (
                         <div className="flex space-x-2">
                           <button
-                            className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-black hover:bg-gray-200/80 transition-all duration-300"
-                            onClick={e => {
+                            className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-black transition-all duration-300 hover:bg-gray-200/80"
+                            onClick={(e) => {
                               e.stopPropagation();
-                              cleanUp()
-                              router.push(`/property-owner/listings/edit/${listing.id}`)
+                              cleanUp();
+                              router.push(`/property-owner/listings/edit/${listing.id}`);
                             }}
                           >
                             <LuPen size={16} /> Edit
@@ -317,45 +320,81 @@ const MyListings = () => {
                         </div>
                       )}
                       {listing.status === PropertyStatus.APPROVED && (
-                        <button
-                          className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-black hover:bg-gray-200/80 transition-all duration-300"
-                          onClick={e => {
-                            e.stopPropagation();
-                            router.push(`/property-owner/payment/${listing.id}`)
-                          }}
-                        >
-                          <MdPayment size={16} /> Payment
-                        </button>
+                        <div className="flex space-x-2">
+                          <button
+                            className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-black transition-all duration-300 hover:bg-gray-200/80"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              cleanUp();
+                              router.push(`/property-owner/listings/edit/${listing.id}`);
+                            }}
+                          >
+                            <LuPen size={16} /> Edit
+                          </button>
+                          <button
+                            className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-black transition-all duration-300 hover:bg-gray-200/80"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              router.push(`/property-owner/payment/${listing.id}`);
+                            }}
+                          >
+                            <MdPayment size={16} /> Payment
+                          </button>
+                        </div>
                       )}
                       {listing.status === PropertyStatus.PAID && (
-                        <button
-                          className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-black hover:bg-gray-200/80 transition-all duration-300"
-                          onClick={e => {
-                            e.stopPropagation();
-                            handleOpenFractionalize(listing)
-                          }}
-                        >
-                          <AiOutlinePieChart size={16} /> Put on sale
-                        </button>
+                        <div className="flex space-x-2">
+                          <button
+                            className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-black transition-all duration-300 hover:bg-gray-200/80"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              cleanUp();
+                              router.push(`/property-owner/listings/edit/${listing.id}`);
+                            }}
+                          >
+                            <LuPen size={16} /> Edit
+                          </button>
+                          <button
+                            className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-black transition-all duration-300 hover:bg-gray-200/80"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleOpenFractionalize(listing);
+                            }}
+                          >
+                            <AiOutlinePieChart size={16} /> Put on sale
+                          </button>
+                        </div>
                       )}
                       {listing.status === PropertyStatus.PUBLISHED && (
-                        <button
-                          className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-black hover:bg-gray-200/80 transition-all duration-300"
-                          onClick={e => {
-                            e.stopPropagation();
-                            router.push(`/property-owner/listings/multisig-wallet/${listing.id}`)
-                          }}
-                        >
-                          <Image src={WalletIcon} alt="wallet-icon" className="h-4 w-4" /> Property
-                          Wallet
-                        </button>
+                        <div className="flex space-x-2">
+                          <button
+                            className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-black transition-all duration-300 hover:bg-gray-200/80"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              cleanUp();
+                              router.push(`/property-owner/listings/edit/${listing.id}`);
+                            }}
+                          >
+                            <LuPen size={16} /> Edit
+                          </button>
+                          <button
+                            className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-black transition-all duration-300 hover:bg-gray-200/80"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              router.push(`/property-owner/listings/multisig-wallet/${listing.id}`);
+                            }}
+                          >
+                            <Image src={WalletIcon} alt="wallet-icon" className="h-4 w-4" />{" "}
+                            Property Wallet
+                          </button>
+                        </div>
                       )}
                       {listing.status === PropertyStatus.REJECTED && (
                         <button
-                          className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-black hover:bg-gray-200/80 transition-all duration-300"
-                          onClick={e => {
+                          className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-black transition-all duration-300 hover:bg-gray-200/80"
+                          onClick={(e) => {
                             e.stopPropagation();
-                            router.push(`/property-owner/listings/edit/${listing.id}`)
+                            router.push(`/property-owner/listings/edit/${listing.id}`);
                           }}
                         >
                           <LuPen /> Revise
@@ -382,7 +421,7 @@ const MyListings = () => {
             <h3 className="mb-1 text-lg font-medium">You don{"'"}t have any listing</h3>
             <p className="mb-6 text-sm text-gray-500">List your property now</p>
             <button
-              className="cursor-pointer rounded-xl bg-[#00272C] px-6 py-2 font-semibold text-white text-base hover:bg-[#00272C]/80 transition-all duration-300"
+              className="cursor-pointer rounded-xl bg-[#00272C] px-6 py-2 text-base font-semibold text-white transition-all duration-300 hover:bg-[#00272C]/80"
               onClick={handleListYourProperty}
             >
               List your Properties
