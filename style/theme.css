@@ -6,8 +6,10 @@
   --color-background-300: #f8f8f7;
   --color-background-400: #d9e0ec;
   --color-background-500: #d9dfe0;
+  --color-background-600: #F6F6F6;
 
   --color-foreground: #222222;
+  --color-foreground-100: #373737;
   --color-primary: #00272c;
   --color-secondary: #6d6d6d;
   --color-muted: #a1a7c4;
@@ -16,6 +18,8 @@
   --color-border: #d9dfdf;
   --color-border-100: #d9e1ec;
   --color-border-200: #e7e7e7;
+  --color-border-300: #e5e5e5;
+  --color-border-400: #dbdbdb;
 
   --color-notification: #f57600;
 

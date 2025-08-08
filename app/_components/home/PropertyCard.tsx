@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { calculateFinancingDuration, cn } from "@/app/_libs/utils";
 import { motion, AnimatePresence } from "framer-motion";
 import { formatNumber, toTitleCaseLocation } from "@/app/_helpers";
+import { Pil } from "../Pil";
 interface PropertyStatus {
   title: string;
   icon?: React.ReactNode;
@@ -27,6 +28,7 @@ interface Property {
   coordinates?: number[]; // [longitude, latitude]
   financingDuration: number;
   publishedAt?: string | null;
+  pastAPY?: number;
 }
 
 const PropertyCard = ({ property }: { property: Property }) => {
@@ -172,13 +174,27 @@ const PropertyCard = ({ property }: { property: Property }) => {
             </div>
           </div>
           {/* Financing Duration */}
-          <span className="font-openSans mb-1 flex h-4.5 w-fit items-center justify-center rounded-full bg-[#E6ECED] px-1 text-[10px] leading-[135%] font-bold text-[#00272C]">
-            {property.publishedAt
-              ? calculateFinancingDuration(property.publishedAt, property.financingDuration) <= 1
-                ? "1 Day Left"
-                : `${calculateFinancingDuration(property.publishedAt, property.financingDuration)} Days Left`
-              : `${property.financingDuration} Days Left`}
-          </span>
+          <div className="flex items-center justify-between gap-1">
+            <Pil
+              variant={
+                property.publishedAt
+                  ? calculateFinancingDuration(property.publishedAt, property.financingDuration) >=
+                    7
+                    ? "primary"
+                    : "danger"
+                  : "default"
+              }
+            >
+              {property.publishedAt
+                ? calculateFinancingDuration(property.publishedAt, property.financingDuration) <= 1
+                  ? "1 Day Left"
+                  : `${calculateFinancingDuration(property.publishedAt, property.financingDuration)} Days Left`
+                : `${property.financingDuration} Days Left`}
+            </Pil>
+            <Pil variant={"default"} className="bg-background-200 text-secondary">
+              Past APY {property.pastAPY}%
+            </Pil>
+          </div>
           {/* Nama Properti */}
           <h2 className="font-openSans line-clamp-1 text-sm font-semibold text-[#222222]">
             {property.title || "Property Name"}

@@ -18,6 +18,7 @@ import { quillContentToText } from "@/app/_utils/quillDeltaParser";
 import { IconInfo } from "@/app/_assets/svg/IconInfo";
 import { useClickOutside } from "@/app/_hooks/useClickOutside";
 import { AnimatePresence, motion } from "framer-motion";
+import { PropertyStatus } from "@/app/_types/property";
 
 const MapBoxLocation = dynamic(() => import("@/app/_components/property/MapboxLocation"), {
   ssr: false,
@@ -28,6 +29,7 @@ interface SectionReviewProps {
   onPrev: () => void;
   form: PropertyOwnerListingForm;
   disabledProps?: boolean;
+  status?: PropertyStatus | null;
 }
 
 const TAB_LIST = [
@@ -38,7 +40,7 @@ const TAB_LIST = [
   { key: "perks", label: "Perks" },
 ];
 
-const SectionReview = ({ handleSubmit, onPrev, form, disabledProps }: SectionReviewProps) => {
+const SectionReview = ({ handleSubmit, onPrev, form, disabledProps, status }: SectionReviewProps) => {
   // Section refs
   const aboutRef = useRef<HTMLDivElement | null>(null);
   const locationRef = useRef<HTMLDivElement | null>(null);
@@ -234,11 +236,14 @@ const SectionReview = ({ handleSubmit, onPrev, form, disabledProps }: SectionRev
                 </div>
                 <p className="text-sm font-semibold">{updateValuePrice(form?.minimumRaise)}</p>
               </div>
-                <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between">
                 <p className="text-xs">Value</p>
                 <p className="text-sm font-semibold">
-                  {form.financingDuration ? new Date(new Date().getTime() + form.financingDuration * 24 * 60 * 60 * 1000).toLocaleDateString("en-GB", {
-                    month: "long",
+                  {form.financingDuration
+                    ? new Date(
+                        new Date().getTime() + form.financingDuration * 24 * 60 * 60 * 1000
+                      ).toLocaleDateString("en-GB", {
+                        month: "long",
                         day: "numeric",
                         year: "numeric",
                       })
@@ -272,7 +277,7 @@ const SectionReview = ({ handleSubmit, onPrev, form, disabledProps }: SectionRev
                   className="flex cursor-pointer items-center gap-2 rounded-xl bg-[#00272C] px-6 py-2 font-semibold text-white max-md:text-xs"
                   onClick={handleSubmit}
                 >
-                  <FaCheck /> Submit Listing
+                  <FaCheck /> {status === PropertyStatus.APPROVED || status === PropertyStatus.PAID || status === PropertyStatus.PUBLISHED || status === PropertyStatus.PENDING ? "Save Changes" : "Submit Listing"}
                 </button>
               )}
             </div>
@@ -323,9 +328,8 @@ function InfoMinimumRaised() {
             <div className="absolute bottom-full left-1/2 z-10 -mb-px w-[8.5px] -translate-x-1/2 rotate-180 border-b-2 border-[#f5f5f4]" />
 
             <p className="font-openSans font-regular text-center text-[10px] leading-[135%] text-[#222222]">
-              Minimum Raised is the minimum amount of funds required for the property listing to
-              continue. If this amount isn&apos;t met before the deadline, all contributors will be
-              refunded
+              Minimum Target: is the minimum amount of funds required for the sale to be valid. If
+              this amount isn&apos;t met before the deadline, all contributors will be refunded
             </p>
           </motion.div>
         )}

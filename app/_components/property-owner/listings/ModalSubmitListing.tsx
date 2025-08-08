@@ -5,6 +5,7 @@ import { IModalNotif } from "@/app/_types/modalNotif";
 import { PropertyOwnerListingForm } from "@/app/_types/property-owner-listing";
 import { FaCheck } from "react-icons/fa6";
 import { formatNumber, getPropertyType, updateValuePrice } from "@/app/_helpers";
+import { PropertyStatus } from "@/app/_types/property";
 
 interface IModalSubmitListingProps {
   visible: boolean,
@@ -14,6 +15,7 @@ interface IModalSubmitListingProps {
   setVisibleModalNotif: (visible: boolean) => void;
   handleSubmit: () => void;
   isLoading: boolean;
+  status?: PropertyStatus | null;
 }
 
 const ModalSubmitListing: FC<IModalSubmitListingProps> = ({
@@ -21,7 +23,8 @@ const ModalSubmitListing: FC<IModalSubmitListingProps> = ({
   setVisible,
   form,
   handleSubmit,
-  isLoading
+  isLoading,
+  status
 }) => {
 
   // Helper function to get the first valid photo URL
@@ -49,7 +52,7 @@ const ModalSubmitListing: FC<IModalSubmitListingProps> = ({
     <Modal
       isOpen={visible}
       onClose={() => setVisible(false)}
-      title="Submit Listing"
+      title={status === PropertyStatus.APPROVED || status === PropertyStatus.PAID || status === PropertyStatus.PUBLISHED || status === PropertyStatus.PENDING ? "Save Changes" : "Submit Listing"}
     >
       <div className="py-6 px-5 pb-0 max-md:px-4">
         <div
@@ -97,7 +100,7 @@ const ModalSubmitListing: FC<IModalSubmitListingProps> = ({
           </div>
         </div>
 
-        <p className="text-sm text-[#344054] my-6">Your listing will be reviewed by our team before it can be listed. Make sure that all information are correct.</p>
+        <p className="text-sm text-[#344054] my-6">{status === PropertyStatus.APPROVED || status === PropertyStatus.PAID || status === PropertyStatus.PUBLISHED ? "Your changes for this property will be applied immediately." : "Your listing will be reviewed by our team before it can be listed. Make sure that all information are correct."}</p>
       </div>
       {/* Terms & Buy Button */}
       <div className="box-shadow-footer-modal-buy-token w-full flex flex-row justify-end gap-3 px-5 py-4">
@@ -115,11 +118,11 @@ const ModalSubmitListing: FC<IModalSubmitListingProps> = ({
           {isLoading ? (
             <>
               <div className="h-[14px] w-[14px] animate-spin rounded-full border-b-1 border-white" />{" "}
-              Submitting...
+              {status === PropertyStatus.APPROVED || status === PropertyStatus.PAID || status === PropertyStatus.PUBLISHED ? "Saving..." : "Submitting..."}
             </>
           ) : (
             <>
-              <FaCheck size={16} /> Submit for Review
+              <FaCheck size={16} /> {status === PropertyStatus.APPROVED || status === PropertyStatus.PAID || status === PropertyStatus.PUBLISHED ? "Save Changes" : "Submit for Review"}
             </>
           )}
         </button>
