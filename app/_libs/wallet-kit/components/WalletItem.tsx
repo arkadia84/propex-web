@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { WalletProps } from "../wallets/useWallets";
 import { GoogleAuthResponse } from "@/app/_types/auth";
 import { usePathname } from "next/navigation";
+import { LoadingState } from "@/app/_components/LoadingState";
 
 export const InjectedWalletItem = ({
   wallet,
@@ -47,8 +48,6 @@ export const GoogleWalletItem = ({
     [callback, pathname]
   );
 
-  console.log({ loading });
-
   useEffect(() => {
     let script: HTMLScriptElement | null = null;
 
@@ -69,13 +68,7 @@ export const GoogleWalletItem = ({
           size: "large",
           text: "signin_with",
           locale: "en",
-          auto_select: false,
         });
-
-        const btn = buttonRef.current?.querySelector("span");
-        if (btn) {
-          btn.innerText = loading ? "Signing in..." : "Sign in with Google";
-        }
       }
     };
 
@@ -97,13 +90,15 @@ export const GoogleWalletItem = ({
     };
   }, [handleCallback, loading]);
 
-  // Optionally, you could overlay a loading spinner or disable pointer events when loading
   return (
-    <div
-      ref={buttonRef}
-      aria-busy={loading}
-      style={loading ? { pointerEvents: "none", opacity: 0.7 } : undefined}
-      {...props}
-    />
+    <>
+      {loading && <LoadingState isLoading={loading} message="Signing in..." />}
+      <div
+        ref={buttonRef}
+        aria-busy={loading}
+        style={loading ? { pointerEvents: "none", opacity: 0.7 } : undefined}
+        {...props}
+      />
+    </>
   );
 };

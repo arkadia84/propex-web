@@ -4,6 +4,7 @@ import { useRouter, usePathname } from "next/navigation";
 import { menuInvestor, menuPropertyOwner } from "../_constants/menu";
 import { useGlobalContext } from "./GlobalContextProvider";
 
+// redirecting with window.location.href to avoid page cache issue
 export default function AuthGuard({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -14,7 +15,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
     if (!state.token) {
       if (pathname !== "/home" && pathname !== "/login") {
         console.log("AuthGuard - Redirecting to login (no token)");
-        router.replace("/login");
+        window.location.href = "/login";
       }
       return;
     }
@@ -34,7 +35,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
       pathname !== "/register/kyc"
     ) {
       console.log("AuthGuard - Redirecting to profile (no role)");
-      router.replace("/register/profile");
+      window.location.href = "/register/profile";
       return;
     }
 
@@ -45,14 +46,14 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
       // If role is property owner (2) and trying to access investor menu, redirect
       if (role === 2 && menuInvestor.some((path) => pathname.startsWith(path))) {
         console.log("AuthGuard - Redirecting property owner away from investor menu");
-        router.replace("/property-owner/listings");
+        window.location.href = "/property-owner/listings";
         return;
       }
 
       // If role is investor (1) and trying to access property owner menu, redirect
       if (role === 1 && menuPropertyOwner.some((path) => pathname.startsWith(path))) {
         console.log("AuthGuard - Redirecting investor away from property owner menu");
-        router.replace("/home");
+        window.location.href = "/home";
         return;
       }
     }
@@ -62,9 +63,9 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
       const role = state.user.role;
       console.log("AuthGuard - Redirecting from login page based on role:", role);
       if (role === 1) {
-        router.replace("/home");
+        window.location.href = "/home";
       } else if (role === 2) {
-        router.replace("/property-owner/listings");
+        window.location.href = "/property-owner/listings";
       }
       return;
     }
