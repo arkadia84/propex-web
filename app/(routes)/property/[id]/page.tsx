@@ -348,9 +348,9 @@ const PropertyPage = () => {
                   <div className="flex justify-between text-xs">
                     <span className="text-[#222222]">End Date</span>
                     <span className="font-semibold text-[#222]">
-                      {property?.financingDuration
+                      {property?.publishedAt && property?.financingDuration
                         ? new Date(
-                            new Date(property?.createdAt).getTime() +
+                            new Date(property?.publishedAt).getTime() +
                               property?.financingDuration * 24 * 60 * 60 * 1000
                           ).toLocaleDateString("en-GB", {
                             month: "long",
@@ -529,9 +529,9 @@ const PropertyPage = () => {
                 <div className="flex justify-between text-xs">
                   <span className="text-[#222222]">End Date</span>
                   <span className="font-semibold text-[#222]">
-                    {property?.financingDuration
+                    {property?.publishedAt && property?.financingDuration
                       ? new Date(
-                          new Date(property?.createdAt).getTime() +
+                          new Date(property?.publishedAt).getTime() +
                             property?.financingDuration * 24 * 60 * 60 * 1000
                         ).toLocaleDateString("en-GB", {
                           month: "long",

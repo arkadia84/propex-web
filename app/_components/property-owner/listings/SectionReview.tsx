@@ -40,7 +40,13 @@ const TAB_LIST = [
   { key: "perks", label: "Perks" },
 ];
 
-const SectionReview = ({ handleSubmit, onPrev, form, disabledProps, status }: SectionReviewProps) => {
+const SectionReview = ({
+  handleSubmit,
+  onPrev,
+  form,
+  disabledProps,
+  status,
+}: SectionReviewProps) => {
   // Section refs
   const aboutRef = useRef<HTMLDivElement | null>(null);
   const locationRef = useRef<HTMLDivElement | null>(null);
@@ -237,11 +243,12 @@ const SectionReview = ({ handleSubmit, onPrev, form, disabledProps, status }: Se
                 <p className="text-sm font-semibold">{updateValuePrice(form?.minimumRaise)}</p>
               </div>
               <div className="flex items-center justify-between">
-                <p className="text-xs">Value</p>
+                <p className="text-xs">End Date</p>
                 <p className="text-sm font-semibold">
-                  {form.financingDuration
+                  {form.publishedAt
                     ? new Date(
-                        new Date().getTime() + form.financingDuration * 24 * 60 * 60 * 1000
+                        new Date(form.publishedAt).getTime() +
+                          form.financingDuration * 24 * 60 * 60 * 1000
                       ).toLocaleDateString("en-GB", {
                         month: "long",
                         day: "numeric",
@@ -277,7 +284,13 @@ const SectionReview = ({ handleSubmit, onPrev, form, disabledProps, status }: Se
                   className="flex cursor-pointer items-center gap-2 rounded-xl bg-[#00272C] px-6 py-2 font-semibold text-white max-md:text-xs"
                   onClick={handleSubmit}
                 >
-                  <FaCheck /> {status === PropertyStatus.APPROVED || status === PropertyStatus.PAID || status === PropertyStatus.PUBLISHED || status === PropertyStatus.PENDING ? "Save Changes" : "Submit Listing"}
+                  <FaCheck />{" "}
+                  {status === PropertyStatus.APPROVED ||
+                  status === PropertyStatus.PAID ||
+                  status === PropertyStatus.PUBLISHED ||
+                  status === PropertyStatus.PENDING
+                    ? "Save Changes"
+                    : "Submit Listing"}
                 </button>
               )}
             </div>

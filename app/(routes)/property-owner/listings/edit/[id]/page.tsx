@@ -466,6 +466,7 @@ export default function EditListingPage() {
       formData.append("grossRentalIncome", String(form.performance.grossRentalIncome));
       formData.append("netOperatingIncome", String(form.performance.netOperatingIncome));
       formData.append("expensesAnnual", String(form.performance.expensesAnnual));
+      formData.append("isDraft", "false");
 
       // Add photos (edit/create logic)
       updatedForm.photos.forEach(
@@ -538,7 +539,11 @@ export default function EditListingPage() {
     } catch (error: any) {
       console.error("Error submitting property:", error);
       if (error?.response?.data?.message) {
-        toast.error(error.response.data.message);
+        if (error.response.data.message.includes("perks")) {
+          toast.error("Perks must be between 0% and 100%");
+        } else {
+          toast.error(error.response.data.message);
+        }
       } else {
         toast.error("Failed to update property listing. Please try again.");
       }
@@ -644,7 +649,9 @@ export default function EditListingPage() {
               disabledProps={
                 status === PropertyStatus.APPROVED ||
                 status === PropertyStatus.PAID ||
-                status === PropertyStatus.PUBLISHED
+                status === PropertyStatus.PUBLISHED ||
+                status === PropertyStatus.REJECTED ||
+                status === PropertyStatus.PENDING
               }
             />
           )}

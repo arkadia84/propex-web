@@ -93,7 +93,7 @@ export default function SectionPerks({ form, setForm, onPrev, onNext, disabledPr
               </div>
               <div className={`border rounded-lg px-4 py-2 border-[#D9DFDF] flex items-center gap-4 bg-white ${errors[idx]?.minToken ? 'border-red-500' : ''} ${disabledProps ? 'opacity-60' : ''}`}>
                 <div className="w-full flex-1">
-                  <Label className="text-[#6D6D6D] text-xs" htmlFor={`minToken-${idx}`}>Minimum Token</Label>
+                  <Label className="text-[#6D6D6D] text-xs" htmlFor={`minToken-${idx}`}>Minimum Token (%)</Label>
                   <InputNumber
                     id={`minToken-${idx}`}
                     name={`minToken-${idx}`}
@@ -101,6 +101,7 @@ export default function SectionPerks({ form, setForm, onPrev, onNext, disabledPr
                     value={formatNumber(parseFormattedNumber(String(perk.minToken || 0)))}
                     onChange={disabledProps ? () => {} : e => handlePerkChange(idx, 'minToken', e.target.value)}
                     min={0}
+                    max={100}
                     className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
                     disabled={disabledProps}
                   />
@@ -129,7 +130,7 @@ export default function SectionPerks({ form, setForm, onPrev, onNext, disabledPr
               </div>
               <div className={`border rounded-lg px-4 py-2 border-[#D9DFDF] flex items-center gap-4 bg-white ${errors[idx]?.maxToken ? 'border-red-500' : ''} ${disabledProps ? 'opacity-60' : ''}`}>
                 <div className="w-full flex-1">
-                  <Label className="text-[#6D6D6D] text-xs" htmlFor={`maxToken-${idx}`}>Maximum Token</Label>
+                  <Label className="text-[#6D6D6D] text-xs" htmlFor={`maxToken-${idx}`}>Maximum Token (%)</Label>
                   <InputNumber
                     id={`maxToken-${idx}`}
                     name={`maxToken-${idx}`}
@@ -137,6 +138,7 @@ export default function SectionPerks({ form, setForm, onPrev, onNext, disabledPr
                     value={formatNumber(parseFormattedNumber(String(perk.maxToken || 0)))}
                     onChange={disabledProps ? () => {} : e => handlePerkChange(idx, 'maxToken', e.target.value)}
                     min={0}
+                    max={100}
                     className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
                     disabled={disabledProps}
                   />
