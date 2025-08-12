@@ -29,6 +29,8 @@ export interface PropertyOwnerListingForm {
   minPurchase: number;
   minimumRaise: number;
   performance: PropertyPerformance;
+  publishedAt?: string;
+  isDraft?: boolean;
 }
 
 export interface PerkProperty {
