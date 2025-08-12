@@ -644,7 +644,9 @@ export default function EditListingPage() {
               disabledProps={
                 status === PropertyStatus.APPROVED ||
                 status === PropertyStatus.PAID ||
-                status === PropertyStatus.PUBLISHED
+                status === PropertyStatus.PUBLISHED ||
+                status === PropertyStatus.REJECTED ||
+                status === PropertyStatus.PENDING
               }
             />
           )}
