@@ -27,6 +27,7 @@ interface Property {
   soldAmount: number;
   totalTokens: number;
   type: "Villa" | "Apartment" | "Hotel" | "Yacht" | "Land";
+  customUrl?: string;
 }
 
 const PopupCardMap = ({ property, onClose }: { property: Property, onClose?: () => void }) => {
@@ -146,7 +147,7 @@ const PopupCardMap = ({ property, onClose }: { property: Property, onClose?: () 
               disabled={property.soldAmount === property.totalTokens}
               onClick={() => {
                 if (property.soldAmount !== property.totalTokens) {
-                  router.push(`/property/${property.id}`);
+                  router.push(`/property/${property.customUrl || property.id}`);
                 }
               }}
             >

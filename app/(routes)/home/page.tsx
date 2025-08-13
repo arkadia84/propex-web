@@ -42,6 +42,7 @@ interface Property {
   totalTokens: number;
   type: "Villa" | "Apartment" | "Hotel" | "Yacht" | "Land";
   financingDuration: number;
+  customUrl?: string;
 }
 
 export default function HomePage() {
@@ -96,6 +97,7 @@ export default function HomePage() {
         totalTokens: property.tokenTotal,
         type: getPropertyType(property.type) as "Villa" | "Apartment" | "Hotel" | "Yacht" | "Land",
         financingDuration: property.financingDuration,
+        customUrl: property.customUrl,
       })) as Property[];
       setProperties(mappedProperties);
     } catch (error) {

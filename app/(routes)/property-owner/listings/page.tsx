@@ -1,5 +1,6 @@
 "use client";
 import WalletIcon from "@/app/_assets/svg/wallet-icon.svg";
+import { LoadingState } from "@/app/_components/LoadingState";
 import ModalFractionalizeProperty from "@/app/_components/property-owner/payment/ModalFractionalizeProperty";
 import ModalNotif from "@/app/_components/property-owner/payment/ModalNotif";
 import { formatNumber } from "@/app/_helpers";
@@ -85,37 +86,37 @@ const MyListings = () => {
     switch (status) {
       case PropertyStatus.PENDING:
         return (
-          <div className="rounded- inline-block rounded bg-yellow-100 px-3 py-1 text-xs font-semibold text-yellow-800">
+          <div className="inline-block rounded bg-yellow-100 px-3 py-1 text-xs font-semibold text-yellow-800">
             PENDING
           </div>
         );
       case PropertyStatus.APPROVED:
         return (
-          <div className="inline-block rounded rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold text-blue-800">
+          <div className="inline-block rounded bg-blue-100 px-3 py-1 text-xs font-semibold text-blue-800">
             APPROVED
           </div>
         );
       case PropertyStatus.REJECTED:
         return (
-          <div className="inline-block rounded rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-800">
+          <div className="inline-block rounded bg-red-100 px-3 py-1 text-xs font-semibold text-red-800">
             REJECTED
           </div>
         );
       case PropertyStatus.PAID:
         return (
-          <div className="inline-block rounded rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">
+          <div className="inline-block rounded bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">
             ACTIVE UNLISTED
           </div>
         );
       case PropertyStatus.PUBLISHED:
         return (
-          <div className="inline-block rounded rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">
+          <div className="inline-block rounded bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">
             ACTIVE LISTED
           </div>
         );
       case PropertyStatus.REFUNDED:
         return (
-          <div className="inline-block rounded rounded-full bg-purple-100 px-3 py-1 text-xs font-semibold text-purple-800">
+          <div className="inline-block rounded bg-purple-100 px-3 py-1 text-xs font-semibold text-purple-800">
             REFUNDED
           </div>
         );
@@ -235,16 +236,14 @@ const MyListings = () => {
 
         {/* Listings Content */}
         {isLoading ? (
-          <div className="flex items-center justify-center py-16">
-            <div className="h-12 w-12 animate-spin rounded-full border-b-2 border-[#00272C]"></div>
-          </div>
+          <LoadingState isLoading={isLoading} message="Loading your listings..." />
         ) : listings.length > 0 ? (
           <div className="flex flex-col gap-4 pb-8">
             {listings.map((listing) => (
               <div
                 key={listing.id}
                 className="box-shadow-card-modal-buy-token relative flex h-full w-full cursor-pointer gap-3 rounded-xl p-2 max-md:flex-col"
-                onClick={() => router.push(`/property-owner/listings/view/${listing.id}`)}
+                onClick={() => router.push(`/property-owner/listings/view/${listing.customUrl || listing.id}`)}
               >
                 {/* Property Image */}
                 <div className="h-[149px] w-full lg:w-[320px]">
