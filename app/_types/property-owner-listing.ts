@@ -58,6 +58,9 @@ export interface SectionAboutPropertyProps {
   setDraggedPhotoIdx: (idx: number | null) => void;
   onNext: () => void;
   disabledProps?: boolean;
+  handleSaveAsDraft: () => void;
+  isLoading: boolean;
+  isDraft?: boolean;
 }
 
 export interface SectionLocationProps {
@@ -66,6 +69,7 @@ export interface SectionLocationProps {
   form: PropertyOwnerListingForm;
   setForm: (form: PropertyOwnerListingForm) => void;
   disabledProps?: boolean;
+  handleSaveAsDraft: () => void;
 }
 
 export interface SectionContactsProps {
@@ -74,6 +78,7 @@ export interface SectionContactsProps {
   onPrev: () => void;
   onNext: (form: PropertyOwnerListingForm) => void;
   disabledProps?: boolean;
+  handleSaveAsDraft: () => void;
 }
 
 export interface SectionDocumentsProps {
@@ -83,6 +88,7 @@ export interface SectionDocumentsProps {
   onNext: (form: PropertyOwnerListingForm) => void;
   onRemoveDocumentWithId?: (id: number | string) => void;
   disabledProps?: boolean;
+  handleSaveAsDraft: () => void;
 }
 
 export interface SectionPerksProps {
@@ -91,6 +97,7 @@ export interface SectionPerksProps {
   onPrev: () => void;
   onNext: () => void;
   disabledProps?: boolean;
+  handleSaveAsDraft: () => void;
 }
 
 export interface SectionListingInfoProps {
@@ -99,6 +106,16 @@ export interface SectionListingInfoProps {
   onPrev: () => void;
   onNext: (form: PropertyOwnerListingForm) => void;
   disabledProps?: boolean;
+  handleSaveAsDraft: () => void;
+}
+
+export interface SectionPerformanceProps {
+  form: PropertyOwnerListingForm;
+  setForm: (form: PropertyOwnerListingForm) => void;
+  onPrev: () => void;
+  onNext: () => void;
+  disabledProps?: boolean;
+  handleSaveAsDraft: () => void;
 }
 
 export interface SectionReviewProps {
@@ -106,4 +123,5 @@ export interface SectionReviewProps {
   onPrev: () => void;
   form: PropertyOwnerListingForm;
   disabledProps?: boolean;
+  handleSaveAsDraft: () => void;
 }

@@ -248,6 +248,7 @@ export interface DataPropertyOwner {
   expensesAnnual: number;
   minimumRaise: number;
   customUrl?: string;
+  isDraft?: boolean;
 }
 export interface Media {
   id: number;

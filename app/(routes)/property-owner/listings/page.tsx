@@ -86,42 +86,46 @@ const MyListings = () => {
     switch (status) {
       case PropertyStatus.PENDING:
         return (
-          <div className="inline-block rounded bg-yellow-100 px-3 py-1 text-xs font-semibold text-yellow-800">
+          <div className="inline-block rounded-full bg-yellow-100 px-3 py-1 text-xs font-semibold text-yellow-800">
             PENDING
           </div>
         );
       case PropertyStatus.APPROVED:
         return (
-          <div className="inline-block rounded bg-blue-100 px-3 py-1 text-xs font-semibold text-blue-800">
+          <div className="inline-block rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold text-blue-800">
             APPROVED
           </div>
         );
       case PropertyStatus.REJECTED:
         return (
-          <div className="inline-block rounded bg-red-100 px-3 py-1 text-xs font-semibold text-red-800">
+          <div className="inline-block rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-800">
             REJECTED
           </div>
         );
       case PropertyStatus.PAID:
         return (
-          <div className="inline-block rounded bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">
+          <div className="inline-block rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">
             ACTIVE UNLISTED
           </div>
         );
       case PropertyStatus.PUBLISHED:
         return (
-          <div className="inline-block rounded bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">
+          <div className="inline-block rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">
             ACTIVE LISTED
           </div>
         );
       case PropertyStatus.REFUNDED:
         return (
-          <div className="inline-block rounded bg-purple-100 px-3 py-1 text-xs font-semibold text-purple-800">
+          <div className="inline-block rounded-full bg-purple-100 px-3 py-1 text-xs font-semibold text-purple-800">
             REFUNDED
           </div>
         );
       default:
-        return null;
+        return (
+          <div className="inline-block rounded-full bg-[#F7F9FB] px-3 py-1 text-xs font-semibold text-[#454D10]">
+            DRAFT
+          </div>
+        );
     }
   };
 
@@ -243,24 +247,36 @@ const MyListings = () => {
               <div
                 key={listing.id}
                 className="box-shadow-card-modal-buy-token relative flex h-full w-full cursor-pointer gap-3 rounded-xl p-2 max-md:flex-col"
-                onClick={() => router.push(`/property-owner/listings/view/${listing.customUrl || listing.id}`)}
+                onClick={() =>
+                  router.push(`/property-owner/listings/view/${listing.customUrl || listing.id}`)
+                }
               >
                 {/* Property Image */}
                 <div className="h-[149px] w-full lg:w-[320px]">
+                  {listing.medias.length > 0 ? (
                   <Image
-                    src={listing.medias[0]?.url || "/images/placeholder-property.jpg"}
+                    src={listing.medias[0]?.url}
                     alt={listing.name}
                     width={320}
                     height={149}
                     className="h-[149px] w-full rounded-xl object-cover lg:w-[320px]"
                   />
+                  ) : (
+                    <Image
+                      src="https://placehold.co/600x400?text=No+Image"
+                      alt={listing.name}
+                      width={320}
+                      height={149}
+                      className="h-[149px] w-full rounded-xl object-cover lg:w-[320px]"
+                    />
+                  )}
                 </div>
 
                 {/* Property Details */}
                 <div className="flex w-full flex-col">
                   <div className="mb-4">
                     <div className="mb-3 flex items-center gap-3">
-                      {getStatusBadge(listing.status)}
+                      {getStatusBadge(listing.isDraft ? 7 : listing.status)}
                     </div>
 
                     <h2 className="mb-1 font-semibold">{listing.name}</h2>
