@@ -30,6 +30,9 @@ interface SectionReviewProps {
   form: PropertyOwnerListingForm;
   disabledProps?: boolean;
   status?: PropertyStatus | null;
+  handleSaveAsDraft: () => void;
+  isLoading: boolean;
+  isDraft?: boolean;
 }
 
 const TAB_LIST = [
@@ -46,6 +49,9 @@ const SectionReview = ({
   form,
   disabledProps,
   status,
+  handleSaveAsDraft,
+  isLoading,
+  isDraft,
 }: SectionReviewProps) => {
   // Section refs
   const aboutRef = useRef<HTMLDivElement | null>(null);
@@ -278,21 +284,33 @@ const SectionReview = ({
               >
                 Previous
               </button>
-              {!!!disabledProps && (
-                <button
-                  type="button"
-                  className="flex cursor-pointer items-center gap-2 rounded-xl bg-[#00272C] px-6 py-2 font-semibold text-white max-md:text-xs"
-                  onClick={handleSubmit}
-                >
-                  <FaCheck />{" "}
-                  {status === PropertyStatus.APPROVED ||
-                  status === PropertyStatus.PAID ||
-                  status === PropertyStatus.PUBLISHED ||
-                  status === PropertyStatus.PENDING
-                    ? "Save Changes"
-                    : "Submit Listing"}
-                </button>
-              )}
+              <div className="flex gap-2">
+                {isDraft && (
+                  <button
+                    type="button"
+                    className="cursor-pointer rounded-xl border border-[#00272C] px-6 py-2 font-semibold text-black disabled:cursor-not-allowed disabled:opacity-60 max-md:text-xs"
+                    onClick={handleSaveAsDraft}
+                    disabled={isLoading}
+                  >
+                    {isLoading ? "Saving..." : "Save as draft"}
+                  </button>
+                )}
+                {!!!disabledProps && (
+                  <button
+                    type="button"
+                    className="flex cursor-pointer items-center gap-2 rounded-xl bg-[#00272C] px-6 py-2 font-semibold text-white max-md:text-xs"
+                    onClick={handleSubmit}
+                  >
+                    <FaCheck />{" "}
+                    {status === PropertyStatus.APPROVED ||
+                    status === PropertyStatus.PAID ||
+                    status === PropertyStatus.PUBLISHED ||
+                    status === PropertyStatus.PENDING
+                      ? "Save Changes"
+                      : "Submit Listing"}
+                  </button>
+                )}
+              </div>
             </div>
           </div>
         </div>

@@ -1,11 +1,14 @@
-"use client"
-import React, { useState, useEffect, useRef } from 'react';
-import { FiMapPin } from 'react-icons/fi';
-import { Label } from '@radix-ui/react-label';
-import { Input } from '../../Input';
-import dynamic from 'next/dynamic';
-import { PropertyOwnerListingForm } from '@/app/_types/property-owner-listing';
-const MapBoxLocation = dynamic(() => import("@/app/_components/property-owner/listings/MapBoxLocation"), { ssr: false })
+"use client";
+import React, { useState, useEffect, useRef } from "react";
+import { FiMapPin } from "react-icons/fi";
+import { Label } from "@radix-ui/react-label";
+import { Input } from "../../Input";
+import dynamic from "next/dynamic";
+import { PropertyOwnerListingForm } from "@/app/_types/property-owner-listing";
+const MapBoxLocation = dynamic(
+  () => import("@/app/_components/property-owner/listings/MapBoxLocation"),
+  { ssr: false }
+);
 
 interface SectionLocationProps {
   onPrev: () => void;
@@ -13,6 +16,9 @@ interface SectionLocationProps {
   form: PropertyOwnerListingForm;
   setForm: (form: PropertyOwnerListingForm) => void;
   disabledProps?: boolean;
+  handleSaveAsDraft: () => void;
+  isLoading: boolean;
+  isDraft?: boolean;
 }
 
 interface Suggestion {
@@ -38,8 +44,17 @@ interface MapboxResponse {
   features: MapboxFeature[];
 }
 
-const SectionLocation: React.FC<SectionLocationProps> = ({ onPrev, onNext, form, setForm, disabledProps }) => {
-  const [searchLocation, setSearchLocation] = useState('');
+const SectionLocation: React.FC<SectionLocationProps> = ({
+  onPrev,
+  onNext,
+  form,
+  setForm,
+  disabledProps,
+  handleSaveAsDraft,
+  isLoading,
+  isDraft,
+}) => {
+  const [searchLocation, setSearchLocation] = useState("");
   const [isMounted, setIsMounted] = useState(false);
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
@@ -112,7 +127,6 @@ const SectionLocation: React.FC<SectionLocationProps> = ({ onPrev, onNext, form,
 
   useEffect(() => {
     // Reverse geocoding using Mapbox
-    
   }, [form.location.lng, form.location.lat]);
 
   // Close suggestions when clicking outside
@@ -142,7 +156,9 @@ const SectionLocation: React.FC<SectionLocationProps> = ({ onPrev, onNext, form,
   // Handle suggestion click
   const handleSuggestionClick = async (suggestion: Suggestion) => {
     if (disabledProps) return;
-    setSearchLocation(suggestion.name || suggestion.full_address || suggestion.place_formatted || '');
+    setSearchLocation(
+      suggestion.name || suggestion.full_address || suggestion.place_formatted || ""
+    );
     setShowSuggestions(false);
     // Fetch detail
     const detail = await fetchSuggestionDetail(suggestion);
@@ -162,31 +178,29 @@ const SectionLocation: React.FC<SectionLocationProps> = ({ onPrev, onNext, form,
       const data: MapboxResponse = await response.json();
       if (data.features && data.features.length > 0) {
         const mainFeature = data.features[0];
-        const city = data.features.find((f: MapboxFeature) => f.place_type.includes('place'))?.text || '';
-        const country = data.features.find((f: MapboxFeature) => f.place_type.includes('country'))?.text || '';
-        const subdistrict = data.features.find(f => f.place_type.includes('locality'))?.text;
-        const region = data.features.find(f => f.place_type.includes('region') || f.place_type.includes('state'))?.text;
-        const addressParts = [
-          mainFeature.text,
-          subdistrict,
-          city,
-          region,
-          country,
-        ].filter(Boolean);
-        const address = addressParts.join(', ');
+        const city =
+          data.features.find((f: MapboxFeature) => f.place_type.includes("place"))?.text || "";
+        const country =
+          data.features.find((f: MapboxFeature) => f.place_type.includes("country"))?.text || "";
+        const subdistrict = data.features.find((f) => f.place_type.includes("locality"))?.text;
+        const region = data.features.find(
+          (f) => f.place_type.includes("region") || f.place_type.includes("state")
+        )?.text;
+        const addressParts = [mainFeature.text, subdistrict, city, region, country].filter(Boolean);
+        const address = addressParts.join(", ");
         const updatedForm = {
           ...form,
           address: address,
           city: city,
           country: country,
-          region: region || '',
-          subdistrict: subdistrict || ''
+          region: region || "",
+          subdistrict: subdistrict || "",
         };
         setForm(updatedForm);
         onNext(updatedForm);
       }
     } catch (error) {
-      console.error('Error fetching location details:', error);
+      console.error("Error fetching location details:", error);
     }
   };
 
@@ -203,27 +217,42 @@ const SectionLocation: React.FC<SectionLocationProps> = ({ onPrev, onNext, form,
 
   return (
     <div className="space-y-6">
-      <h2 className="text-xl font-semibold mb-4">Location</h2>
+      <h2 className="mb-4 text-xl font-semibold">Location</h2>
       <div>
-        <form onSubmit={handleSearch} className={`border rounded-lg px-4 py-2 border-[#D9DFDF] flex items-center gap-4 bg-white mb-4 relative ${disabledProps ? 'opacity-60' : ''}`}>
-          <div className="w-5 h-5">
+        <form
+          onSubmit={handleSearch}
+          className={`relative mb-4 flex items-center gap-4 rounded-lg border border-[#D9DFDF] bg-white px-4 py-2 ${disabledProps ? "opacity-60" : ""}`}
+        >
+          <div className="h-5 w-5">
             <FiMapPin className="text-[#6D6D6D]" size={20} />
           </div>
-          <div className="w-full flex-1 flex gap-2 items-center">
+          <div className="flex w-full flex-1 items-center gap-2">
             <div className="flex-1">
-              <Label className="text-[#6D6D6D] text-xs" htmlFor="selectLocation">Select Location</Label>
+              <Label className="text-xs text-[#6D6D6D]" htmlFor="selectLocation">
+                Select Location
+              </Label>
               <Input
                 id="selectLocation"
                 name="selectLocation"
                 placeholder="Search for location or click on the map below"
                 value={searchLocation}
                 onFocus={disabledProps ? undefined : () => setShowSuggestions(true)}
-                onChange={disabledProps ? () => {} : e => {
-                  setSearchLocation(e.target.value);
-                  setShowSuggestions(true);
-                }}
-                className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
-                onKeyDown={disabledProps ? undefined : e => { if (e.key === 'Enter') handleSearch(); }}
+                onChange={
+                  disabledProps
+                    ? () => {}
+                    : (e) => {
+                        setSearchLocation(e.target.value);
+                        setShowSuggestions(true);
+                      }
+                }
+                className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                onKeyDown={
+                  disabledProps
+                    ? undefined
+                    : (e) => {
+                        if (e.key === "Enter") handleSearch();
+                      }
+                }
                 autoComplete="off"
                 disabled={disabledProps}
               />
@@ -231,11 +260,14 @@ const SectionLocation: React.FC<SectionLocationProps> = ({ onPrev, onNext, form,
           </div>
           {/* Suggestion dropdown */}
           {showSuggestions && suggestions.length > 0 && !disabledProps && (
-            <div className="absolute z-30 left-0 right-0 bottom-0 translate-y-full mt-1 bg-white border border-[#D9DFDF] rounded-lg shadow-lg max-h-60 overflow-y-auto" ref={wrapperRef}>
+            <div
+              className="absolute right-0 bottom-0 left-0 z-30 mt-1 max-h-60 translate-y-full overflow-y-auto rounded-lg border border-[#D9DFDF] bg-white shadow-lg"
+              ref={wrapperRef}
+            >
               {suggestions.map((suggestion, idx) => (
                 <div
                   key={suggestion.mapbox_id || idx}
-                  className="px-4 py-2 cursor-pointer hover:bg-gray-100 text-sm"
+                  className="cursor-pointer px-4 py-2 text-sm hover:bg-gray-100"
                   onClick={() => handleSuggestionClick(suggestion)}
                 >
                   <div className="font-semibold text-black">
@@ -249,8 +281,10 @@ const SectionLocation: React.FC<SectionLocationProps> = ({ onPrev, onNext, form,
             </div>
           )}
         </form>
-        <div className={`rounded-xl overflow-hidden border border-[#D9DFDF] bg-white ${disabledProps ? 'opacity-60 pointer-events-none' : ''}`}>
-          <div className="w-full h-[320px] relative">
+        <div
+          className={`overflow-hidden rounded-xl border border-[#D9DFDF] bg-white ${disabledProps ? "pointer-events-none opacity-60" : ""}`}
+        >
+          <div className="relative h-[320px] w-full">
             <MapBoxLocation
               lat={form.location.lat}
               lng={form.location.lng}
@@ -262,24 +296,36 @@ const SectionLocation: React.FC<SectionLocationProps> = ({ onPrev, onNext, form,
         </div>
       </div>
       <hr className="my-6 border-[#D9DFDF]" />
-      <div className="flex justify-between mt-8">
-        <button 
-          type="button" 
-          className={`border border-[#00272C] text-black px-6 py-2 rounded-xl font-semibold cursor-pointer max-md:text-xs disabled:opacity-60 disabled:cursor-not-allowed`} 
+      <div className="mt-8 flex justify-between">
+        <button
+          type="button"
+          className={`cursor-pointer rounded-xl border border-[#00272C] px-6 py-2 font-semibold text-black disabled:cursor-not-allowed disabled:opacity-60 max-md:text-xs`}
           onClick={onPrev}
         >
           Previous<span className="max-md:hidden"> : About Property</span>
         </button>
-        <button 
-          type="button" 
-          className={`bg-[#00272C] text-white px-6 py-2 rounded-xl font-semibold cursor-pointer max-md:text-xs disabled:opacity-60 disabled:cursor-not-allowed`} 
-          onClick={handleNext}
-        >
-          Next: Contacts
-        </button>
+        <div className="flex gap-2">
+          {isDraft && (
+          <button
+            type="button"
+            className="cursor-pointer rounded-xl border border-[#00272C] px-6 py-2 font-semibold text-black disabled:cursor-not-allowed disabled:opacity-60 max-md:text-xs"
+            onClick={handleSaveAsDraft}
+            disabled={isLoading}
+          >
+            {isLoading ? "Saving..." : "Save as draft"} 
+          </button>
+          )}
+          <button
+            type="button"
+            className={`cursor-pointer rounded-xl bg-[#00272C] px-6 py-2 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60 max-md:text-xs`}
+            onClick={handleNext}
+          >
+            Next: Contacts
+          </button>
+        </div>
       </div>
     </div>
   );
 };
 
-export default SectionLocation; 
+export default SectionLocation;

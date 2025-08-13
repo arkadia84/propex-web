@@ -155,6 +155,7 @@ export default function EditListingPage() {
   const [showBackConfirmation, setShowBackConfirmation] = useState(false);
   const [errorLeaseDuration, setErrorLeaseDuration] = useState("");
   const [status, setStatus] = useState<PropertyStatus | null>(null);
+  const [isDraft, setIsDraft] = useState(false);
   const leaveConfirmedRef = useRef(false);
 
   useEffect(() => {
@@ -216,6 +217,7 @@ export default function EditListingPage() {
           setMinimumRaise(d.minimumRaise);
 
           setStatus(d.status);
+          setIsDraft(d.isDraft ?? false);
 
           dispatch({ listingForm: transformedData });
           setForm(transformedData);
@@ -566,6 +568,184 @@ export default function EditListingPage() {
     setVisibleModalSubmitListing(true);
   };
 
+  async function handleSaveAsDraft() {
+    setIsLoadingSubmit(true);
+
+    try {
+      // Save current form state to localStorage before saving draft
+      dispatch({ listingForm: form });
+
+      const formData = new FormData();
+
+      // Set draft flag and property ID
+      formData.append("isDraft", "true");
+      formData.append("id", params.id as string);
+
+      // Add basic property information (only if filled)
+      if (form.propertyName) formData.append("name", form.propertyName);
+      if (form.description) formData.append("description", form.description);
+      if (form.propertyType) formData.append("type", String(form.propertyType));
+      if (form.leaseType) formData.append("leaseType", form.leaseType === "leasehold" ? "2" : "1");
+      if (form.leaseDuration) {
+        formData.append(
+          "leaseDuration",
+          isNaN(Number(form.leaseDuration)) ? "0" : String(form.leaseDuration)
+        );
+      }
+      if (form.airbnbLink) formData.append("airbnbListingLink", form.airbnbLink);
+      if (form.address) formData.append("address", form.address);
+      if (form.bedroom) formData.append("bedroomCount", String(form.bedroom));
+      if (form.bathroom) formData.append("bathroomCount", String(form.bathroom));
+      if (form.area) formData.append("landArea", String(form.area));
+      if (form.propertyManager) formData.append("propertyManagerContact", form.propertyManager);
+      if (form.notary) formData.append("notaryContact", form.notary);
+      if (form.realtor) formData.append("realtorContact", form.realtor);
+      if (form.totalAmountNeeded) formData.append("value", String(form.totalAmountNeeded));
+      if (form.financingDuration)
+        formData.append("financingDuration", String(form.financingDuration));
+      if (form.minimumRaise) formData.append("minimumRaise", String(form.minimumRaise));
+
+      // Add location data if available
+      if (form.location?.lat && form.location?.lng) {
+        formData.append("latitude", String(form.location.lat));
+        formData.append("longitude", String(form.location.lng));
+      }
+
+      // Add location details if available
+      if (form.country) formData.append("country", form.country);
+      if (form.region) formData.append("region", form.region);
+      if (form.city) formData.append("city", form.city);
+      if (form.subdistrict) formData.append("subdistrict", form.subdistrict);
+
+      // Add documents (only if they have content)
+      if (form.documents && form.documents.length > 0) {
+        form.documents.forEach((document: DocumentType, index: number) => {
+          if (document.url || document.title) {
+            if (document.id) {
+              formData.append(`documents.${index}.id`, String(document.id));
+            }
+            formData.append(`documents.${index}.url`, document.url || "");
+            formData.append(`documents.${index}.title`, document.title || "");
+          }
+        });
+      }
+
+      // Add perks (only if they have content)
+      if (form.perks && form.perks.length > 0) {
+        form.perks.forEach((perk: PerkProperty, index: number) => {
+          if (
+            (perk.maxToken && perk.maxToken > 0) ||
+            (perk.description && perk.description.trim() !== "")
+          ) {
+            if (perk.id) {
+              formData.append(`perks.${index}.id`, String(perk.id));
+            }
+            formData.append(`perks.${index}.minToken`, String(perk.minToken || 0));
+            formData.append(`perks.${index}.maxToken`, String(perk.maxToken || 0));
+            formData.append(`perks.${index}.description`, perk.description || "");
+          }
+        });
+      }
+
+      // Add performance data (only if filled)
+      if (form.performance) {
+        if (form.performance.averageDailyRate)
+          formData.append("averageDailyRate", String(form.performance.averageDailyRate));
+        if (form.performance.occupanceRate)
+          formData.append("occupanceRate", String(form.performance.occupanceRate));
+        if (form.performance.pastAPY) formData.append("pastAPY", String(form.performance.pastAPY));
+        if (form.performance.grossRentalIncome)
+          formData.append("grossRentalIncome", String(form.performance.grossRentalIncome));
+        if (form.performance.netOperatingIncome)
+          formData.append("netOperatingIncome", String(form.performance.netOperatingIncome));
+        if (form.performance.expensesAnnual)
+          formData.append("expensesAnnual", String(form.performance.expensesAnnual));
+      }
+
+      // Add photos (only if they exist)
+      if (form.photos && form.photos.length > 0) {
+        form.photos.forEach(
+          (photo: string | File | { id?: number | string; url?: string } | null, index: number) => {
+            if (!photo) return;
+            if (photo instanceof File) {
+              formData.append(`photos.${index}`, photo);
+            } else if (typeof photo === "string") {
+              // If it's a URL, send as .url
+              if (photo.startsWith("http://") || photo.startsWith("https://")) {
+                formData.append(`photos.${index}`, photo);
+              } else if (photo.startsWith("data:image")) {
+                // If base64, convert to File
+                const base64Data = photo.split(",")[1];
+                if (!base64Data) return;
+                try {
+                  const byteCharacters = atob(base64Data);
+                  const byteArrays = [];
+                  for (let i = 0; i < byteCharacters.length; i++) {
+                    byteArrays.push(byteCharacters.charCodeAt(i));
+                  }
+                  const byteArray = new Uint8Array(byteArrays);
+                  const blob = new Blob([byteArray], { type: "image/jpeg" });
+                  const file = new File([blob], `photo_${index}.jpg`, { type: "image/jpeg" });
+                  formData.append(`photos.${index}`, file);
+                } catch (e) {
+                  console.error("Invalid base64 photo at index", index, e);
+                  return;
+                }
+              }
+            } else if (
+              photo &&
+              typeof photo === "object" &&
+              "url" in photo &&
+              typeof photo.url === "string"
+            ) {
+              // If object with url (from API), treat as existing
+              formData.append(`photos.${index}`, photo.url);
+            }
+          }
+        );
+      }
+
+      const response = await updatePropertyOwnerListing(formData);
+
+      if (response) {
+        toast.success("Draft saved successfully! You can continue editing later.");
+        setDataNotif({
+          type: "success",
+          title: "Draft saved successfully",
+          description:
+            "Your property listing draft has been saved. You can continue editing it later from your portfolio page.",
+        });
+        setVisibleModalNotif(true);
+      }
+    } catch (error: unknown) {
+      console.error("Error saving draft:", error);
+
+      const errorMessage =
+        error && typeof error === "object" && "response" in error
+          ? (error.response as { data?: { message?: string } })?.data?.message
+          : null;
+
+      if (errorMessage) {
+        toast.error(errorMessage);
+        setDataNotif({
+          type: "error",
+          title: "Failed to save draft",
+          description: `${errorMessage}. Please try again.`,
+        });
+      } else {
+        toast.error("Failed to save draft. Please try again.");
+        setDataNotif({
+          type: "error",
+          title: "Failed to save draft",
+          description: "Please try again. If the problem persists, please contact support.",
+        });
+      }
+      setVisibleModalNotif(true);
+    } finally {
+      setIsLoadingSubmit(false);
+    }
+  }
+
   if (isLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center">
@@ -600,6 +780,9 @@ export default function EditListingPage() {
               setDraggedPhotoIdx={() => {}}
               errorLeaseDuration={errorLeaseDuration}
               setErrorLeaseDuration={setErrorLeaseDuration}
+              handleSaveAsDraft={handleSaveAsDraft}
+              isDraft={isDraft}
+              isLoading={isLoadingSubmit}
             />
           )}
           {activeStep === 1 && (
@@ -608,6 +791,9 @@ export default function EditListingPage() {
               setForm={setForm}
               onNext={handleNext}
               onPrev={() => setActiveStep((prev) => prev - 1)}
+              handleSaveAsDraft={handleSaveAsDraft}
+              isDraft={isDraft}
+              isLoading={isLoadingSubmit}
             />
           )}
           {activeStep === 2 && (
@@ -616,6 +802,9 @@ export default function EditListingPage() {
               setForm={setForm}
               onNext={handleNext}
               onPrev={() => setActiveStep((prev) => prev - 1)}
+              handleSaveAsDraft={handleSaveAsDraft}
+              isDraft={isDraft}
+              isLoading={isLoadingSubmit}
             />
           )}
           {activeStep === 3 && (
@@ -625,6 +814,9 @@ export default function EditListingPage() {
               onPrev={() => setActiveStep(2)}
               onNext={handleNext}
               onRemoveDocumentWithId={(id) => setDeletedDocumentIds((prev) => [...prev, id])}
+              handleSaveAsDraft={handleSaveAsDraft}
+              isDraft={isDraft}
+              isLoading={isLoadingSubmit}
             />
           )}
           {activeStep === 4 && (
@@ -633,6 +825,9 @@ export default function EditListingPage() {
               setForm={setForm}
               onPrev={() => setActiveStep(3)}
               onNext={handleNext}
+              handleSaveAsDraft={handleSaveAsDraft}
+              isDraft={isDraft}
+              isLoading={isLoadingSubmit}
             />
           )}
           {activeStep === 5 && (
@@ -641,6 +836,9 @@ export default function EditListingPage() {
               setForm={setForm}
               onPrev={() => setActiveStep(4)}
               onNext={handleNext}
+              handleSaveAsDraft={handleSaveAsDraft}
+              isDraft={isDraft}
+              isLoading={isLoadingSubmit}
             />
           )}
           {activeStep === 6 && (
@@ -656,6 +854,9 @@ export default function EditListingPage() {
                 status === PropertyStatus.PUBLISHED ||
                 status === PropertyStatus.REJECTED
               }
+              handleSaveAsDraft={handleSaveAsDraft}
+              isDraft={isDraft}
+              isLoading={isLoadingSubmit}
             />
           )}
           {activeStep === 7 && (
@@ -664,6 +865,9 @@ export default function EditListingPage() {
               onPrev={() => setActiveStep(6)}
               form={form}
               status={status}
+              handleSaveAsDraft={handleSaveAsDraft}
+              isDraft={isDraft}
+              isLoading={isLoadingSubmit}
             />
           )}
         </div>

@@ -1,24 +1,24 @@
-"use client"
-import React, { useEffect, useState } from 'react';
-import { Input } from '@/app/_components/Input';
-import { InputNumber } from '@/app/_components/InputNumber';
-import { Label } from '@/app/_components/Label';
-import IconHouse from '@/app/_assets/svg/IconHouse';
-import { IoIosArrowUp, IoIosArrowDown } from 'react-icons/io';
-import IconLink from '@/app/_assets/svg/IconLink';
-import { IoBedOutline } from 'react-icons/io5';
-import { LuBath, LuImagePlus } from 'react-icons/lu';
-import IconArea from '@/app/_assets/svg/IconArea';
-import { useDropzone } from 'react-dropzone';
-import { SectionAboutPropertyProps } from '@/app/_types/property-owner-listing';
-import dynamic from 'next/dynamic';
-import { validateAboutProperty } from '@/app/_utils/validation';
-import { photoStorage } from '@/app/_utils/photoStorage';
-import { formatNumber, parseFormattedNumber } from '@/app/_helpers';
-import { QuillTextEditor } from '@/app/_components/quill/QuillTextEditor';
-import { hasQuillContent } from '@/app/_utils/quillUtils';
+"use client";
+import React, { useEffect, useState } from "react";
+import { Input } from "@/app/_components/Input";
+import { InputNumber } from "@/app/_components/InputNumber";
+import { Label } from "@/app/_components/Label";
+import IconHouse from "@/app/_assets/svg/IconHouse";
+import { IoIosArrowUp, IoIosArrowDown } from "react-icons/io";
+import IconLink from "@/app/_assets/svg/IconLink";
+import { IoBedOutline } from "react-icons/io5";
+import { LuBath, LuImagePlus } from "react-icons/lu";
+import IconArea from "@/app/_assets/svg/IconArea";
+import { useDropzone } from "react-dropzone";
+import { SectionAboutPropertyProps } from "@/app/_types/property-owner-listing";
+import dynamic from "next/dynamic";
+import { validateAboutProperty } from "@/app/_utils/validation";
+import { photoStorage } from "@/app/_utils/photoStorage";
+import { formatNumber, parseFormattedNumber } from "@/app/_helpers";
+import { QuillTextEditor } from "@/app/_components/quill/QuillTextEditor";
+import { hasQuillContent } from "@/app/_utils/quillUtils";
 
-const Select = dynamic(() => import('@/app/_components/Select'), { ssr: false });
+const Select = dynamic(() => import("@/app/_components/Select"), { ssr: false });
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
 
@@ -48,16 +48,16 @@ const PhotoDropzone = ({
       if (disabled) return;
       if (acceptedFiles && acceptedFiles[0]) {
         if (acceptedFiles[0].size > MAX_FILE_SIZE) {
-          setFileSizeError('File size must be less than 10MB');
+          setFileSizeError("File size must be less than 10MB");
           return;
         }
         setFileSizeError(null);
         handleDropPhoto(idx, acceptedFiles);
       } else if (fileRejections && fileRejections.length > 0) {
-        setFileSizeError('File size must be less than 10MB');
+        setFileSizeError("File size must be less than 10MB");
       }
     },
-    accept: { 'image/jpeg': [], 'image/png': [], 'image/jpg': [] },
+    accept: { "image/jpeg": [], "image/png": [], "image/jpg": [] },
     maxFiles: 1,
     maxSize: MAX_FILE_SIZE,
     noClick: disabled,
@@ -67,9 +67,9 @@ const PhotoDropzone = ({
 
   const getPhotoUrl = (photo: File | string | null): string | null => {
     if (!photo) return null;
-    if (typeof photo === 'string') {
+    if (typeof photo === "string") {
       // Handle both URL and base64 strings
-      if (photo.startsWith('data:image')) {
+      if (photo.startsWith("data:image")) {
         return photo;
       }
       return photo;
@@ -78,7 +78,7 @@ const PhotoDropzone = ({
       try {
         return URL.createObjectURL(photo);
       } catch (error) {
-        console.error('Error creating object URL:', error);
+        console.error("Error creating object URL:", error);
         return null;
       }
     }
@@ -95,62 +95,84 @@ const PhotoDropzone = ({
         onDragStart={disabled ? undefined : () => handleDragStart(idx)}
         onDrop={disabled ? undefined : () => handleDropSlot(idx)}
         onDragOver={disabled ? undefined : (e) => e.preventDefault()}
-        className={`border border-dashed rounded-lg flex flex-col items-center justify-center h-[196px] cursor-pointer bg-white relative ${isDragActive ? 'bg-gray-100' : ''} ${showError && idx < 3 ? 'border-red-500' : 'border-[#CFD3D4]'} ${disabled ? 'opacity-60 pointer-events-none' : ''}`}
+        className={`relative flex h-[196px] cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed bg-white ${isDragActive ? "bg-gray-100" : ""} ${showError && idx < 3 ? "border-red-500" : "border-[#CFD3D4]"} ${disabled ? "pointer-events-none opacity-60" : ""}`}
         style={{ opacity: draggedPhotoIdx === idx ? 0.5 : 1 }}
       >
         <input {...getInputProps()} disabled={disabled} />
-        <label htmlFor={`photo-${idx}`} className={`flex flex-col items-center justify-center w-full h-full cursor-pointer ${disabled ? 'cursor-not-allowed' : ''}`}>
+        <label
+          htmlFor={`photo-${idx}`}
+          className={`flex h-full w-full cursor-pointer flex-col items-center justify-center ${disabled ? "cursor-not-allowed" : ""}`}
+        >
           {photoUrl ? (
-            <img src={photoUrl} alt={`Photo ${idx + 1}`} className="object-cover w-full h-full rounded-lg" />
+            <img
+              src={photoUrl}
+              alt={`Photo ${idx + 1}`}
+              className="h-full w-full rounded-lg object-cover"
+            />
           ) : (
             <>
               <LuImagePlus className="text-[#6D6D6D]" size={24} />
-              <span className="text-xs text-gray-400">{idx === 0 ? 'Main Photo' : `Photo ${idx + 1}`}</span>
-              <span className="text-xs text-gray-400">{idx < 3 ? '(Required)' : ""}</span>
-              <span className="text-[8px] text-gray-400 mt-1 max-md:text-center">Max file size: 10MB</span>
+              <span className="text-xs text-gray-400">
+                {idx === 0 ? "Main Photo" : `Photo ${idx + 1}`}
+              </span>
+              <span className="text-xs text-gray-400">{idx < 3 ? "(Required)" : ""}</span>
+              <span className="mt-1 text-[8px] text-gray-400 max-md:text-center">
+                Max file size: 10MB
+              </span>
             </>
           )}
         </label>
       </div>
-      {fileSizeError && (
-        <span className="text-xs text-red-500 mt-1">{fileSizeError}</span>
-      )}
+      {fileSizeError && <span className="mt-1 text-xs text-red-500">{fileSizeError}</span>}
       {showError && idx < 3 && (
-        <span className="text-xs text-red-500 mt-1">
-          <span>{idx === 0 ? 'Main Photo' : `Photo ${idx + 1}`}</span>
-          {" "}is required
+        <span className="mt-1 text-xs text-red-500">
+          <span>{idx === 0 ? "Main Photo" : `Photo ${idx + 1}`}</span> is required
         </span>
       )}
     </div>
   );
 };
 
-const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setForm, draggedPhotoIdx, setDraggedPhotoIdx, onNext, errorLeaseDuration, setErrorLeaseDuration, disabledProps }) => {
+const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
+  form,
+  setForm,
+  draggedPhotoIdx,
+  setDraggedPhotoIdx,
+  onNext,
+  errorLeaseDuration,
+  setErrorLeaseDuration,
+  disabledProps,
+  handleSaveAsDraft,
+  isLoading,
+  isDraft,
+}) => {
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+  const handleInputChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
+  ) => {
     const { name, value } = e.target;
-    const numberFields = ['bedroom', 'bathroom', 'area'];
+    const numberFields = ["bedroom", "bathroom", "area"];
     if (name === "leaseDuration" && typeof value === "string" && value.length > 0) {
-      setErrorLeaseDuration("")
+      setErrorLeaseDuration("");
     }
     if (numberFields.includes(name)) {
       setForm({ ...form, [name]: Number(value) });
     } else {
       setForm({ ...form, [name]: value });
     }
-    setErrors(prev => ({ ...prev, [name]: '' }));
+    setErrors((prev) => ({ ...prev, [name]: "" }));
   };
 
   // Handle Quill description change
   const handleDescriptionChange = (value: string) => {
     setForm({ ...form, description: value });
-    setErrors(prev => ({ ...prev, description: '' }));
+    setErrors((prev) => ({ ...prev, description: "" }));
   };
 
   const handlePhotoChange = async (idx: number, file: File | null) => {
     const newPhotos = [...form.photos];
-    
+
     if (file) {
       try {
         // Store photo using the new utility
@@ -159,7 +181,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setFo
         newPhotos[idx] = file;
         setForm({ ...form, photos: newPhotos });
       } catch (error) {
-        console.error('Error saving photo:', error);
+        console.error("Error saving photo:", error);
         // Optionally show error toast
       }
     } else {
@@ -169,7 +191,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setFo
         newPhotos[idx] = null;
         setForm({ ...form, photos: newPhotos });
       } catch (error) {
-        console.error('Error deleting photo:', error);
+        console.error("Error deleting photo:", error);
       }
     }
   };
@@ -197,9 +219,9 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setFo
     // Custom validation for Quill content
     const formToValidate = {
       ...form,
-      description: hasQuillContent(form.description) ? form.description : ''
+      description: hasQuillContent(form.description) ? form.description : "",
     };
-    
+
     const result = validateAboutProperty(formToValidate);
     if (!result.success) {
       setErrors(result.errors);
@@ -213,7 +235,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setFo
       onNext();
     }
   };
-  
+
   const [ismounted, setIsmounted] = useState(false);
 
   useEffect(() => {
@@ -231,7 +253,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setFo
           if (storedPhoto) {
             loadedPhotos[i] = storedPhoto;
           }
-        } else if (form.photos[i] && typeof form.photos[i] === 'string') {
+        } else if (form.photos[i] && typeof form.photos[i] === "string") {
           // JANGAN fetch dan konversi ke File, cukup simpan string URL
           loadedPhotos[i] = form.photos[i];
         }
@@ -251,26 +273,38 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setFo
 
   return (
     <form className="space-y-6">
-      <h2 className="text-xl font-semibold mb-4">About the property</h2>
+      <h2 className="mb-4 text-xl font-semibold">About the property</h2>
       <div>
-        <div className={`border rounded-lg px-4 py-2 ${errors.propertyType ? 'border-red-500' : 'border-[#D9DFDF]'} flex items-center gap-4 bg-white relative w-full ${disabledProps ? 'opacity-60' : ''}`}>
-          <div className="w-5 h-5">
+        <div
+          className={`rounded-lg border px-4 py-2 ${errors.propertyType ? "border-red-500" : "border-[#D9DFDF]"} relative flex w-full items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
+        >
+          <div className="h-5 w-5">
             <IconHouse color="#6D6D6D" />
           </div>
           <div className="w-full flex-1">
-            <Label className="text-[#6D6D6D] text-xs" htmlFor="propertyType">Property Type <span className="text-red-500">*</span></Label>
+            <Label className="text-xs text-[#6D6D6D]" htmlFor="propertyType">
+              Property Type <span className="text-red-500">*</span>
+            </Label>
             <Select
-              value={form.propertyType !== undefined && form.propertyType !== null ? String(form.propertyType) : undefined}
-              onChange={disabledProps ? () => {} : (value: string | number) => {
-                setForm({ ...form, propertyType: Number(value) });
-                setErrors(prev => ({ ...prev, propertyType: '' }));
-              }}
+              value={
+                form.propertyType !== undefined && form.propertyType !== null
+                  ? String(form.propertyType)
+                  : undefined
+              }
+              onChange={
+                disabledProps
+                  ? () => {}
+                  : (value: string | number) => {
+                      setForm({ ...form, propertyType: Number(value) });
+                      setErrors((prev) => ({ ...prev, propertyType: "" }));
+                    }
+              }
               options={[
-                { value: '1', label: 'Villa' },
-                { value: '2', label: 'Apartment' },
-                { value: '3', label: 'Hotel' },
-                { value: '5', label: 'Land' },
-                { value: '4', label: 'Yacht (Coming soon)', disabled: true },
+                { value: "1", label: "Villa" },
+                { value: "2", label: "Apartment" },
+                { value: "3", label: "Hotel" },
+                { value: "5", label: "Land" },
+                { value: "4", label: "Yacht (Coming soon)", disabled: true },
               ]}
               placeholder="Select Property Type"
               classNameSelect="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
@@ -279,25 +313,33 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setFo
             />
           </div>
         </div>
-        {errors.propertyType && <p className="text-sm text-red-500 mt-1">{errors.propertyType}</p>}
+        {errors.propertyType && <p className="mt-1 text-sm text-red-500">{errors.propertyType}</p>}
       </div>
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <div className={`border rounded-lg px-4 py-2 ${errors.leaseType ? 'border-red-500' : 'border-[#D9DFDF]'} flex items-center gap-4 bg-white relative w-full ${disabledProps ? 'opacity-60' : ''}`}>
+          <div
+            className={`rounded-lg border px-4 py-2 ${errors.leaseType ? "border-red-500" : "border-[#D9DFDF]"} relative flex w-full items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
+          >
             <div className="w-full flex-1">
-              <Label className="text-[#6D6D6D] text-xs" htmlFor="leaseType">Lease Type <span className="text-red-500">*</span></Label>
+              <Label className="text-xs text-[#6D6D6D]" htmlFor="leaseType">
+                Lease Type <span className="text-red-500">*</span>
+              </Label>
               <Select
                 value={form.leaseType}
-                onChange={disabledProps ? () => {} : (value: string | number) => {
-                  setForm({ ...form, leaseType: value as string });
-                  setErrors(prev => ({ ...prev, leaseType: '' }));
-                  if (value === "freehold") {
-                    setErrorLeaseDuration("")
-                  }
-                }}
+                onChange={
+                  disabledProps
+                    ? () => {}
+                    : (value: string | number) => {
+                        setForm({ ...form, leaseType: value as string });
+                        setErrors((prev) => ({ ...prev, leaseType: "" }));
+                        if (value === "freehold") {
+                          setErrorLeaseDuration("");
+                        }
+                      }
+                }
                 options={[
-                  { value: 'freehold', label: 'Freehold' },
-                  { value: 'leasehold', label: 'Leasehold' },
+                  { value: "freehold", label: "Freehold" },
+                  { value: "leasehold", label: "Leasehold" },
                 ]}
                 placeholder="Select Lease Type"
                 classNameSelect="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
@@ -306,12 +348,17 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setFo
               />
             </div>
           </div>
-          {errors.leaseType && <p className="text-sm text-red-500 mt-1">{errors.leaseType}</p>}
+          {errors.leaseType && <p className="mt-1 text-sm text-red-500">{errors.leaseType}</p>}
         </div>
         <div>
-          <div className={`border rounded-lg px-4 py-2 ${errors.leaseDuration ? 'border-red-500' : 'border-[#D9DFDF]'} flex items-center gap-4 bg-white ${disabledProps ? 'opacity-60' : ''}`}>
+          <div
+            className={`rounded-lg border px-4 py-2 ${errors.leaseDuration ? "border-red-500" : "border-[#D9DFDF]"} flex items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
+          >
             <div className="w-full flex-1">
-              <Label className="text-[#6D6D6D] text-xs whitespace-nowrap" htmlFor="leaseDuration">Lease Duration (Years) {form.leaseType === "leasehold" ? <span className="text-red-500">*</span> : ""}</Label>
+              <Label className="text-xs whitespace-nowrap text-[#6D6D6D]" htmlFor="leaseDuration">
+                Lease Duration (Years){" "}
+                {form.leaseType === "leasehold" ? <span className="text-red-500">*</span> : ""}
+              </Label>
               <InputNumber
                 id="leaseDuration"
                 name="leaseDuration"
@@ -319,196 +366,268 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setFo
                 value={form.leaseDuration}
                 onChange={handleInputChange}
                 min={0}
-                className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
+                className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
                 disabled={disabledProps}
               />
             </div>
             <div className="flex flex-col justify-center gap-[3px] max-md:hidden">
               <button
                 type="button"
-                className={`w-full bg-[#F7F9FB] cursor-pointer px-[14px] py-[1.75px] max-md:px-0 max-md:bg-transparent max-md:py-0 ${disabledProps ? 'opacity-60 cursor-not-allowed' : ''}`}
-                onClick={disabledProps ? undefined : () => setForm({ ...form, leaseDuration: String(Number(form.leaseDuration ?? 0) + 1) })}
+                className={`w-full cursor-pointer bg-[#F7F9FB] px-[14px] py-[1.75px] max-md:bg-transparent max-md:px-0 max-md:py-0 ${disabledProps ? "cursor-not-allowed opacity-60" : ""}`}
+                onClick={
+                  disabledProps
+                    ? undefined
+                    : () =>
+                        setForm({
+                          ...form,
+                          leaseDuration: String(Number(form.leaseDuration ?? 0) + 1),
+                        })
+                }
                 disabled={disabledProps}
               >
-                <IoIosArrowUp className="w-4 h-4 text-[#6D6D6D]" />
+                <IoIosArrowUp className="h-4 w-4 text-[#6D6D6D]" />
               </button>
               <button
                 type="button"
-                className={`w-full bg-[#F7F9FB] cursor-pointer px-[14px] py-[1.75px] max-md:px-0 max-md:bg-transparent max-md:py-0 ${disabledProps ? 'opacity-60 cursor-not-allowed' : ''}`}
-                onClick={disabledProps ? undefined : () => setForm({ ...form, leaseDuration: String(Math.max(0, Number(form.leaseDuration ?? 0) - 1)) })}
+                className={`w-full cursor-pointer bg-[#F7F9FB] px-[14px] py-[1.75px] max-md:bg-transparent max-md:px-0 max-md:py-0 ${disabledProps ? "cursor-not-allowed opacity-60" : ""}`}
+                onClick={
+                  disabledProps
+                    ? undefined
+                    : () =>
+                        setForm({
+                          ...form,
+                          leaseDuration: String(Math.max(0, Number(form.leaseDuration ?? 0) - 1)),
+                        })
+                }
                 disabled={disabledProps}
               >
-                <IoIosArrowDown className="w-4 h-4 text-[#6D6D6D]" />
+                <IoIosArrowDown className="h-4 w-4 text-[#6D6D6D]" />
               </button>
             </div>
           </div>
-          {(errorLeaseDuration || errors.leaseDuration) && <p className="text-sm text-red-500 mt-1">{errorLeaseDuration || errors.leaseDuration}</p>}
+          {(errorLeaseDuration || errors.leaseDuration) && (
+            <p className="mt-1 text-sm text-red-500">
+              {errorLeaseDuration || errors.leaseDuration}
+            </p>
+          )}
         </div>
         <div className="col-span-2">
-          <div className={`border rounded-lg px-4 py-2 ${errors.propertyName ? 'border-red-500' : 'border-[#D9DFDF]'} flex items-center gap-4 bg-white ${disabledProps ? 'opacity-60' : ''}`}>
+          <div
+            className={`rounded-lg border px-4 py-2 ${errors.propertyName ? "border-red-500" : "border-[#D9DFDF]"} flex items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
+          >
             <div className="w-full flex-1">
-              <Label className="text-[#6D6D6D] text-xs" htmlFor="propertyName">Property Name <span className="text-red-500">*</span></Label>
+              <Label className="text-xs text-[#6D6D6D]" htmlFor="propertyName">
+                Property Name <span className="text-red-500">*</span>
+              </Label>
               <Input
                 id="propertyName"
                 name="propertyName"
                 placeholder="Input Property Name"
                 value={form.propertyName}
                 onChange={handleInputChange}
-                className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
+                className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
                 disabled={disabledProps}
               />
             </div>
           </div>
-          {errors.propertyName && <p className="text-sm text-red-500 mt-1">{errors.propertyName}</p>}
+          {errors.propertyName && (
+            <p className="mt-1 text-sm text-red-500">{errors.propertyName}</p>
+          )}
         </div>
         <div className="col-span-2">
-          <div className={`border rounded-lg px-4 py-2 ${errors.description ? 'border-red-500' : 'border-[#D9DFDF]'} flex items-center gap-4 bg-white ${disabledProps ? 'opacity-60' : ''}`}>
+          <div
+            className={`rounded-lg border px-4 py-2 ${errors.description ? "border-red-500" : "border-[#D9DFDF]"} flex items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
+          >
             <div className="w-full flex-1">
-              <Label className="text-[#6D6D6D] text-xs" htmlFor="description">Description <span className="text-red-500">*</span></Label>
+              <Label className="text-xs text-[#6D6D6D]" htmlFor="description">
+                Description <span className="text-red-500">*</span>
+              </Label>
               <QuillTextEditor
                 value={form.description}
                 onChange={handleDescriptionChange}
                 placeholder="Input Property Description"
-                className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
+                className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
                 disabled={disabledProps}
                 error={!!errors.description}
               />
             </div>
           </div>
-          {errors.description && <p className="text-sm text-red-500 mt-1">{errors.description}</p>}
+          {errors.description && <p className="mt-1 text-sm text-red-500">{errors.description}</p>}
         </div>
       </div>
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
         <div>
-          <div className={`border rounded-lg px-4 py-2 ${errors.bedroom ? 'border-red-500' : 'border-[#D9DFDF]'} flex items-center gap-4 max-md:gap-2 bg-white ${disabledProps ? 'opacity-60' : ''}`}>
-            <div className="w-5 h-5">
+          <div
+            className={`rounded-lg border px-4 py-2 ${errors.bedroom ? "border-red-500" : "border-[#D9DFDF]"} flex items-center gap-4 bg-white max-md:gap-2 ${disabledProps ? "opacity-60" : ""}`}
+          >
+            <div className="h-5 w-5">
               <IoBedOutline color="#6D6D6D" size={18} />
             </div>
             <div className="w-full flex-1">
-              <Label className="text-[#6D6D6D] text-xs" htmlFor="bedroom">Bedroom</Label>
+              <Label className="text-xs text-[#6D6D6D]" htmlFor="bedroom">
+                Bedroom
+              </Label>
               <InputNumber
                 id="bedroom"
                 name="bedroom"
-                placeholder='0'
+                placeholder="0"
                 value={formatNumber(parseFormattedNumber(String(form.bedroom || 0)))}
                 onChange={handleInputChange}
                 min={0}
-                className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
+                className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
                 disabled={disabledProps}
               />
             </div>
             <div className="flex flex-col justify-center gap-[3px]">
               <button
                 type="button"
-                className={`w-full bg-[#F7F9FB] cursor-pointer px-[14px] py-[1.75px] max-md:px-0 max-md:bg-transparent max-md:py-0 ${disabledProps ? 'opacity-60 cursor-not-allowed' : ''}`}
-                onClick={disabledProps ? undefined : () => setForm({ ...form, bedroom: Number(form.bedroom ?? 0) + 1 })}
+                className={`w-full cursor-pointer bg-[#F7F9FB] px-[14px] py-[1.75px] max-md:bg-transparent max-md:px-0 max-md:py-0 ${disabledProps ? "cursor-not-allowed opacity-60" : ""}`}
+                onClick={
+                  disabledProps
+                    ? undefined
+                    : () => setForm({ ...form, bedroom: Number(form.bedroom ?? 0) + 1 })
+                }
                 disabled={disabledProps}
               >
-                <IoIosArrowUp className="w-4 h-4 text-[#6D6D6D]" />
+                <IoIosArrowUp className="h-4 w-4 text-[#6D6D6D]" />
               </button>
               <button
                 type="button"
-                className={`w-full bg-[#F7F9FB] cursor-pointer px-[14px] py-[1.75px] max-md:px-0 max-md:bg-transparent max-md:py-0 ${disabledProps ? 'opacity-60 cursor-not-allowed' : ''}`}
-                onClick={disabledProps ? undefined : () => setForm({ ...form, bedroom: Math.max(0, Number(form.bedroom ?? 0) - 1) })}
+                className={`w-full cursor-pointer bg-[#F7F9FB] px-[14px] py-[1.75px] max-md:bg-transparent max-md:px-0 max-md:py-0 ${disabledProps ? "cursor-not-allowed opacity-60" : ""}`}
+                onClick={
+                  disabledProps
+                    ? undefined
+                    : () =>
+                        setForm({ ...form, bedroom: Math.max(0, Number(form.bedroom ?? 0) - 1) })
+                }
                 disabled={disabledProps}
               >
-                <IoIosArrowDown className="w-4 h-4 text-[#6D6D6D]" />
+                <IoIosArrowDown className="h-4 w-4 text-[#6D6D6D]" />
               </button>
             </div>
           </div>
-          {errors.bedroom && <p className="text-sm text-red-500 mt-1">{errors.bedroom}</p>}
+          {errors.bedroom && <p className="mt-1 text-sm text-red-500">{errors.bedroom}</p>}
         </div>
         <div>
-          <div className={`border rounded-lg px-4 py-2 ${errors.bathroom ? 'border-red-500' : 'border-[#D9DFDF]'} flex items-center gap-4 max-md:gap-2 bg-white ${disabledProps ? 'opacity-60' : ''}`}>
-            <div className="w-5 h-5">
+          <div
+            className={`rounded-lg border px-4 py-2 ${errors.bathroom ? "border-red-500" : "border-[#D9DFDF]"} flex items-center gap-4 bg-white max-md:gap-2 ${disabledProps ? "opacity-60" : ""}`}
+          >
+            <div className="h-5 w-5">
               <LuBath color="#6D6D6D" size={18} />
             </div>
             <div className="w-full flex-1">
-              <Label className="text-[#6D6D6D] text-xs" htmlFor="bathroom">Bathroom</Label>
+              <Label className="text-xs text-[#6D6D6D]" htmlFor="bathroom">
+                Bathroom
+              </Label>
               <InputNumber
                 id="bathroom"
                 name="bathroom"
-                placeholder='0'
+                placeholder="0"
                 value={formatNumber(parseFormattedNumber(String(form.bathroom || 0)))}
                 onChange={handleInputChange}
                 min={0}
-                className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
+                className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
                 disabled={disabledProps}
               />
             </div>
             <div className="flex flex-col justify-center gap-[3px]">
               <button
                 type="button"
-                className={`w-full bg-[#F7F9FB] cursor-pointer px-[14px] py-[1.75px] max-md:px-0 max-md:bg-transparent max-md:py-0 ${disabledProps ? 'opacity-60 cursor-not-allowed' : ''}`}
-                onClick={disabledProps ? undefined : () => setForm({ ...form, bathroom: Number(form.bathroom ?? 0) + 1 })}
+                className={`w-full cursor-pointer bg-[#F7F9FB] px-[14px] py-[1.75px] max-md:bg-transparent max-md:px-0 max-md:py-0 ${disabledProps ? "cursor-not-allowed opacity-60" : ""}`}
+                onClick={
+                  disabledProps
+                    ? undefined
+                    : () => setForm({ ...form, bathroom: Number(form.bathroom ?? 0) + 1 })
+                }
                 disabled={disabledProps}
               >
-                <IoIosArrowUp className="w-4 h-4 text-[#6D6D6D]" />
+                <IoIosArrowUp className="h-4 w-4 text-[#6D6D6D]" />
               </button>
               <button
                 type="button"
-                className={`w-full bg-[#F7F9FB] cursor-pointer px-[14px] py-[1.75px] max-md:px-0 max-md:bg-transparent max-md:py-0 ${disabledProps ? 'opacity-60 cursor-not-allowed' : ''}`}
-                onClick={disabledProps ? undefined : () => setForm({ ...form, bathroom: Math.max(0, Number(form.bathroom ?? 0) - 1) })}
+                className={`w-full cursor-pointer bg-[#F7F9FB] px-[14px] py-[1.75px] max-md:bg-transparent max-md:px-0 max-md:py-0 ${disabledProps ? "cursor-not-allowed opacity-60" : ""}`}
+                onClick={
+                  disabledProps
+                    ? undefined
+                    : () =>
+                        setForm({ ...form, bathroom: Math.max(0, Number(form.bathroom ?? 0) - 1) })
+                }
                 disabled={disabledProps}
               >
-                <IoIosArrowDown className="w-4 h-4 text-[#6D6D6D]" />
+                <IoIosArrowDown className="h-4 w-4 text-[#6D6D6D]" />
               </button>
             </div>
           </div>
-          {errors.bathroom && <p className="text-sm text-red-500 mt-1">{errors.bathroom}</p>}
+          {errors.bathroom && <p className="mt-1 text-sm text-red-500">{errors.bathroom}</p>}
         </div>
         <div className="col-span-2 md:col-span-1">
-          <div className={`border rounded-lg px-4 py-2 ${errors.area ? 'border-red-500' : 'border-[#D9DFDF]'} flex items-center gap-4 bg-white ${disabledProps ? 'opacity-60' : ''}`}>
-            <div className="w-5 h-5">
+          <div
+            className={`rounded-lg border px-4 py-2 ${errors.area ? "border-red-500" : "border-[#D9DFDF]"} flex items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
+          >
+            <div className="h-5 w-5">
               <IconArea />
             </div>
             <div className="w-full flex-1">
-              <Label className="text-[#6D6D6D] text-xs" htmlFor="area">Area (m²) <span className="text-red-500">*</span></Label>
+              <Label className="text-xs text-[#6D6D6D]" htmlFor="area">
+                Area (m²) <span className="text-red-500">*</span>
+              </Label>
               <InputNumber
                 id="area"
                 name="area"
-                placeholder='0'
+                placeholder="0"
                 value={formatNumber(parseFormattedNumber(String(form.area || 0)))}
                 onChange={handleInputChange}
                 min={0}
-                className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
+                className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
                 disabled={disabledProps}
               />
             </div>
             <div className="flex flex-col justify-center gap-[3px]">
               <button
                 type="button"
-                className={`w-full bg-[#F7F9FB] cursor-pointer px-[14px] py-[1.75px] max-md:px-0 max-md:bg-transparent max-md:py-0 ${disabledProps ? 'opacity-60 cursor-not-allowed' : ''}`}
-                onClick={disabledProps ? undefined : () => setForm({ ...form, area: Number(form.area ?? 0) + 1 })}
+                className={`w-full cursor-pointer bg-[#F7F9FB] px-[14px] py-[1.75px] max-md:bg-transparent max-md:px-0 max-md:py-0 ${disabledProps ? "cursor-not-allowed opacity-60" : ""}`}
+                onClick={
+                  disabledProps
+                    ? undefined
+                    : () => setForm({ ...form, area: Number(form.area ?? 0) + 1 })
+                }
                 disabled={disabledProps}
               >
-                <IoIosArrowUp className="w-4 h-4 text-[#6D6D6D]" />
+                <IoIosArrowUp className="h-4 w-4 text-[#6D6D6D]" />
               </button>
               <button
                 type="button"
-                className={`w-full bg-[#F7F9FB] cursor-pointer px-[14px] py-[1.75px] max-md:px-0 max-md:bg-transparent max-md:py-0 ${disabledProps ? 'opacity-60 cursor-not-allowed' : ''}`}
-                onClick={disabledProps ? undefined : () => setForm({ ...form, area: Math.max(0, Number(form.area ?? 0) - 1) })}
+                className={`w-full cursor-pointer bg-[#F7F9FB] px-[14px] py-[1.75px] max-md:bg-transparent max-md:px-0 max-md:py-0 ${disabledProps ? "cursor-not-allowed opacity-60" : ""}`}
+                onClick={
+                  disabledProps
+                    ? undefined
+                    : () => setForm({ ...form, area: Math.max(0, Number(form.area ?? 0) - 1) })
+                }
                 disabled={disabledProps}
               >
-                <IoIosArrowDown className="w-4 h-4 text-[#6D6D6D]" />
+                <IoIosArrowDown className="h-4 w-4 text-[#6D6D6D]" />
               </button>
             </div>
           </div>
-          {errors.area && <p className="text-sm text-red-500 mt-1">{errors.area}</p>}
+          {errors.area && <p className="mt-1 text-sm text-red-500">{errors.area}</p>}
         </div>
-        <div className={`border rounded-lg px-4 py-2 border-[#D9DFDF] flex items-center gap-4 bg-white col-span-3 ${disabledProps ? 'opacity-60' : ''}`}>
-          <div className="w-5 h-5">
+        <div
+          className={`col-span-3 flex items-center gap-4 rounded-lg border border-[#D9DFDF] bg-white px-4 py-2 ${disabledProps ? "opacity-60" : ""}`}
+        >
+          <div className="h-5 w-5">
             <IconLink />
           </div>
           <div className="w-full flex-1">
-            <Label className="text-[#6D6D6D] text-xs" htmlFor="airbnbLink">Website Link</Label>
+            <Label className="text-xs text-[#6D6D6D]" htmlFor="airbnbLink">
+              Website Link
+            </Label>
             <Input
               id="airbnbLink"
               name="airbnbLink"
-              placeholder='Input Website Link'
+              placeholder="Input Website Link"
               value={form.airbnbLink}
               onChange={handleInputChange}
-              className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
+              className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
               disabled={disabledProps}
             />
           </div>
@@ -516,7 +635,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setFo
       </div>
       <hr className="my-6 border-[#D9DFDF]" />
       <div>
-        <label className="block text-sm font-medium mb-2">Photo</label>
+        <label className="mb-2 block text-sm font-medium">Photo</label>
         <div className="space-y-4">
           {/* First row: Main Photo, Photo 2, Photo 3 (required) */}
           <div className="grid grid-cols-3 gap-[10px]">
@@ -529,7 +648,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setFo
                 handleDropPhoto={handleDropPhoto}
                 handleDragStart={handleDragStart}
                 handleDropSlot={handleDropSlot}
-                showError={!!errors.photos && (!form.photos[idx] || form.photos[idx] === '')}
+                showError={!!errors.photos && (!form.photos[idx] || form.photos[idx] === "")}
                 disabled={disabledProps}
               />
             ))}
@@ -553,24 +672,36 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({ form, setFo
         </div>
       </div>
       <hr className="my-6 border-[#D9DFDF]" />
-      <div className="flex justify-between mt-8">
+      <div className="mt-8 flex justify-between">
         <button
           type="button"
-          className="border border-[#00272C] text-black px-6 py-2 rounded-xl font-semibold cursor-pointer max-md:text-xs disabled:opacity-60 disabled:cursor-not-allowed"
+          className="cursor-pointer rounded-xl border border-[#00272C] bg-white px-6 py-2 font-semibold text-black disabled:cursor-not-allowed disabled:opacity-60 max-md:text-xs"
           disabled
         >
           Previous
         </button>
-        <button
-          type="button"
-          className={`bg-[#00272C] text-white px-6 py-2 rounded-xl font-semibold cursor-pointer max-md:text-xs`}
-          onClick={handleNext}
-        >
-          Next: Location
-        </button>
+        <div className="flex gap-2">
+          {isDraft && (
+          <button
+            type="button"
+            className="cursor-pointer rounded-xl border border-[#00272C] px-6 py-2 font-semibold text-black disabled:cursor-not-allowed disabled:opacity-60 max-md:text-xs"
+            onClick={handleSaveAsDraft}
+            disabled={isLoading}
+            >
+              {isLoading ? "Saving..." : "Save as draft"}
+            </button>
+          )}
+          <button
+            type="button"
+            className={`cursor-pointer rounded-xl bg-[#00272C] px-6 py-2 font-semibold text-white max-md:text-xs`}
+            onClick={handleNext}
+          >
+            Next: Location
+          </button>
+        </div>
       </div>
     </form>
   );
 };
 
-export default SectionAboutProperty; 
+export default SectionAboutProperty;
