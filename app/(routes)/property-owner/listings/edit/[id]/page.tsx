@@ -654,7 +654,7 @@ export default function EditListingPage() {
                   status === PropertyStatus.PAID ||
                   status === PropertyStatus.PUBLISHED ||
                   status === PropertyStatus.REJECTED) &&
-                (minimumRaise !== 1)
+                (minimumRaise !== 0)
               }
             />
           )}
