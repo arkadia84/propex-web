@@ -127,6 +127,7 @@ export default function EditListingPage() {
   const [deletedDocumentIds, setDeletedDocumentIds] = useState<(number | string)[]>([]);
   const [deletedMediaIds] = useState<(number | string)[]>([]);
   const [deletedPerkIds] = useState<(number | string)[]>([]);
+  const [minimumRaise, setMinimumRaise] = useState(0);
   const [form, setForm] = useState<EditPropertyOwnerListingForm>({
     ...state.listingForm,
     photos: state.listingForm?.photos ?? Array(7).fill(null),
@@ -211,6 +212,8 @@ export default function EditListingPage() {
               expensesAnnual: d.expensesAnnual,
             },
           };
+
+          setMinimumRaise(d.minimumRaise);
 
           setStatus(d.status);
 
@@ -647,11 +650,12 @@ export default function EditListingPage() {
               onPrev={() => setActiveStep(5)}
               onNext={handleNext}
               disabledProps={
-                status === PropertyStatus.APPROVED ||
-                status === PropertyStatus.PAID ||
-                status === PropertyStatus.PUBLISHED ||
-                status === PropertyStatus.REJECTED ||
-                status === PropertyStatus.PENDING
+                (status === PropertyStatus.APPROVED ||
+                  status === PropertyStatus.PAID ||
+                  status === PropertyStatus.PUBLISHED ||
+                  status === PropertyStatus.REJECTED ||
+                  status === PropertyStatus.PENDING) &&
+                (minimumRaise !== 0 || minimumRaise !== null || minimumRaise !== undefined)
               }
             />
           )}
