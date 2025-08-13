@@ -93,6 +93,7 @@ export interface DataProperty {
   minimumRaise: number;
   endDate: Date;
   publishedAt: string;
+  customUrl: string;
 }
 
 export interface DataOwners {
@@ -246,6 +247,7 @@ export interface DataPropertyOwner {
   netOperatingIncome: number;
   expensesAnnual: number;
   minimumRaise: number;
+  customUrl?: string;
 }
 export interface Media {
   id: number;

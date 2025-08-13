@@ -29,6 +29,7 @@ interface Property {
   financingDuration: number;
   publishedAt?: string | null;
   pastAPY?: number;
+  customUrl?: string;
 }
 
 const PropertyCard = ({ property }: { property: Property }) => {
@@ -58,9 +59,19 @@ const PropertyCard = ({ property }: { property: Property }) => {
     setSelectedImage(image);
   };
 
+  const handleNavigate = () => {
+    if (property.customUrl) {
+      router.push("/property/" + property.customUrl);
+      return;
+    } else {
+      router.push("/property/" + property.id);
+      return;
+    }
+  };
+
   return (
     <div
-      onClick={() => router.push("/property/" + property.id)}
+      onClick={handleNavigate}
       className="relative z-0 flex h-full w-[240px] cursor-pointer flex-col rounded-xl border border-[#F2F2F280] bg-white p-2 max-sm:w-full"
     >
       <div className="relative flex flex-1 flex-col">
@@ -191,9 +202,11 @@ const PropertyCard = ({ property }: { property: Property }) => {
                   : `${calculateFinancingDuration(property.publishedAt, property.financingDuration)} Days Left`
                 : `${property.financingDuration} Days Left`}
             </Pil>
-            <Pil variant={"default"} className="bg-background-200 text-secondary">
-              Past APY {property.pastAPY}%
-            </Pil>
+            {property.pastAPY && (
+              <Pil variant={"default"} className="bg-background-200 text-secondary">
+                Past APY {property.pastAPY}%
+              </Pil>
+            )}
           </div>
           {/* Nama Properti */}
           <h2 className="font-openSans line-clamp-1 text-sm font-semibold text-[#222222]">
