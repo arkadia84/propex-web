@@ -216,6 +216,7 @@ export default function CreateListingPage() {
       formData.append('financingDuration', String(form.financingDuration));
       formData.append('minPurchase', String(1));
       formData.append('minimumRaise', String(form.minimumRaise));
+      formData.append("isDraft", "false");
 
       // Add documents
       (form.documents as DocumentType[]).forEach((document: DocumentType, index: number) => {
