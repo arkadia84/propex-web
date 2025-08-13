@@ -35,7 +35,7 @@ export default function SectionListingInfo({
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
   ) => {
-    if (disabledProps && minimumRaise !== 1) return;
+    if (disabledProps && minimumRaise !== 0) return;
     const { name, value } = e.target;
     setForm({ ...form, [name]: parseFormattedNumber(value) });
     setErrors((prev) => ({ ...prev, [name]: "" }));
