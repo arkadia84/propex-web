@@ -649,12 +649,12 @@ export default function EditListingPage() {
               setForm={setForm}
               onPrev={() => setActiveStep(5)}
               onNext={handleNext}
+              minimumRaise={minimumRaise}
               disabledProps={
-                (status === PropertyStatus.APPROVED ||
-                  status === PropertyStatus.PAID ||
-                  status === PropertyStatus.PUBLISHED ||
-                  status === PropertyStatus.REJECTED) &&
-                (minimumRaise !== 0)
+                status === PropertyStatus.APPROVED ||
+                status === PropertyStatus.PAID ||
+                status === PropertyStatus.PUBLISHED ||
+                status === PropertyStatus.REJECTED
               }
             />
           )}

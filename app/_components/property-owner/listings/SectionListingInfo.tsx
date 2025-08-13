@@ -15,6 +15,7 @@ interface SectionListingInfoProps {
   onPrev: () => void;
   onNext: (form: PropertyOwnerListingForm) => void;
   disabledProps?: boolean;
+  minimumRaise?: number;
 }
 
 export default function SectionListingInfo({
@@ -23,6 +24,7 @@ export default function SectionListingInfo({
   onPrev,
   onNext,
   disabledProps,
+  minimumRaise,
 }: SectionListingInfoProps) {
   const [errors, setErrors] = useState({
     totalAmountNeeded: "",
@@ -33,7 +35,7 @@ export default function SectionListingInfo({
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
   ) => {
-    if (disabledProps) return;
+    if (disabledProps && minimumRaise !== 1) return;
     const { name, value } = e.target;
     setForm({ ...form, [name]: parseFormattedNumber(value) });
     setErrors((prev) => ({ ...prev, [name]: "" }));
@@ -143,7 +145,7 @@ export default function SectionListingInfo({
                   onChange={handleInputChange}
                   min={0}
                   className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
-                  disabled={disabledProps}
+                  disabled={disabledProps && minimumRaise !== 0}
                 />
               </div>
               <div className="flex flex-col justify-center gap-[3px]">
@@ -159,7 +161,7 @@ export default function SectionListingInfo({
                             minimumRaise: Number(form.minimumRaise ?? 0) + 1,
                           })
                   }
-                  disabled={disabledProps}
+                  disabled={disabledProps && minimumRaise !== 0}
                 >
                   <IoIosArrowUp className="h-4 w-4 text-[#6D6D6D]" />
                 </button>
@@ -175,7 +177,7 @@ export default function SectionListingInfo({
                             minimumRaise: Math.max(0, Number(form.minimumRaise ?? 0) - 1),
                           })
                   }
-                  disabled={disabledProps}
+                  disabled={disabledProps && minimumRaise !== 0}
                 >
                   <IoIosArrowDown className="h-4 w-4 text-[#6D6D6D]" />
                 </button>
