@@ -7,6 +7,7 @@ import { jwtDecode } from "jwt-decode";
 import { FcGoogle } from "react-icons/fc";
 import { MdOutlineMailOutline } from "react-icons/md";
 import { FaWhatsapp } from "react-icons/fa";
+import { useSearchParams } from "next/navigation";
 
 type FormData = {
   firstName: string;
@@ -32,6 +33,8 @@ interface GoogleTokenPayload {
 
 export function CreateProfile({ formData, updateFormData, onNext }: CreateProfileProps) {
   const { state } = useGlobalContext();
+  const params = useSearchParams();
+  const referralCode = params.get("ref");
   const [errors, setErrors] = useState({
     firstName: "",
     lastName: "",
@@ -70,6 +73,7 @@ export function CreateProfile({ formData, updateFormData, onNext }: CreateProfil
     updateFormData({
       firstName: decodedToken.given_name,
       lastName: decodedToken.family_name,
+      referralCode: referralCode || localStorage.getItem("referralCode") || "",
     });
   };
 
@@ -142,7 +146,7 @@ export function CreateProfile({ formData, updateFormData, onNext }: CreateProfil
           </Label>
           <Input
             id="referralCode"
-            disabled={formData.referralCode !== ""}
+            disabled={referralCode !== null}
             placeholder="Enter your Referral Code"
             value={formData.referralCode}
             onChange={(e: React.ChangeEvent<HTMLInputElement>) =>

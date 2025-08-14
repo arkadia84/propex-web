@@ -6,6 +6,8 @@ import { postSelectRole, setReferrer, updateProfile } from "@/app/_services/auth
 import { FcGoogle } from "react-icons/fc";
 import { MdOutlineMailOutline } from "react-icons/md";
 import { FaWhatsapp } from "react-icons/fa";
+import { toast } from "react-hot-toast";
+import { AxiosError } from "axios";
 type FormData = {
   role: string;
   email: string;
@@ -22,34 +24,51 @@ interface SelectRoleProps {
 export function SelectRole({ formData, updateFormData, onNext, onPrevious }: SelectRoleProps) {
   const { state } = useGlobalContext();
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  console.log(formData);
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (formData.role) {
-      if (typeof state.user?.role === "number") return onNext();
+      try {
 
-      postSelectRole({
-        accessToken: state.token || "",
-        role: formData.role === "property-owner" ? 2 : 1,
-      })
-        .then(async () => {
+        if (state.user?.role) {
           await updateProfile({
             name: localStorage.getItem("firstName") + " " + localStorage.getItem("lastName") || "",
             role: formData.role === "property-owner" ? 2 : 1,
           });
+        } else {
+          await postSelectRole({
+            accessToken: state.token || "",
+            role: formData.role === "property-owner" ? 2 : 1,
+          });
+        }
 
-          if (formData.referralCode) {
-            await setReferrer({
-              referralCode: formData.referralCode,
-            });
-          }
-          localStorage.removeItem("firstName");
-          localStorage.removeItem("lastName");
-          onNext();
-        })
-
-        .catch((err) => {
-          console.log(err);
+        await updateProfile({
+          name: localStorage.getItem("firstName") + " " + localStorage.getItem("lastName") || "",
+          role: formData.role === "property-owner" ? 2 : 1,
         });
+        
+
+        console.log("hello", formData)
+
+        const referralCode = localStorage.getItem("referralCode");
+
+
+        if (referralCode) {
+          console.log(formData.referralCode);
+          await setReferrer({
+            referralCode: referralCode,
+          });
+        }
+        onNext();
+      } catch (error) {
+        console.log(error);
+        if (error instanceof AxiosError) {
+          toast.error(error.response?.data.message);
+        } else {
+          toast.error("Failed to select role, please try again");
+        }
+      }
     }
   };
 
@@ -97,6 +116,9 @@ export function SelectRole({ formData, updateFormData, onNext, onPrevious }: Sel
                 className={`flex h-5 w-5 items-center justify-center rounded-full border border-[#999999] bg-[#E7E7E7]`}
               >
                 {/* No inner dot since it's disabled */}
+                {/* {formData.role === "property-owner" && (
+                  <div className="h-2 w-2 rounded-full bg-white" />
+                )} */}
               </div>
             </div>
             <div>
