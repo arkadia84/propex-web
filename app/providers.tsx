@@ -5,6 +5,8 @@ import { UnifiedAuthProvider } from "./_providers/UnifiedAuthProvider";
 import { JotaiProvider } from "./_providers/JotaiProvider";
 import { ChatProvider } from "./_providers/ChatProvider";
 import AuthGuard from "./_providers/AuthGuard";
+import { Suspense } from "react";
+import { LoadingState } from "./_components/LoadingState";
 
 export const Providers = ({ children }: { children: React.ReactNode }) => {
   return (
@@ -12,11 +14,13 @@ export const Providers = ({ children }: { children: React.ReactNode }) => {
       <JotaiProvider>
         <GlobalContextProvider>
           <Web3Provider>
-            <UnifiedAuthProvider>
-              <ChatProvider>
-                <AuthGuard>{children}</AuthGuard>
-              </ChatProvider>
-            </UnifiedAuthProvider>
+            <Suspense fallback={<LoadingState isLoading={true} message="Loading..." />}>
+              <UnifiedAuthProvider>
+                <ChatProvider>
+                  <AuthGuard>{children}</AuthGuard>
+                </ChatProvider>
+              </UnifiedAuthProvider>
+            </Suspense>
           </Web3Provider>
         </GlobalContextProvider>
       </JotaiProvider>

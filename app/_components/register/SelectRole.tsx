@@ -2,13 +2,14 @@ import { Button } from "@/app/_components/Button";
 import { RadioGroup, RadioGroupItem } from "@/app/_components/RadioGroup";
 import { Label } from "@/app/_components/Label";
 import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
-import { postSelectRole, updateProfile } from "@/app/_services/auth";
+import { postSelectRole, setReferrer, updateProfile } from "@/app/_services/auth";
 import { FcGoogle } from "react-icons/fc";
 import { MdOutlineMailOutline } from "react-icons/md";
 import { FaWhatsapp } from "react-icons/fa";
 type FormData = {
   role: string;
   email: string;
+  referralCode: string;
 };
 
 interface SelectRoleProps {
@@ -34,11 +35,15 @@ export function SelectRole({ formData, updateFormData, onNext, onPrevious }: Sel
           await updateProfile({
             name: localStorage.getItem("firstName") + " " + localStorage.getItem("lastName") || "",
             role: formData.role === "property-owner" ? 2 : 1,
+          });
+          await setReferrer({
+            referralCode: formData.referralCode
           })
           localStorage.removeItem("firstName");
           localStorage.removeItem("lastName");
           onNext();
         })
+
         .catch((err) => {
           console.log(err);
         });
@@ -50,9 +55,13 @@ export function SelectRole({ formData, updateFormData, onNext, onPrevious }: Sel
       {/* Telegram Connection Status */}
       <div className="mb-8 flex items-center gap-3 rounded-xl bg-[#F7F9FB] px-6 py-2">
         <div className="h-6 w-6">
-          {state.loginMethod === "email" ? <MdOutlineMailOutline size={24} /> :
-          state.loginMethod === "google" ? <FcGoogle size={24} /> :
-          state.loginMethod === "whatsapp" ? <FaWhatsapp size={24} /> : null}
+          {state.loginMethod === "email" ? (
+            <MdOutlineMailOutline size={24} />
+          ) : state.loginMethod === "google" ? (
+            <FcGoogle size={24} />
+          ) : state.loginMethod === "whatsapp" ? (
+            <FaWhatsapp size={24} />
+          ) : null}
         </div>
         <div className="flex flex-col">
           <span className="font-semibold text-[#222222]">Connected with {state.loginMethod}</span>
@@ -70,14 +79,19 @@ export function SelectRole({ formData, updateFormData, onNext, onPrevious }: Sel
         className="mb-12 grid grid-cols-1 gap-6 md:grid-cols-2"
       >
         <div>
-          <RadioGroupItem value="property-owner" id="property-owner" className="peer sr-only" disabled />
+          <RadioGroupItem
+            value="property-owner"
+            id="property-owner"
+            className="peer sr-only"
+            disabled
+          />
           <Label
             htmlFor="property-owner"
-            className="flex h-full items-center gap-4 rounded-xl border border-[#E7E7E7] bg-[#F7F9FB] px-4 py-3 opacity-60 cursor-not-allowed relative"
+            className="relative flex h-full cursor-not-allowed items-center gap-4 rounded-xl border border-[#E7E7E7] bg-[#F7F9FB] px-4 py-3 opacity-60"
           >
             <div className="mt-1 flex-shrink-0">
               <div
-                className={`h-5 w-5 rounded-full border border-[#999999] flex items-center justify-center bg-[#E7E7E7]`}
+                className={`flex h-5 w-5 items-center justify-center rounded-full border border-[#999999] bg-[#E7E7E7]`}
               >
                 {/* No inner dot since it's disabled */}
               </div>

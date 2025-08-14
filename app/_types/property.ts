@@ -249,6 +249,8 @@ export interface DataPropertyOwner {
   minimumRaise: number;
   customUrl?: string;
   isDraft?: boolean;
+  earnings?: number;
+  publishedAt?: string;
 }
 export interface Media {
   id: number;

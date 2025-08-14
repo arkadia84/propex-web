@@ -7,7 +7,7 @@ import { KYCVerification } from "@/app/_components/register/KYCVerification"
 import ModalTermsAndConditions from "./ModalTermsAndConditions"
 import ModalAccountCreated from "./ModalAccountCreated"
 import { RegisterStep, getStepStatus } from "@/app/_constants/register"
-import { usePathname } from "next/navigation"
+import { usePathname, useSearchParams } from "next/navigation"
 import { useGlobalContext } from "@/app/_providers/GlobalContextProvider"
 
 interface RegisterFormProps {
@@ -33,11 +33,14 @@ const RegisterForm:FC<RegisterFormProps> = ({ currentStep, onNext, onPrevious })
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isModalAccountCreatedOpen, setIsModalAccountCreatedOpen] = useState(false);
+  const params = useSearchParams();
+  const referralCode = params.get("ref");
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
     email: "",
     role: "",
+    referralCode: referralCode || "",
     isVerified: state?.user?.verified || false
   })
 

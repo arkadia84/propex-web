@@ -1,6 +1,6 @@
 "use client";
 import { useEffect } from "react";
-import { useRouter, usePathname } from "next/navigation";
+import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { menuInvestor, menuPropertyOwner } from "../_constants/menu";
 import { useGlobalContext } from "./GlobalContextProvider";
 
@@ -9,6 +9,8 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const { state } = useGlobalContext();
+  const params = useSearchParams();
+  const referralCode = params.get("ref");
 
   useEffect(() => {
     // If user is not logged in (no token)
@@ -35,7 +37,12 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
       pathname !== "/register/kyc"
     ) {
       console.log("AuthGuard - Redirecting to profile (no role)");
-      window.location.href = "/register/profile";
+      console.log("referralCode", referralCode);
+      if (referralCode) {
+        window.location.href = `/register/profile?ref=${referralCode}`;
+      } else {
+        window.location.href = "/register/profile";
+      }
       return;
     }
 

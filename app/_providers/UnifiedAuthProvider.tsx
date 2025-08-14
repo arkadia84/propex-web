@@ -15,7 +15,7 @@ import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
 import { DataUserInfo, GoogleAuthResponse } from "@/app/_types/auth";
 import useSWR from "swr";
 import { propexAPI } from "../_libs/axios";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { SiweMessage } from "siwe";
 
 interface UnifiedAuthContextType {
@@ -40,6 +40,8 @@ export const UnifiedAuthProvider = ({ children }: { children: React.ReactNode })
   const { connect } = useConnect();
   const { signMessageAsync } = useSignMessage();
   const chainId = useChainId();
+  const params = useSearchParams();
+  const referralCode = params.get("ref");
 
   const { state, dispatch } = useGlobalContext();
   const router = useRouter();
@@ -78,7 +80,11 @@ export const UnifiedAuthProvider = ({ children }: { children: React.ReactNode })
 
       // Handle redirection based on user status
       if (res.data.newUser) {
-        router.push("/register/profile");
+        if (referralCode) {
+          router.push(`/register/profile?ref=${referralCode}`);
+        } else {
+          router.push("/register/profile");
+        }
       }
 
       console.log(res.data);
@@ -105,7 +111,11 @@ export const UnifiedAuthProvider = ({ children }: { children: React.ReactNode })
       // Handle redirection based on user status
       if (res.data.newUser) {
         console.log("UnifiedAuthProvider - New user, redirecting to profile");
-        router.push("/register/profile");
+        if (referralCode) {
+          router.push(`/register/profile?ref=${referralCode}`);
+        } else {
+          router.push("/register/profile");
+        }
       } else {
         console.log("UnifiedAuthProvider - Existing user, letting AuthGuard handle redirection");
         // For existing users, let AuthGuard handle the redirection
@@ -131,7 +141,11 @@ export const UnifiedAuthProvider = ({ children }: { children: React.ReactNode })
 
       // Handle redirection based on user status
       if (res.data.newUser) {
-        router.push("/register/profile");
+        if (referralCode) {
+          router.push(`/register/profile?ref=${referralCode}`);
+        } else {
+          router.push("/register/profile");
+        }
       }
     } catch (err) {
       console.error("WhatsApp login failed:", err);
@@ -188,7 +202,11 @@ export const UnifiedAuthProvider = ({ children }: { children: React.ReactNode })
       dispatch({ token: response.token, loginMethod: "wallet" });
 
       if (response.newUser) {
-        router.push("/register/profile");
+        if (referralCode) {
+          router.push(`/register/profile?ref=${referralCode}`);
+        } else {
+          router.push("/register/profile");
+        }
       }
     } catch (error) {
       console.error("Siwe verification failed:", error);

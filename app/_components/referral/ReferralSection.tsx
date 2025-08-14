@@ -14,19 +14,22 @@ export function ReferralSection() {
 
 function ReferrerTable() {
   return (
-    <div className="w-full overflow-x-auto">
-      <table className="w-full overflow-hidden rounded-t-[10px]">
+    <div style={{ boxShadow: "0px 4px 20px 0px #0000000F" }} className="w-full overflow-x-auto rounded-[10px]">
+      <table className="w-full overflow-hidden rounded-[10px]">
         <thead>
-          <tr className="bg-background-600 rounded-t-[10px]">
+          <tr className="bg-background-200 rounded-t-[10px]">
             <th className="px-5 py-4 text-left text-[13px] font-normal">Name</th>
             <th className="px-5 py-4 text-left text-[13px] font-normal">Email</th>
             <th className="px-5 py-4 text-left text-[13px] font-normal">Created At</th>
             <th className="px-5 py-4 text-left text-[13px] font-normal">Earnings</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody className="bg-white">
           {DATA.map((item, index) => (
-            <tr key={index}>
+            <tr
+              key={index}
+              className={`${index === DATA.length - 1 ? "rounded-b-[10px]" : "border-border border-b"}`}
+            >
               <td className="px-5 py-6 text-left text-[13px]">{item.name}</td>
               <td className="px-5 py-6 text-left text-[13px]">{item.email}</td>
               <td className="px-5 py-6 text-left text-[13px]">

@@ -60,6 +60,8 @@ const SectionReview = ({
   const documentsRef = useRef<HTMLDivElement | null>(null);
   const perksRef = useRef<HTMLDivElement | null>(null);
 
+  console.log(form.publishedAt);
+
   // Map tab key to ref
   const sectionRefs: Record<string, React.RefObject<HTMLDivElement | null>> = {
     about: aboutRef,

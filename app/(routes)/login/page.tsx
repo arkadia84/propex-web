@@ -10,7 +10,7 @@ import { GoogleWalletItem } from "@/app/_libs/wallet-kit/components/WalletItem";
 import { useUnifiedAuth } from "@/app/_providers/UnifiedAuthProvider";
 import { IoChevronBack } from "react-icons/io5";
 import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 
 const loginSchema = z.object({
   email: z.string().email("Email tidak valid"),
@@ -56,7 +56,8 @@ export default function AuthPage() {
   } = useUnifiedAuth();
   const { state } = useGlobalContext();
   const router = useRouter();
-
+  const params = useSearchParams();
+  const referralCode = params.get("ref");
   const {
     register: registerEmail,
     handleSubmit: handleSubmitEmail,
@@ -258,7 +259,11 @@ export default function AuthPage() {
       } else if (state.user.role === 2) {
         window.location.href = "/property-owner/listings";
       } else {
-        window.location.href = "/register/profile";
+        if (referralCode) {
+          window.location.href = `/register/profile?ref=${referralCode}`;
+        } else {
+          window.location.href = "/register/profile";
+        }
       }
     }
   }, [state.user, state.token, router]);

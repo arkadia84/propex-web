@@ -1,7 +1,7 @@
 "use client";
 import RegisterForm from "@/app/_components/register/RegisterForm";
 import { getInfo } from "@/app/_services/auth";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
 
@@ -9,7 +9,9 @@ const KYCPage = () => {
   const { state, dispatch } = useGlobalContext();
   const router = useRouter();
   const currentStep = 3;
-
+  const params = useSearchParams();
+  const referralCode = params.get("ref");
+  
   const handleNext = () => {
     // Check user role and redirect accordingly
     const userRole = localStorage.getItem("userRole"); // This should come from your auth state
@@ -21,7 +23,11 @@ const KYCPage = () => {
   };
 
   const handlePrevious = () => {
-    router.push("/register/role");
+    if (referralCode) {
+      router.push(`/register/role?ref=${referralCode}`);
+    } else {
+      router.push("/register/role");
+    }
   };
 
   useEffect(() => {

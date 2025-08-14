@@ -72,6 +72,7 @@ export interface PortfolioItem {
   tokenPurchased: number;
   tokenTotal: number;
   totalInvestors: number;
+  earnings?: number;
 }
 
 export interface IResponsePortfolioStats {

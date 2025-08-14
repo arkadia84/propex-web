@@ -8,7 +8,8 @@ import {
   IResponseAuth,
   IResponseNonce,
   IRequestProfile,
-  IRequestWhatsapp
+  IRequestWhatsapp,
+  IRequestSetReferrer
 } from "../_types/auth";
 import { IResponseData } from "../_types/global";
 
@@ -52,6 +53,11 @@ export const postSelectRole = async (data: IRequestRole) =>
 export const updateProfile = async (data: IRequestProfile) =>
   await propexAPI
     .put<IRequestProfile, AxiosResponse<IResponseData<string>>>("/auth/profile", data)
+    .then((res) => res.data);
+
+export const setReferrer = async (data: IRequestSetReferrer) =>
+  await propexAPI
+    .post<IRequestSetReferrer, AxiosResponse<IResponseData<string>>>("/auth/referer", data)
     .then((res) => res.data);
 
 export const getInfo = async () =>

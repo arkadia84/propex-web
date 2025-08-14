@@ -212,6 +212,7 @@ export default function EditListingPage() {
               netOperatingIncome: d.netOperatingIncome,
               expensesAnnual: d.expensesAnnual,
             },
+            publishedAt: d.publishedAt,
           };
 
           setMinimumRaise(d.minimumRaise);
