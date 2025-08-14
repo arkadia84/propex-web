@@ -98,7 +98,7 @@ const Header = () => {
   if (!isMounted) return <></>;
 
   return (
-    <header className="flex max-h-[72px] z-20 relative items-center justify-between border-b border-[#E7E7E7] bg-white p-4 sm:p-2 md:p-4">
+    <header className="relative z-20 flex max-h-[72px] items-center justify-between border-b border-[#E7E7E7] bg-white p-4 sm:p-2 md:p-4">
       {/* Three-column layout for desktop */}
       <div className="flex w-full items-center justify-between">
         {/* Left: Logo */}
@@ -197,15 +197,17 @@ const Header = () => {
                     className="animate-fadeIn absolute right-0 z-50 mt-2 w-48 rounded-xl border border-[#E7E7E7] bg-white p-1 shadow-lg"
                     tabIndex={-1}
                   >
-                    <button
-                      className="w-full cursor-pointer rounded-xl px-4 py-2 text-left transition hover:bg-[#F7F9FB]"
-                      onClick={() => {
-                        setOpen(false);
-                        router.push("/referral");
-                      }}
-                    >
-                      Referral
-                    </button>
+                    { userInfo?.role === 1 && (
+                      <button
+                        className="w-full cursor-pointer rounded-xl px-4 py-2 text-left transition hover:bg-[#F7F9FB]"
+                        onClick={() => {
+                          setOpen(false);
+                          router.push("/referral");
+                        }}
+                      >
+                        Referral
+                      </button>
+                    )}
                     <button
                       className="w-full cursor-pointer rounded-xl px-4 py-2 text-left text-red-600 transition hover:bg-[#F7F9FB]"
                       onClick={() => {
