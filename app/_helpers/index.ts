@@ -135,7 +135,7 @@ export const calculateValueSoldPercentage = (tokenTotal: number, tokenSold: numb
   if (!tokenTotal || isNaN(tokenSold) || isNaN(tokenTotal)) return "0";
   const val = (tokenSold / tokenTotal) * 100;
   if (!isFinite(val)) return "0";
-  return val;
+  return val.toFixed(2);
 };
 
 export const parseFormattedNumber = (value: string) => {

@@ -227,6 +227,14 @@ const MyListings = () => {
                 </span>
               </div>
             ))}
+            <div
+              className={`flex flex-col gap-1 border-l border-[#D9DFDF] pl-6`}
+            >
+              <span className={`text-sm text-[#6D6D6D] max-lg:text-[10px]`}>Total Earnings</span>
+              <span className="font-semibold text-black max-lg:text-xs">
+                ${formatNumber(listings.reduce((acc, curr) => acc + (curr.earnings || 0), 0))}
+              </span>
+            </div>
           </div>
           {listings.length > 0 && (
             <button

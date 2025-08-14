@@ -1,11 +1,11 @@
-"use client"
-import React, { useState, useEffect } from 'react';
-import Image from 'next/image';
-import { FiUsers } from 'react-icons/fi';
-import { useRouter } from 'next/navigation';
-import { getListPortfolio, getPortfolioStats } from '@/app/_services/portfolio';
-import { PortfolioItem, IResponsePortfolioStats, PortfolioProperty } from '@/app/_types/portfolio';
-import { toTitleCaseLocation } from '@/app/_helpers';
+"use client";
+import React, { useState, useEffect } from "react";
+import Image from "next/image";
+import { FiUsers } from "react-icons/fi";
+import { useRouter } from "next/navigation";
+import { getListPortfolio, getPortfolioStats } from "@/app/_services/portfolio";
+import { PortfolioItem, IResponsePortfolioStats, PortfolioProperty } from "@/app/_types/portfolio";
+import { formatNumber, toTitleCaseLocation } from "@/app/_helpers";
 
 const MyPortfolio = () => {
   const router = useRouter();
@@ -16,10 +16,7 @@ const MyPortfolio = () => {
   useEffect(() => {
     const fetchPortfolio = async () => {
       try {
-        const [res, stats] = await Promise.all([
-          getListPortfolio(),
-          getPortfolioStats(),
-        ]);
+        const [res, stats] = await Promise.all([getListPortfolio(), getPortfolioStats()]);
         setPortfolio(res.data.data);
         setPortfolioStats(stats.data);
       } catch {
@@ -46,31 +43,31 @@ const MyPortfolio = () => {
   ];
 
   if (isLoading) {
-    return <div className="min-h-screen flex items-center justify-center">Loading...</div>;
+    return <div className="flex min-h-screen items-center justify-center">Loading...</div>;
   }
 
   const getPercentageOwnership = (amount: number, property: PortfolioProperty) => {
     return (amount / property.tokenTotal) * 100;
-  }
+  };
 
   return (
     <div className="min-h-screen bg-white">
-      <div className="max-w-[1120px] mx-auto p-6">
+      <div className="mx-auto max-w-[1120px] p-6">
         {/* Header */}
-        <h1 className="text-2xl font-openSans font-semibold mb-6">My Portfolio</h1>
+        <h1 className="font-openSans mb-6 text-2xl font-semibold">My Portfolio</h1>
 
-        <div className='mb-6'>
-          <div className="flex gap-6 py-3 px-6 bg-[#F7F9FB] rounded-xl max-w-[263px]">
+        <div className="mb-6">
+          <div className="flex max-w-[263px] gap-6 rounded-xl bg-[#F7F9FB] px-6 py-3">
             {tabCounts.map((tab, i) => (
               <div
                 key={tab.id}
-                className={`pb-2 flex flex-col items-center gap-1 ${i === tabCounts.length - 1 ? '' : 'border-r border-[#D9DFDF] pr-6'}`}
+                className={`flex flex-col items-center gap-1 pb-2 ${i === tabCounts.length - 1 ? "" : "border-r border-[#D9DFDF] pr-6"}`}
               >
-                <span className={`text-sm text-[#6D6D6D]`}>
-                  {tab.label}
-                </span>
-                <span className="text-black font-semibold">
-                  {tab.label === 'Total Value' ? `$${tab.count.toLocaleString()}` : `${tab.count} Properties`}
+                <span className={`text-sm text-[#6D6D6D]`}>{tab.label}</span>
+                <span className="font-semibold text-black">
+                  {tab.label === "Total Value"
+                    ? `$${tab.count.toLocaleString()}`
+                    : `${tab.count} Properties`}
                 </span>
               </div>
             ))}
@@ -79,105 +76,124 @@ const MyPortfolio = () => {
 
         {/* Property List */}
         <div className="space-y-4">
-          {
-            portfolio.length > 0 ?
-              portfolio.map((item) => {
-                const property = item.property;
-                const mainImage = property.medias[0]?.url || '/images/placeholder.png';
-                const avatars = property.ownerships.map((o) => o.user.profilePicture || '/images/buyer1.png');
-                return (
-                  <div
-                    key={item.id}
-                    className="flex max-md:flex-col items-center bg-white rounded-xl shadow-sm border border-[#D9DFDF] p-4"
-                  >
-                    {/* Gambar Properti */}
-                    <div className="max-md:w-[288px] w-[320px] h-[167px] relative flex-shrink-0">
-                      <Image
-                        src={mainImage}
-                        alt={property.name}
-                        layout="fill"
-                        objectFit="cover"
-                        className="rounded-lg"
-                      />
+          {portfolio.length > 0 ? (
+            portfolio.map((item) => {
+              const property = item.property;
+              const mainImage = property.medias[0]?.url || "/images/placeholder.png";
+              const avatars = property.ownerships.map(
+                (o) => o.user.profilePicture || "/images/buyer1.png"
+              );
+              return (
+                <div
+                  key={item.id}
+                  className="flex items-center rounded-xl border border-[#D9DFDF] bg-white p-4 shadow-sm max-md:flex-col"
+                >
+                  {/* Gambar Properti */}
+                  <div className="relative h-[167px] w-[320px] flex-shrink-0 max-md:w-[288px]">
+                    <Image
+                      src={mainImage}
+                      alt={property.name}
+                      layout="fill"
+                      objectFit="cover"
+                      className="rounded-lg"
+                    />
+                  </div>
+
+                  {/* Informasi Properti */}
+                  <div className="flex-1 px-4 max-md:mt-2 max-md:w-full max-md:px-0">
+                    <h2 className="font-openSans font-semibold text-[#222222]">{property.name}</h2>
+                    <p className="text-sm text-[#6D6D6D]">
+                      {/* You can add more info here if needed */}
+                      {toTitleCaseLocation(property.city.name)},{" "}
+                      {toTitleCaseLocation(property.country.name)} |{" "}
+                      {property.leaseType === 1 ? "Freehold" : "Leasehold"}
+                    </p>
+
+                    {/* Nilai Properti */}
+                    <div className="mt-4 flex items-center gap-4">
+                      <div className="flex items-center gap-3 rounded-lg bg-[#F7F9FB] px-3 py-2">
+                        <div>
+                          <p className="text-xs text-[#6D6D6D]">Value</p>
+                          <p className="font-openSans text-sm font-semibold max-md:text-xs">
+                            ${(property.tokenPrice * item.amount).toLocaleString()}
+                          </p>
+                        </div>
+                        <div className="h-[39px] w-[1px] bg-[#D9DFDF]"></div>
+                        <div>
+                          <p className="text-xs whitespace-nowrap text-[#6D6D6D]">You Own</p>
+                          <p className="text-xs text-[#6D6D6D]">
+                            <span className="font-openSans font-semibold text-[#222222]">
+                              {getPercentageOwnership(item.amount, property).toFixed(2)}% (
+                              {item.amount} Tokens)
+                            </span>
+                          </p>
+                        </div>
+                        <div className="h-[39px] w-[1px] bg-[#D9DFDF]"></div>
+                        <div>
+                          <p className="text-xs whitespace-nowrap text-[#6D6D6D]">Earnings</p>
+                          <p className="text-xs text-[#6D6D6D]">
+                            <span className="font-openSans font-semibold text-[#222222]">
+                              ${formatNumber(item?.earnings ?? 0)}
+                            </span>
+                          </p>
+                        </div>
+                      </div>
                     </div>
-    
-                    {/* Informasi Properti */}
-                    <div className="max-md:mt-2 flex-1 px-4 max-md:px-0 max-md:w-full">
-                      <h2 className="text-[#222222] font-openSans font-semibold">{property.name}</h2>
-                      <p className="text-sm text-[#6D6D6D]">
-                        {/* You can add more info here if needed */}
-                        {toTitleCaseLocation(property.city.name)}, {toTitleCaseLocation(property.country.name)} | {property.leaseType === 1 ? 'Freehold' : 'Leasehold'}
-                      </p>
-    
-                      {/* Nilai Properti */}
-                      <div className="flex items-center gap-4 mt-4">
-                        <div className='bg-[#F7F9FB] py-2 px-3 flex gap-3 rounded-lg items-center'>
-                          <div>
-                            <p className="text-xs text-[#6D6D6D]">Value</p>
-                            <p className="max-md:text-xs text-sm font-openSans font-semibold">${(property.tokenPrice * item.amount).toLocaleString()}</p>
-                          </div>
-                          <div className='h-[39px] w-[1px] bg-[#D9DFDF]'></div>
-                          <div>
-                            <p className="text-xs text-[#6D6D6D] whitespace-nowrap">You Own</p>
-                            <p className='text-[#6D6D6D] text-xs'>
-                              <span className="font-openSans font-semibold text-[#222222]">{getPercentageOwnership(item.amount, property).toFixed(2)}% ({item.amount} Tokens)</span>
-                            </p>
-                          </div>
+
+                    <div className="mt-4 flex justify-between">
+                      {/* Avatars */}
+                      <div className="flex items-center -space-x-[10px]">
+                        {avatars.map((avatar: string, index: number) => (
+                          <Image
+                            key={index}
+                            src={avatar}
+                            alt={`Buyer ${index + 1}`}
+                            width={30}
+                            height={30}
+                            className="h-[30px] w-[30px] rounded-full border border-white"
+                          />
+                        ))}
+                        <div className="!font-openSans flex gap-1 rounded-full border border-white bg-[#F6FFDC] px-2 py-1 text-xs font-semibold text-[#222222]">
+                          <FiUsers />
+                          {property.totalInvestors}
                         </div>
                       </div>
-    
-                      <div className='flex justify-between mt-4'>
-                        {/* Avatars */}
-                        <div className="flex items-center -space-x-[10px]">
-                          {avatars.map((avatar: string, index: number) => (
-                            <Image
-                              key={index}
-                              src={avatar}
-                              alt={`Buyer ${index + 1}`}
-                              width={30}
-                              height={30}
-                              className="w-[30px] h-[30px] rounded-full border border-white"
-                            />
-                          ))}
-                          <div className="text-xs bg-[#F6FFDC] py-1 px-2 flex gap-1 border border-white rounded-full text-[#222222] !font-openSans font-semibold">
-                            <FiUsers />
-                            {property.totalInvestors}
-                          </div>
-                        </div>
-    
-                        {/* Tombol Discuss */}
-                        <button
-                          className="bg-[#00272C] text-white px-6 py-[9.5px] rounded-xl text-sm whitespace-nowrap font-openSans font-semibold cursor-pointer"
-                          onClick={() => router.push(`/dao/${property.id}`)}
-                        >
-                          Discuss
-                        </button>
-                      </div>
+
+                      {/* Tombol Discuss */}
+                      <button
+                        className="font-openSans cursor-pointer rounded-xl bg-[#00272C] px-6 py-[9.5px] text-sm font-semibold whitespace-nowrap text-white"
+                        onClick={() => router.push(`/dao/${property.id}`)}
+                      >
+                        Discuss
+                      </button>
                     </div>
                   </div>
-                );
-              })
-            :
-            <div className="flex flex-col items-center justify-center py-16 bg-gray-50 rounded-lg min-h-[70vh]">
+                </div>
+              );
+            })
+          ) : (
+            <div className="flex min-h-[70vh] flex-col items-center justify-center rounded-lg bg-gray-50 py-16">
               <div className="mb-6">
                 <Image
-                  src="/images/icon-empty.png" 
-                  alt="No listings" 
+                  src="/images/icon-empty.png"
+                  alt="No listings"
                   width={189}
                   height={221}
-                  className='w-[189px] h-[221px] pointer-events-none'
+                  className="pointer-events-none h-[221px] w-[189px]"
                 />
               </div>
-              <h3 className="max-md:text-xl text-2xl font-semibold mb-1">You don{"'"}t have any properties</h3>
-              <p className="text-base text-gray-500 mb-6">Start buying properties with PROPEX</p>
+              <h3 className="mb-1 text-2xl font-semibold max-md:text-xl">
+                You don{"'"}t have any properties
+              </h3>
+              <p className="mb-6 text-base text-gray-500">Start buying properties with PROPEX</p>
               <button
-                className="bg-[#00272C] text-white px-6 py-2 rounded-xl h-[48px] font-semibold cursor-pointer"
-                onClick={() => router.push('/home')}
+                className="h-[48px] cursor-pointer rounded-xl bg-[#00272C] px-6 py-2 font-semibold text-white"
+                onClick={() => router.push("/home")}
               >
                 Browse Properties
               </button>
-            </div> 
-          }
+            </div>
+          )}
         </div>
       </div>
     </div>
