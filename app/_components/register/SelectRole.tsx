@@ -30,7 +30,6 @@ export function SelectRole({ formData, updateFormData, onNext, onPrevious }: Sel
     e.preventDefault();
     if (formData.role) {
       try {
-
         if (state.user?.role) {
           await updateProfile({
             name: localStorage.getItem("firstName") + " " + localStorage.getItem("lastName") || "",
@@ -47,15 +46,13 @@ export function SelectRole({ formData, updateFormData, onNext, onPrevious }: Sel
           name: localStorage.getItem("firstName") + " " + localStorage.getItem("lastName") || "",
           role: formData.role === "property-owner" ? 2 : 1,
         });
-        
 
-        console.log("hello", formData)
+        console.log("hello", formData);
 
         const referralCode = localStorage.getItem("referralCode");
 
-
         if (referralCode) {
-          console.log(formData.referralCode);
+          if (state.user?.referralCode) return onNext();
           await setReferrer({
             referralCode: referralCode,
           });
