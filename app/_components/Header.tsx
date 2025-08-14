@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import IconHome from "../_assets/svg/IconHome";
 import IconPortfolio from "../_assets/svg/IconPortfolio";
 import IconPropexAI from "../_assets/svg/IconPropexAI";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import IconMarketplace from "../_assets/svg/IconMarketplace";
 import { PiWalletLight } from "react-icons/pi";
 import { FiMoreVertical, FiMenu } from "react-icons/fi";
@@ -55,7 +55,8 @@ const Header = () => {
   const { logout } = useUnifiedAuth();
   const router = useRouter();
   const pathname = usePathname();
-
+  const params = useSearchParams();
+  const referralCode = params.get("ref");
   // Drawer state
   const drawerRef = useRef<HTMLDivElement>(null);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -97,19 +98,23 @@ const Header = () => {
   if (!isMounted) return <></>;
 
   return (
-    <header className="flex items-center justify-between border-b border-[#E7E7E7] bg-white p-4 md:p-4 sm:p-2 max-h-[72px]">
+    <header className="flex max-h-[72px] z-20 relative items-center justify-between border-b border-[#E7E7E7] bg-white p-4 sm:p-2 md:p-4">
       {/* Three-column layout for desktop */}
       <div className="flex w-full items-center justify-between">
         {/* Left: Logo */}
         <div
-          className="flex items-center gap-1 md:gap-3 min-w-[120px] sm:min-w-[180px] cursor-pointer"
+          className="flex min-w-[120px] cursor-pointer items-center gap-1 sm:min-w-[180px] md:gap-3"
           onClick={() => {
             if (userInfo?.role === 2) {
               router.push("/property-owner/listings");
             } else if (userInfo?.role === 1) {
               router.push("/home");
             } else {
-              router.push("/register/profile");
+              if (referralCode) {
+                router.push(`/register/profile?ref=${referralCode}`);
+              } else {
+                router.push("/register/profile");
+              }
             }
           }}
         >
@@ -122,21 +127,21 @@ const Header = () => {
           />
           {userInfo?.role === 2 && (
             <>
-              <div className="w-[1px] h-[20px] bg-[#D9DFDF] max-lg:hidden"></div>
-              <div className="text-xs sm:text-sm text-black max-lg:hidden">Property Owner</div>
+              <div className="h-[20px] w-[1px] bg-[#D9DFDF] max-lg:hidden"></div>
+              <div className="text-xs text-black max-lg:hidden sm:text-sm">Property Owner</div>
             </>
           )}
         </div>
 
         {/* Center: Desktop Navigation only show when user role is not property owner */}
         {userInfo?.role !== 2 && (
-          <nav className="hidden sm:flex flex-1 justify-center items-center">
+          <nav className="hidden flex-1 items-center justify-center sm:flex">
             {listMenu.map((menu) => (
               <button
                 onClick={() => {
                   if (!menu.isDisabled) router.push(menu.href);
                 }}
-                className={`flex cursor-pointer items-center rounded-lg px-4 py-[10px] text-sm text-gray-700 hover:text-gray-900 hover:bg-[#F7F9FB] ${pathname === menu.href ? "font-openSans bg-[#F7F9FB] font-semibold text-[#00272C]" : ""} ${menu.isDisabled ? "!cursor-not-allowed !text-[#999999] opacity-50 hover:bg-transparent !hover:text-[#999999]" : ""}`}
+                className={`flex cursor-pointer items-center rounded-lg px-4 py-[10px] text-sm text-gray-700 hover:bg-[#F7F9FB] hover:text-gray-900 ${pathname === menu.href ? "font-openSans bg-[#F7F9FB] font-semibold text-[#00272C]" : ""} ${menu.isDisabled ? "!hover:text-[#999999] !cursor-not-allowed !text-[#999999] opacity-50 hover:bg-transparent" : ""}`}
                 key={menu.title}
               >
                 <div className="mr-3 h-5 w-5">{menu.icon}</div>
@@ -147,11 +152,11 @@ const Header = () => {
         )}
 
         {/* Right: User Profile & Wallet (Desktop) */}
-        <div className="flex items-center gap-2 min-w-[120px] sm:min-w-[180px] justify-end">
+        <div className="flex min-w-[120px] items-center justify-end gap-2 sm:min-w-[180px]">
           {/* Wallet Address or Connect Wallet Button */}
           {userInfo && (
             <button
-              className="hidden sm:flex items-center gap-2 rounded-lg border border-[#D9DFDF] bg-white px-2 py-2 text-sm text-[#222] transition hover:bg-[#F7F9FB] cursor-pointer"
+              className="hidden cursor-pointer items-center gap-2 rounded-lg border border-[#D9DFDF] bg-white px-2 py-2 text-sm text-[#222] transition hover:bg-[#F7F9FB] sm:flex"
               onClick={() => router.push("/wallet")}
             >
               <PiWalletLight size={18} className="text-[#00272C]" />
@@ -163,7 +168,7 @@ const Header = () => {
           {state?.token ? (
             <div className="relative" ref={dropdownRef}>
               <button
-                className="flex items-center gap-2 rounded-xl border border-[#D9DFDF] bg-white px-2 py-2 text-sm text-[#222] transition hover:bg-[#F7F9FB] cursor-pointer"
+                className="flex cursor-pointer items-center gap-2 rounded-xl border border-[#D9DFDF] bg-white px-2 py-2 text-sm text-[#222] transition hover:bg-[#F7F9FB]"
                 onClick={() => setOpen((v) => !v)}
                 aria-haspopup="true"
                 aria-expanded={open}
@@ -176,31 +181,48 @@ const Header = () => {
                   className="h-[20px] w-[20px] rounded-full object-cover"
                 />
                 <span className="text-sm font-semibold max-md:hidden">{state.user?.name}</span>
-                <span className="text-sm font-semibold md:hidden">{getInitials(state.user?.name || '')}</span>
+                <span className="text-sm font-semibold md:hidden">
+                  {getInitials(state.user?.name || "")}
+                </span>
                 <FiMoreVertical size={18} className="text-black max-md:hidden" />
               </button>
               {/* Dropdown */}
-              {open && (
-                <div
-                  className="animate-fadeIn absolute right-0 z-50 mt-2 w-48 rounded-xl border border-[#E7E7E7] bg-white shadow-lg"
-                  tabIndex={-1}
-                >
-                  <button
-                    className="w-full rounded-b-xl px-4 py-3 text-left text-red-600 transition hover:bg-[#F7F9FB] cursor-pointer"
-                    onClick={() => {
-                      setOpen(false);
-                      logout();
-                      router.push("/login");
-                    }}
+              <AnimatePresence>
+                {open && (
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.9, y: -5 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.9, y: -5 }}
+                    transition={{ ease: "easeInOut", duration: 0.2 }}
+                    className="animate-fadeIn absolute right-0 z-50 mt-2 w-48 rounded-xl border border-[#E7E7E7] bg-white p-1 shadow-lg"
+                    tabIndex={-1}
                   >
-                    Sign Out
-                  </button>
-                </div>
-              )}
+                    <button
+                      className="w-full cursor-pointer rounded-xl px-4 py-2 text-left transition hover:bg-[#F7F9FB]"
+                      onClick={() => {
+                        setOpen(false);
+                        router.push("/referral");
+                      }}
+                    >
+                      Referral
+                    </button>
+                    <button
+                      className="w-full cursor-pointer rounded-xl px-4 py-2 text-left text-red-600 transition hover:bg-[#F7F9FB]"
+                      onClick={() => {
+                        setOpen(false);
+                        logout();
+                        router.push("/login");
+                      }}
+                    >
+                      Sign Out
+                    </button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           ) : (
             <button
-              className="flex items-center gap-2 rounded-xl border border-[#D9DFDF] bg-white px-2 py-2 text-sm font-medium text-[#222] transition hover:bg-[#F7F9FB] cursor-pointer"
+              className="flex cursor-pointer items-center gap-2 rounded-xl border border-[#D9DFDF] bg-white px-2 py-2 text-sm font-medium text-[#222] transition hover:bg-[#F7F9FB]"
               onClick={() => {
                 router.push("/login");
               }}
@@ -216,7 +238,7 @@ const Header = () => {
         className={`flex items-center gap-1 md:justify-between ${!state.token ? "gap-1" : "md:gap-10"}`}
       >
         <button
-          className="p-2 sm:hidden cursor-pointer"
+          className="cursor-pointer p-2 sm:hidden"
           onClick={() => setIsDrawerOpen(true)}
           aria-label="Open menu"
         >
@@ -256,24 +278,27 @@ const Header = () => {
                 <div className="flex h-full flex-col justify-between">
                   {/* Mobile Navigation */}
                   <nav className="flex flex-col gap-2">
-                    {userInfo?.role !== 2 ? listMenu.map((menu) => (
-                      <button
-                        key={menu.title}
-                        onClick={() => {
-                          if (!menu.isDisabled) {
-                            router.push(menu.href);
-                            setIsDrawerOpen(false);
-                          }
-                        }}
-                        className={`flex items-center rounded-lg p-3 ${pathname === menu.href
-                          ? "bg-[#F7F9FB] font-semibold text-[#00272C]"
-                          : "text-gray-700 hover:bg-gray-100"
+                    {userInfo?.role !== 2 ? (
+                      listMenu.map((menu) => (
+                        <button
+                          key={menu.title}
+                          onClick={() => {
+                            if (!menu.isDisabled) {
+                              router.push(menu.href);
+                              setIsDrawerOpen(false);
+                            }
+                          }}
+                          className={`flex items-center rounded-lg p-3 ${
+                            pathname === menu.href
+                              ? "bg-[#F7F9FB] font-semibold text-[#00272C]"
+                              : "text-gray-700 hover:bg-gray-100"
                           } ${menu.isDisabled ? "cursor-not-allowed opacity-50" : ""}`}
-                      >
-                        <div className="mr-3 !h-5 !w-5">{menu.icon}</div>
-                        <div className="line-clamp-1">{menu.title}</div>
-                      </button>
-                    )) : (
+                        >
+                          <div className="mr-3 !h-5 !w-5">{menu.icon}</div>
+                          <div className="line-clamp-1">{menu.title}</div>
+                        </button>
+                      ))
+                    ) : (
                       <button
                         onClick={() => {
                           router.push("/property-owner/listings");
@@ -292,8 +317,8 @@ const Header = () => {
                   {/* Mobile Wallet/Login Buttons */}
                   {userInfo && (
                     <button
-                      className="flex items-center gap-2 rounded-lg border border-[#D9DFDF] bg-white px-3 py-2 text-sm font-medium text-[#222] transition hover:bg-[#F7F9FB] cursor-pointer"
-                      onClick={() => router.push("/wallet")}  
+                      className="flex cursor-pointer items-center gap-2 rounded-lg border border-[#D9DFDF] bg-white px-3 py-2 text-sm font-medium text-[#222] transition hover:bg-[#F7F9FB]"
+                      onClick={() => router.push("/wallet")}
                     >
                       <PiWalletLight size={18} className="text-[#00272C]" />
                       <span className="text-sm">{shortenAddress(userInfo?.baseAddress || "")}</span>

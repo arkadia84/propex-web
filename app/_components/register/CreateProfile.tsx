@@ -12,6 +12,7 @@ type FormData = {
   firstName: string;
   lastName: string;
   email: string;
+  referralCode: string;
 };
 
 interface CreateProfileProps {
@@ -52,6 +53,7 @@ export function CreateProfile({ formData, updateFormData, onNext }: CreateProfil
       // Simpan ke localStorage
       localStorage.setItem("firstName", formData.firstName);
       localStorage.setItem("lastName", formData.lastName);
+      localStorage.setItem("referralCode", formData.referralCode);
       onNext();
     }
   };
@@ -76,9 +78,13 @@ export function CreateProfile({ formData, updateFormData, onNext }: CreateProfil
       {/* Telegram Connection Info */}
       <div className="mb-8 flex items-center gap-3 rounded-xl bg-[#F7F9FB] px-6 py-2">
         <div className="h-6 w-6">
-          {state.loginMethod === "email" ? <MdOutlineMailOutline size={24} /> :
-          state.loginMethod === "google" ? <FcGoogle size={24} /> :
-          state.loginMethod === "whatsapp" ? <FaWhatsapp size={24} /> : null}
+          {state.loginMethod === "email" ? (
+            <MdOutlineMailOutline size={24} />
+          ) : state.loginMethod === "google" ? (
+            <FcGoogle size={24} />
+          ) : state.loginMethod === "whatsapp" ? (
+            <FaWhatsapp size={24} />
+          ) : null}
         </div>
         <div className="flex flex-col">
           <span className="font-semibold text-[#222222]">Connected with {state.loginMethod}</span>
@@ -126,6 +132,26 @@ export function CreateProfile({ formData, updateFormData, onNext }: CreateProfil
           </div>
           {errors.lastName && <p className="text-sm text-red-500">{errors.lastName}</p>}
         </div>
+      </div>
+      <div className="space-y-2">
+        <div
+          className={`rounded-lg border px-4 py-2 ${errors.lastName ? "border-red-500" : "border-[#D9DFDF]"}`}
+        >
+          <Label htmlFor="lastName" className="text-xs text-[#6D6D6D]">
+            Referral Code
+          </Label>
+          <Input
+            id="referralCode"
+            disabled={formData.referralCode !== ""}
+            placeholder="Enter your Referral Code"
+            value={formData.referralCode}
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+              updateFormData({ referralCode: e.target.value })
+            }
+            className="h-auto border-none bg-transparent p-0 shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+          />
+        </div>
+        {errors.lastName && <p className="text-sm text-red-500">{errors.lastName}</p>}
       </div>
 
       <hr className="border-t border-[#D9DFDF]" />

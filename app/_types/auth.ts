@@ -83,6 +83,11 @@ export interface IRequestProfile {
   profilePicture?: string,
   role: number
 }
+
+export interface IRequestSetReferrer {
+  referralCode: string
+}
+
 export interface DataUserInfo {
   id:                number;
   username:          string;
@@ -99,6 +104,12 @@ export interface DataUserInfo {
   createdAt:         Date;
   updatedAt:         Date;
   wallets:           Wallet[];
+  refererId
+: 
+null
+referralCode
+: 
+"XQ7SPOS4"
 }
 
 export type LoginMethod = "google" | "email" | "whatsapp" | "wallet";
