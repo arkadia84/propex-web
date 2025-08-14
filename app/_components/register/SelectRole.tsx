@@ -25,20 +25,23 @@ export function SelectRole({ formData, updateFormData, onNext, onPrevious }: Sel
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (formData.role) {
-      console.log(formData.role);
+      if (typeof state.user?.role === "number") return onNext();
+
       postSelectRole({
         accessToken: state.token || "",
         role: formData.role === "property-owner" ? 2 : 1,
       })
-        .then(async (res) => {
-          console.log(res);
+        .then(async () => {
           await updateProfile({
             name: localStorage.getItem("firstName") + " " + localStorage.getItem("lastName") || "",
             role: formData.role === "property-owner" ? 2 : 1,
           });
-          await setReferrer({
-            referralCode: formData.referralCode
-          })
+
+          if (formData.referralCode) {
+            await setReferrer({
+              referralCode: formData.referralCode,
+            });
+          }
           localStorage.removeItem("firstName");
           localStorage.removeItem("lastName");
           onNext();
@@ -131,7 +134,12 @@ export function SelectRole({ formData, updateFormData, onNext, onPrevious }: Sel
       <hr className="border-t border-[#D9DFDF]" />
 
       <div className="mt-6 flex flex-col gap-2 md:flex-row md:justify-between">
-        <Button type="button" variant="outline" onClick={onPrevious} className="md:w-[200px]">
+        <Button
+          type="button"
+          variant="outline"
+          onClick={onPrevious}
+          className="hover:text-white md:w-[200px]"
+        >
           Previous: Create your Profile
         </Button>
         <Button

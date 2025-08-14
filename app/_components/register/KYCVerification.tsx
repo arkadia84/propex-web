@@ -128,7 +128,7 @@ export function KYCVerification({
             type="button"
             variant="outline"
             onClick={onPrevious}
-            className="md:w-[200px]"
+            className="md:w-[200px] hover:text-white"
           >
             Previous: Select Role
           </Button>
