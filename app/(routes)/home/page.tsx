@@ -98,6 +98,7 @@ export default function HomePage() {
         type: getPropertyType(property.type) as "Villa" | "Apartment" | "Hotel" | "Yacht" | "Land",
         financingDuration: property.financingDuration,
         customUrl: property.customUrl,
+        publishedAt: property.publishedAt,
       })) as Property[];
       setProperties(mappedProperties);
     } catch (error) {

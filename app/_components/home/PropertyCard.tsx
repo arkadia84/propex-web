@@ -69,6 +69,8 @@ const PropertyCard = ({ property }: { property: Property }) => {
     }
   };
 
+  console.log(property.publishedAt)
+
   return (
     <div
       onClick={handleNavigate}
