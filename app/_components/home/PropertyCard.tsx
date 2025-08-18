@@ -69,7 +69,7 @@ const PropertyCard = ({ property }: { property: Property }) => {
     }
   };
 
-  console.log(property.publishedAt)
+  console.log(property.publishedAt);
 
   return (
     <div
@@ -204,7 +204,7 @@ const PropertyCard = ({ property }: { property: Property }) => {
                   : `${calculateFinancingDuration(property.publishedAt, property.financingDuration)} Days Left`
                 : `${property.financingDuration} Days Left`}
             </Pil>
-            {property.pastAPY && (
+            {!!property.pastAPY && (
               <Pil variant={"default"} className="bg-background-200 text-secondary">
                 Past APY {property.pastAPY}%
               </Pil>
