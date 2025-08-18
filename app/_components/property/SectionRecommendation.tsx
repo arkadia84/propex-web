@@ -64,7 +64,11 @@ export default function SectionRecommendation({ propertyId }: SectionRecommendat
           coordinates: property.latitude && property.longitude ? [property.longitude, property.latitude] : undefined,
           soldAmount: property.tokenPurchased,
           totalTokens: property.tokenTotal,
-          type: getPropertyType(property.type) as "Villa" | "Apartment" | "Hotel" | "Yacht" | "Land"
+          type: getPropertyType(property.type) as "Villa" | "Apartment" | "Hotel" | "Yacht" | "Land",
+          financingDuration: property.financingDuration,
+          customUrl: property.customUrl,
+          publishedAt: property.publishedAt,
+          pastAPY: property.pastAPY,
         })) as Property[];
         setRecommendations(mappedProperties);
         setError(null);

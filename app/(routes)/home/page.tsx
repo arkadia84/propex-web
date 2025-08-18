@@ -43,6 +43,8 @@ interface Property {
   type: "Villa" | "Apartment" | "Hotel" | "Yacht" | "Land";
   financingDuration: number;
   customUrl?: string;
+  pastAPY?: number;
+  publishedAt?: string | null;
 }
 
 export default function HomePage() {
@@ -99,6 +101,7 @@ export default function HomePage() {
         financingDuration: property.financingDuration,
         customUrl: property.customUrl,
         publishedAt: property.publishedAt,
+        pastAPY: property.pastAPY,
       })) as Property[];
       setProperties(mappedProperties);
     } catch (error) {
