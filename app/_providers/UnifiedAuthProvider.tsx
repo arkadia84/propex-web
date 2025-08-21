@@ -17,6 +17,8 @@ import useSWR from "swr";
 import { propexAPI } from "../_libs/axios";
 import { useRouter, useSearchParams } from "next/navigation";
 import { SiweMessage } from "siwe";
+import { toast } from "react-hot-toast";
+import { AxiosError } from "axios";
 
 interface UnifiedAuthContextType {
   isLoggedIn: boolean;
@@ -123,6 +125,9 @@ export const UnifiedAuthProvider = ({ children }: { children: React.ReactNode })
       }
     } catch (err) {
       console.error("Email login failed:", err);
+      if (err instanceof AxiosError) {
+        toast.error(err.response?.data.message);
+      }
     } finally {
       setIsLoading(false);
     }
@@ -149,6 +154,9 @@ export const UnifiedAuthProvider = ({ children }: { children: React.ReactNode })
       }
     } catch (err) {
       console.error("WhatsApp login failed:", err);
+      if (err instanceof AxiosError) {
+        toast.error(err.response?.data.message);
+      }
     } finally {
       setIsLoading(false);
     }

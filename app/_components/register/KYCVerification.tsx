@@ -139,6 +139,9 @@ export function KYCVerification({
                 onClick={async () => {
                   try {
                     await postVerifiedStatus({ verified: true });
+                    localStorage.removeItem("firstName");
+                    localStorage.removeItem("lastName");
+                    localStorage.removeItem("referralCode");
                     if (state?.user?.role === 2) {
                       router.push("/property-owner/listings");
                     } else {

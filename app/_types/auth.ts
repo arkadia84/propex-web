@@ -79,37 +79,33 @@ export interface IResponseNonce {
 }
 
 export interface IRequestProfile {
-  name: string,
-  profilePicture?: string,
-  role: number
+  name: string;
+  profilePicture?: string;
+  role: number;
 }
 
 export interface IRequestSetReferrer {
-  referralCode: string
+  referralCode: string;
 }
 
 export interface DataUserInfo {
-  id:                number;
-  username:          string;
-  name:              string;
-  email:             string;
-  profilePicture:    string;
-  authProvider:      string;
-  role:              number;
-  baseAddress:       string;
+  id: number;
+  username: string;
+  name: string;
+  email: string;
+  profilePicture: string;
+  authProvider: string;
+  role: number;
+  baseAddress: string;
   verificationToken: null;
-  smartAccountId:    string;
-  aaEthereumId:      string;
-  verified:          boolean;
-  createdAt:         Date;
-  updatedAt:         Date;
-  wallets:           Wallet[];
-  refererId
-: 
-null
-referralCode
-: 
-"XQ7SPOS4"
+  smartAccountId: string;
+  aaEthereumId: string;
+  verified: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+  wallets: Wallet[];
+  refererId: null;
+  referralCode: string;
 }
 
 export type LoginMethod = "google" | "email" | "whatsapp" | "wallet";

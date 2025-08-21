@@ -50,13 +50,13 @@ export function CreateProfile({ formData, updateFormData, onNext }: CreateProfil
     return !Object.values(newErrors).some((error) => error);
   };
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const handleSubmit = () => {
     if (validateForm()) {
       // Simpan ke localStorage
       localStorage.setItem("firstName", formData.firstName);
       localStorage.setItem("lastName", formData.lastName);
       localStorage.setItem("referralCode", formData.referralCode);
+      console.log("onNext called");
       onNext();
     }
   };
@@ -71,14 +71,14 @@ export function CreateProfile({ formData, updateFormData, onNext }: CreateProfil
     if (!state.tokenGoogle) return;
     const decodedToken: GoogleTokenPayload = jwtDecode(state.tokenGoogle || "");
     updateFormData({
-      firstName: decodedToken.given_name,
-      lastName: decodedToken.family_name,
+      firstName: decodedToken.given_name || localStorage.getItem("firstName") || "",
+      lastName: decodedToken.family_name || localStorage.getItem("lastName") || "",
       referralCode: referralCode || localStorage.getItem("referralCode") || "",
     });
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form className="space-y-6">
       {/* Telegram Connection Info */}
       <div className="mb-8 flex items-center gap-3 rounded-xl bg-[#F7F9FB] px-6 py-2">
         <div className="h-6 w-6">
@@ -139,7 +139,7 @@ export function CreateProfile({ formData, updateFormData, onNext }: CreateProfil
       </div>
       <div className="space-y-2">
         <div
-          className={`rounded-lg border px-4 py-2 ${errors.lastName ? "border-red-500" : "border-[#D9DFDF]"}`}
+          className={`rounded-lg border px-4 py-2 border-[#D9DFDF]`}
         >
           <Label htmlFor="lastName" className="text-xs text-[#6D6D6D]">
             Referral Code
@@ -155,12 +155,15 @@ export function CreateProfile({ formData, updateFormData, onNext }: CreateProfil
             className="h-auto border-none bg-transparent p-0 shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
           />
         </div>
-        {errors.lastName && <p className="text-sm text-red-500">{errors.lastName}</p>}
       </div>
 
       <hr className="border-t border-[#D9DFDF]" />
 
-      <Button type="submit" className="w-full bg-[#0F172A] text-white hover:bg-[#1E293B]">
+      <Button
+        type="button"
+        onClick={handleSubmit}
+        className="w-full bg-[#0F172A] text-white hover:bg-[#1E293B]"
+      >
         Next: Select your Role
       </Button>
     </form>
