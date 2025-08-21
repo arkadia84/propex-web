@@ -36,11 +36,11 @@ const RegisterForm:FC<RegisterFormProps> = ({ currentStep, onNext, onPrevious })
   const params = useSearchParams();
   const referralCode = params.get("ref");
   const [formData, setFormData] = useState({
-    firstName: "",
-    lastName: "",
+    firstName: localStorage.getItem("firstName") || "",
+    lastName: localStorage.getItem("lastName") || "",
     email: "",
     role: "",
-    referralCode: referralCode || "",
+    referralCode: referralCode || localStorage.getItem("referralCode") || "",
     isVerified: state?.user?.verified || false
   })
 

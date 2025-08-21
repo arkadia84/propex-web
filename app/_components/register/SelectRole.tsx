@@ -28,6 +28,7 @@ export function SelectRole({ formData, updateFormData, onNext, onPrevious }: Sel
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    console.log("formData", formData);
     if (formData.role) {
       try {
         if (state.user?.role) {
@@ -47,16 +48,15 @@ export function SelectRole({ formData, updateFormData, onNext, onPrevious }: Sel
           role: formData.role === "property-owner" ? 2 : 1,
         });
 
-        console.log("hello", formData);
-
         const referralCode = localStorage.getItem("referralCode");
 
         if (referralCode) {
-          if (state.user?.referralCode) return onNext();
+          if(state.user?.refererId) return onNext();
           await setReferrer({
             referralCode: referralCode,
           });
         }
+
         onNext();
       } catch (error) {
         console.log(error);
