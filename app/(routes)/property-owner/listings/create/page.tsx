@@ -321,12 +321,21 @@ export default function CreateListingPage() {
     } catch (error: any) {
       console.error("Error submitting property:", error);
       if (error?.response?.data?.message) {
-        toast.error(error.response.data.message);
-        setDataNotif({
-          type: "error",
-          title: "Property listing submission failed",
-          description: `${error.response.data.message}. Please try again. If the problem persists, please contact support.`,
-        });
+        if (error.response.data.message.includes("body/airbnbListingLink")) {
+          toast.error("Invalid URL format");
+          setDataNotif({
+            type: "error",
+            title: "Property listing submission failed",
+            description: `Invalid URL format. Please try again. If the problem persists, please contact support.`,
+          });
+        } else {
+          toast.error(error.response.data.message);
+          setDataNotif({
+            type: "error",
+            title: "Property listing submission failed",
+            description: `${error.response.data.message}. Please try again. If the problem persists, please contact support.`,
+          });
+        }
       } else {
         toast.error("Failed to submit property listing. Please try again.");
         setDataNotif({
