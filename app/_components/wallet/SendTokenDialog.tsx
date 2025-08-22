@@ -90,6 +90,12 @@ export default function SendTokenDialog({
     } catch (error: any) {
       console.error("Error submitting property:", error);
       if (error?.response?.data?.message) {
+        if (error.response.data.message.toLowerCase().includes("invalid address")) {
+          console.log("Invalid address");
+          toast.error("Invalid address");
+          setLoading(false);
+          return;
+        }
         toast.error(error.response.data.message);
       } else {
         toast.error("Transfer failed");
@@ -126,6 +132,11 @@ export default function SendTokenDialog({
     } catch (error: any) {
       console.error("Error submitting property:", error);
       if (error?.response?.data?.message) {
+        if (error.response.data.message.toLowerCase().includes("invalid address")) {
+          toast.error("Invalid address");
+          setLoading(false);
+          return;
+        }
         toast.error(error.response.data.message);
       } else {
         toast.error("Transfer failed");
@@ -295,7 +306,7 @@ export default function SendTokenDialog({
       case "confirm":
         return (
           <>
-            <div className="max-md:px-0 px-5">
+            <div className="px-5 max-md:px-0">
               <div className="space-y-4">
                 <div className="space-y-3 rounded-xl bg-[#F7F9FB] p-4 text-xs max-md:px-2">
                   <div className="flex items-center justify-between text-xs">
@@ -414,10 +425,10 @@ export default function SendTokenDialog({
                 </div>
               </div>
             </div>
-            <div className="flex justify-end border-t border-t-[#D9E1EC] py-4 px-5">
+            <div className="flex justify-end border-t border-t-[#D9E1EC] px-5 py-4">
               <Button
                 onClick={handleClose}
-                className="cursor-pointer rounded-xl bg-[#00272C] text-white hover:bg-emerald-700 text-sm py-[9.5px] px-4"
+                className="cursor-pointer rounded-xl bg-[#00272C] px-4 py-[9.5px] text-sm text-white hover:bg-emerald-700"
               >
                 Close
               </Button>

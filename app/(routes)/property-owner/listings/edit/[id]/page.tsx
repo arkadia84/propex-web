@@ -547,6 +547,8 @@ export default function EditListingPage() {
       if (error?.response?.data?.message) {
         if (error.response.data.message.includes("perks")) {
           toast.error("Perks must be between 0% and 100%");
+        } else if (error.response.data.message.includes("body/airbnbListingLink")) {
+          toast.error("Invalid URL format");
         } else {
           toast.error(error.response.data.message);
         }

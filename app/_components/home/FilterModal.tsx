@@ -1,11 +1,11 @@
 "use client";
-import React, { useState, FC, useEffect } from 'react';
-import Modal from '../Modal';
-import { PropertyParams } from '../../_types/property';
-import RangeSlider from '../RangeSlider';
-import { getListCountries } from '../../_services/locations';
-import SearchableSelect from '../SearchableSelect';
-import { DataCountry } from '../../_types/locations';
+import React, { useState, FC, useEffect } from "react";
+import Modal from "../Modal";
+import { PropertyParams } from "../../_types/property";
+import RangeSlider from "../RangeSlider";
+import { getListCountries } from "../../_services/locations";
+import SearchableSelect from "../SearchableSelect";
+import { DataCountry } from "../../_types/locations";
 
 interface FilterModalProps {
   isOpen: boolean;
@@ -14,7 +14,7 @@ interface FilterModalProps {
   currentParams: PropertyParams;
 }
 
-type PropertyType = "villa" | "apartment" | "hotel" | "yacht" | "land";
+type PropertyType = "villa" | "apartment" | "hotel" | "land";
 
 interface LocationState {
   country: DataCountry | null;
@@ -25,8 +25,11 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
   const [investorOption, setInvestorOption] = useState<string>("");
   const [priceRange, setPriceRange] = useState<[number, number]>([20000, 900000]);
   const [investorRange, setInvestorRange] = useState<[number, number]>([50, 500]);
-  const [landArea, setLandArea] = useState<{ min?: string; max?: string }>({ min: undefined, max: undefined });
-  const [selectedTypes, setSelectedTypes] = useState<PropertyType[]>([]);
+  const [landArea, setLandArea] = useState<{ min?: string; max?: string }>({
+    min: undefined,
+    max: undefined,
+  });
+  const [selectedType, setSelectedType] = useState<PropertyType | null>(null);
 
   // Location states
   const [location, setLocation] = useState<LocationState>({
@@ -46,356 +49,250 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
   // Initialize selected types from current params when modal opens
   useEffect(() => {
     if (isOpen) {
-      const filterKeys = currentParams.filterKeys.split(',');
-      const filterValues = currentParams.filterValues.split(',');
+      const filterKeys = currentParams.filterKeys.split(",");
+      const filterValues = currentParams.filterValues.split(",");
+      const filterOperators = currentParams.filterOperators.split(",");
 
-      const types: PropertyType[] = [];
+      // Initialize property types
+      let selectedTypeValue: PropertyType | null = null;
+      filterKeys.forEach((key, index) => {
+        if (key === "type") {
+          const value = parseInt(filterValues[index]);
+          if (value === 1) selectedTypeValue = "villa";
+          else if (value === 2) selectedTypeValue = "apartment";
+          else if (value === 3) selectedTypeValue = "hotel";
+          else if (value === 5) selectedTypeValue = "land";
+        }
+      });
+      setSelectedType(selectedTypeValue);
+
+      // Initialize price filters
+      let priceMin = 0;
+      let priceMax = 900000;
+      let hasPriceFilter = false;
 
       filterKeys.forEach((key, index) => {
-        if (key === 'type') {
-          const typeValue = parseInt(filterValues[index]);
-          if (typeValue === 1) types.push('villa');
-          else if (typeValue === 2) types.push('apartment');
-          else if (typeValue === 3) types.push('hotel');
-          else if (typeValue === 4) types.push('yacht');
-          else if (typeValue === 5) types.push('land');
+        if (key === "value") {
+          hasPriceFilter = true;
+          const operator = filterOperators[index];
+          const value = parseInt(filterValues[index]);
+
+          if (operator === ">=") {
+            priceMin = value;
+          } else if (operator === "<=") {
+            priceMax = value;
+          }
         }
       });
 
-      setSelectedTypes(types);
+      if (hasPriceFilter) {
+        if (priceMin === 0 && priceMax <= 100000) {
+          setPriceOption("under100k");
+        } else if (priceMin >= 100000 && priceMax <= 500000) {
+          setPriceOption("100kTo500k");
+        } else {
+          setPriceOption("custom");
+          setPriceRange([priceMin, priceMax]);
+        }
+      } else {
+        setPriceOption("");
+        setPriceRange([20000, 900000]);
+      }
+
+      // Initialize investor filters
+      let investorMin = 0;
+      let investorMax = 1000;
+      let hasInvestorFilter = false;
+
+      filterKeys.forEach((key, index) => {
+        if (key === "totalInvestors") {
+          hasInvestorFilter = true;
+          const operator = filterOperators[index];
+          const value = parseInt(filterValues[index]);
+
+          if (operator === ">=") {
+            investorMin = value;
+          } else if (operator === "<=") {
+            investorMax = value;
+          }
+        }
+      });
+
+      if (hasInvestorFilter) {
+        if (investorMin === 0 && investorMax <= 50) {
+          setInvestorOption("under50");
+        } else if (investorMin >= 50 && investorMax <= 200) {
+          setInvestorOption("50to200");
+        } else {
+          setInvestorOption("customInvestor");
+          setInvestorRange([investorMin, investorMax]);
+        }
+      } else {
+        setInvestorOption("");
+        setInvestorRange([50, 500]);
+      }
+
+      // Initialize land area filters
+      let landAreaMin: string | undefined;
+      let landAreaMax: string | undefined;
+
+      filterKeys.forEach((key, index) => {
+        if (key === "landArea") {
+          const operator = filterOperators[index];
+          const value = filterValues[index];
+
+          if (operator === ">=") {
+            landAreaMin = value;
+          } else if (operator === "<=") {
+            landAreaMax = value;
+          }
+        }
+      });
+
+      setLandArea({ min: landAreaMin, max: landAreaMax });
     }
   }, [isOpen, currentParams]);
 
   useEffect(() => {
     const fetchCountries = async () => {
       if (isOpen) {
-        const currentFilterKeys = currentParams.filterKeys.split(',');
-        const currentFilterValues = currentParams.filterValues.split(',');
-        const countryIndex = currentFilterKeys.indexOf('countryId');
-
-        setIsLoading(prev => ({ ...prev, countries: true }));
+        setIsLoading((prev) => ({ ...prev, countries: true }));
         try {
           const response = await getListCountries();
-          const filteredCountries = response?.data?.filter(country => country.name.toLocaleLowerCase() === "indonesia" || country.name.toLocaleLowerCase() === "malaysia" || country.name.toLocaleLowerCase() === "thailand")
-          setLocationOptions(prev => ({
+          const filteredCountries = response?.data?.filter(
+            (country) =>
+              country.name.toLowerCase() === "indonesia" ||
+              country.name.toLowerCase() === "malaysia" ||
+              country.name.toLowerCase() === "thailand"
+          );
+          setLocationOptions((prev) => ({
             ...prev,
-            countries: Array.isArray(filteredCountries) ? filteredCountries : []
+            countries: Array.isArray(filteredCountries) ? filteredCountries : [],
           }));
         } catch (error) {
-          console.error('Error fetching countries:', error);
+          console.error("Error fetching countries:", error);
         } finally {
-          setIsLoading(prev => ({ ...prev, countries: false }));
-          if (countryIndex !== -1) {
-            const countryId = parseInt(currentFilterValues[countryIndex]);
-            if (countryId) {
-                          setLocation(prev => ({
-              ...prev,
-              country: locationOptions.countries.find(p => p.id === countryId) ?? null,
-            }));
-            } else {
-              setLocation(prev => ({
-                ...prev,
-                country: null,
-              }));
-            }
-          } else {
-            setLocation(prev => ({
-              ...prev,
-              country: null,
-            }))
-          }
+          setIsLoading((prev) => ({ ...prev, countries: false }));
         }
       }
     };
 
     fetchCountries();
-  }, [isOpen, currentParams]);
+  }, [isOpen]);
 
-
-
-  // Sync country from currentParams when countries options ready
+  // Sync country from currentParams when countries options are ready
   useEffect(() => {
     if (isOpen && locationOptions.countries.length > 0) {
-      const filterKeys = currentParams.filterKeys.split(',');
-      const filterValues = currentParams.filterValues.split(',');
-      const countryIndex = filterKeys.indexOf('countryId');
+      const filterKeys = currentParams.filterKeys.split(",");
+      const filterValues = currentParams.filterValues.split(",");
+      const countryIndex = filterKeys.indexOf("countryId");
+
       if (countryIndex !== -1) {
         const countryId = parseInt(filterValues[countryIndex]);
-        const country = locationOptions.countries.find(c => c.id === countryId) ?? null;
-        setLocation(prev => ({ ...prev, country }));
+        const country = locationOptions.countries.find((c) => c.id === countryId) ?? null;
+        setLocation((prev) => ({ ...prev, country }));
+      } else {
+        setLocation((prev) => ({ ...prev, country: null }));
       }
     }
-  }, [isOpen, locationOptions.countries]);
-
-
+  }, [isOpen, locationOptions.countries, currentParams]);
 
   // Handle type selection
   const handleTypeSelection = (type: PropertyType) => {
-    if (selectedTypes.includes(type)) {
-      console.log(selectedTypes, "type 1");
-      setSelectedTypes(selectedTypes.filter(t => t !== type));
+    if (selectedType === type) {
+      setSelectedType(null);
     } else {
-      console.log(selectedTypes, "type");
-      setSelectedTypes([...selectedTypes, type]);
+      setSelectedType(type);
     }
   };
 
   const handleApplyFilters = () => {
+    // Start with base params
     const newParams = { ...currentParams };
-    console.log(newParams, "newParams");
 
-    // Remove existing location filters (only countryId)
-    const locationKeysToRemove = ['countryId'];
-    const filterValuesLoc = newParams.filterValues.split(',');
-    const filterOperatorsLoc = newParams.filterOperators.split(',');
-    const filterKeysLoc = newParams.filterKeys.split(',');
+    // Initialize filter arrays
+    const filterValues: string[] = [];
+    const filterOperators: string[] = [];
+    const filterKeys: string[] = [];
 
-    const locationIndices = filterKeysLoc
-      .map((key, index) => locationKeysToRemove.includes(key) ? index : -1)
-      .filter(index => index !== -1);
-
-    for (let i = locationIndices.length - 1; i >= 0; i--) {
-      const index = locationIndices[i];
-      filterValuesLoc.splice(index, 1);
-      filterOperatorsLoc.splice(index, 1);
-      filterKeysLoc.splice(index, 1);
-    }
-
-    newParams.filterValues = filterValuesLoc.join(',');
-    newParams.filterOperators = filterOperatorsLoc.join(',');
-    newParams.filterKeys = filterKeysLoc.join(',');
-
-    // Add location filters
-    const locationFilterValues: string[] = [];
-    const locationFilterOperators: string[] = [];
-    const locationFilterKeys: string[] = [];
-
-    // Keep existing country filter
-    const existingFilterKeys = currentParams.filterKeys.split(',');
-    const countryIndex = existingFilterKeys.indexOf('countryId');
-
+    // Add country filter
     if (location.country) {
-      if (countryIndex !== -1) {
-        // Update existing country filter in array hasil split
-        const filterValues = newParams.filterValues.split(',');
-        const filterKeys = newParams.filterKeys.split(',');
-        const filterOperators = newParams.filterOperators.split(',');
-        filterValues[countryIndex] = location.country?.id.toString();
-        filterKeys[countryIndex] = 'countryId';
-        filterOperators[countryIndex] = '=';
-        newParams.filterValues = filterValues.join(',');
-        newParams.filterKeys = filterKeys.join(',');
-        newParams.filterOperators = filterOperators.join(',');
-        // Jangan push ke array builder!
-      } else {
-        // Add new country filter
-        locationFilterValues.push(location.country.id.toString());
-        locationFilterOperators.push('=');
-        locationFilterKeys.push('countryId');
-      }
+      filterValues.push(location.country.id.toString());
+      filterOperators.push("=");
+      filterKeys.push("countryId");
     }
 
-
-
-    // Update land area filter
-    // Remove existing land area filters from newParams
-    const filterValuesLand = newParams.filterValues.split(',');
-    const filterOperatorsLand = newParams.filterOperators.split(',');
-    const filterKeysLand = newParams.filterKeys.split(',');
-
-    const landAreaIndices = filterKeysLand
-      .map((key, index) => key === 'landArea' ? index : -1)
-      .filter(index => index !== -1);
-
-    for (let i = landAreaIndices.length - 1; i >= 0; i--) {
-      const index = landAreaIndices[i];
-      filterValuesLand.splice(index, 1);
-      filterOperatorsLand.splice(index, 1);
-      filterKeysLand.splice(index, 1);
-    }
-
-    newParams.filterValues = filterValuesLand.join(',');
-    newParams.filterOperators = filterOperatorsLand.join(',');
-    newParams.filterKeys = filterKeysLand.join(',');
-
-    // Add new land area filters to array builder
-    const landAreaFilterValues: string[] = [];
-    const landAreaFilterOperators: string[] = [];
-    const landAreaFilterKeys: string[] = [];
-
+    // Add land area filters
     if (landArea.min && parseInt(landArea.min) >= 0) {
-      landAreaFilterValues.push(landArea.min);
-      landAreaFilterOperators.push('>=');
-      landAreaFilterKeys.push('landArea');
+      filterValues.push(landArea.min);
+      filterOperators.push(">=");
+      filterKeys.push("landArea");
     }
     if (landArea.max && parseInt(landArea.max) <= 99999) {
-      landAreaFilterValues.push(landArea.max);
-      landAreaFilterOperators.push('<=');
-      landAreaFilterKeys.push('landArea');
+      filterValues.push(landArea.max);
+      filterOperators.push("<=");
+      filterKeys.push("landArea");
     }
 
-    // Update price range filter
-    // Remove existing value filters
-    const filterValuesPrice = newParams.filterValues.split(',');
-    const filterOperatorsPrice = newParams.filterOperators.split(',');
-    const filterKeysPrice = newParams.filterKeys.split(',');
-
-    const valueIndices = filterKeysPrice
-      .map((key, index) => key === 'value' ? index : -1)
-      .filter(index => index !== -1);
-
-    for (let i = valueIndices.length - 1; i >= 0; i--) {
-      const index = valueIndices[i];
-      filterValuesPrice.splice(index, 1);
-      filterOperatorsPrice.splice(index, 1);
-      filterKeysPrice.splice(index, 1);
-    }
-
-    newParams.filterValues = filterValuesPrice.join(',');
-    newParams.filterOperators = filterOperatorsPrice.join(',');
-    newParams.filterKeys = filterKeysPrice.join(',');
-
-    // Add new value filters
-    const priceFilterValues: string[] = [];
-    const priceFilterOperators: string[] = [];
-    const priceFilterKeys: string[] = [];
-
+    // Add price filters
     if (priceOption === "under100k") {
-      priceFilterValues.push("100000");
-      priceFilterOperators.push("<=");
-      priceFilterKeys.push("value");
+      filterValues.push("100000");
+      filterOperators.push("<=");
+      filterKeys.push("value");
     } else if (priceOption === "100kTo500k") {
-      priceFilterValues.push("100000", "500000");
-      priceFilterOperators.push(">=", "<=");
-      priceFilterKeys.push("value", "value");
+      filterValues.push("100000", "500000");
+      filterOperators.push(">=", "<=");
+      filterKeys.push("value", "value");
     } else if (priceOption === "custom") {
       if (priceRange[0] > 0) {
-        priceFilterValues.push(priceRange[0].toString());
-        priceFilterOperators.push(">=");
-        priceFilterKeys.push("value");
+        filterValues.push(priceRange[0].toString());
+        filterOperators.push(">=");
+        filterKeys.push("value");
       }
       if (priceRange[1] <= 900000) {
-        priceFilterValues.push(priceRange[1].toString());
-        priceFilterOperators.push("<=");
-        priceFilterKeys.push("value");
+        filterValues.push(priceRange[1].toString());
+        filterOperators.push("<=");
+        filterKeys.push("value");
       }
     }
 
-    // Update investor range filter
-    // Remove existing totalInvestors filters from newParams
-    const filterValuesArr = newParams.filterValues.split(',');
-    const filterOperatorsArr = newParams.filterOperators.split(',');
-    const filterKeysArr = newParams.filterKeys.split(',');
-    const investorIndices = filterKeysArr
-      .map((key, index) => key === 'totalInvestors' ? index : -1)
-      .filter(index => index !== -1);
-    for (let i = investorIndices.length - 1; i >= 0; i--) {
-      const index = investorIndices[i];
-      filterValuesArr.splice(index, 1);
-      filterOperatorsArr.splice(index, 1);
-      filterKeysArr.splice(index, 1);
-    }
-    newParams.filterValues = filterValuesArr.join(',');
-    newParams.filterOperators = filterOperatorsArr.join(',');
-    newParams.filterKeys = filterKeysArr.join(',');
-
-    // Add new investor filters
-    const investorFilterValues: string[] = [];
-    const investorFilterOperators: string[] = [];
-    const investorFilterKeys: string[] = [];
-
+    // Add investor filters
     if (investorOption === "under50") {
-      investorFilterValues.push("50");
-      investorFilterOperators.push("<=");
-      investorFilterKeys.push("totalInvestors");
+      filterValues.push("50");
+      filterOperators.push("<=");
+      filterKeys.push("totalInvestors");
     } else if (investorOption === "50to200") {
-      investorFilterValues.push("50", "200");
-      investorFilterOperators.push(">=", "<=");
-      investorFilterKeys.push("totalInvestors", "totalInvestors");
+      filterValues.push("50", "200");
+      filterOperators.push(">=", "<=");
+      filterKeys.push("totalInvestors", "totalInvestors");
     } else if (investorOption === "customInvestor") {
-      // Always include minimum 0
-      investorFilterValues.push(investorRange[0].toString());
-      investorFilterOperators.push(">=");
-      investorFilterKeys.push("totalInvestors");
+      filterValues.push(investorRange[0].toString());
+      filterOperators.push(">=");
+      filterKeys.push("totalInvestors");
       if (investorRange[1] <= 1000) {
-        investorFilterValues.push(investorRange[1].toString());
-        investorFilterOperators.push("<=");
-        investorFilterKeys.push("totalInvestors");
+        filterValues.push(investorRange[1].toString());
+        filterOperators.push("<=");
+        filterKeys.push("totalInvestors");
       }
     }
 
-    // Update property type filters
-    // Remove existing type filters
-    const typeFilterValues = newParams.filterValues.split(',');
-    const typeFilterOperators = newParams.filterOperators.split(',');
-    const typeFilterKeys = newParams.filterKeys.split(',');
+    // Add property type filters
+    if (selectedType) {
+      let typeValue = 0;
+      if (selectedType === "villa") typeValue = 1;
+      else if (selectedType === "apartment") typeValue = 2;
+      else if (selectedType === "hotel") typeValue = 3;
+      else if (selectedType === "land") typeValue = 5;
 
-    const typeIndices = typeFilterKeys
-      .map((key, index) => key === 'type' ? index : -1)
-      .filter(index => index !== -1);
-
-    // Remove from end to start to avoid index shifting
-    for (let i = typeIndices.length - 1; i >= 0; i--) {
-      const index = typeIndices[i];
-      typeFilterValues.splice(index, 1);
-      typeFilterOperators.splice(index, 1);
-      typeFilterKeys.splice(index, 1);
+      filterValues.push(typeValue.toString());
+      filterOperators.push("=");
+      filterKeys.push("type");
     }
 
-    // Add new type filters
-    selectedTypes.forEach(type => {
-      let typeValue = 0;
-      if (type === 'villa') typeValue = 1;
-      else if (type === 'apartment') typeValue = 2;
-      else if (type === 'hotel') typeValue = 3;
-      else if (type === 'yacht') typeValue = 4;
-      else if (type === 'land') typeValue = 5;
-
-      typeFilterValues.push(typeValue.toString());
-      typeFilterOperators.push('=');
-      typeFilterKeys.push('type');
-    });
-
-    newParams.filterValues = typeFilterValues.join(',');
-    newParams.filterOperators = typeFilterOperators.join(',');
-    newParams.filterKeys = typeFilterKeys.join(',');
-
-    // Combine all filters
-    const allFilterValues = [
-      ...locationFilterValues,
-      ...landAreaFilterValues,
-      ...priceFilterValues,
-      ...investorFilterValues,
-      ...typeFilterValues
-    ].filter(Boolean);
-    const allFilterOperators = [
-      ...locationFilterOperators,
-      ...landAreaFilterOperators,
-      ...priceFilterOperators,
-      ...investorFilterOperators,
-      ...typeFilterOperators
-    ].filter(Boolean);
-    const allFilterKeys = [
-      ...locationFilterKeys,
-      ...landAreaFilterKeys,
-      ...priceFilterKeys,
-      ...investorFilterKeys,
-      ...typeFilterKeys
-    ].filter(Boolean);
-
-    // Gabungkan dengan array utama yang sudah dibersihkan
-    newParams.filterValues = [
-      ...filterValuesArr,
-      ...allFilterValues
-    ].filter(Boolean).join(',');
-    newParams.filterOperators = [
-      ...filterOperatorsArr,
-      ...allFilterOperators
-    ].filter(Boolean).join(',');
-    newParams.filterKeys = [
-      ...filterKeysArr,
-      ...allFilterKeys
-    ].filter(Boolean).join(',');
+    // Update params with new filter values
+    newParams.filterValues = filterValues.join(",");
+    newParams.filterOperators = filterOperators.join(",");
+    newParams.filterKeys = filterKeys.join(",");
 
     onFilterChange(newParams);
     onClose();
@@ -408,10 +305,10 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
     setPriceRange([20000, 900000]);
     setInvestorRange([50, 500]);
     setLandArea({ min: undefined, max: undefined });
-    setSelectedTypes([]);
+    setSelectedType(null);
     setLocation({
       country: null,
-    })
+    });
 
     // Reset params to default
     const defaultParams: PropertyParams = {
@@ -420,7 +317,7 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
       orderBy: "id:desc,createdAt:desc",
       filterValues: "",
       filterOperators: "",
-      filterKeys: ""
+      filterKeys: "",
     };
 
     onFilterChange(defaultParams);
@@ -428,52 +325,52 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
   };
 
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      title="Filter"
-    >
+    <Modal isOpen={isOpen} onClose={onClose} title="Filter">
       {/* Content */}
-      <div className="p-4 md:max-h-[440px] overflow-y-auto">
+      <div className="overflow-y-auto p-4 md:max-h-[440px]">
         {/* Type of Place */}
         <div className="mb-6">
-          <div className='bg-[#F8F8F7] py-3 pl-4 pr-2 rounded-xl mb-3'>
+          <div className="mb-3 rounded-xl bg-[#F8F8F7] py-3 pr-2 pl-4">
             <h3 className="font-openSans font-semibold">Type of Place</h3>
           </div>
           <div className="flex gap-2 max-md:flex-wrap">
             <button
-              onClick={() => handleTypeSelection('villa')}
-              className={`flex-1 border rounded-lg py-2 px-4 flex items-center justify-center gap-2 cursor-pointer max-md:max-w-[92.5px] ${selectedTypes.includes('villa')
-                ? 'bg-[#00272C] text-white border-[#00272C]'
-                : 'border-gray-300 hover:bg-gray-50'
-                }`}
+              onClick={() => handleTypeSelection("villa")}
+              className={`flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg border px-4 py-2 max-md:max-w-[92.5px] ${
+                selectedType === "villa"
+                  ? "border-[#00272C] bg-[#00272C] text-white"
+                  : "border-gray-300 hover:bg-gray-50"
+              }`}
             >
               Villa
             </button>
             <button
-              onClick={() => handleTypeSelection('apartment')}
-              className={`flex-1 border rounded-lg py-2 px-4 flex items-center justify-center gap-2 cursor-pointer max-md:max-w-[111px] ${selectedTypes.includes('apartment')
-                ? 'bg-[#00272C] text-white border-[#00272C]'
-                : 'border-gray-300 hover:bg-gray-50'
-                }`}
+              onClick={() => handleTypeSelection("apartment")}
+              className={`flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg border px-4 py-2 max-md:max-w-[111px] ${
+                selectedType === "apartment"
+                  ? "border-[#00272C] bg-[#00272C] text-white"
+                  : "border-gray-300 hover:bg-gray-50"
+              }`}
             >
               Apartment
             </button>
             <button
-              onClick={() => handleTypeSelection('hotel')}
-              className={`flex-1 border rounded-lg py-2 px-4 flex items-center justify-center gap-2 cursor-pointer max-md:max-w-[92.5px] ${selectedTypes.includes('hotel')
-                ? 'bg-[#00272C] text-white border-[#00272C]'
-                : 'border-gray-300 hover:bg-gray-50'
-                }`}
+              onClick={() => handleTypeSelection("hotel")}
+              className={`flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg border px-4 py-2 max-md:max-w-[92.5px] ${
+                selectedType === "hotel"
+                  ? "border-[#00272C] bg-[#00272C] text-white"
+                  : "border-gray-300 hover:bg-gray-50"
+              }`}
             >
               Hotel
             </button>
             <button
-              onClick={() => handleTypeSelection('land')}
-              className={`flex-1 border rounded-lg py-2 px-4 flex items-center justify-center gap-2 cursor-pointer max-md:max-w-[92.5px] ${selectedTypes.includes('land')
-                ? 'bg-[#00272C] text-white border-[#00272C]'
-                : 'border-gray-300 hover:bg-gray-50'
-                }`}
+              onClick={() => handleTypeSelection("land")}
+              className={`flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg border px-4 py-2 max-md:max-w-[92.5px] ${
+                selectedType === "land"
+                  ? "border-[#00272C] bg-[#00272C] text-white"
+                  : "border-gray-300 hover:bg-gray-50"
+              }`}
             >
               Land
             </button>
@@ -482,7 +379,7 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
 
         {/* Price Range */}
         <div className="mb-6">
-          <div className='bg-[#F8F8F7] py-3 pl-4 pr-2 rounded-xl mb-3'>
+          <div className="mb-3 rounded-xl bg-[#F8F8F7] py-3 pr-2 pl-4">
             <h3 className="font-openSans font-semibold">Price Range</h3>
           </div>
           <div className="space-y-2">
@@ -490,7 +387,7 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
               <input
                 type="radio"
                 name="priceRange"
-                className="w-4 h-4 cursor-pointer"
+                className="h-4 w-4 cursor-pointer"
                 checked={priceOption === "under100k"}
                 onChange={() => setPriceOption("under100k")}
               />
@@ -500,7 +397,7 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
               <input
                 type="radio"
                 name="priceRange"
-                className="w-4 h-4 cursor-pointer"
+                className="h-4 w-4 cursor-pointer"
                 checked={priceOption === "100kTo500k"}
                 onChange={() => setPriceOption("100kTo500k")}
               />
@@ -510,7 +407,7 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
               <input
                 type="radio"
                 name="priceRange"
-                className="w-4 h-4 cursor-pointer"
+                className="h-4 w-4 cursor-pointer"
                 checked={priceOption === "custom"}
                 onChange={() => setPriceOption("custom")}
               />
@@ -518,7 +415,7 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
             </label>
 
             {priceOption === "custom" && (
-              <div className="mt-4 mx-7">
+              <div className="mx-7 mt-4">
                 <RangeSlider
                   min={0}
                   max={900000}
@@ -533,39 +430,43 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
 
         {/* Land Area */}
         <div className="mb-6">
-          <div className="flex justify-between items-center mb-3">
-            <div className='bg-[#F8F8F7] py-3 pl-4 pr-2 rounded-xl mb-3 w-full'>
+          <div className="mb-3 flex items-center justify-between">
+            <div className="mb-3 w-full rounded-xl bg-[#F8F8F7] py-3 pr-2 pl-4">
               <h3 className="font-openSans font-semibold">Land Area</h3>
             </div>
           </div>
           <div className="flex gap-2">
-            <div className="flex-1 relative">
+            <div className="relative flex-1">
               <input
                 type="text"
                 placeholder="Min"
                 value={landArea.min ?? ""}
                 onChange={(e) => setLandArea({ ...landArea, min: e.target.value })}
-                className="w-full border border-gray-300 rounded-lg py-2 px-3 pr-10"
+                className="w-full rounded-lg border border-gray-300 px-3 py-2 pr-10"
               />
-              <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500">Sq ft</span>
+              <span className="absolute top-1/2 right-3 -translate-y-1/2 transform text-gray-500">
+                Sq ft
+              </span>
             </div>
-            <div className="flex-1 relative">
+            <div className="relative flex-1">
               <input
                 type="text"
                 placeholder="Max"
                 value={landArea.max ?? ""}
                 onChange={(e) => setLandArea({ ...landArea, max: e.target.value })}
-                className="w-full border border-gray-300 rounded-lg py-2 px-3 pr-10"
+                className="w-full rounded-lg border border-gray-300 px-3 py-2 pr-10"
               />
-              <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500">Sq ft</span>
+              <span className="absolute top-1/2 right-3 -translate-y-1/2 transform text-gray-500">
+                Sq ft
+              </span>
             </div>
           </div>
         </div>
 
         {/* Investors */}
         <div className="mb-6">
-          <div className="flex justify-between items-center mb-3">
-            <div className='bg-[#F8F8F7] py-3 pl-4 pr-2 rounded-xl mb-3 w-full'>
+          <div className="mb-3 flex items-center justify-between">
+            <div className="mb-3 w-full rounded-xl bg-[#F8F8F7] py-3 pr-2 pl-4">
               <h3 className="font-openSans font-semibold">Investors</h3>
             </div>
           </div>
@@ -574,14 +475,19 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
               <input
                 type="radio"
                 name="investorRange"
-                className="w-4 h-4 cursor-pointer"
+                className="h-4 w-4 cursor-pointer"
                 checked={investorOption === "under50"}
                 onChange={() => setInvestorOption("under50")}
               />
               <span className="flex items-center gap-1">
                 Under
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                  />
                 </svg>
                 50
               </span>
@@ -590,17 +496,27 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
               <input
                 type="radio"
                 name="investorRange"
-                className="w-4 h-4 cursor-pointer"
+                className="h-4 w-4 cursor-pointer"
                 checked={investorOption === "50to200"}
                 onChange={() => setInvestorOption("50to200")}
               />
               <span className="flex items-center gap-1">
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                  />
                 </svg>
                 50 -
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                  />
                 </svg>
                 200
               </span>
@@ -609,7 +525,7 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
               <input
                 type="radio"
                 name="investorRange"
-                className="w-4 h-4 cursor-pointer"
+                className="h-4 w-4 cursor-pointer"
                 checked={investorOption === "customInvestor"}
                 onChange={() => setInvestorOption("customInvestor")}
               />
@@ -617,7 +533,7 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
             </label>
 
             {investorOption === "customInvestor" && (
-              <div className="mt-4 mx-7">
+              <div className="mx-7 mt-4">
                 <RangeSlider
                   min={0}
                   max={1000}
@@ -632,45 +548,50 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
 
         {/* Location Selects */}
         <div className="mb-6">
-          <div className='bg-[#F8F8F7] py-3 pl-4 pr-2 rounded-xl mb-3'>
+          <div className="mb-3 rounded-xl bg-[#F8F8F7] py-3 pr-2 pl-4">
             <h3 className="font-openSans font-semibold">Location</h3>
           </div>
           <div className="space-y-3">
             <SearchableSelect
-              options={locationOptions.countries.map(country => ({
+              options={locationOptions.countries.map((country) => ({
                 value: country.id,
-                label: country.name
+                label: country.name,
               }))}
-              value={location.country ? {
-                value: location.country.id,
-                label: location.country.name
-              } : null}
+              value={
+                location.country
+                  ? {
+                      value: location.country.id,
+                      label: location.country.name,
+                    }
+                  : null
+              }
               onChange={(option) => {
                 if (option) {
-                  const selectedCountry = locationOptions.countries.find(p => p.id === option.value);
+                  const selectedCountry = locationOptions.countries.find(
+                    (p) => p.id === option.value
+                  );
                   if (selectedCountry) {
-                    setLocation(prev => ({
+                    setLocation((prev) => ({
                       ...prev,
                       country: selectedCountry,
                       province: null,
                       city: null,
-                      subDistrict: null
+                      subDistrict: null,
                     }));
                   }
                 } else {
-                  setLocation(prev => ({
+                  setLocation((prev) => ({
                     ...prev,
                     country: null,
                     province: null,
                     city: null,
-                    subDistrict: null
+                    subDistrict: null,
                   }));
                 }
               }}
               placeholder="Select Country"
               isLoading={isLoading.countries}
             />
-
           </div>
         </div>
       </div>
@@ -678,17 +599,17 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
       {/* Footer */}
       <div
         style={{ boxShadow: "0px 4px 16px 0px #00000026" }}
-        className="flex items-center justify-between py-4 px-5 max-md:pb-12"
+        className="flex items-center justify-between px-5 py-4 max-md:pb-12"
       >
         <button
           onClick={handleClearAll}
-          className="text-[#222222] font-openSans font-semibold cursor-pointer"
+          className="font-openSans cursor-pointer font-semibold text-[#222222]"
         >
           Clear all
         </button>
         <button
           onClick={handleApplyFilters}
-          className="bg-[#00272C] text-white font-openSans font-semibold py-2 px-4 rounded-lg cursor-pointer"
+          className="font-openSans cursor-pointer rounded-lg bg-[#00272C] px-4 py-2 font-semibold text-white"
         >
           Show Properties
         </button>
@@ -697,4 +618,4 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
   );
 };
 
-export default FilterModal
+export default FilterModal;
