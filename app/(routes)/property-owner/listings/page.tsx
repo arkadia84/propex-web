@@ -144,17 +144,19 @@ const MyListings = () => {
   };
 
   const handleFractionalize = async (type: number) => {
+    console.log(type, "type");
     setIsLoadingFractionalize(true);
     try {
-      // setIsModalFractionalizeOpen(false);
       const data: IRequestCreateFractionalizeInquiry = {
         id: property?.id as number,
         fraction:
-          type === 10
-            ? FractionalizeType.FRACTIONALIZE_10
-            : type === 100
-              ? FractionalizeType.FRACTIONALIZE_100
-              : FractionalizeType.FRACTIONALIZE_1000,
+          type === 1
+            ? FractionalizeType.FRACTIONALIZE_1
+            : type === 10
+              ? FractionalizeType.FRACTIONALIZE_1
+              : type === 100
+                ? FractionalizeType.FRACTIONALIZE_100
+                : FractionalizeType.FRACTIONALIZE_1000,
       };
       const response = await createFractionalizeInquiry(data);
 

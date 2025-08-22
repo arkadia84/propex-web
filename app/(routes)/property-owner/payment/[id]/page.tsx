@@ -96,59 +96,62 @@ export default function PaymentPage() {
     fetchProperty();
   }, [id]);
 
-  const validatePromoCode = useCallback(async (promoCode: string) => {
-    if (promoCode.trim() === "") {
-      setPromoStatus("idle");
-      setPromoInfo(null);
+  const validatePromoCode = useCallback(
+    async (promoCode: string) => {
+      if (promoCode.trim() === "") {
+        setPromoStatus("idle");
+        setPromoInfo(null);
+        setPromoError("");
+        setPromoValue(0);
+        setTotal(listingFee);
+        return;
+      }
+      setPromoStatus("checking");
       setPromoError("");
+      setPromoInfo(null);
       setPromoValue(0);
-      setTotal(listingFee);
-      return;
-    }
-    setPromoStatus("checking");
-    setPromoError("");
-    setPromoInfo(null);
-    setPromoValue(0);
-    try {
-      const data: IRequestCreatePaymentInquiry = {
-        id: property?.id as number,
-        promoCode: promoCode,
-      };
-      const response = await createPaymentInquiry(data);
-      if (response && response.data) {
-        setPromoStatus(response.data.discount > 0 ? "valid" : "invalid");
-        setPromoValue(response.data.discount || 0);
-        setSafeAddress(response.data.property.safeAddress);
-        if (isNaN(response.data.discount)) {
-          setTotal(listingFee);
+      try {
+        const data: IRequestCreatePaymentInquiry = {
+          id: property?.id as number,
+          promoCode: promoCode,
+        };
+        const response = await createPaymentInquiry(data);
+        if (response && response.data) {
+          setPromoStatus(response.data.discount > 0 ? "valid" : "invalid");
+          setPromoValue(response.data.discount || 0);
+          setSafeAddress(response.data.property.safeAddress);
+          if (isNaN(response.data.discount)) {
+            setTotal(listingFee);
+          } else {
+            setTotal(response.data.total);
+          }
+          if (response.data.discount > 0) {
+            setPromoInfo({
+              name: response.data.promoCode,
+              percent: Math.round((response.data.discount / response.data.subtotal) * 100),
+            });
+            setPromoError("");
+          } else {
+            setPromoInfo(null);
+            setPromoError("Promo code is invalid or expired");
+          }
         } else {
-          setTotal(response.data.total);
-        }
-        if (response.data.discount > 0) {
-          setPromoInfo({
-            name: response.data.promoCode,
-            percent: Math.round((response.data.discount / response.data.subtotal) * 100),
-          });
-          setPromoError("");
-        } else {
+          setPromoStatus("invalid");
           setPromoInfo(null);
           setPromoError("Promo code is invalid or expired");
+          setPromoValue(0);
+          setTotal(listingFee);
         }
-      } else {
+      } catch {
         setPromoStatus("invalid");
         setPromoInfo(null);
         setPromoError("Promo code is invalid or expired");
         setPromoValue(0);
         setTotal(listingFee);
       }
-    } catch {
-      setPromoStatus("invalid");
-      setPromoInfo(null);
-      setPromoError("Promo code is invalid or expired");
-      setPromoValue(0);
-      setTotal(listingFee);
-    }
-  }, [property?.id, listingFee]);
+    },
+    [property?.id, listingFee]
+  );
 
   // Auto-validate promo code when user stops typing
   useEffect(() => {
@@ -250,11 +253,13 @@ export default function PaymentPage() {
       const data: IRequestCreateFractionalizeInquiry = {
         id: property?.id as number,
         fraction:
-          type === 10
-            ? FractionalizeType.FRACTIONALIZE_10
-            : type === 100
-              ? FractionalizeType.FRACTIONALIZE_100
-              : FractionalizeType.FRACTIONALIZE_1000,
+          type === 1
+            ? FractionalizeType.FRACTIONALIZE_1
+            : type === 10
+              ? FractionalizeType.FRACTIONALIZE_1
+              : type === 100
+                ? FractionalizeType.FRACTIONALIZE_100
+                : FractionalizeType.FRACTIONALIZE_1000,
       };
       const response = await createFractionalizeInquiry(data);
 
@@ -317,11 +322,11 @@ export default function PaymentPage() {
         {/* Card */}
         <div className="payment-card-property mb-8 rounded-xl p-2">
           {/* Property Info */}
-          <div className="payment-card-property-active mb-4 flex w-full items-center gap-3 rounded-xl p-2 max-md:flex-col ">
+          <div className="payment-card-property-active mb-4 flex w-full items-center gap-3 rounded-xl p-2 max-md:flex-col">
             <Image
               src={property.medias?.[0]?.url || "/images/placeholder.png"}
               alt={property.name}
-              className="h-[111px] min-w-[146px] rounded-lg object-cover max-md:w-full max-md:h-[150px]"
+              className="h-[111px] min-w-[146px] rounded-lg object-cover max-md:h-[150px] max-md:w-full"
               width={146}
               height={111}
             />
@@ -469,7 +474,7 @@ export default function PaymentPage() {
       <ModalNotif
         isOpen={isModalNotifOpen}
         onClose={() => {
-          setIsModalNotifOpen(false)
+          setIsModalNotifOpen(false);
           if (isFractionalize && modalNotifData.type === "success") {
             router.push("/property-owner/listings");
           }

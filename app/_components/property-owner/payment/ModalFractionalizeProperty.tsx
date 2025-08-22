@@ -16,7 +16,7 @@ interface ModalFractionalizePropertyProps {
   isLoading: boolean;
 }
 
-const tokenOptions = [1000, 100, 10];
+const tokenOptions = [1000, 100, 10, 1];
 
 const ModalFractionalizeProperty: React.FC<ModalFractionalizePropertyProps> = ({
   isOpen,
