@@ -18,6 +18,7 @@ interface SectionPerksProps {
   handleSaveAsDraft: () => void;
   isLoading: boolean;
   isDraft?: boolean;
+  onRemovePerkWithId?: (id: string | number) => void;
 }
 
 interface PerkErrors {
@@ -35,6 +36,7 @@ export default function SectionPerks({
   handleSaveAsDraft,
   isLoading,
   isDraft,
+  onRemovePerkWithId,
 }: SectionPerksProps) {
   const [errors, setErrors] = useState<PerkErrors[]>([]);
 
@@ -54,6 +56,9 @@ export default function SectionPerks({
     const newPerks = form.perks.filter((_, i) => i !== idx);
     const newErrors = errors.filter((_, i) => i !== idx);
     setForm({ ...form, perks: newPerks });
+    if (onRemovePerkWithId && form.perks[idx]?.id) {
+      onRemovePerkWithId(form.perks[idx].id);
+    }
     setErrors(newErrors);
   };
 
@@ -277,14 +282,14 @@ export default function SectionPerks({
         </button>
         <div className="flex gap-2">
           {isDraft && (
-          <button
-            type="button"
-            className="cursor-pointer rounded-xl border border-[#00272C] px-6 py-2 font-semibold text-black disabled:cursor-not-allowed disabled:opacity-60 max-md:text-xs"
-            onClick={handleSaveAsDraft}
-            disabled={isLoading}
-          >
-            {isLoading ? "Saving..." : "Save as draft"}
-          </button>
+            <button
+              type="button"
+              className="cursor-pointer rounded-xl border border-[#00272C] px-6 py-2 font-semibold text-black disabled:cursor-not-allowed disabled:opacity-60 max-md:text-xs"
+              onClick={handleSaveAsDraft}
+              disabled={isLoading}
+            >
+              {isLoading ? "Saving..." : "Save as draft"}
+            </button>
           )}
           <button
             type="button"
