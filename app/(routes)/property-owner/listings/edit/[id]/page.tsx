@@ -126,7 +126,7 @@ export default function EditListingPage() {
   const [visibleModalNotif, setVisibleModalNotif] = useState(false);
   const [deletedDocumentIds, setDeletedDocumentIds] = useState<(number | string)[]>([]);
   const [deletedMediaIds] = useState<(number | string)[]>([]);
-  const [deletedPerkIds] = useState<(number | string)[]>([]);
+  const [deletedPerkIds, setDeletedPerksIds] = useState<(number | string)[]>([]);
   const [minimumRaise, setMinimumRaise] = useState(0);
   const [form, setForm] = useState<EditPropertyOwnerListingForm>({
     ...state.listingForm,
@@ -464,6 +464,7 @@ export default function EditListingPage() {
       if (deletedPerkIds.length > 0) {
         formData.append("deletedPerkId", getCommaSeparatedIds(deletedPerkIds));
       }
+      
 
       // Add performance
       formData.append("averageDailyRate", String(form.performance.averageDailyRate));
@@ -828,6 +829,7 @@ export default function EditListingPage() {
               setForm={setForm}
               onPrev={() => setActiveStep(3)}
               onNext={handleNext}
+              onRemovePerkWithId={(id: string | number) => setDeletedPerksIds((prev) => [...prev, id])}
               handleSaveAsDraft={handleSaveAsDraft}
               isDraft={isDraft}
               isLoading={isLoadingSubmit}
