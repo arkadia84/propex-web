@@ -232,6 +232,27 @@ export const UnifiedAuthProvider = ({ children }: { children: React.ReactNode })
     }
   };
 
+  // Handle logout if 401
+  useEffect(() => {
+    // Axios interceptor to catch 401 errors and logout
+    const interceptor = propexAPI.interceptors.response.use(
+      (response) => response,
+      (error) => {
+        if (error?.response?.status === 401) {
+          logout();
+          toast.error("Session expired. Please login again.");
+          router.push("/login");
+        }
+        return Promise.reject(error);
+      }
+    );
+    return () => {
+      propexAPI.interceptors.response.eject(interceptor);
+    };
+    // We want to set this up once on mount
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Handle wallet auto login
   useEffect(() => {
     if (address && isConnected && !state.token) {
