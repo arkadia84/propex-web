@@ -34,7 +34,7 @@ const ModalSubmitListing: FC<IModalSubmitListingProps> = ({
     }
     const firstPhoto = form.photos[0];
 
-    if (typeof firstPhoto === 'string' && firstPhoto.trim() !== '') {
+    if (typeof firstPhoto === 'string' && (firstPhoto as string).trim() !== '') {
       return firstPhoto;
     } else if (firstPhoto && typeof firstPhoto === 'object') {
       if ('url' in firstPhoto && typeof firstPhoto.url === 'string' && firstPhoto.url.trim() !== '') {
