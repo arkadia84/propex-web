@@ -17,6 +17,7 @@ import { photoStorage } from "@/app/_utils/photoStorage";
 import { formatNumber, parseFormattedNumber } from "@/app/_helpers";
 import { QuillTextEditor } from "@/app/_components/quill/QuillTextEditor";
 import { hasQuillContent } from "@/app/_utils/quillUtils";
+import { FaRegTrashAlt } from "react-icons/fa";
 
 const Select = dynamic(() => import("@/app/_components/Select"), { ssr: false });
 
@@ -33,13 +34,14 @@ const PhotoDropzone = ({
   disabled,
 }: {
   idx: number;
-  photo: File | string | null;
+  photo: File | { id: string | number; url: string } | null;
   draggedPhotoIdx: number | null;
   handleDropPhoto: (idx: number, files: File[]) => void;
   handleDragStart: (idx: number) => void;
   handleDropSlot: (idx: number) => void;
   showError: boolean;
   disabled?: boolean;
+  handleDeletePhoto?: (idx: number) => void;
 }) => {
   const [fileSizeError, setFileSizeError] = React.useState<string | null>(null);
 
@@ -65,7 +67,9 @@ const PhotoDropzone = ({
     disabled: !!disabled,
   });
 
-  const getPhotoUrl = (photo: File | string | null): string | null => {
+  const getPhotoUrl = (
+    photo: File | { id: string | number; url: string } | string | null
+  ): string | null => {
     if (!photo) return null;
     if (typeof photo === "string") {
       // Handle both URL and base64 strings
@@ -74,6 +78,7 @@ const PhotoDropzone = ({
       }
       return photo;
     }
+
     if (photo instanceof File) {
       try {
         return URL.createObjectURL(photo);
@@ -81,6 +86,10 @@ const PhotoDropzone = ({
         console.error("Error creating object URL:", error);
         return null;
       }
+    }
+
+    if (typeof photo === "object" && photo !== null && "url" in photo) {
+      return (photo as { id: string | number; url: string }).url;
     }
     return null;
   };
@@ -105,7 +114,7 @@ const PhotoDropzone = ({
         >
           {photoUrl ? (
             <img
-              src={photoUrl}
+              src={photoUrl ?? photo}
               alt={`Photo ${idx + 1}`}
               className="h-full w-full rounded-lg object-cover"
             />
@@ -138,6 +147,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
   setForm,
   draggedPhotoIdx,
   setDraggedPhotoIdx,
+  onRemovePhotoWithId,
   onNext,
   errorLeaseDuration,
   setErrorLeaseDuration,
@@ -202,6 +212,23 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
     }
   };
 
+  const handleRemovePhoto = (idx: number) => {
+    if (disabledProps) return;
+    const photoToRemove = form.photos[idx];
+    console.log(photoToRemove, "photoToRemove");
+    const newPhotos = [...form.photos];
+    newPhotos[idx] = null;
+    setForm({ ...form, photos: newPhotos });
+    if (
+      onRemovePhotoWithId &&
+      photoToRemove &&
+      typeof (photoToRemove as { id: string | number; url: string }).id !== "undefined"
+    ) {
+      const id = (photoToRemove as { id: string | number; url: string }).id;
+      console.log(id, "id");
+      onRemovePhotoWithId(id);
+    }
+  };
   const handleDragStart = (idx: number) => setDraggedPhotoIdx(idx);
 
   const handleDropSlot = (idx: number) => {
@@ -640,33 +667,52 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
           {/* First row: Main Photo, Photo 2, Photo 3 (required) */}
           <div className="grid grid-cols-3 gap-[10px]">
             {[0, 1, 2].map((idx) => (
-              <PhotoDropzone
-                key={idx}
-                idx={idx}
-                photo={form.photos[idx]}
-                draggedPhotoIdx={draggedPhotoIdx}
-                handleDropPhoto={handleDropPhoto}
-                handleDragStart={handleDragStart}
-                handleDropSlot={handleDropSlot}
-                showError={!!errors.photos && (!form.photos[idx] || form.photos[idx] === "")}
-                disabled={disabledProps}
-              />
+              <div key={idx} className="relative">
+                <button
+                  type="button"
+                  className={`absolute top-3 right-3 z-20 cursor-pointer rounded-lg bg-white p-2 transition-all duration-300 hover:bg-[#D9D9D9] ${disabledProps ? "cursor-not-allowed opacity-60" : ""} ${form.photos[idx] ? "block" : "hidden"}`}
+                  onClick={disabledProps ? undefined : () => handleRemovePhoto(idx)}
+                  disabled={disabledProps}
+                >
+                  <FaRegTrashAlt className="text-sm text-[#FF4C0D]" size={14} />
+                </button>
+                <PhotoDropzone
+                  key={idx}
+                  idx={idx}
+                  photo={form.photos[idx]}
+                  draggedPhotoIdx={draggedPhotoIdx}
+                  handleDropPhoto={handleDropPhoto}
+                  handleDragStart={handleDragStart}
+                  handleDropSlot={handleDropSlot}
+                  showError={!!errors.photos && !form.photos[idx]}
+                  disabled={disabledProps}
+                />
+              </div>
             ))}
           </div>
           {/* Second row: Photo 4-7 */}
           <div className="grid grid-cols-4 gap-[10px]">
             {[3, 4, 5, 6].map((idx) => (
-              <PhotoDropzone
-                key={idx}
-                idx={idx}
-                photo={form.photos[idx]}
-                draggedPhotoIdx={draggedPhotoIdx}
-                handleDropPhoto={handleDropPhoto}
-                handleDragStart={handleDragStart}
-                handleDropSlot={handleDropSlot}
-                showError={false}
-                disabled={disabledProps}
-              />
+              <div key={idx} className="relative">
+                <button
+                  type="button"
+                  className={`absolute top-3 right-3 z-20 cursor-pointer rounded-lg bg-white p-2 transition-all duration-300 hover:bg-[#D9D9D9] ${disabledProps ? "cursor-not-allowed opacity-60" : ""} ${form.photos[idx] ? "block" : "hidden"}`}
+                  onClick={disabledProps ? undefined : () => handleRemovePhoto(idx)}
+                  disabled={disabledProps}
+                >
+                  <FaRegTrashAlt className="text-sm text-[#FF4C0D]" size={14} />
+                </button>
+                <PhotoDropzone
+                  idx={idx}
+                  photo={form.photos[idx]}
+                  draggedPhotoIdx={draggedPhotoIdx}
+                  handleDropPhoto={handleDropPhoto}
+                  handleDragStart={handleDragStart}
+                  handleDropSlot={handleDropSlot}
+                  showError={false}
+                  disabled={disabledProps}
+                />
+              </div>
             ))}
           </div>
         </div>

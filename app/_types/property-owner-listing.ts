@@ -9,7 +9,7 @@ export interface PropertyOwnerListingForm {
   bathroom: number;
   area: number;
   airbnbLink: string;
-  photos: (File | string | null)[];
+  photos: (File | { id: number | string; url: string } | null)[];
   propertyManager: string;
   notary: string;
   realtor: string;
@@ -50,6 +50,7 @@ export interface PropertyPerformance {
 }
 
 export interface SectionAboutPropertyProps {
+  onRemovePhotoWithId?: (id: number | string) => void;
   errorLeaseDuration: string;
   setErrorLeaseDuration: (errorLeaseDuration: string) => void;
   form: PropertyOwnerListingForm;

@@ -281,7 +281,7 @@ export default function CreateListingPage() {
       formData.append("expensesAnnual", String(form.performance.expensesAnnual));
 
       // Add photos
-      form.photos.forEach((photo: string | File | null, index: number) => {
+      form.photos.forEach((photo: string | File | { id: string | number; url: string } | null, index: number) => {
         if (!photo) return;
         if (photo instanceof File) {
           formData.append(`photos.${index}`, photo);
@@ -490,7 +490,7 @@ export default function CreateListingPage() {
 
       // Add photos (only if they exist)
       if (form.photos && form.photos.length > 0) {
-        form.photos.forEach((photo: string | File | null, index: number) => {
+        form.photos.forEach((photo: string | File | { id: string | number; url: string } | null, index: number) => {
           if (!photo) return;
           if (photo instanceof File) {
             formData.append(`photos.${index}`, photo);
