@@ -81,8 +81,7 @@ export default function SectionPerks({
       onNext();
       return;
     }
-    // for now not mandatory
-    const result = validatePerks();
+    const result = validatePerks(form);
     if (!result.success) {
       // Convert error object to PerkErrors[]
       const errorArr: PerkErrors[] = form.perks.map((_, idx) => result.errors[idx] || {});
