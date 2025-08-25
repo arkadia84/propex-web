@@ -125,7 +125,7 @@ export default function EditListingPage() {
   });
   const [visibleModalNotif, setVisibleModalNotif] = useState(false);
   const [deletedDocumentIds, setDeletedDocumentIds] = useState<(number | string)[]>([]);
-  const [deletedMediaIds] = useState<(number | string)[]>([]);
+  const [deletedMediaIds, setDeletedMediaIds] = useState<(number | string)[]>([]);
   const [deletedPerkIds, setDeletedPerksIds] = useState<(number | string)[]>([]);
   const [minimumRaise, setMinimumRaise] = useState(0);
   const [form, setForm] = useState<EditPropertyOwnerListingForm>({
@@ -191,7 +191,7 @@ export default function EditListingPage() {
             totalAmountNeeded: d.value,
             financingDuration: d.financingDuration,
             minPurchase: d.minPurchase,
-            photos: d.medias ? d.medias.map((m) => m.url) : [],
+            photos: d.medias ? d.medias.map((m) => ({id: m.id, url: m.url})) : [],
             documents: d.documents
               ? d.documents.map((doc) => ({ id: doc.id, url: doc.url, title: doc.title }))
               : [],
@@ -516,6 +516,7 @@ export default function EditListingPage() {
         }
       );
       if (deletedMediaIds.length > 0) {
+        console.log(deletedMediaIds, "deletedMediaIds");
         formData.append("deletedMediaId", getCommaSeparatedIds(deletedMediaIds));
       }
       formData.forEach((value, key) => {
@@ -782,6 +783,8 @@ export default function EditListingPage() {
               onNext={handleNext}
               draggedPhotoIdx={null}
               setDraggedPhotoIdx={() => {}}
+             
+              onRemovePhotoWithId={(id: string | number) => setDeletedMediaIds((prev) => [...prev, id])}
               errorLeaseDuration={errorLeaseDuration}
               setErrorLeaseDuration={setErrorLeaseDuration}
               handleSaveAsDraft={handleSaveAsDraft}

@@ -5,7 +5,7 @@ import Image from 'next/image';
 
 interface ImageGalleryProps {
   classNameContainerMainImage?: string;
-  photos?: (File | string | null)[];
+  photos?: (File | string | { id: string | number; url: string } | null)[];
 }
 
 const ImageGallery = ({
@@ -16,7 +16,7 @@ const ImageGallery = ({
   const [activeIndex, setActiveIndex] = useState(0);
   const [modalImageError, setModalImageError] = useState(false);
 
-  const getPhotoUrl = (photo: File | string | null): string | null => {
+  const getPhotoUrl = (photo: File | string | { id: string | number; url: string } | null): string | null => {
     if (!photo) return null;
     if (typeof photo === 'string') {
       // Check if it's a base64 string from localStorage
@@ -25,6 +25,10 @@ const ImageGallery = ({
     }
     if (photo instanceof File) {
       return URL.createObjectURL(photo);
+    }
+    if (typeof photo === "object" && "url" in photo) {
+      console.log(photo.url, "photo.url");
+      return photo.url;
     }
     return null;
   };
