@@ -56,23 +56,45 @@ export const documentsSchema = z.object({
     .min(1, "At least one document is required"),
 });
 
-// export const perksSchema = z.object({
-//   perks: z.array(
-//     z.object({
-//       minToken: z.number().min(1, 'Minimum token is required'),
-//       maxToken: z.number().min(1, 'Maximum token is required'),
-//       description: z.string().min(1, 'Description is required'),
-//     }).superRefine((perk, ctx) => {
-//       if (perk.maxToken < perk.minToken) {
-//         ctx.addIssue({
-//           code: z.ZodIssueCode.custom,
-//           message: 'Maximum token must be greater than or equal to minimum token',
-//           path: ['maxToken'],
-//         });
-//       }
-//     })
-//   ).min(1, 'At least one perk is required'),
-// });
+export const perksSchema = z.object({
+  perks: z.array(
+    z.object({
+      minToken: z.union([z.string(), z.number()]).refine(
+        (val) => {
+          if (typeof val === "string") {
+            return val.trim() !== "";
+          }
+          if (typeof val === "number") {
+            return !isNaN(val);
+          }
+          return false;
+        },
+        { message: "Minimum token is required" }
+      ),
+      maxToken: z.union([z.string(), z.number()]).refine(
+        (val) => {
+          if (typeof val === "string") {
+            return val.trim() !== "";
+          }
+          if (typeof val === "number") {
+            return !isNaN(val);
+          }
+          return false;
+        },
+        { message: "Maximum token is required" }
+      ),
+      description: z.string().min(1, 'Description is required'),
+    }).superRefine((perk, ctx) => {
+      if (Number(perk.maxToken) < Number(perk.minToken)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'Maximum token must be greater than minimum token',
+          path: ['maxToken'],
+        });
+      }
+    })
+  )
+});
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const validateAboutProperty = (form: any) => {
@@ -143,9 +165,10 @@ export const validateDocuments = (form: any) => {
   }
 };
 // for now not mandatory
-export const validatePerks = () => {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const validatePerks = (form: any) => {
   try {
-    // perksSchema.parse(form);
+    perksSchema.parse(form);
     return { success: true, errors: {} };
   } catch (error) {
     if (error instanceof z.ZodError) {
