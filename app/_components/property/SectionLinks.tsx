@@ -9,7 +9,7 @@ import Link from "next/link";
 const LinkItem = ({ url }: { url: string }) => {
   const { title, image, siteName, isLoading, error } = useLinkPreview(url);
   const domain = new URL(url).hostname.replace('www.', '');
-  const fallbackImage = 'https://via.placeholder.com/300x200?text=No+Image';
+  const fallbackImage = 'https://placehold.co/300x200?text=No+Image';
 
   if (isLoading) {
     return (

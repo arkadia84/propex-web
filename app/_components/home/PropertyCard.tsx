@@ -36,7 +36,7 @@ const PropertyCard = ({ property }: { property: Property }) => {
   const router = useRouter();
 
   const [selectedImage, setSelectedImage] = useState(
-    property?.image?.[0] || "https://via.placeholder.com/300x200"
+    property?.image?.[0] || "https://placehold.co/300x200"
   );
   const [hovered, setHovered] = useState(false);
 
