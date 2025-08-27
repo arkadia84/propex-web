@@ -209,7 +209,7 @@ const PropertyProposal = () => {
                     {/* TODO: Integrate real investors data if available */}
                     <div className="flex -space-x-2">
                       {property?.ownerships?.map((owner) => (
-                        <Image src={owner.user.profilePicture || "/images/avatar-default.png"} width={24} height={24} alt="Buyer" className="rounded-full border-2 border-white" key={owner.user.id} />
+                        <Image src={owner.user.profilePicture || "/images/avatar-default.png"} width={24} height={24} alt="Buyer" className="rounded-full border-2 w-6 h-6 border-white" key={owner.user.id} />
                       ))}
                     </div>
                     <span className="text-xs bg-[#F6FFDC] py-1 px-2 flex gap-1 border border-white rounded-full text-[#222222] font-openSans font-semibold">
