@@ -27,7 +27,7 @@ interface Property {
   coordinates?: number[]; // [longitude, latitude]
   soldAmount: number;
   totalTokens: number;
-  type: "Villa" | "Apartment" | "Hotel" | "Yacht" | "Land"
+  type: "Villa" | "Apartment" | "Hotel" | "Yacht" | "Land";
   financingDuration: number;
 }
 
@@ -40,31 +40,52 @@ export default function SectionRecommendation({ propertyId }: SectionRecommendat
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  function getPropertyId(slug: string) {
+    const newSlug = slug.split("-");
+    return newSlug[newSlug.length - 1];
+  }
+
   useEffect(() => {
     const fetchRecommendations = async () => {
       try {
         setIsLoading(true);
-        const response = await getRecommendationProperty(propertyId);
+        const id = getPropertyId(propertyId);
+        const response = await getRecommendationProperty(id);
         const mappedProperties = response.data.map((property: DataProperty) => ({
           id: property.id,
           title: property.name,
-          location: `${property.city?.name || ''}`,
-          ownership: property.leaseDuration ? `Leasehold (${property.leaseDuration} Years)` : 'Freehold',
+          location: `${property.city?.name || ""}`,
+          ownership: property.leaseDuration
+            ? `Leasehold (${property.leaseDuration} Years)`
+            : "Freehold",
           pricePerToken: property.tokenPrice,
           value: property.value,
           soldPercentage: Math.round((property.tokenPurchased / property.tokenTotal) * 100),
           minToken: property.minPurchase,
           status: {
-            title: property.isHotDeal ? 'Hot Deal' : property.isSellingFast ? 'Selling Fast' : '',
-            icon: property.isHotDeal ? "🔥" : property.isSellingFast ? <IconSellingFast /> : undefined
+            title: property.isHotDeal ? "Hot Deal" : property.isSellingFast ? "Selling Fast" : "",
+            icon: property.isHotDeal ? (
+              "🔥"
+            ) : property.isSellingFast ? (
+              <IconSellingFast />
+            ) : undefined,
           },
-          image: property.medias.map(media => media.url),
-          avatars: property.ownerships?.map((o) => o.user.profilePicture || "/images/buyer1.png") || [],
+          image: property.medias.map((media) => media.url),
+          avatars:
+            property.ownerships?.map((o) => o.user.profilePicture || "/images/buyer1.png") || [],
           extraBuyers: property.totalInvestors,
-          coordinates: property.latitude && property.longitude ? [property.longitude, property.latitude] : undefined,
+          coordinates:
+            property.latitude && property.longitude
+              ? [property.longitude, property.latitude]
+              : undefined,
           soldAmount: property.tokenPurchased,
           totalTokens: property.tokenTotal,
-          type: getPropertyType(property.type) as "Villa" | "Apartment" | "Hotel" | "Yacht" | "Land",
+          type: getPropertyType(property.type) as
+            | "Villa"
+            | "Apartment"
+            | "Hotel"
+            | "Yacht"
+            | "Land",
           financingDuration: property.financingDuration,
           customUrl: property.customUrl,
           publishedAt: property.publishedAt,
@@ -73,8 +94,8 @@ export default function SectionRecommendation({ propertyId }: SectionRecommendat
         setRecommendations(mappedProperties);
         setError(null);
       } catch (err) {
-        console.error('Error fetching recommendations:', err);
-        setError('Failed to load recommendations');
+        console.error("Error fetching recommendations:", err);
+        setError("Failed to load recommendations");
       } finally {
         setIsLoading(false);
       }
@@ -83,18 +104,16 @@ export default function SectionRecommendation({ propertyId }: SectionRecommendat
     fetchRecommendations();
   }, [propertyId]);
 
-  const renderLinkItem = (item: Property) => (
-    <PropertyCard property={item} />
-  );
+  const renderLinkItem = (item: Property) => <PropertyCard property={item} />;
 
   if (isLoading) {
     return (
       <section className="w-full max-w-[614px]">
         <div className="animate-pulse">
-          <div className="h-6 w-48 bg-gray-200 rounded mb-4"></div>
+          <div className="mb-4 h-6 w-48 rounded bg-gray-200"></div>
           <div className="flex gap-4">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="w-[280px] h-[400px] bg-gray-200 rounded-lg"></div>
+              <div key={i} className="h-[400px] w-[280px] rounded-lg bg-gray-200"></div>
             ))}
           </div>
         </div>
@@ -115,7 +134,7 @@ export default function SectionRecommendation({ propertyId }: SectionRecommendat
   }
 
   return (
-    <section className="w-full max-w-full px-4 md:px-0 md:max-w-[614px] mx-auto max-md:px-0">
+    <section className="mx-auto w-full max-w-full px-4 max-md:px-0 md:max-w-[614px] md:px-0">
       <Carousel
         items={recommendations}
         renderItem={renderLinkItem}
