@@ -1,4 +1,4 @@
-export type DocumentType = { id?: number | string; file?: File; url?: string; title: string };
+export type DocumentType = { id?: number | string; file?: File; url?: string; title: string; fullUrl?: string };
 export interface PropertyOwnerListingForm {
   propertyType: number;
   leaseType: string;

@@ -193,7 +193,12 @@ export default function EditListingPage() {
             minPurchase: d.minPurchase,
             photos: d.medias ? d.medias.map((m) => ({ id: m.id, url: m.url })) : [],
             documents: d.documents
-              ? d.documents.map((doc) => ({ id: doc.id, url: doc.url, title: doc.title }))
+              ? d.documents.map((doc) => ({
+                  id: doc.id,
+                  url: doc.url,
+                  title: doc.title,
+                  fullUrl: doc.fullUrl,
+                }))
               : [],
             perks: d.perks
               ? d.perks.map((perk) => ({
@@ -444,10 +449,10 @@ export default function EditListingPage() {
             formData.append(`documents.${index}.title`, document.title);
             formData.append(`documents.${index}.file`, document.file);
           } else {
-            // If document has URL (existing document), send id, title, and URL
+            // If document has URL (existing document), send id, title, and
             formData.append(`documents.${index}.title`, document.title);
             if (document.url) {
-              formData.append(`documents.${index}.url`, document.url);
+              formData.append(`documents.${index}.file`, document.url);
             }
           }
         } else {

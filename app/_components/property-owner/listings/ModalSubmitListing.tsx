@@ -62,7 +62,7 @@ const ModalSubmitListing: FC<IModalSubmitListingProps> = ({
           <div className="w-[128px] h-[85px] max-md:w-full max-md:h-[150px]">
             {photoUrl ? (
               <Image
-                src={photoUrl}
+                src={photoUrl && typeof photoUrl === "string" && photoUrl.startsWith("http") ? photoUrl : "https://placehold.co/600x400?text=No+Image"}
                 alt={form.propertyName || "Property"}
                 width={128}
                 height={85}

@@ -82,7 +82,7 @@ const ImageGallery = ({
             onClick={() => openModal(index)}
           >
             <Image
-              src={url}
+              src={url && typeof url === "string" && url.startsWith("http") ? url : "https://placehold.co/600x400?text=No+Image"}
               alt={`Property Photo ${index + 1}`}
               fill
               className="object-cover rounded-lg"
@@ -101,7 +101,7 @@ const ImageGallery = ({
           style={{ cursor: 'pointer' }}
         >
           <Image
-            src={validPhotos[0]}
+            src={validPhotos[0] && typeof validPhotos[0] === "string" && validPhotos[0].startsWith("http") ? validPhotos[0] : "https://placehold.co/600x400?text=No+Image"}
             alt="Main Property Photo"
             fill
             className="object-cover rounded-lg"
@@ -120,7 +120,7 @@ const ImageGallery = ({
               onClick={() => openModal(index + 1)}
             >
               <Image
-                src={url}
+                src={url && typeof url === "string" && url.startsWith("http") ? url : "https://placehold.co/600x400?text=No+Image"}
                 alt={`Property Photo ${index + 2}`}
                 fill
                 className="object-cover rounded-lg"

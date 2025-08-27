@@ -255,6 +255,13 @@ export default function CreateListingPage() {
         formData.append(`documents.${index}.title`, document.title);
         if (document.file) {
           formData.append(`documents.${index}.file`, document.file);
+        } else {
+          // Create a placeholder file for documents without files (API requirement)
+          const placeholderBlob = new Blob([""], { type: "application/octet-stream" });
+          const placeholderFile = new File([placeholderBlob], "placeholder.txt", {
+            type: "text/plain",
+          });
+          formData.append(`documents.${index}.file`, placeholderFile);
         }
       });
 
@@ -458,6 +465,13 @@ export default function CreateListingPage() {
             formData.append(`documents.${index}.title`, document.title || "");
             if (document.file) {
               formData.append(`documents.${index}.file`, document.file);
+            } else {
+              // Create a placeholder file for documents without files (API requirement)
+              const placeholderBlob = new Blob([""], { type: "application/octet-stream" });
+              const placeholderFile = new File([placeholderBlob], "placeholder.txt", {
+                type: "text/plain",
+              });
+              formData.append(`documents.${index}.file`, placeholderFile);
             }
           }
         });

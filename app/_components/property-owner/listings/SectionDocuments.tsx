@@ -4,7 +4,7 @@ import { documentStorage } from "@/app/_utils/documentStorage";
 import { validateDocuments } from "@/app/_utils/validation";
 import React, { useEffect, useState } from "react";
 import { useDropzone } from "react-dropzone";
-import { FaRegFolder, FaRegTrashAlt } from "react-icons/fa";
+import { FaRegTrashAlt } from "react-icons/fa";
 import { FiPlus } from "react-icons/fi";
 import { IoDocumentTextOutline } from "react-icons/io5";
 import { MdTitle } from "react-icons/md";
@@ -228,13 +228,13 @@ export default function SectionDocuments({
 
       for (let i = 0; i < form.documents.length; i++) {
         const doc = form.documents[i];
-        const url = typeof doc === "string" ? doc : doc?.url || "";
+        const url = typeof doc === "string" ? doc : doc?.fullUrl || "";
 
         if (url) {
           // Handle existing URLs from API response
           newDocInfos.push({
             url,
-            name: "Document",
+            name: doc.title || "Document",
             type: "FILE",
             isUploaded: false,
           });
@@ -353,7 +353,7 @@ export default function SectionDocuments({
                   <Label className="mb-2 block text-xs text-[#6D6D6D]">Document Source</Label>
 
                   {/* Show uploaded file info */}
-                  {docInfo.isUploaded ? (
+                  {docInfo.isUploaded || doc.fullUrl ? (
                     <div className="flex items-center justify-between rounded-lg border border-green-200 bg-green-50 p-3">
                       <div className="flex items-center gap-3">
                         <div className="flex h-[30px] w-[30px] items-center justify-center rounded-lg bg-green-600 p-2">
@@ -391,8 +391,7 @@ export default function SectionDocuments({
                   )}
                 </div>
 
-                {/* Show document preview for URLs */}
-                {!docInfo.isUploaded && docInfo.url && docInfo.name && (
+                {/* {!docInfo.isUploaded && docInfo.url && docInfo.name && (
                   <div
                     className={`mt-2 flex items-center gap-[12px] rounded-lg border border-[#D9DFDF] bg-white px-4 py-2 ${disabledProps ? "opacity-60" : ""}`}
                   >
@@ -404,7 +403,7 @@ export default function SectionDocuments({
                       <Label className="text-[10px] text-[#6D6D6D]">{docInfo.type}</Label>
                     </div>
                   </div>
-                )}
+                )} */}
 
                 {/* Error message */}
                 {errors.perDoc?.[idx] && (
