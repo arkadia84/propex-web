@@ -67,7 +67,7 @@ export default function CreateListingPage() {
       lat: state.listingForm?.location?.lat ?? DEFAULT_LAT,
       lng: state.listingForm?.location?.lng ?? DEFAULT_LNG,
     },
-    documents: (state.listingForm?.documents as DocumentType[]) ?? [""],
+    documents: (state.listingForm?.documents as DocumentType[]) ?? [{ title: "", url: "" }],
     perks: state.listingForm?.perks ?? [
       {
         minimumToken: 0,
@@ -252,8 +252,10 @@ export default function CreateListingPage() {
 
       // Add documents
       (form.documents as DocumentType[]).forEach((document: DocumentType, index: number) => {
-        formData.append(`documents.${index}.url`, document.url);
         formData.append(`documents.${index}.title`, document.title);
+        if (document.file) {
+          formData.append(`documents.${index}.file`, document.file);
+        }
       });
 
       // Add perks
@@ -281,31 +283,33 @@ export default function CreateListingPage() {
       formData.append("expensesAnnual", String(form.performance.expensesAnnual));
 
       // Add photos
-      form.photos.forEach((photo: string | File | { id: string | number; url: string } | null, index: number) => {
-        if (!photo) return;
-        if (photo instanceof File) {
-          formData.append(`photos.${index}`, photo);
-        } else if (typeof photo === "string") {
-          // If photo is a base64 string from localStorage
-          const base64Data = photo.split(",")[1];
-          if (!base64Data) return; // skip if not valid base64
-          try {
-            const byteCharacters = atob(base64Data);
-            const byteArrays = [];
-            for (let i = 0; i < byteCharacters.length; i++) {
-              byteArrays.push(byteCharacters.charCodeAt(i));
+      form.photos.forEach(
+        (photo: string | File | { id: string | number; url: string } | null, index: number) => {
+          if (!photo) return;
+          if (photo instanceof File) {
+            formData.append(`photos.${index}`, photo);
+          } else if (typeof photo === "string") {
+            // If photo is a base64 string from localStorage
+            const base64Data = photo.split(",")[1];
+            if (!base64Data) return; // skip if not valid base64
+            try {
+              const byteCharacters = atob(base64Data);
+              const byteArrays = [];
+              for (let i = 0; i < byteCharacters.length; i++) {
+                byteArrays.push(byteCharacters.charCodeAt(i));
+              }
+              const byteArray = new Uint8Array(byteArrays);
+              const blob = new Blob([byteArray], { type: "image/jpeg" });
+              const file = new File([blob], `photo_${index}.jpg`, { type: "image/jpeg" });
+              formData.append(`photos.${index}`, file);
+            } catch (e) {
+              // Optionally log or toast error, but skip this photo
+              console.error("Invalid base64 photo at index", index, e);
+              return;
             }
-            const byteArray = new Uint8Array(byteArrays);
-            const blob = new Blob([byteArray], { type: "image/jpeg" });
-            const file = new File([blob], `photo_${index}.jpg`, { type: "image/jpeg" });
-            formData.append(`photos.${index}`, file);
-          } catch (e) {
-            // Optionally log or toast error, but skip this photo
-            console.error("Invalid base64 photo at index", index, e);
-            return;
           }
         }
-      });
+      );
 
       const response = await createPropertyOwnerListing(formData);
       if (response) {
@@ -387,7 +391,7 @@ export default function CreateListingPage() {
           lat: state.listingForm?.location?.lat ?? DEFAULT_LAT,
           lng: state.listingForm?.location?.lng ?? DEFAULT_LNG,
         },
-        documents: (state.listingForm?.documents as DocumentType[]) ?? [""],
+        documents: (state.listingForm?.documents as DocumentType[]) ?? [{ title: "", url: "" }],
         perks: state.listingForm?.perks ?? [
           {
             minimumToken: 0,
@@ -450,9 +454,11 @@ export default function CreateListingPage() {
       // Add documents (only if they have content)
       if (form.documents && form.documents.length > 0) {
         (form.documents as DocumentType[]).forEach((document: DocumentType, index: number) => {
-          if (document.url || document.title) {
-            formData.append(`documents.${index}.url`, document.url || "");
+          if (document.title || document.file) {
             formData.append(`documents.${index}.title`, document.title || "");
+            if (document.file) {
+              formData.append(`documents.${index}.file`, document.file);
+            }
           }
         });
       }
@@ -490,30 +496,32 @@ export default function CreateListingPage() {
 
       // Add photos (only if they exist)
       if (form.photos && form.photos.length > 0) {
-        form.photos.forEach((photo: string | File | { id: string | number; url: string } | null, index: number) => {
-          if (!photo) return;
-          if (photo instanceof File) {
-            formData.append(`photos.${index}`, photo);
-          } else if (typeof photo === "string" && photo.trim() !== "") {
-            // If photo is a base64 string from localStorage
-            const base64Data = photo.split(",")[1];
-            if (!base64Data) return; // skip if not valid base64
-            try {
-              const byteCharacters = atob(base64Data);
-              const byteArrays = [];
-              for (let i = 0; i < byteCharacters.length; i++) {
-                byteArrays.push(byteCharacters.charCodeAt(i));
+        form.photos.forEach(
+          (photo: string | File | { id: string | number; url: string } | null, index: number) => {
+            if (!photo) return;
+            if (photo instanceof File) {
+              formData.append(`photos.${index}`, photo);
+            } else if (typeof photo === "string" && photo.trim() !== "") {
+              // If photo is a base64 string from localStorage
+              const base64Data = photo.split(",")[1];
+              if (!base64Data) return; // skip if not valid base64
+              try {
+                const byteCharacters = atob(base64Data);
+                const byteArrays = [];
+                for (let i = 0; i < byteCharacters.length; i++) {
+                  byteArrays.push(byteCharacters.charCodeAt(i));
+                }
+                const byteArray = new Uint8Array(byteArrays);
+                const blob = new Blob([byteArray], { type: "image/jpeg" });
+                const file = new File([blob], `photo_${index}.jpg`, { type: "image/jpeg" });
+                formData.append(`photos.${index}`, file);
+              } catch (e) {
+                console.error("Invalid base64 photo at index", index, e);
+                return;
               }
-              const byteArray = new Uint8Array(byteArrays);
-              const blob = new Blob([byteArray], { type: "image/jpeg" });
-              const file = new File([blob], `photo_${index}.jpg`, { type: "image/jpeg" });
-              formData.append(`photos.${index}`, file);
-            } catch (e) {
-              console.error("Invalid base64 photo at index", index, e);
-              return;
             }
           }
-        });
+        );
       }
 
       const response = await createPropertyOwnerListing(formData);

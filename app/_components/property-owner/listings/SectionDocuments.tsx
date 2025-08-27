@@ -18,6 +18,7 @@ interface DocumentInfo {
   file?: File;
   isUploaded: boolean; // Track if file is uploaded vs URL
   size?: number;
+  hasChanges?: boolean; // Track if document has been modified
 }
 
 interface SectionDocumentsProps {
@@ -45,7 +46,6 @@ export default function SectionDocuments({
 }: SectionDocumentsProps) {
   const [docInfos, setDocInfos] = useState<DocumentInfo[]>([]);
   const [errors, setErrors] = useState<{ global?: string; perDoc?: Record<number, string> }>({});
-  const [urlInputs, setUrlInputs] = useState<string[]>([]);
 
   // Get file type from MIME type
   const getFileTypeFromMime = (mimeType: string): string => {
@@ -60,72 +60,15 @@ export default function SectionDocuments({
     return mimeToType[mimeType] || "FILE";
   };
 
-  // Get file extension from filename
-  const getFileExtension = (filename: string): string => {
-    const ext = filename.split(".").pop()?.toUpperCase();
-    return ext || "FILE";
-  };
-
-  // Parse Google Drive link to get file info (legacy support)
-  const parseGoogleDriveLink = async (url: string): Promise<DocumentInfo | null> => {
-    try {
-      if (!url.includes("drive.google.com")) {
-        return null;
-      }
-
-      let fileId = "";
-      if (url.includes("/file/d/")) {
-        fileId = url.split("/file/d/")[1].split("/")[0];
-      } else if (url.includes("id=")) {
-        fileId = url.split("id=")[1].split("&")[0];
-      }
-
-      if (!fileId) return null;
-
-      // Only try to fetch metadata if API key is available
-      if (process.env.NEXT_PUBLIC_GOOGLE_API_KEY) {
-        const response = await fetch(
-          `https://www.googleapis.com/drive/v3/files/${fileId}?fields=name,mimeType&key=${process.env.NEXT_PUBLIC_GOOGLE_API_KEY}`
-        );
-
-        if (response.ok) {
-          const data = await response.json();
-          if (data.name) {
-            return {
-              url,
-              name: data.name,
-              type: getFileTypeFromMime(data.mimeType),
-              isUploaded: false,
-            };
-          }
-        }
-      }
-
-      // Fallback for Google Drive links without API
-      return {
-        url,
-        name: "Google Drive Document",
-        type: "FILE",
-        isUploaded: false,
-      };
-    } catch (error) {
-      console.error("Error parsing Google Drive link:", error);
-      return {
-        url,
-        name: "Document",
-        type: "FILE",
-        isUploaded: false,
-      };
-    }
-  };
-
   // Add new document
   const handleAddDocument = () => {
     if (disabledProps) return;
-    const newDocs: DocumentType[] = [...(form.documents as DocumentType[]), { url: "", title: "" }];
+    const newDocs: DocumentType[] = [...(form.documents as DocumentType[]), { title: "", url: "" }];
     setForm({ ...form, documents: newDocs });
-    setDocInfos([...docInfos, { url: "", name: "", type: "", isUploaded: false }]);
-    setUrlInputs([...urlInputs, ""]);
+    setDocInfos([
+      ...docInfos,
+      { url: "", name: "", type: "", isUploaded: false, hasChanges: true },
+    ]);
   };
 
   // Remove document by index
@@ -152,11 +95,9 @@ export default function SectionDocuments({
 
     const newDocs = form.documents.filter((_, i) => i !== idx);
     const newDocInfos = docInfos.filter((_, i) => i !== idx);
-    const newUrlInputs = urlInputs.filter((_, i) => i !== idx);
 
     setForm({ ...form, documents: newDocs });
     setDocInfos(newDocInfos);
-    setUrlInputs(newUrlInputs);
 
     // Clear errors for this document
     setErrors((prev) => ({
@@ -197,12 +138,8 @@ export default function SectionDocuments({
       // This depends on your backend implementation
       newDocs[idx] = {
         ...prevDoc,
-        url: "", // Will be set when uploaded to S3
-        // Add file reference for later upload to S3
-        fileReference: storageId,
-        fileName: file.name,
-        fileSize: file.size,
-        fileType: file.type,
+        title: form.documents[idx].title,
+        file: file,
       };
 
       // Update document info
@@ -214,15 +151,11 @@ export default function SectionDocuments({
         file: file,
         isUploaded: true,
         size: file.size,
+        hasChanges: true, // Mark as changed since file was uploaded
       };
 
       setForm({ ...form, documents: newDocs });
       setDocInfos(newDocInfos);
-
-      // Clear any existing URL input
-      const newUrlInputs = [...urlInputs];
-      newUrlInputs[idx] = "";
-      setUrlInputs(newUrlInputs);
     } catch (error) {
       console.error("Error saving document:", error);
       setErrors((prev) => ({
@@ -230,60 +163,6 @@ export default function SectionDocuments({
         perDoc: { ...prev.perDoc, [idx]: "Failed to save document" },
       }));
     }
-  };
-
-  // Handle URL input
-  const handleUrlInput = async (idx: number, url: string) => {
-    if (disabledProps) return;
-
-    // Update URL input state
-    const newUrlInputs = [...urlInputs];
-    newUrlInputs[idx] = url;
-    setUrlInputs(newUrlInputs);
-
-    // Update form
-    const newDocs: DocumentType[] = [...(form.documents as DocumentType[])];
-    const prevDoc = newDocs[idx];
-    newDocs[idx] = { ...prevDoc, url: url.trim() };
-    setForm({ ...form, documents: newDocs });
-
-    // Clear any uploaded file from storage
-    const docInfo = docInfos[idx];
-    if (docInfo?.isUploaded) {
-      const storageId = `document_${idx}`;
-      await documentStorage.cleanupDocument(storageId, docInfo.url);
-    }
-
-    // Parse the URL if it's provided
-    if (url.trim()) {
-      const docInfo = await parseGoogleDriveLink(url.trim());
-      if (docInfo) {
-        const newDocInfos = [...docInfos];
-        newDocInfos[idx] = docInfo;
-        setDocInfos(newDocInfos);
-      } else {
-        // Handle other URL types or show generic info
-        const newDocInfos = [...docInfos];
-        newDocInfos[idx] = {
-          url: url.trim(),
-          name: "External Document",
-          type: "LINK",
-          isUploaded: false,
-        };
-        setDocInfos(newDocInfos);
-      }
-    } else {
-      // Clear document info if URL is empty
-      const newDocInfos = [...docInfos];
-      newDocInfos[idx] = { url: "", name: "", type: "", isUploaded: false };
-      setDocInfos(newDocInfos);
-    }
-
-    // Clear error when user types
-    setErrors((prev) => ({
-      ...prev,
-      perDoc: { ...prev.perDoc, [idx]: "" },
-    }));
   };
 
   // Handle title change
@@ -294,6 +173,11 @@ export default function SectionDocuments({
     const prevDoc = newDocs[idx];
     newDocs[idx] = { ...prevDoc, title };
     setForm({ ...form, documents: newDocs });
+
+    // Mark document as changed
+    const newDocInfos = [...docInfos];
+    newDocInfos[idx] = { ...newDocInfos[idx], hasChanges: true };
+    setDocInfos(newDocInfos);
   };
 
   // Handle dropzone file drop
@@ -336,37 +220,25 @@ export default function SectionDocuments({
     onNext(form);
   };
 
-  // Initialize document info on mount
   useEffect(() => {
     const initializeDocuments = async () => {
       if (disabledProps) return;
 
       const newDocInfos: DocumentInfo[] = [];
-      const newUrlInputs: string[] = [];
 
       for (let i = 0; i < form.documents.length; i++) {
         const doc = form.documents[i];
         const url = typeof doc === "string" ? doc : doc?.url || "";
 
         if (url) {
-          newUrlInputs.push(url);
-
-          // Check if this is a Google Drive link
-          const docInfo = await parseGoogleDriveLink(url);
-          if (docInfo) {
-            newDocInfos.push(docInfo);
-          } else {
-            // Handle other URLs or existing S3 URLs
-            newDocInfos.push({
-              url,
-              name: "Document",
-              type: getFileExtension(url) || "FILE",
-              isUploaded: false,
-            });
-          }
+          // Handle existing URLs from API response
+          newDocInfos.push({
+            url,
+            name: "Document",
+            type: "FILE",
+            isUploaded: false,
+          });
         } else {
-          newUrlInputs.push("");
-
           // Check if there's a file in storage (for edit mode)
           const storageId = `document_${i}`;
           const hasStoredFile = await documentStorage.hasDocument(storageId);
@@ -393,7 +265,6 @@ export default function SectionDocuments({
       }
 
       setDocInfos(newDocInfos);
-      setUrlInputs(newUrlInputs);
     };
 
     initializeDocuments();
@@ -499,12 +370,12 @@ export default function SectionDocuments({
                         type="button"
                         onClick={() => {
                           // Clear the uploaded file and show upload/URL options
-                          handleUrlInput(idx, "");
+                          handleRemoveDocument(idx);
                         }}
-                        className="text-sm cursor-pointer text-red-600 hover:text-red-800"
+                        className="cursor-pointer text-sm text-red-600 hover:text-red-800"
                         disabled={disabledProps}
                       >
-                       <FaRegTrashAlt className="text-sm text-[#FF4C0D]" size={14} />
+                        <FaRegTrashAlt className="text-sm text-[#FF4C0D]" size={14} />
                       </button>
                     </div>
                   ) : (

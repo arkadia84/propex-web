@@ -81,27 +81,30 @@ export const initialGlobalState: GlobalState = {
     documents: [
       {
         id: "",
+        title: "",
         url: "",
-        title: ""
-      }
+        file: undefined,
+      },
     ],
-    perks: [{
-      minToken: 0,
-      maxToken: 0,
-      description: ""
-    }],
+    perks: [
+      {
+        minToken: 0,
+        maxToken: 0,
+        description: "",
+      },
+    ],
     financingDuration: 0,
     totalAmountNeeded: 0,
     location: {
       lat: DEFAULT_LAT,
-      lng: DEFAULT_LNG
+      lng: DEFAULT_LNG,
     },
-    address: '',
-    city: '',
-    country: '',
-    subdistrict: '',
-    region: '',
-    minPurchase: 0, 
+    address: "",
+    city: "",
+    country: "",
+    subdistrict: "",
+    region: "",
+    minPurchase: 0,
     minimumRaise: 0,
     performance: {
       averageDailyRate: 0,
@@ -128,27 +131,31 @@ export const initialListingForm: PropertyOwnerListingForm = {
   notary: "",
   realtor: "",
   photos: Array(7).fill(""),
-  documents: [{
-    id: "",
-    url: "",
-    title: ""
-  }],
-  perks: [{
-    minToken: 0,
-    maxToken: 0,
-    description: ""
-  }],
+  documents: [
+    {
+      id: "",
+      title: "",
+      url: "",
+    },
+  ],
+  perks: [
+    {
+      minToken: 0,
+      maxToken: 0,
+      description: "",
+    },
+  ],
   financingDuration: 0,
   totalAmountNeeded: 0,
   location: {
     lat: DEFAULT_LAT,
-    lng: DEFAULT_LNG
+    lng: DEFAULT_LNG,
   },
-  address: '',
-  city: '',
-  country: '',
-  subdistrict: '',
-  region: '', 
+  address: "",
+  city: "",
+  country: "",
+  subdistrict: "",
+  region: "",
   minPurchase: 0,
   minimumRaise: 0,
   performance: {
@@ -159,7 +166,7 @@ export const initialListingForm: PropertyOwnerListingForm = {
     netOperatingIncome: 0,
     expensesAnnual: 0,
   },
-}
+};
 
 export interface InitialContext {
   state: GlobalState;

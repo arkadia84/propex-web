@@ -191,7 +191,7 @@ export default function EditListingPage() {
             totalAmountNeeded: d.value,
             financingDuration: d.financingDuration,
             minPurchase: d.minPurchase,
-            photos: d.medias ? d.medias.map((m) => ({id: m.id, url: m.url})) : [],
+            photos: d.medias ? d.medias.map((m) => ({ id: m.id, url: m.url })) : [],
             documents: d.documents
               ? d.documents.map((doc) => ({ id: doc.id, url: doc.url, title: doc.title }))
               : [],
@@ -438,9 +438,25 @@ export default function EditListingPage() {
       updatedForm.documents.forEach((document: DocumentType, index: number) => {
         if (document && document.id !== null && document.id !== undefined) {
           formData.append(`documents.${index}.id`, String(document.id));
+
+          // If document has file (new upload), send file and title
+          if (document.file) {
+            formData.append(`documents.${index}.title`, document.title);
+            formData.append(`documents.${index}.file`, document.file);
+          } else {
+            // If document has URL (existing document), send id, title, and URL
+            formData.append(`documents.${index}.title`, document.title);
+            if (document.url) {
+              formData.append(`documents.${index}.url`, document.url);
+            }
+          }
+        } else {
+          // New document - send title and file only
+          formData.append(`documents.${index}.title`, document.title);
+          if (document.file) {
+            formData.append(`documents.${index}.file`, document.file);
+          }
         }
-        formData.append(`documents.${index}.url`, document.url);
-        formData.append(`documents.${index}.title`, document.title);
       });
       if (deletedDocumentIds.length > 0) {
         formData.append("deletedDocumentId", getCommaSeparatedIds(deletedDocumentIds));
@@ -464,7 +480,6 @@ export default function EditListingPage() {
       if (deletedPerkIds.length > 0) {
         formData.append("deletedPerkId", getCommaSeparatedIds(deletedPerkIds));
       }
-      
 
       // Add performance
       formData.append("averageDailyRate", String(form.performance.averageDailyRate));
@@ -625,12 +640,28 @@ export default function EditListingPage() {
       // Add documents (only if they have content)
       if (form.documents && form.documents.length > 0) {
         form.documents.forEach((document: DocumentType, index: number) => {
-          if (document.url || document.title) {
+          if (document.title || document.file || document.url) {
             if (document.id) {
               formData.append(`documents.${index}.id`, String(document.id));
+
+              // If document has file (new upload), send file and title
+              if (document.file) {
+                formData.append(`documents.${index}.title`, document.title || "");
+                formData.append(`documents.${index}.file`, document.file);
+              } else {
+                // If document has URL (existing document), send id, title, and URL
+                formData.append(`documents.${index}.title`, document.title || "");
+                if (document.url) {
+                  formData.append(`documents.${index}.url`, document.url);
+                }
+              }
+            } else {
+              // New document - send title and file only
+              formData.append(`documents.${index}.title`, document.title || "");
+              if (document.file) {
+                formData.append(`documents.${index}.file`, document.file);
+              }
             }
-            formData.append(`documents.${index}.url`, document.url || "");
-            formData.append(`documents.${index}.title`, document.title || "");
           }
         });
       }
@@ -783,8 +814,9 @@ export default function EditListingPage() {
               onNext={handleNext}
               draggedPhotoIdx={null}
               setDraggedPhotoIdx={() => {}}
-             
-              onRemovePhotoWithId={(id: string | number) => setDeletedMediaIds((prev) => [...prev, id])}
+              onRemovePhotoWithId={(id: string | number) =>
+                setDeletedMediaIds((prev) => [...prev, id])
+              }
               errorLeaseDuration={errorLeaseDuration}
               setErrorLeaseDuration={setErrorLeaseDuration}
               handleSaveAsDraft={handleSaveAsDraft}
@@ -832,7 +864,9 @@ export default function EditListingPage() {
               setForm={setForm}
               onPrev={() => setActiveStep(3)}
               onNext={handleNext}
-              onRemovePerkWithId={(id: string | number) => setDeletedPerksIds((prev) => [...prev, id])}
+              onRemovePerkWithId={(id: string | number) =>
+                setDeletedPerksIds((prev) => [...prev, id])
+              }
               handleSaveAsDraft={handleSaveAsDraft}
               isDraft={isDraft}
               isLoading={isLoadingSubmit}
