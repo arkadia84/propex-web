@@ -144,7 +144,6 @@ const MyListings = () => {
   };
 
   const handleFractionalize = async (type: number) => {
-    console.log(type, "type");
     setIsLoadingFractionalize(true);
     try {
       const data: IRequestCreateFractionalizeInquiry = {
@@ -153,7 +152,7 @@ const MyListings = () => {
           type === 1
             ? FractionalizeType.FRACTIONALIZE_1
             : type === 10
-              ? FractionalizeType.FRACTIONALIZE_1
+              ? FractionalizeType.FRACTIONALIZE_10
               : type === 100
                 ? FractionalizeType.FRACTIONALIZE_100
                 : FractionalizeType.FRACTIONALIZE_1000,
