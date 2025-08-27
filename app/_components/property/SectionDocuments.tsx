@@ -76,7 +76,6 @@ export default function SectionDocuments({ documents }: SectionDocumentsProps) {
   };
 
   useEffect(() => {
-    console.log(documents, "ini documentes")
     if (documents?.length > 0 && docInfos.length === 0) {
       const tempParsedDocInfos = documents.map(async (doc) => {
         if (typeof doc === 'string') {
