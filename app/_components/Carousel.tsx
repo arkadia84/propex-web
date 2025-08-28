@@ -1,4 +1,4 @@
-"use client"
+"use client";
 import { useEffect, useState } from "react";
 import { IoIosArrowBack, IoIosArrowForward } from "react-icons/io";
 
@@ -54,11 +54,26 @@ export default function Carousel({ items, renderItem, title }: CarouselProps) {
 
   return (
     <section className="w-full">
-      <h2 className="text-lg font-semibold mb-4">{title}</h2>
-      <div className="relative">
-        <div className="overflow-hidden w-full">
+      <h2 className="mb-4 text-lg font-semibold">{title}</h2>
+      <div className="relative -mx-6">
+        <div className="w-full overflow-hidden">
+          <div className="flex items-center gap-3 overflow-auto lg:hidden px-6">
+            {items.map((item: any) => (
+              <div
+                key={item.id}
+                style={{
+                  width: `${cardWidth}px`,
+                  minWidth: `${cardWidth}px`,
+                  maxWidth: `${cardWidth}px`,
+                }}
+                className="flex-shrink-0"
+              >
+                {renderItem(item)}
+              </div>
+            ))}
+          </div>
           <div
-            className="flex transition-transform duration-300"
+            className="flex transition-transform duration-300 max-lg:hidden"
             style={{
               width: `${items.length * (cardWidth + GAP)}px`,
               transform: `translateX(${getTranslateX()}px)`,
@@ -85,7 +100,7 @@ export default function Carousel({ items, renderItem, title }: CarouselProps) {
         {canPrev && (
           <button
             onClick={() => setCurrentPage((p) => p - 1)}
-            className="absolute top-1/2 -translate-y-1/2 left-[-16px] md:left-[-32px] w-8 h-8 md:w-10 md:h-10 rounded-full bg-[#004851] text-white flex items-center justify-center shadow-md z-10"
+            className="absolute top-1/2 left-[-16px] z-10 max-lg:hidden flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-[#004851] text-white shadow-md md:left-[-32px] md:h-10 md:w-10"
           >
             <IoIosArrowBack size={20} />
           </button>
@@ -93,7 +108,7 @@ export default function Carousel({ items, renderItem, title }: CarouselProps) {
         {canNext && (
           <button
             onClick={() => setCurrentPage((p) => p + 1)}
-            className="absolute top-1/2 -translate-y-1/2 right-[-16px] md:right-[-32px] w-8 h-8 md:w-10 md:h-10 rounded-full bg-[#004851] text-white flex items-center justify-center shadow-md z-10"
+            className="absolute top-1/2 right-[-16px] z-10 max-lg:hidden flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-[#004851] text-white shadow-md md:right-[-32px] md:h-10 md:w-10"
           >
             <IoIosArrowForward size={20} />
           </button>
