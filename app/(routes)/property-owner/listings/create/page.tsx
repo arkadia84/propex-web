@@ -35,6 +35,7 @@ import { useRouter } from "next/navigation";
 import ModalConfirmation from "@/app/_components/property-owner/listings/ModalConfirmation";
 import { photoStorage } from "@/app/_utils/photoStorage";
 import SectionPerformance from "@/app/_components/property-owner/listings/SectionPerformance";
+import { documentStorage } from "@/app/_utils/documentStorage";
 
 const STEPS = [
   { id: 1, name: "About Property" },
@@ -328,6 +329,7 @@ export default function CreateListingPage() {
             "This property will be reviewed by our team. Please check your listing status in My Portfolio page to monitor submission process.",
         });
       }
+      documentStorage.completeCleanup();
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
       console.error("Error submitting property:", error);
@@ -550,6 +552,7 @@ export default function CreateListingPage() {
         });
         setVisibleModalNotif(true);
       }
+      documentStorage.completeCleanup();
     } catch (error: unknown) {
       console.error("Error saving draft:", error);
 

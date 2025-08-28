@@ -40,6 +40,7 @@ import { DocumentType } from "@/app/_types/property-owner-listing";
 import { photoStorage } from "@/app/_utils/photoStorage";
 import SectionPerformance from "@/app/_components/property-owner/listings/SectionPerformance";
 import { PropertyStatus } from "@/app/_types/property";
+import { documentStorage } from "@/app/_utils/documentStorage";
 
 // Helper to get comma-separated IDs
 const getCommaSeparatedIds = (arr: (number | string)[]) => arr.filter(Boolean).join(",");
@@ -563,7 +564,9 @@ export default function EditListingPage() {
               ? "Your changes for this property has been applied."
               : "Your property listing has been updated. You can view the changes in My Portfolio page.",
         });
-      } // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      }
+      documentStorage.completeCleanup();
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
       console.error("Error submitting property:", error);
       if (error?.response?.data?.message) {

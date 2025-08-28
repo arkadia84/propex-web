@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState } from "react";
 import { LuLayoutGrid } from "react-icons/lu";
-import { MdClose, MdKeyboardArrowLeft, MdKeyboardArrowRight } from 'react-icons/md';
-import Image from 'next/image';
+import { MdClose, MdKeyboardArrowLeft, MdKeyboardArrowRight } from "react-icons/md";
+import Image from "next/image";
 
 interface ImageGalleryProps {
   classNameContainerMainImage?: string;
@@ -10,17 +10,19 @@ interface ImageGalleryProps {
 
 const ImageGallery = ({
   classNameContainerMainImage = "w-full h-[372px] md:w-[556px] md:h-[408px]",
-  photos = []
+  photos = [],
 }: ImageGalleryProps) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const [modalImageError, setModalImageError] = useState(false);
 
-  const getPhotoUrl = (photo: File | string | { id: string | number; url: string } | null): string | null => {
+  const getPhotoUrl = (
+    photo: File | string | { id: string | number; url: string } | null
+  ): string | null => {
     if (!photo) return null;
-    if (typeof photo === 'string') {
+    if (typeof photo === "string") {
       // Check if it's a base64 string from localStorage
-      if (photo.startsWith('data:')) return photo;
+      if (photo.startsWith("data:")) return photo;
       return photo; // It's a URL
     }
     if (photo instanceof File) {
@@ -35,13 +37,15 @@ const ImageGallery = ({
 
   // Filter out null values and get only the first 5 photos
   const validPhotos = photos
-    .map(photo => getPhotoUrl(photo))
+    .map((photo) => getPhotoUrl(photo))
     .filter((url): url is string => url !== null)
     .slice(0, 5);
 
+  console.log(validPhotos, "validPhotos");
+
   // For modal, show all valid photos
   const allValidPhotos = photos
-    .map(photo => getPhotoUrl(photo))
+    .map((photo) => getPhotoUrl(photo))
     .filter((url): url is string => url !== null);
 
   const openModal = (index: number) => {
@@ -65,27 +69,38 @@ const ImageGallery = ({
 
   if (validPhotos.length === 0) {
     return (
-      <div className="w-full h-[372px] md:h-[400px] bg-gray-100 rounded-lg flex items-center justify-center">
+      <div className="flex h-[372px] w-full items-center justify-center rounded-lg bg-gray-100 md:h-[400px]">
         <LuLayoutGrid size={32} className="text-gray-400" />
       </div>
     );
   }
 
+  function handleImage(url: string) {
+    if (url && typeof url === "string" && url.startsWith("http")) {
+      return url;
+    }
+    if (url && typeof url === "string" && url.startsWith("blob:")) {
+      console.log(url, "url");
+      return url;
+    }
+    return "https://placehold.co/600x400?text=No+Image";
+  }
+
   return (
     <>
       {/* Mobile View: Horizontal scrollable slider including main image */}
-      <div className="md:hidden flex gap-4 overflow-x-auto pb-2 -mx-4 px-4">
+      <div className="-mx-4 flex gap-4 overflow-x-auto px-4 pb-2 md:hidden">
         {allValidPhotos.map((url, index) => (
           <div
             key={index}
-            className="relative min-w-[273px] h-[196px] flex-shrink-0 cursor-pointer"
+            className="relative h-[196px] min-w-[273px] flex-shrink-0 cursor-pointer"
             onClick={() => openModal(index)}
           >
             <Image
-              src={url && typeof url === "string" && url.startsWith("http") ? url : "https://placehold.co/600x400?text=No+Image"}
+              src={handleImage(url)}
               alt={`Property Photo ${index + 1}`}
               fill
-              className="object-cover rounded-lg"
+              className="rounded-lg object-cover"
               sizes="100vw"
             />
           </div>
@@ -93,37 +108,36 @@ const ImageGallery = ({
       </div>
 
       {/* Desktop View: Grid with main + additional photos */}
-      <div className="hidden md:grid md:grid-cols-[406px_1fr] lg:grid-cols-[556px_1fr] gap-4 mx-auto">
+      <div className="mx-auto hidden gap-4 md:grid md:grid-cols-[406px_1fr] lg:grid-cols-[556px_1fr]">
         {/* Main image */}
         <div
-          className={`relative ${validPhotos.length === 1 ? 'col-span-full' : ''} ${classNameContainerMainImage}`}
+          className={`relative ${validPhotos.length === 1 ? "col-span-full" : ""} ${classNameContainerMainImage}`}
           onClick={() => openModal(0)}
-          style={{ cursor: 'pointer' }}
+          style={{ cursor: "pointer" }}
         >
           <Image
-            src={validPhotos[0] && typeof validPhotos[0] === "string" && validPhotos[0].startsWith("http") ? validPhotos[0] : "https://placehold.co/600x400?text=No+Image"}
+            src={handleImage(validPhotos[0])}
             alt="Main Property Photo"
             fill
-            className="object-cover rounded-lg"
+            className="rounded-lg object-cover"
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 556px"
             priority
           />
         </div>
 
         {/* Additional images */}
-        <div className={`${validPhotos.length <= 3 ? 'flex flex-col' : 'grid grid-cols-2'
-          } gap-4`}>
+        <div className={`${validPhotos.length <= 3 ? "flex flex-col" : "grid grid-cols-2"} gap-4`}>
           {validPhotos.slice(1).map((url, index) => (
             <div
               key={index}
-              className="relative w-full h-[196px] cursor-pointer"
+              className="relative h-[196px] w-full cursor-pointer"
               onClick={() => openModal(index + 1)}
             >
               <Image
-                src={url && typeof url === "string" && url.startsWith("http") ? url : "https://placehold.co/600x400?text=No+Image"}
+                src={handleImage(url)}
                 alt={`Property Photo ${index + 2}`}
                 fill
-                className="object-cover rounded-lg"
+                className="rounded-lg object-cover"
                 sizes="33vw"
               />
             </div>
@@ -138,38 +152,41 @@ const ImageGallery = ({
           onClick={closeModal}
         >
           <button
-            className="absolute top-6 right-6 text-white text-3xl z-50 bg-black/40 rounded-full p-2 hover:bg-black/70 cursor-pointer"
-            onClick={e => { e.stopPropagation(); closeModal(); }}
+            className="absolute top-6 right-6 z-50 cursor-pointer rounded-full bg-black/40 p-2 text-3xl text-white hover:bg-black/70"
+            onClick={(e) => {
+              e.stopPropagation();
+              closeModal();
+            }}
             aria-label="Close"
           >
             <MdClose />
           </button>
           <button
-            className="absolute left-4 md:left-12 text-white text-4xl z-50 bg-black/40 rounded-full p-2 hover:bg-black/70 cursor-pointer"
+            className="absolute left-4 z-50 cursor-pointer rounded-full bg-black/40 p-2 text-4xl text-white hover:bg-black/70 md:left-12"
             onClick={prevImage}
             aria-label="Previous"
           >
             <MdKeyboardArrowLeft />
           </button>
-          <div className="relative w-[90vw] max-w-3xl h-[60vw] max-h-[80vh] flex items-center justify-center">
+          <div className="relative flex h-[60vw] max-h-[80vh] w-[90vw] max-w-3xl items-center justify-center">
             {modalImageError ? (
-              <div className="flex flex-col items-center justify-center w-full h-full bg-gray-200 rounded-lg">
-                <LuLayoutGrid size={48} className="text-gray-400 mb-2" />
-                <span className="text-gray-500 font-semibold">Image not available</span>
+              <div className="flex h-full w-full flex-col items-center justify-center rounded-lg bg-gray-200">
+                <LuLayoutGrid size={48} className="mb-2 text-gray-400" />
+                <span className="font-semibold text-gray-500">Image not available</span>
               </div>
             ) : (
               <Image
-                src={allValidPhotos[activeIndex]}
+                src={handleImage(allValidPhotos[activeIndex])}
                 alt={`Enlarged Property Photo ${activeIndex + 1}`}
                 fill
-                className="object-contain rounded-lg"
+                className="rounded-lg object-contain"
                 sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 556px"
                 onError={() => setModalImageError(true)}
               />
             )}
           </div>
           <button
-            className="absolute right-4 md:right-12 text-white text-4xl z-50 bg-black/40 rounded-full p-2 hover:bg-black/70 cursor-pointer"
+            className="absolute right-4 z-50 cursor-pointer rounded-full bg-black/40 p-2 text-4xl text-white hover:bg-black/70 md:right-12"
             onClick={nextImage}
             aria-label="Next"
           >
