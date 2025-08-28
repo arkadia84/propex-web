@@ -232,13 +232,14 @@ const MyListings = () => {
               <span className={`text-sm text-[#6D6D6D] max-lg:text-[10px]`}>Total Earnings</span>
               <span className="font-semibold text-black max-lg:text-xs">
                 $
-                {formatNumber(
+                {/* {formatNumber(
                   listings.reduce(
                     (acc, curr) =>
                       acc + ((curr.value * curr.tokenPurchased) / curr.tokenTotal || 0),
                     0
                   )
-                )}
+                )} */}
+                {formatNumber(listings.reduce((acc, curr) => acc + (curr.earnings ?? 0), 0))}
               </span>
             </div>
           </div>
