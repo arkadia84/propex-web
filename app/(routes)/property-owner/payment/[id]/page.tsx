@@ -248,7 +248,6 @@ export default function PaymentPage() {
     setIsLoadingFractionalize(true);
     setIsFractionalize(true);
     try {
-      console.log("handleFractionalize", type);
       // setIsModalFractionalizeOpen(false);
       const data: IRequestCreateFractionalizeInquiry = {
         id: property?.id as number,
@@ -256,7 +255,7 @@ export default function PaymentPage() {
           type === 1
             ? FractionalizeType.FRACTIONALIZE_1
             : type === 10
-              ? FractionalizeType.FRACTIONALIZE_1
+              ? FractionalizeType.FRACTIONALIZE_10
               : type === 100
                 ? FractionalizeType.FRACTIONALIZE_100
                 : FractionalizeType.FRACTIONALIZE_1000,

@@ -20,7 +20,16 @@ interface ModalNotifProps {
   balance?: number;
 }
 
-const ModalNotif: React.FC<ModalNotifProps> = ({ isOpen, onClose, property, data, dataBuyToken, setVisibleModalNotif, setDataNotif, balance = 0 }) => {
+const ModalNotif: React.FC<ModalNotifProps> = ({
+  isOpen,
+  onClose,
+  property,
+  data,
+  dataBuyToken,
+  setVisibleModalNotif,
+  setDataNotif,
+  balance = 0,
+}) => {
   const { state } = useGlobalContext();
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
@@ -39,23 +48,28 @@ const ModalNotif: React.FC<ModalNotifProps> = ({ isOpen, onClose, property, data
         setDataNotif({
           type: "success",
           title: "Token Purchase Success",
-          description: "Your payment has been received. You can view your property in your portfolio page"
+          description:
+            "Your payment has been received. You can view your property in your portfolio page",
         });
       }
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
       if (setVisibleModalNotif && setDataNotif) {
         setVisibleModalNotif(true);
         setDataNotif({
           type: "error",
-          title: balance < (dataBuyToken?.price || 0) ? "Insufficient Balance" : "Token Purchase Failed",
-          description: error?.response?.data?.message + " Please contact us for payment guidance." || error?.message + " Please contact us for payment guidance." || "Something went wrong. Please contact us for payment guidance."
-      });
+          title:
+            balance < (dataBuyToken?.price || 0) ? "Insufficient Balance" : "Token Purchase Failed",
+          description:
+            error?.response?.data?.message + " Please contact us for payment guidance." ||
+            error?.message + " Please contact us for payment guidance." ||
+            "Something went wrong. Please contact us for payment guidance.",
+        });
       }
     } finally {
       setIsLoading(false);
     }
-  }
+  };
 
   return (
     <Modal
@@ -94,8 +108,8 @@ const ModalNotif: React.FC<ModalNotifProps> = ({ isOpen, onClose, property, data
         <p className="mb-4 text-sm text-[#36485C]">{data.description}</p>
 
         {/* Property Card */}
-        <div className="mb-5 flex max-lg:flex-col lg:items-center gap-4 rounded-xl border border-[#F2F2F280] bg-white p-3 shadow-md">
-          <div className="relative h-[150px] w-full lg:h-[107px] lg:w-36.5 flex-shrink-0 overflow-hidden rounded-lg">
+        <div className="mb-5 flex gap-4 rounded-xl border border-[#F2F2F280] bg-white p-3 shadow-md max-lg:flex-col lg:items-center">
+          <div className="relative h-[150px] w-full flex-shrink-0 overflow-hidden rounded-lg lg:h-[107px] lg:w-36.5">
             <Image
               src={property?.medias?.[0]?.url || "/images/villa-ombak-biru.png"}
               alt="Villa Ombak Biru"
@@ -151,10 +165,16 @@ const ModalNotif: React.FC<ModalNotifProps> = ({ isOpen, onClose, property, data
               </>
             ) : (
               <>
-                <div className="mt-1 flex lg:items-center gap-2 rounded-lg bg-[#F7F9FB] px-3 py-2 text-sm max-lg:flex-wrap">
+                <div className="mt-1 flex gap-2 rounded-lg bg-[#F7F9FB] px-3 py-2 text-sm max-lg:flex-wrap lg:items-center">
                   <div className="flex items-center gap-2">
                     <Image
-                      src={state.user?.profilePicture || "/images/buyer-1.png"}
+                      src={
+                        state.user?.profilePicture &&
+                        typeof state.user?.profilePicture === "string" &&
+                        state.user?.profilePicture.startsWith("http")
+                          ? state.user?.profilePicture
+                          : "/images/buyer1.png"
+                      }
                       alt="usdc"
                       width={16}
                       height={16}
@@ -184,21 +204,19 @@ const ModalNotif: React.FC<ModalNotifProps> = ({ isOpen, onClose, property, data
                   window.location.href = "mailto:hello@propex.app";
                 }
               }}
-              className={`text-sm cursor-pointer rounded-xl ${data.type === "success" ? "bg-[#00272C] hover:bg-[#001a1e]" : "bg-white !text-black border border-[#00272C] hover:opacity-50"} px-4 py-[9.5px] font-semibold text-white`}
+              className={`cursor-pointer rounded-xl text-sm ${data.type === "success" ? "bg-[#00272C] hover:bg-[#001a1e]" : "border border-[#00272C] bg-white !text-black hover:opacity-50"} px-4 py-[9.5px] font-semibold text-white`}
             >
               {data.type === "success" ? "View Portfolio" : "Contact Us"}
             </button>
-            {
-              data.type === "error" && (
-                <button
-                  onClick={handleRetry}
-                  disabled={isLoading}
-                  className={`text-sm cursor-pointer rounded-xl bg-[#00272C] px-4 py-[9.5px] font-semibold text-white hover:bg-[#001a1e] disabled:opacity-50`}
-                >
-                  {isLoading ? "Processing..." : "Retry"}
-                </button>
-              )
-            }
+            {data.type === "error" && (
+              <button
+                onClick={handleRetry}
+                disabled={isLoading}
+                className={`cursor-pointer rounded-xl bg-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-white hover:bg-[#001a1e] disabled:opacity-50`}
+              >
+                {isLoading ? "Processing..." : "Retry"}
+              </button>
+            )}
           </div>
         </div>
       </div>

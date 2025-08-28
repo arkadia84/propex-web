@@ -89,8 +89,8 @@ const PropertyPage = () => {
         if (debouncedSearch.trim()) {
           paramsApi = {
             filterKeys: 'propertyId,title',
-            filterOperators: '=,%',
-            filterValues: `${propertyId},${debouncedSearch.trim()}`,
+            filterOperators: '=,like',
+            filterValues: `${propertyId},%${debouncedSearch.trim()}%`,
           };
         } else {
           paramsApi = { propertyId };

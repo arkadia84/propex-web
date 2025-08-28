@@ -144,7 +144,6 @@ const MyListings = () => {
   };
 
   const handleFractionalize = async (type: number) => {
-    console.log(type, "type");
     setIsLoadingFractionalize(true);
     try {
       const data: IRequestCreateFractionalizeInquiry = {
@@ -153,7 +152,7 @@ const MyListings = () => {
           type === 1
             ? FractionalizeType.FRACTIONALIZE_1
             : type === 10
-              ? FractionalizeType.FRACTIONALIZE_1
+              ? FractionalizeType.FRACTIONALIZE_10
               : type === 100
                 ? FractionalizeType.FRACTIONALIZE_100
                 : FractionalizeType.FRACTIONALIZE_1000,
@@ -233,13 +232,14 @@ const MyListings = () => {
               <span className={`text-sm text-[#6D6D6D] max-lg:text-[10px]`}>Total Earnings</span>
               <span className="font-semibold text-black max-lg:text-xs">
                 $
-                {formatNumber(
+                {/* {formatNumber(
                   listings.reduce(
                     (acc, curr) =>
                       acc + ((curr.value * curr.tokenPurchased) / curr.tokenTotal || 0),
                     0
                   )
-                )}
+                )} */}
+                {formatNumber(listings.reduce((acc, curr) => acc + (curr.earnings ?? 0), 0))}
               </span>
             </div>
           </div>
