@@ -127,6 +127,7 @@ export default function CreateListingPage() {
     }
     // Clear photos using the new utility
     photoStorage.completeCleanup();
+    documentStorage.completeCleanup();
     // Clear form data from context
     dispatch({ listingForm: undefined });
     leaveConfirmedRef.current = true;
@@ -699,7 +700,9 @@ export default function CreateListingPage() {
       />
       <ModalNotif
         isOpen={visibleModalNotif}
-        onClose={() => setVisibleModalNotif(false)}
+        onClose={() => {
+          setVisibleModalNotif(false);
+        }}
         form={form}
         data={dataNotif}
       />

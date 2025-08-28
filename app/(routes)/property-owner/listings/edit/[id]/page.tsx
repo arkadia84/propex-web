@@ -298,6 +298,7 @@ export default function EditListingPage() {
     }
     // Clear photos using the new utility
     photoStorage.completeCleanup();
+    documentStorage.completeCleanup();
     // Clear form data from context
     dispatch({ listingForm: undefined });
     leaveConfirmedRef.current = true;
