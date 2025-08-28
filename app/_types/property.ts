@@ -145,7 +145,6 @@ export interface IDocument {
   propertyId: number;
   createdAt: string;
   updatedAt: string;
-  fullUrl?: string;
 }
 
 export interface Perk {

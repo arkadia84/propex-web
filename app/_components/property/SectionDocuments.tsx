@@ -67,10 +67,10 @@ export default function SectionDocuments({ documents }: SectionDocumentsProps) {
             url = URL.createObjectURL(doc.file);
             title = doc.title || doc.file.name || "Document";
             fileType = getFileTypeFromMime(doc.file.type);
-          } else if (doc.fullUrl) {
-            url = doc.fullUrl;
+          } else if (doc.url) {
+            url = doc.url;
             title = doc.title || "Document";
-            fileType = getFileTypeFromUrl(doc.fullUrl);
+            fileType = getFileTypeFromUrl(doc.url);
           }
         }
 

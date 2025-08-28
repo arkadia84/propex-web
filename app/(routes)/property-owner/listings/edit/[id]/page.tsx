@@ -198,7 +198,6 @@ export default function EditListingPage() {
                   id: doc.id,
                   url: doc.url,
                   title: doc.title,
-                  fullUrl: doc.fullUrl,
                 }))
               : [],
             perks: d.perks
@@ -504,11 +503,7 @@ export default function EditListingPage() {
           if (photo instanceof File) {
             formData.append(`photos.${index}`, photo);
           } else if (typeof photo === "string") {
-            // If it's a URL, send as .url
-            if (photo.startsWith("http://") || photo.startsWith("https://")) {
-              formData.append(`photos.${index}`, photo);
-            } else if (photo.startsWith("data:image")) {
-              // If base64, convert to File
+            if (photo.startsWith("data:image")) {
               const base64Data = photo.split(",")[1];
               if (!base64Data) return;
               try {
@@ -526,14 +521,6 @@ export default function EditListingPage() {
                 return;
               }
             }
-          } else if (
-            photo &&
-            typeof photo === "object" &&
-            "url" in photo &&
-            typeof photo.url === "string"
-          ) {
-            // If object with url (from API), treat as existing
-            formData.append(`photos.${index}`, photo.url);
           }
         }
       );
@@ -567,7 +554,7 @@ export default function EditListingPage() {
         });
       }
       documentStorage.completeCleanup();
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
       console.error("Error submitting property:", error);
       if (error?.response?.data?.message) {
@@ -710,16 +697,12 @@ export default function EditListingPage() {
       // Add photos (only if they exist)
       if (form.photos && form.photos.length > 0) {
         form.photos.forEach(
-          (photo: string | File | { id?: number | string; url?: string } | null, index: number) => {
+          (photo: { id?: number | string; url?: string } | string | File | null, index: number) => {
             if (!photo) return;
             if (photo instanceof File) {
               formData.append(`photos.${index}`, photo);
             } else if (typeof photo === "string") {
-              // If it's a URL, send as .url
-              if (photo.startsWith("http://") || photo.startsWith("https://")) {
-                formData.append(`photos.${index}`, photo);
-              } else if (photo.startsWith("data:image")) {
-                // If base64, convert to File
+              if (photo.startsWith("data:image")) {
                 const base64Data = photo.split(",")[1];
                 if (!base64Data) return;
                 try {
@@ -737,14 +720,6 @@ export default function EditListingPage() {
                   return;
                 }
               }
-            } else if (
-              photo &&
-              typeof photo === "object" &&
-              "url" in photo &&
-              typeof photo.url === "string"
-            ) {
-              // If object with url (from API), treat as existing
-              formData.append(`photos.${index}`, photo.url);
             }
           }
         );

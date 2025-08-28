@@ -228,7 +228,7 @@ export default function SectionDocuments({
 
       for (let i = 0; i < form.documents.length; i++) {
         const doc = form.documents[i];
-        const url = typeof doc === "string" ? doc : doc?.fullUrl || "";
+        const url = typeof doc === "string" ? doc : doc?.url || "";
 
         if (url) {
           // Handle existing URLs from API response
@@ -353,7 +353,7 @@ export default function SectionDocuments({
                   <Label className="mb-2 block text-xs text-[#6D6D6D]">Document Source</Label>
 
                   {/* Show uploaded file info */}
-                  {docInfo.isUploaded || doc.fullUrl ? (
+                  {docInfo.isUploaded || doc.url ? (
                     <div className="flex items-center justify-between rounded-lg border border-green-200 bg-green-50 p-3">
                       <div className="flex items-center gap-3">
                         <div className="flex h-[30px] w-[30px] items-center justify-center rounded-lg bg-green-600 p-2">
