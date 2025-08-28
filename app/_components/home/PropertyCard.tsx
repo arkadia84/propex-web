@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import Image from "next/image";
 import { FiChevronLeft, FiChevronRight, FiUsers } from "react-icons/fi";
 import { IoMdPricetags } from "react-icons/io";
@@ -40,6 +40,38 @@ const PropertyCard = ({ property }: { property: Property }) => {
   );
   const [hovered, setHovered] = useState(false);
 
+  // Swipe functionality
+  const [touchStart, setTouchStart] = useState<number | null>(null);
+  const [touchEnd, setTouchEnd] = useState<number | null>(null);
+  const imageContainerRef = useRef<HTMLDivElement>(null);
+
+  // Minimum swipe distance (in px)
+  const minSwipeDistance = 50;
+
+  const onTouchStart = (e: React.TouchEvent) => {
+    setTouchEnd(null);
+    setTouchStart(e.targetTouches[0].clientX);
+  };
+
+  const onTouchMove = (e: React.TouchEvent) => {
+    setTouchEnd(e.targetTouches[0].clientX);
+  };
+
+  const onTouchEnd = () => {
+    if (!touchStart || !touchEnd) return;
+
+    const distance = touchStart - touchEnd;
+    const isLeftSwipe = distance > minSwipeDistance;
+    const isRightSwipe = distance < -minSwipeDistance;
+
+    if (isLeftSwipe) {
+      handleNext({ stopPropagation: () => {} } as React.MouseEvent);
+    }
+    if (isRightSwipe) {
+      handlePrev({ stopPropagation: () => {} } as React.MouseEvent);
+    }
+  };
+
   const handleNext = (e: React.MouseEvent) => {
     e.stopPropagation();
     const currentIndex = property.image.indexOf(selectedImage);
@@ -69,8 +101,6 @@ const PropertyCard = ({ property }: { property: Property }) => {
     }
   };
 
-  console.log(property.publishedAt);
-
   return (
     <div
       onClick={handleNavigate}
@@ -86,9 +116,13 @@ const PropertyCard = ({ property }: { property: Property }) => {
         )}
         {/* Gambar Properti */}
         <div
+          ref={imageContainerRef}
           className="group relative overflow-hidden rounded-xl"
           onMouseEnter={() => setHovered(true)}
           onMouseLeave={() => setHovered(false)}
+          onTouchStart={onTouchStart}
+          onTouchMove={onTouchMove}
+          onTouchEnd={onTouchEnd}
         >
           <AnimatePresence mode="wait">
             <motion.div
@@ -160,7 +194,7 @@ const PropertyCard = ({ property }: { property: Property }) => {
                 transition={{ type: "spring", stiffness: 400, damping: 17 }}
                 className={cn(
                   image === selectedImage ? "bg-white" : "bg-white/60",
-                  idx === property.image.length - 1 ? "h-1 w-1" : "h-1.5 w-1.5",
+                  "min-h-1.5 min-w-1.5",
                   "cursor-pointer rounded-full"
                 )}
               />
