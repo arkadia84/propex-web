@@ -57,11 +57,14 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
       const selectedTypeValues: PropertyType[] = [];
       filterKeys.forEach((key, index) => {
         if (key === "type") {
-          const value = parseInt(filterValues[index]);
-          if (value === 1) selectedTypeValues.push("villa");
-          else if (value === 2) selectedTypeValues.push("apartment");
-          else if (value === 3) selectedTypeValues.push("hotel");
-          else if (value === 5) selectedTypeValues.push("land");
+          const values = filterValues[index].split(";");
+          values.forEach((value) => {
+            const numValue = parseInt(value);
+            if (numValue === 1) selectedTypeValues.push("villa");
+            else if (numValue === 2) selectedTypeValues.push("apartment");
+            else if (numValue === 3) selectedTypeValues.push("hotel");
+            else if (numValue === 5) selectedTypeValues.push("land");
+          });
         }
       });
       setSelectedTypes(selectedTypeValues);
@@ -277,17 +280,19 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
     }
 
     // Add property type filters
-    selectedTypes.forEach((selectedType) => {
-      let typeValue = 0;
-      if (selectedType === "villa") typeValue = 1;
-      else if (selectedType === "apartment") typeValue = 2;
-      else if (selectedType === "hotel") typeValue = 3;
-      else if (selectedType === "land") typeValue = 5;
+    if (selectedTypes.length > 0) {
+      const typeValues = selectedTypes.map((selectedType) => {
+        if (selectedType === "villa") return "1";
+        else if (selectedType === "apartment") return "2";
+        else if (selectedType === "hotel") return "3";
+        else if (selectedType === "land") return "5";
+        return "0";
+      });
 
-      filterValues.push(typeValue.toString());
+      filterValues.push(typeValues.join(";"));
       filterOperators.push("=");
       filterKeys.push("type");
-    });
+    }
 
     // Update params with new filter values
     newParams.filterValues = filterValues.join(",");
