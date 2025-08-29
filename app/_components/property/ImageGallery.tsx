@@ -1,7 +1,9 @@
+import { cn } from "@/app/_libs/utils";
+import { AnimatePresence, motion } from "framer-motion";
+import Image from "next/image";
 import React, { useState } from "react";
 import { LuLayoutGrid } from "react-icons/lu";
 import { MdClose, MdKeyboardArrowLeft, MdKeyboardArrowRight } from "react-icons/md";
-import Image from "next/image";
 
 interface ImageGalleryProps {
   classNameContainerMainImage?: string;
@@ -15,6 +17,8 @@ const ImageGallery = ({
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const [modalImageError, setModalImageError] = useState(false);
+  const [touchStart, setTouchStart] = useState<number | null>(null);
+  const [touchEnd, setTouchEnd] = useState<number | null>(null);
 
   const getPhotoUrl = (
     photo: File | string | { id: string | number; url: string } | null
@@ -56,6 +60,33 @@ const ImageGallery = ({
 
   const closeModal = () => setIsModalOpen(false);
 
+  // Minimum swipe distance (in px)
+  const minSwipeDistance = 50;
+
+  const onTouchStart = (e: React.TouchEvent) => {
+    setTouchEnd(null);
+    setTouchStart(e.targetTouches[0].clientX);
+  };
+
+  const onTouchMove = (e: React.TouchEvent) => {
+    setTouchEnd(e.targetTouches[0].clientX);
+  };
+
+  const onTouchEnd = () => {
+    if (!touchStart || !touchEnd) return;
+
+    const distance = touchStart - touchEnd;
+    const isLeftSwipe = distance > minSwipeDistance;
+    const isRightSwipe = distance < -minSwipeDistance;
+
+    if (isLeftSwipe) {
+      nextImage({ stopPropagation: () => {} } as React.MouseEvent);
+    }
+    if (isRightSwipe) {
+      prevImage({ stopPropagation: () => {} } as React.MouseEvent);
+    }
+  };
+
   const prevImage = (e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
     setModalImageError(false);
@@ -89,7 +120,7 @@ const ImageGallery = ({
   return (
     <>
       {/* Mobile View: Horizontal scrollable slider including main image */}
-      <div className="-mx-4 flex gap-4 overflow-x-auto px-4 pb-2 md:hidden">
+      <div className="-mx-6 flex gap-4 overflow-x-auto px-6 pb-2 md:hidden">
         {allValidPhotos.map((url, index) => (
           <div
             key={index}
@@ -146,54 +177,105 @@ const ImageGallery = ({
       </div>
 
       {/* Modal Gallery */}
-      {isModalOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm"
-          onClick={closeModal}
-        >
-          <button
-            className="absolute top-6 right-6 z-50 cursor-pointer rounded-full bg-black/40 p-2 text-3xl text-white hover:bg-black/70"
-            onClick={(e) => {
-              e.stopPropagation();
-              closeModal();
-            }}
-            aria-label="Close"
+      <AnimatePresence>
+        {isModalOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm"
+            onClick={closeModal}
           >
-            <MdClose />
-          </button>
-          <button
-            className="absolute left-4 z-50 cursor-pointer rounded-full bg-black/40 p-2 text-4xl text-white hover:bg-black/70 md:left-12"
-            onClick={prevImage}
-            aria-label="Previous"
-          >
-            <MdKeyboardArrowLeft />
-          </button>
-          <div className="relative flex h-[60vw] max-h-[80vh] w-[90vw] max-w-3xl items-center justify-center">
-            {modalImageError ? (
-              <div className="flex h-full w-full flex-col items-center justify-center rounded-lg bg-gray-200">
-                <LuLayoutGrid size={48} className="mb-2 text-gray-400" />
-                <span className="font-semibold text-gray-500">Image not available</span>
+            <button
+              className="absolute top-6 right-6 z-50 cursor-pointer rounded-full bg-black/40 p-1 text-3xl text-white hover:bg-black/70 lg:p-2"
+              onClick={(e) => {
+                e.stopPropagation();
+                closeModal();
+              }}
+              aria-label="Close"
+            >
+              <MdClose className="max-lg:size-5" />
+            </button>
+            <button
+              className="absolute left-4 z-50 cursor-pointer rounded-full bg-black/40 p-2 text-4xl text-white hover:bg-black/70 max-lg:hidden md:left-12"
+              onClick={prevImage}
+              aria-label="Previous"
+            >
+              <MdKeyboardArrowLeft />
+            </button>
+            <div
+              className="relative flex h-[60vw] max-h-[80vh] w-[90vw] max-w-3xl flex-col items-center justify-center gap-4"
+              onTouchStart={onTouchStart}
+              onTouchMove={onTouchMove}
+              onTouchEnd={onTouchEnd}
+            >
+              {modalImageError ? (
+                <div className="flex h-full w-full flex-col items-center justify-center rounded-lg bg-gray-200">
+                  <LuLayoutGrid size={48} className="mb-2 text-gray-400" />
+                  <span className="font-semibold text-gray-500">Image not available</span>
+                </div>
+              ) : (
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={allValidPhotos[activeIndex]}
+                    initial={{
+                      opacity: 0,
+                      scale: 0.95,
+                    }}
+                    animate={{
+                      opacity: 1,
+                      scale: 1,
+                    }}
+                    exit={{
+                      opacity: 0,
+                      scale: 1.05,
+                    }}
+                    transition={{
+                      duration: 0.3,
+                      ease: "easeInOut",
+                    }}
+                    className="relative h-[186px] w-full"
+                  >
+                    <Image
+                      src={allValidPhotos[activeIndex]}
+                      alt={`Enlarged Property Photo ${activeIndex + 1}`}
+                      fill
+                      className="rounded-lg object-contain"
+                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 556px"
+                      onError={() => setModalImageError(true)}
+                    />
+                  </motion.div>
+                </AnimatePresence>
+              )}
+
+              <div className="z-10 flex items-center gap-1">
+                {allValidPhotos.map((image: string, idx: number) => (
+                  <motion.button
+                    key={idx}
+                    onClick={() => setActiveIndex(idx)}
+                    whileHover={{ scale: 1.3 }}
+                    whileTap={{ scale: 0.8 }}
+                    transition={{ type: "spring", stiffness: 400, damping: 17 }}
+                    className={cn(
+                      image === allValidPhotos[activeIndex] ? "bg-white" : "bg-white/60",
+                      "min-h-1.5 min-w-1.5",
+                      "cursor-pointer rounded-full"
+                    )}
+                  />
+                ))}
               </div>
-            ) : (
-              <Image
-                src={handleImage(allValidPhotos[activeIndex])}
-                alt={`Enlarged Property Photo ${activeIndex + 1}`}
-                fill
-                className="rounded-lg object-contain"
-                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 556px"
-                onError={() => setModalImageError(true)}
-              />
-            )}
-          </div>
-          <button
-            className="absolute right-4 z-50 cursor-pointer rounded-full bg-black/40 p-2 text-4xl text-white hover:bg-black/70 md:right-12"
-            onClick={nextImage}
-            aria-label="Next"
-          >
-            <MdKeyboardArrowRight />
-          </button>
-        </div>
-      )}
+            </div>
+            <button
+              className="absolute right-4 z-50 cursor-pointer rounded-full bg-black/40 p-2 text-4xl text-white hover:bg-black/70 max-lg:hidden md:right-12"
+              onClick={nextImage}
+              aria-label="Next"
+            >
+              <MdKeyboardArrowRight />
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 };

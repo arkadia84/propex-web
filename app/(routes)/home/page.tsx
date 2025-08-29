@@ -16,6 +16,7 @@ import { getProperty } from "../../_services/property";
 import { DataProperty, PropertyParams } from "../../_types/property";
 import PropertyCardSkeleton from "../../_components/home/PropertyCardSkeleton";
 import { formatNumber, getPropertyType } from "@/app/_helpers";
+import { motion } from "framer-motion";
 
 const PropertyMap = dynamic(() => import("@/app/_components/home/PropertyMap"), { ssr: false });
 
@@ -139,8 +140,10 @@ export default function HomePage() {
         </div>
 
         {/* Bottom Sheet */}
-        <div
-          className={`fixed right-0 bottom-0 left-0 transform rounded-t-[32px] bg-white transition-all duration-300 ease-in-out ${isMobileExpanded ? "h-[85vh]" : "h-[50vh]"} ${isHidePropList ? "hidden" : "block"}`}
+        <motion.div
+          animate={{ height: isMobileExpanded ? "85vh" : "50vh" }}
+          transition={{ duration: 0.3, ease: "easeInOut" }}
+          className={`fixed right-0 bottom-0 left-0 z-10 transform rounded-t-[32px] bg-white ${isHidePropList ? "hidden" : "block"}`}
         >
           <div className="relative flex h-full flex-col">
             {/* Handle */}
@@ -154,36 +157,34 @@ export default function HomePage() {
                 <MdKeyboardDoubleArrowUp size={24} />
               )}
             </button>
-            {/* <button 
-              onClick={toggleMobileExpand}
-              className="w-full flex justify-center items-center pt-4 pb-2"
+
+            <div
+              className={`overflow-hidden rounded-t-[32px] h-full`}
             >
-              <IoChevronDownOutline size={24} className={`transform transition-transform duration-300 ${isMobileExpanded ? 'rotate-180' : ''}`} />
-            </button> */}
+              {/* Content */}
+              <div className="h-full flex-1 overflow-y-auto px-4">
+                <div className="mt-4 mb-4">
+                  <p className="text-xs font-semibold text-[#222222]">
+                    Showing {formatNumber(properties.length || 0)} Properties
+                  </p>
+                </div>
 
-            {/* Content */}
-            <div className="flex-1 overflow-y-auto px-4">
-              <div className="mt-4 mb-4">
-                <p className="text-xs font-semibold text-[#222222]">
-                  Showing {formatNumber(properties.length || 0)} Properties
-                </p>
-              </div>
+                <FilterTabs
+                  setIsModalOpen={setIsModalOpen}
+                  isMinimized={false}
+                  onFilterChange={handleFilterChange}
+                  currentParams={params}
+                />
 
-              <FilterTabs
-                setIsModalOpen={setIsModalOpen}
-                isMinimized={false}
-                onFilterChange={handleFilterChange}
-                currentParams={params}
-              />
-
-              <div className="mt-4 space-y-4">
-                {properties.map((property) => (
-                  <PropertyCard key={property.id} property={property} />
-                ))}
+                <div className="mt-4 space-y-4">
+                  {properties.map((property) => (
+                    <PropertyCard key={property.id} property={property} />
+                  ))}
+                </div>
               </div>
             </div>
           </div>
-        </div>
+        </motion.div>
       </div>
 
       {/* Desktop View */}
