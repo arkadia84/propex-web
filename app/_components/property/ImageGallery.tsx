@@ -45,6 +45,8 @@ const ImageGallery = ({
     .filter((url): url is string => url !== null)
     .slice(0, 5);
 
+  console.log(validPhotos, "validPhotos");
+
   // For modal, show all valid photos
   const allValidPhotos = photos
     .map((photo) => getPhotoUrl(photo))
@@ -104,6 +106,17 @@ const ImageGallery = ({
     );
   }
 
+  function handleImage(url: string) {
+    if (url && typeof url === "string" && url.startsWith("http")) {
+      return url;
+    }
+    if (url && typeof url === "string" && url.startsWith("blob:")) {
+      console.log(url, "url");
+      return url;
+    }
+    return "https://placehold.co/600x400?text=No+Image";
+  }
+
   return (
     <>
       {/* Mobile View: Horizontal scrollable slider including main image */}
@@ -115,7 +128,7 @@ const ImageGallery = ({
             onClick={() => openModal(index)}
           >
             <Image
-              src={url}
+              src={handleImage(url)}
               alt={`Property Photo ${index + 1}`}
               fill
               className="rounded-lg object-cover"
@@ -134,7 +147,7 @@ const ImageGallery = ({
           style={{ cursor: "pointer" }}
         >
           <Image
-            src={validPhotos[0]}
+            src={handleImage(validPhotos[0])}
             alt="Main Property Photo"
             fill
             className="rounded-lg object-cover"
@@ -152,7 +165,7 @@ const ImageGallery = ({
               onClick={() => openModal(index + 1)}
             >
               <Image
-                src={url}
+                src={handleImage(url)}
                 alt={`Property Photo ${index + 2}`}
                 fill
                 className="rounded-lg object-cover"

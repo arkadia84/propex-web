@@ -40,6 +40,7 @@ import { DocumentType } from "@/app/_types/property-owner-listing";
 import { photoStorage } from "@/app/_utils/photoStorage";
 import SectionPerformance from "@/app/_components/property-owner/listings/SectionPerformance";
 import { PropertyStatus } from "@/app/_types/property";
+import { documentStorage } from "@/app/_utils/documentStorage";
 
 // Helper to get comma-separated IDs
 const getCommaSeparatedIds = (arr: (number | string)[]) => arr.filter(Boolean).join(",");
@@ -191,9 +192,13 @@ export default function EditListingPage() {
             totalAmountNeeded: d.value,
             financingDuration: d.financingDuration,
             minPurchase: d.minPurchase,
-            photos: d.medias ? d.medias.map((m) => ({id: m.id, url: m.url})) : [],
+            photos: d.medias ? d.medias.map((m) => ({ id: m.id, url: m.url })) : [],
             documents: d.documents
-              ? d.documents.map((doc) => ({ id: doc.id, url: doc.url, title: doc.title }))
+              ? d.documents.map((doc) => ({
+                  id: doc.id,
+                  url: doc.url,
+                  title: doc.title,
+                }))
               : [],
             perks: d.perks
               ? d.perks.map((perk) => ({
@@ -292,6 +297,7 @@ export default function EditListingPage() {
     }
     // Clear photos using the new utility
     photoStorage.completeCleanup();
+    documentStorage.completeCleanup();
     // Clear form data from context
     dispatch({ listingForm: undefined });
     leaveConfirmedRef.current = true;
@@ -438,9 +444,25 @@ export default function EditListingPage() {
       updatedForm.documents.forEach((document: DocumentType, index: number) => {
         if (document && document.id !== null && document.id !== undefined) {
           formData.append(`documents.${index}.id`, String(document.id));
+
+          // If document has file (new upload), send file and title
+          if (document.file) {
+            formData.append(`documents.${index}.title`, document.title);
+            formData.append(`documents.${index}.file`, document.file);
+          } else {
+            // If document has URL (existing document), send id, title, and
+            formData.append(`documents.${index}.title`, document.title);
+            if (document.url) {
+              formData.append(`documents.${index}.file`, document.url);
+            }
+          }
+        } else {
+          // New document - send title and file only
+          formData.append(`documents.${index}.title`, document.title);
+          if (document.file) {
+            formData.append(`documents.${index}.file`, document.file);
+          }
         }
-        formData.append(`documents.${index}.url`, document.url);
-        formData.append(`documents.${index}.title`, document.title);
       });
       if (deletedDocumentIds.length > 0) {
         formData.append("deletedDocumentId", getCommaSeparatedIds(deletedDocumentIds));
@@ -464,7 +486,6 @@ export default function EditListingPage() {
       if (deletedPerkIds.length > 0) {
         formData.append("deletedPerkId", getCommaSeparatedIds(deletedPerkIds));
       }
-      
 
       // Add performance
       formData.append("averageDailyRate", String(form.performance.averageDailyRate));
@@ -482,11 +503,7 @@ export default function EditListingPage() {
           if (photo instanceof File) {
             formData.append(`photos.${index}`, photo);
           } else if (typeof photo === "string") {
-            // If it's a URL, send as .url
-            if (photo.startsWith("http://") || photo.startsWith("https://")) {
-              formData.append(`photos.${index}`, photo);
-            } else if (photo.startsWith("data:image")) {
-              // If base64, convert to File
+            if (photo.startsWith("data:image")) {
               const base64Data = photo.split(",")[1];
               if (!base64Data) return;
               try {
@@ -504,14 +521,6 @@ export default function EditListingPage() {
                 return;
               }
             }
-          } else if (
-            photo &&
-            typeof photo === "object" &&
-            "url" in photo &&
-            typeof photo.url === "string"
-          ) {
-            // If object with url (from API), treat as existing
-            formData.append(`photos.${index}`, photo.url);
           }
         }
       );
@@ -543,7 +552,9 @@ export default function EditListingPage() {
               ? "Your changes for this property has been applied."
               : "Your property listing has been updated. You can view the changes in My Portfolio page.",
         });
-      } // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      }
+      documentStorage.completeCleanup();
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
       console.error("Error submitting property:", error);
       if (error?.response?.data?.message) {
@@ -625,12 +636,28 @@ export default function EditListingPage() {
       // Add documents (only if they have content)
       if (form.documents && form.documents.length > 0) {
         form.documents.forEach((document: DocumentType, index: number) => {
-          if (document.url || document.title) {
+          if (document.title || document.file || document.url) {
             if (document.id) {
               formData.append(`documents.${index}.id`, String(document.id));
+
+              // If document has file (new upload), send file and title
+              if (document.file) {
+                formData.append(`documents.${index}.title`, document.title || "");
+                formData.append(`documents.${index}.file`, document.file);
+              } else {
+                // If document has URL (existing document), send id, title, and URL
+                formData.append(`documents.${index}.title`, document.title || "");
+                if (document.url) {
+                  formData.append(`documents.${index}.url`, document.url);
+                }
+              }
+            } else {
+              // New document - send title and file only
+              formData.append(`documents.${index}.title`, document.title || "");
+              if (document.file) {
+                formData.append(`documents.${index}.file`, document.file);
+              }
             }
-            formData.append(`documents.${index}.url`, document.url || "");
-            formData.append(`documents.${index}.title`, document.title || "");
           }
         });
       }
@@ -670,16 +697,12 @@ export default function EditListingPage() {
       // Add photos (only if they exist)
       if (form.photos && form.photos.length > 0) {
         form.photos.forEach(
-          (photo: string | File | { id?: number | string; url?: string } | null, index: number) => {
+          (photo: { id?: number | string; url?: string } | string | File | null, index: number) => {
             if (!photo) return;
             if (photo instanceof File) {
               formData.append(`photos.${index}`, photo);
             } else if (typeof photo === "string") {
-              // If it's a URL, send as .url
-              if (photo.startsWith("http://") || photo.startsWith("https://")) {
-                formData.append(`photos.${index}`, photo);
-              } else if (photo.startsWith("data:image")) {
-                // If base64, convert to File
+              if (photo.startsWith("data:image")) {
                 const base64Data = photo.split(",")[1];
                 if (!base64Data) return;
                 try {
@@ -697,14 +720,6 @@ export default function EditListingPage() {
                   return;
                 }
               }
-            } else if (
-              photo &&
-              typeof photo === "object" &&
-              "url" in photo &&
-              typeof photo.url === "string"
-            ) {
-              // If object with url (from API), treat as existing
-              formData.append(`photos.${index}`, photo.url);
             }
           }
         );
@@ -783,8 +798,9 @@ export default function EditListingPage() {
               onNext={handleNext}
               draggedPhotoIdx={null}
               setDraggedPhotoIdx={() => {}}
-             
-              onRemovePhotoWithId={(id: string | number) => setDeletedMediaIds((prev) => [...prev, id])}
+              onRemovePhotoWithId={(id: string | number) =>
+                setDeletedMediaIds((prev) => [...prev, id])
+              }
               errorLeaseDuration={errorLeaseDuration}
               setErrorLeaseDuration={setErrorLeaseDuration}
               handleSaveAsDraft={handleSaveAsDraft}
@@ -832,7 +848,9 @@ export default function EditListingPage() {
               setForm={setForm}
               onPrev={() => setActiveStep(3)}
               onNext={handleNext}
-              onRemovePerkWithId={(id: string | number) => setDeletedPerksIds((prev) => [...prev, id])}
+              onRemovePerkWithId={(id: string | number) =>
+                setDeletedPerksIds((prev) => [...prev, id])
+              }
               handleSaveAsDraft={handleSaveAsDraft}
               isDraft={isDraft}
               isLoading={isLoadingSubmit}

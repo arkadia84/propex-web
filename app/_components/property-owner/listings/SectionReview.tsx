@@ -127,6 +127,8 @@ const SectionReview = ({
     return [];
   }, [form?.perks]);
 
+  console.log(form.documents, "form.documents");
+
   return (
     <div className="min-h-screen">
       <div className="rounded-lg bg-[#FFFFFF33]">
