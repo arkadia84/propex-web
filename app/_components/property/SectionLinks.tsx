@@ -19,7 +19,7 @@ const LinkItem = ({ url }: { url: string }) => {
     domain = match ? match[1] : url;
   }
   console.log(domain);
-  const fallbackImage = "https://placehold.co/300x200?text=No+Image";
+  const fallbackImage = "/images/no-image.png";
 
   if (isLoading) {
     return (

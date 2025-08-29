@@ -46,7 +46,7 @@ const ModalSubmitListing: FC<IModalSubmitListingProps> = ({
         return firstPhoto.url;
       }
     }
-    return "https://placehold.co/600x400?text=No+Image";
+    return "/images/no-image.png";
   };
 
   const photoUrl = getFirstPhotoUrl();

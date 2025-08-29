@@ -114,7 +114,7 @@ const ImageGallery = ({
       console.log(url, "url");
       return url;
     }
-    return "https://placehold.co/600x400?text=No+Image";
+    return "/images/no-image.png";
   }
 
   return (

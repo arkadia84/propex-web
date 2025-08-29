@@ -36,7 +36,7 @@ const PropertyCard = ({ property }: { property: Property }) => {
   const router = useRouter();
 
   const [selectedImage, setSelectedImage] = useState(
-    property?.image?.[0] || "https://placehold.co/300x200"
+    property?.image?.[0] || "/images/no-image.png"
   );
   const [hovered, setHovered] = useState(false);
 
@@ -146,7 +146,7 @@ const PropertyCard = ({ property }: { property: Property }) => {
               className="relative h-[186px] w-full"
             >
               <Image
-                src={selectedImage || "https://placehold.co/600x400"}
+                src={selectedImage || "/images/no-image.png"}
                 alt={property.title}
                 fill
                 className="object-cover"

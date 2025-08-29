@@ -271,19 +271,19 @@ const MyListings = () => {
                       src={
                         listing.medias[0]?.url && typeof listing.medias[0]?.url === "string" && listing.medias[0]?.url.startsWith("http")
                           ? listing.medias[0].url
-                          : "https://placehold.co/600x400?text=No+Image"
+                          : "/images/no-image.png"
                       }
                       alt={listing.name}
                       width={320}
                       height={149}
                       onError={(e) => {
-                        e.currentTarget.src = "https://placehold.co/600x400?text=No+Image";
+                        e.currentTarget.src = "/images/no-image.png";
                       }}
                       className="h-[149px] w-full rounded-xl object-cover lg:w-[320px]"
                     />
                   ) : (
                     <Image
-                      src="https://placehold.co/600x400?text=No+Image"
+                      src="/images/no-image.png"
                       alt={listing.name}
                       width={320}
                       height={149}
