@@ -117,6 +117,46 @@ export default function SectionDocuments({
     }));
   };
 
+  function handleRemoveDocumentFile(idx: number) {
+    if (disabledProps) return;
+
+    const docInfo = docInfos[idx];
+
+    // Clean up from document storage if it's an uploaded file
+    if (docInfo?.isUploaded) {
+      const storageId = `document_${idx}`;
+      documentStorage.cleanupDocument(storageId, docInfo.url);
+    }
+
+    // Clean up object URL if it exists
+    if (docInfo?.url && docInfo.url.startsWith("blob:")) {
+      URL.revokeObjectURL(docInfo.url);
+    }
+
+    // Update form - remove file reference but keep the document block
+    const newDocs: DocumentType[] = [...(form.documents as DocumentType[])];
+    const prevDoc = newDocs[idx];
+    newDocs[idx] = {
+      ...prevDoc,
+      title: prevDoc.title || "", // Keep the title
+      url: "", // Clear the URL
+      file: undefined, // Remove file reference
+    };
+
+    // Update document info - clear file info but keep the block
+    const newDocInfos = [...docInfos];
+    newDocInfos[idx] = {
+      url: "",
+      name: "",
+      type: "",
+      isUploaded: false,
+      hasChanges: true, // Mark as changed since file was removed
+    };
+
+    setForm({ ...form, documents: newDocs });
+    setDocInfos(newDocInfos);
+  }
+
   // Handle file upload
   const handleFileUpload = async (idx: number, file: File) => {
     if (disabledProps) return;
@@ -370,7 +410,7 @@ export default function SectionDocuments({
                         type="button"
                         onClick={() => {
                           // Clear the uploaded file and show upload/URL options
-                          handleRemoveDocument(idx);
+                          handleRemoveDocumentFile(idx);
                         }}
                         className="cursor-pointer text-sm text-red-600 hover:text-red-800"
                         disabled={disabledProps}

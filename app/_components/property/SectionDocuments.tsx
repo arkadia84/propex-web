@@ -103,7 +103,7 @@ export default function SectionDocuments({ documents }: SectionDocumentsProps) {
   return (
     <section>
       <h2 className="mb-4 text-lg font-semibold">Documents</h2>
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
+      <div className="flex items-center gap-4 flex-wrap">
         {docInfos.map((doc, i) => (
           <div key={i}>
             {doc.isValidUrl ? (
