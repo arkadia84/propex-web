@@ -161,6 +161,10 @@ export default function CreateListingPage() {
         setActiveStep(i);
         // Optionally show error toast
         toast.error("Please fill in all required fields.");
+        setVisibleModalSubmitListing(false);
+        Object.values(result.errors)
+          .filter((e): e is string => typeof e === "string")
+          .forEach((error) => toast.error(error));
         return;
       }
 

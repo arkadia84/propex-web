@@ -343,6 +343,9 @@ export default function EditListingPage() {
       const result = sectionValidators[i](form);
       if (!result.success) {
         setActiveStep(i);
+
+        toast.error("Please fill in all required fields.");
+        setVisibleModalSubmitListing(false);
         Object.values(result.errors)
           .filter((e): e is string => typeof e === "string")
           .forEach((error) => toast.error(error));
