@@ -661,6 +661,9 @@ export default function EditListingPage() {
           }
         });
       }
+      if (deletedDocumentIds.length > 0) {
+        formData.append("deletedDocumentId", getCommaSeparatedIds(deletedDocumentIds));
+      }
 
       // Add perks (only if they have content)
       if (form.perks && form.perks.length > 0) {
@@ -677,6 +680,9 @@ export default function EditListingPage() {
             formData.append(`perks.${index}.description`, perk.description || "");
           }
         });
+      }
+      if (deletedPerkIds.length > 0) {
+        formData.append("deletedPerkId", getCommaSeparatedIds(deletedPerkIds));
       }
 
       // Add performance data (only if filled)
@@ -725,6 +731,11 @@ export default function EditListingPage() {
         );
       }
 
+      if (deletedMediaIds.length > 0) {
+        console.log(deletedMediaIds, "deletedMediaIds");
+        formData.append("deletedMediaId", getCommaSeparatedIds(deletedMediaIds));
+      }
+
       const response = await updatePropertyOwnerListing(formData);
 
       if (response) {
@@ -737,6 +748,8 @@ export default function EditListingPage() {
         });
         setVisibleModalNotif(true);
       }
+
+      documentStorage.completeCleanup();
     } catch (error: unknown) {
       console.error("Error saving draft:", error);
 
