@@ -1,13 +1,12 @@
-import React, { useState } from "react";
-import { Label } from "../../Label";
+import { formatNumber, parseFormattedNumber } from "@/app/_helpers";
 import { PropertyOwnerListingForm } from "@/app/_types/property-owner-listing";
+import { validatePerks } from "@/app/_utils/validation";
+import { useState } from "react";
 import { FaRegTrashAlt } from "react-icons/fa";
 import { FiPlus } from "react-icons/fi";
-import { TextArea } from "../../TextArea";
-import { IoIosArrowDown, IoIosArrowUp } from "react-icons/io";
 import { InputNumber } from "../../InputNumber";
-import { validatePerks } from "@/app/_utils/validation";
-import { formatNumber, parseFormattedNumber } from "@/app/_helpers";
+import { Label } from "../../Label";
+import { TextArea } from "../../TextArea";
 
 interface SectionPerksProps {
   form: PropertyOwnerListingForm;
@@ -139,37 +138,6 @@ export default function SectionPerks({
                     <span className="text-xs text-red-500">{errors[idx].minToken}</span>
                   )}
                 </div>
-                <div className="flex flex-col justify-center gap-[3px]">
-                  <button
-                    type="button"
-                    className={`w-full cursor-pointer bg-[#F7F9FB] px-[14px] py-[1.75px] disabled:cursor-not-allowed disabled:opacity-60`}
-                    onClick={
-                      disabledProps
-                        ? undefined
-                        : () => handlePerkChange(idx, "minToken", Number(perk.minToken) + 1)
-                    }
-                    disabled={disabledProps}
-                  >
-                    <IoIosArrowUp className="h-4 w-4 text-[#6D6D6D]" />
-                  </button>
-                  <button
-                    type="button"
-                    className={`w-full cursor-pointer bg-[#F7F9FB] px-[14px] py-[1.75px] disabled:cursor-not-allowed disabled:opacity-60`}
-                    onClick={
-                      disabledProps
-                        ? undefined
-                        : () =>
-                            handlePerkChange(
-                              idx,
-                              "minToken",
-                              Math.max(0, Number(perk.minToken ?? 0) - 1)
-                            )
-                    }
-                    disabled={disabledProps}
-                  >
-                    <IoIosArrowDown className="h-4 w-4 text-[#6D6D6D]" />
-                  </button>
-                </div>
               </div>
               <div
                 className={`flex items-center gap-4 rounded-lg border border-[#D9DFDF] bg-white px-4 py-2 ${errors[idx]?.maxToken ? "border-red-500" : ""} ${disabledProps ? "opacity-60" : ""}`}
@@ -196,37 +164,6 @@ export default function SectionPerks({
                   {errors[idx]?.maxToken && (
                     <span className="text-xs text-red-500">{errors[idx].maxToken}</span>
                   )}
-                </div>
-                <div className="flex flex-col justify-center gap-[3px]">
-                  <button
-                    type="button"
-                    className={`w-full cursor-pointer bg-[#F7F9FB] px-[14px] py-[1.75px] disabled:cursor-not-allowed disabled:opacity-60`}
-                    onClick={
-                      disabledProps
-                        ? undefined
-                        : () => handlePerkChange(idx, "maxToken", Number(perk.maxToken) + 1)
-                    }
-                    disabled={disabledProps}
-                  >
-                    <IoIosArrowUp className="h-4 w-4 text-[#6D6D6D]" />
-                  </button>
-                  <button
-                    type="button"
-                    className={`w-full cursor-pointer bg-[#F7F9FB] px-[14px] py-[1.75px] disabled:cursor-not-allowed disabled:opacity-60`}
-                    onClick={
-                      disabledProps
-                        ? undefined
-                        : () =>
-                            handlePerkChange(
-                              idx,
-                              "maxToken",
-                              Math.max(0, Number(perk.maxToken ?? 0) - 1)
-                            )
-                    }
-                    disabled={disabledProps}
-                  >
-                    <IoIosArrowDown className="h-4 w-4 text-[#6D6D6D]" />
-                  </button>
                 </div>
               </div>
               <div

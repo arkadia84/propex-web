@@ -157,11 +157,11 @@ const ModalBuyToken: FC<IModalBuyTokenProps> = ({
 
           {/* Slider */}
           <TokenSlider
-            sliderValue={sliderValue}
+            sliderValue={property?.tokenTotal === 1 ? 100 : sliderValue}
             soldPercentage={soldPercentage}
             onChange={handleSliderChange}
             maxAvailable={maxAvailableTokens}
-            minPurchase={property?.minPurchase || 0}
+            minPurchase={property?.tokenTotal === 1 ? 0 : property?.minPurchase || 0}
           />
         </div>
 

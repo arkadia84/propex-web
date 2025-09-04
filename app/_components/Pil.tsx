@@ -13,12 +13,13 @@ export function Pil({
     default: "bg-background-200",
     danger: "bg-[#FFE7CD] text-[#EF6915]",
     primary: "bg-[#E6ECED] text-[#00272C]",
+    soldOut: "bg-[#E6F0FF] text-[#1565C0] border border-[#90CAF9]",
   } as const;
 
   return (
     <div
       className={cn(
-        "h-4.5 w-fit flex items-center justify-center rounded-full px-1 text-[10px] font-bold",
+        "flex h-4.5 w-fit items-center justify-center rounded-full px-1 text-[10px] font-bold",
         variants[variant as keyof typeof variants],
         className
       )}
