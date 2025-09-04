@@ -397,40 +397,6 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
                 disabled={disabledProps}
               />
             </div>
-            <div className="flex flex-col justify-center gap-[3px] max-md:hidden">
-              <button
-                type="button"
-                className={`w-full cursor-pointer bg-[#F7F9FB] px-[14px] py-[1.75px] max-md:bg-transparent max-md:px-0 max-md:py-0 ${disabledProps ? "cursor-not-allowed opacity-60" : ""}`}
-                onClick={
-                  disabledProps
-                    ? undefined
-                    : () =>
-                        setForm({
-                          ...form,
-                          leaseDuration: String(Number(form.leaseDuration ?? 0) + 1),
-                        })
-                }
-                disabled={disabledProps}
-              >
-                <IoIosArrowUp className="h-4 w-4 text-[#6D6D6D]" />
-              </button>
-              <button
-                type="button"
-                className={`w-full cursor-pointer bg-[#F7F9FB] px-[14px] py-[1.75px] max-md:bg-transparent max-md:px-0 max-md:py-0 ${disabledProps ? "cursor-not-allowed opacity-60" : ""}`}
-                onClick={
-                  disabledProps
-                    ? undefined
-                    : () =>
-                        setForm({
-                          ...form,
-                          leaseDuration: String(Math.max(0, Number(form.leaseDuration ?? 0) - 1)),
-                        })
-                }
-                disabled={disabledProps}
-              >
-                <IoIosArrowDown className="h-4 w-4 text-[#6D6D6D]" />
-              </button>
-            </div>
           </div>
           {(errorLeaseDuration || errors.leaseDuration) && (
             <p className="mt-1 text-sm text-red-500">

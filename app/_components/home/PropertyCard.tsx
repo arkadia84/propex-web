@@ -217,26 +217,33 @@ const PropertyCard = ({ property }: { property: Property }) => {
             ))}
             <div className="font-openSans flex gap-1 rounded-full border-2 border-white bg-[#F6FFDC] px-2 py-1 text-xs font-semibold text-[#222222] shadow-sm">
               <FiUsers />
-              {property.extraBuyers}
+              {property.avatars.length}
             </div>
           </div>
           {/* Financing Duration */}
           <div className="flex items-center justify-between gap-1">
             <Pil
               variant={
-                property.publishedAt
-                  ? calculateFinancingDuration(property.publishedAt, property.financingDuration) >=
-                    7
-                    ? "primary"
-                    : "danger"
-                  : "default"
+                property.soldPercentage >= 100
+                  ? "soldOut"
+                  : property.publishedAt
+                    ? calculateFinancingDuration(
+                        property.publishedAt,
+                        property.financingDuration
+                      ) >= 7
+                      ? "primary"
+                      : "danger"
+                    : "default"
               }
             >
-              {property.publishedAt
-                ? calculateFinancingDuration(property.publishedAt, property.financingDuration) <= 1
-                  ? "1 Day Left"
-                  : `${calculateFinancingDuration(property.publishedAt, property.financingDuration)} Days Left`
-                : `${property.financingDuration} Days Left`}
+              {property.soldPercentage >= 100
+                ? "Sold Out"
+                : property.publishedAt
+                  ? calculateFinancingDuration(property.publishedAt, property.financingDuration) <=
+                    1
+                    ? "1 Day Left"
+                    : `${calculateFinancingDuration(property.publishedAt, property.financingDuration)} Days Left`
+                  : `${property.financingDuration} Days Left`}
             </Pil>
             {!!property.pastAPY && (
               <Pil variant={"default"} className="bg-background-200 text-secondary">

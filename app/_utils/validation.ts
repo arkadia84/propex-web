@@ -271,12 +271,25 @@ export const validatePropertyListing = (form: any) => {
   }
 };
 
-export const listingInfoSchema = z.object({
-  totalAmountNeeded: z
-    .number()
-    .min(1, "Total amount needed is required and must be greater than 0"),
-  financingDuration: z.number().min(1, "Financing duration is required and must be at least 1 day"),
-});
+export const listingInfoSchema = z
+  .object({
+    totalAmountNeeded: z
+      .number()
+      .min(1, "Total amount needed is required and must be greater than 0"),
+    minimumRaise: z.number().min(1, "Minimum raised is required and must be greater than 0"),
+    financingDuration: z
+      .number()
+      .min(1, "Financing duration is required and must be at least 1 day"),
+  })
+  .superRefine((data, ctx) => {
+    if (data.minimumRaise > data.totalAmountNeeded) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Minimum raise cannot be greater than total amount needed",
+        path: ["minimumRaise"],
+      });
+    }
+  });
 
 export const validateListingInfo = (form: unknown) => {
   try {

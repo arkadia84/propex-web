@@ -1,13 +1,12 @@
-import React, { useRef, useState } from "react";
-import { Label } from "../../Label";
-import { InputNumber } from "../../InputNumber";
-import { IoIosArrowDown, IoIosArrowUp } from "react-icons/io";
+import { IconInfo } from "@/app/_assets/svg/IconInfo";
+import { formatNumber, parseFormattedNumber } from "@/app/_helpers";
+import { useClickOutside } from "@/app/_hooks/useClickOutside";
 import { PropertyOwnerListingForm } from "@/app/_types/property-owner-listing";
 import { validateListingInfo } from "@/app/_utils/validation";
-import { formatNumber, parseFormattedNumber } from "@/app/_helpers";
-import { IconInfo } from "@/app/_assets/svg/IconInfo";
-import { useClickOutside } from "@/app/_hooks/useClickOutside";
 import { AnimatePresence, motion } from "framer-motion";
+import React, { useRef, useState } from "react";
+import { InputNumber } from "../../InputNumber";
+import { Label } from "../../Label";
 
 interface SectionListingInfoProps {
   form: PropertyOwnerListingForm;
@@ -74,7 +73,7 @@ export default function SectionListingInfo({
       <h2 className="mb-4 text-xl font-semibold">Listing Info</h2>
       <div className="grid grid-cols-1 gap-4">
         <div className="flex items-center gap-4">
-          <div>
+          <div className="w-full">
             <div
               className={`rounded-lg border px-4 py-2 ${errors.totalAmountNeeded ? "border-red-500" : "border-[#D9DFDF]"} flex items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
             >
@@ -93,46 +92,12 @@ export default function SectionListingInfo({
                   disabled={disabledProps}
                 />
               </div>
-              <div className="flex flex-col justify-center gap-[3px]">
-                <button
-                  type="button"
-                  className={`w-full cursor-pointer bg-[#F7F9FB] px-[14px] py-[1.75px] disabled:cursor-not-allowed disabled:opacity-60`}
-                  onClick={
-                    disabledProps
-                      ? undefined
-                      : () =>
-                          setForm({
-                            ...form,
-                            totalAmountNeeded: Number(form.totalAmountNeeded ?? 0) + 1,
-                          })
-                  }
-                  disabled={disabledProps}
-                >
-                  <IoIosArrowUp className="h-4 w-4 text-[#6D6D6D]" />
-                </button>
-                <button
-                  type="button"
-                  className={`w-full cursor-pointer bg-[#F7F9FB] px-[14px] py-[1.75px] disabled:cursor-not-allowed disabled:opacity-60`}
-                  onClick={
-                    disabledProps
-                      ? undefined
-                      : () =>
-                          setForm({
-                            ...form,
-                            totalAmountNeeded: Math.max(0, Number(form.totalAmountNeeded ?? 0) - 1),
-                          })
-                  }
-                  disabled={disabledProps}
-                >
-                  <IoIosArrowDown className="h-4 w-4 text-[#6D6D6D]" />
-                </button>
-              </div>
             </div>
             {errors.totalAmountNeeded && (
               <p className="mt-1 text-sm text-red-500">{errors.totalAmountNeeded}</p>
             )}
           </div>
-          <div>
+          <div className="w-full">
             <div
               className={`rounded-lg border px-4 py-2 ${errors.minimumRaise ? "border-red-500" : "border-[#D9DFDF]"} flex items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
             >
@@ -153,40 +118,6 @@ export default function SectionListingInfo({
                   className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
                   disabled={disabledProps && minimumRaise !== 0}
                 />
-              </div>
-              <div className="flex flex-col justify-center gap-[3px]">
-                <button
-                  type="button"
-                  className={`w-full cursor-pointer bg-[#F7F9FB] px-[14px] py-[1.75px] disabled:cursor-not-allowed disabled:opacity-60`}
-                  onClick={
-                    disabledProps
-                      ? undefined
-                      : () =>
-                          setForm({
-                            ...form,
-                            minimumRaise: Number(form.minimumRaise ?? 0) + 1,
-                          })
-                  }
-                  disabled={disabledProps && minimumRaise !== 0}
-                >
-                  <IoIosArrowUp className="h-4 w-4 text-[#6D6D6D]" />
-                </button>
-                <button
-                  type="button"
-                  className={`w-full cursor-pointer bg-[#F7F9FB] px-[14px] py-[1.75px] disabled:cursor-not-allowed disabled:opacity-60`}
-                  onClick={
-                    disabledProps
-                      ? undefined
-                      : () =>
-                          setForm({
-                            ...form,
-                            minimumRaise: Math.max(0, Number(form.minimumRaise ?? 0) - 1),
-                          })
-                  }
-                  disabled={disabledProps && minimumRaise !== 0}
-                >
-                  <IoIosArrowDown className="h-4 w-4 text-[#6D6D6D]" />
-                </button>
               </div>
             </div>
             {errors.minimumRaise && (
@@ -213,40 +144,6 @@ export default function SectionListingInfo({
                 disabled={disabledProps}
               />
             </div>
-            <div className="flex flex-col justify-center gap-[3px]">
-              <button
-                type="button"
-                className={`w-full cursor-pointer bg-[#F7F9FB] px-[14px] py-[1.75px] disabled:cursor-not-allowed disabled:opacity-60`}
-                onClick={
-                  disabledProps
-                    ? undefined
-                    : () =>
-                        setForm({
-                          ...form,
-                          financingDuration: Number(form.financingDuration ?? 0) + 1,
-                        })
-                }
-                disabled={disabledProps}
-              >
-                <IoIosArrowUp className="h-4 w-4 text-[#6D6D6D]" />
-              </button>
-              <button
-                type="button"
-                className={`w-full cursor-pointer bg-[#F7F9FB] px-[14px] py-[1.75px] disabled:cursor-not-allowed disabled:opacity-60`}
-                onClick={
-                  disabledProps
-                    ? undefined
-                    : () =>
-                        setForm({
-                          ...form,
-                          financingDuration: Math.max(0, Number(form.financingDuration ?? 0) - 1),
-                        })
-                }
-                disabled={disabledProps}
-              >
-                <IoIosArrowDown className="h-4 w-4 text-[#6D6D6D]" />
-              </button>
-            </div>
           </div>
           {errors.financingDuration && (
             <p className="mt-1 text-sm text-red-500">{errors.financingDuration}</p>
@@ -264,14 +161,14 @@ export default function SectionListingInfo({
         </button>
         <div className="flex gap-2">
           {isDraft && (
-          <button
-            type="button"
-            className="cursor-pointer rounded-xl border border-[#00272C] px-6 py-2 font-semibold text-black disabled:cursor-not-allowed disabled:opacity-60 max-md:text-xs"
-            onClick={handleSaveAsDraft}
-            disabled={isLoading}
-          >
-            {isLoading ? "Saving..." : "Save as draft"}
-          </button>
+            <button
+              type="button"
+              className="cursor-pointer rounded-xl border border-[#00272C] px-6 py-2 font-semibold text-black disabled:cursor-not-allowed disabled:opacity-60 max-md:text-xs"
+              onClick={handleSaveAsDraft}
+              disabled={isLoading}
+            >
+              {isLoading ? "Saving..." : "Save as draft"}
+            </button>
           )}
           <button
             type="button"

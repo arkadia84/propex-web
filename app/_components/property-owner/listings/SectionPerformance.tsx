@@ -4,7 +4,6 @@ import { PropertyOwnerListingForm } from "@/app/_types/property-owner-listing";
 import { validatePerformance } from "@/app/_utils/validation";
 import { Label } from "@radix-ui/react-label";
 import React, { useEffect, useState } from "react";
-import { IoIosArrowDown, IoIosArrowUp } from "react-icons/io";
 import { InputNumber } from "../../InputNumber";
 
 interface SectionPerformanceProps {
@@ -109,49 +108,6 @@ const SectionPerformance: React.FC<SectionPerformanceProps> = ({
                 disabled={disabledProps}
               />
             </div>
-            <div className="flex flex-col justify-center gap-[3px]">
-              <button
-                type="button"
-                className={`w-full cursor-pointer bg-[#F7F9FB] px-[14px] py-[1.75px] disabled:cursor-not-allowed disabled:opacity-60`}
-                onClick={
-                  disabledProps
-                    ? undefined
-                    : () =>
-                        setForm({
-                          ...form,
-                          performance: {
-                            ...form.performance,
-                            averageDailyRate: Number(form.performance.averageDailyRate ?? 0) + 1,
-                          },
-                        })
-                }
-                disabled={disabledProps}
-              >
-                <IoIosArrowUp className="h-4 w-4 text-[#6D6D6D]" />
-              </button>
-              <button
-                type="button"
-                className={`w-full cursor-pointer bg-[#F7F9FB] px-[14px] py-[1.75px] disabled:cursor-not-allowed disabled:opacity-60`}
-                onClick={
-                  disabledProps
-                    ? undefined
-                    : () =>
-                        setForm({
-                          ...form,
-                          performance: {
-                            ...form.performance,
-                            expensesAnnual: Math.max(
-                              0,
-                              Number(form.performance.averageDailyRate ?? 0) - 1
-                            ),
-                          },
-                        })
-                }
-                disabled={disabledProps}
-              >
-                <IoIosArrowDown className="h-4 w-4 text-[#6D6D6D]" />
-              </button>
-            </div>
           </div>
           {errors.averageDailyRate && (
             <p className="mt-1 text-sm text-red-500">{errors.averageDailyRate}</p>
@@ -178,49 +134,6 @@ const SectionPerformance: React.FC<SectionPerformanceProps> = ({
                 disabled={disabledProps}
               />
             </div>
-            <div className="flex flex-col justify-center gap-[3px]">
-              <button
-                type="button"
-                className={`w-full cursor-pointer bg-[#F7F9FB] px-[14px] py-[1.75px] disabled:cursor-not-allowed disabled:opacity-60`}
-                onClick={
-                  disabledProps
-                    ? undefined
-                    : () =>
-                        setForm({
-                          ...form,
-                          performance: {
-                            ...form.performance,
-                            occupanceRate: Number(form.performance.occupanceRate ?? 0) + 1,
-                          },
-                        })
-                }
-                disabled={disabledProps}
-              >
-                <IoIosArrowUp className="h-4 w-4 text-[#6D6D6D]" />
-              </button>
-              <button
-                type="button"
-                className={`w-full cursor-pointer bg-[#F7F9FB] px-[14px] py-[1.75px] disabled:cursor-not-allowed disabled:opacity-60`}
-                onClick={
-                  disabledProps
-                    ? undefined
-                    : () =>
-                        setForm({
-                          ...form,
-                          performance: {
-                            ...form.performance,
-                            occupanceRate: Math.max(
-                              0,
-                              Number(form.performance.occupanceRate ?? 0) - 1
-                            ),
-                          },
-                        })
-                }
-                disabled={disabledProps}
-              >
-                <IoIosArrowDown className="h-4 w-4 text-[#6D6D6D]" />
-              </button>
-            </div>
           </div>
           {errors.occupanceRate && (
             <p className="mt-1 text-sm text-red-500">{errors.occupanceRate}</p>
@@ -244,46 +157,6 @@ const SectionPerformance: React.FC<SectionPerformanceProps> = ({
                 className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
                 disabled={disabledProps}
               />
-            </div>
-            <div className="flex flex-col justify-center gap-[3px]">
-              <button
-                type="button"
-                className={`w-full cursor-pointer bg-[#F7F9FB] px-[14px] py-[1.75px] disabled:cursor-not-allowed disabled:opacity-60`}
-                onClick={
-                  disabledProps
-                    ? undefined
-                    : () =>
-                        setForm({
-                          ...form,
-                          performance: {
-                            ...form.performance,
-                            pastAPY: Number(form.performance.pastAPY ?? 0) + 1,
-                          },
-                        })
-                }
-                disabled={disabledProps}
-              >
-                <IoIosArrowUp className="h-4 w-4 text-[#6D6D6D]" />
-              </button>
-              <button
-                type="button"
-                className={`w-full cursor-pointer bg-[#F7F9FB] px-[14px] py-[1.75px] disabled:cursor-not-allowed disabled:opacity-60`}
-                onClick={
-                  disabledProps
-                    ? undefined
-                    : () =>
-                        setForm({
-                          ...form,
-                          performance: {
-                            ...form.performance,
-                            pastAPY: Math.max(0, Number(form.performance.pastAPY ?? 0) - 1),
-                          },
-                        })
-                }
-                disabled={disabledProps}
-              >
-                <IoIosArrowDown className="h-4 w-4 text-[#6D6D6D]" />
-              </button>
             </div>
           </div>
           {errors.pastAPY && <p className="mt-1 text-sm text-red-500">{errors.pastAPY}</p>}
@@ -309,49 +182,6 @@ const SectionPerformance: React.FC<SectionPerformanceProps> = ({
                 className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
                 disabled={disabledProps}
               />
-            </div>
-            <div className="flex flex-col justify-center gap-[3px]">
-              <button
-                type="button"
-                className={`w-full cursor-pointer bg-[#F7F9FB] px-[14px] py-[1.75px] disabled:cursor-not-allowed disabled:opacity-60`}
-                onClick={
-                  disabledProps
-                    ? undefined
-                    : () =>
-                        setForm({
-                          ...form,
-                          performance: {
-                            ...form.performance,
-                            grossRentalIncome: Number(form.performance.grossRentalIncome ?? 0) + 1,
-                          },
-                        })
-                }
-                disabled={disabledProps}
-              >
-                <IoIosArrowUp className="h-4 w-4 text-[#6D6D6D]" />
-              </button>
-              <button
-                type="button"
-                className={`w-full cursor-pointer bg-[#F7F9FB] px-[14px] py-[1.75px] disabled:cursor-not-allowed disabled:opacity-60`}
-                onClick={
-                  disabledProps
-                    ? undefined
-                    : () =>
-                        setForm({
-                          ...form,
-                          performance: {
-                            ...form.performance,
-                            grossRentalIncome: Math.max(
-                              0,
-                              Number(form.performance.grossRentalIncome ?? 0) - 1
-                            ),
-                          },
-                        })
-                }
-                disabled={disabledProps}
-              >
-                <IoIosArrowDown className="h-4 w-4 text-[#6D6D6D]" />
-              </button>
             </div>
           </div>
           {errors.grossRentalIncome && (
@@ -380,50 +210,6 @@ const SectionPerformance: React.FC<SectionPerformanceProps> = ({
                 disabled={disabledProps}
               />
             </div>
-            <div className="flex flex-col justify-center gap-[3px]">
-              <button
-                type="button"
-                className={`w-full cursor-pointer bg-[#F7F9FB] px-[14px] py-[1.75px] disabled:cursor-not-allowed disabled:opacity-60`}
-                onClick={
-                  disabledProps
-                    ? undefined
-                    : () =>
-                        setForm({
-                          ...form,
-                          performance: {
-                            ...form.performance,
-                            netOperatingIncome:
-                              Number(form.performance.netOperatingIncome ?? 0) + 1,
-                          },
-                        })
-                }
-                disabled={disabledProps}
-              >
-                <IoIosArrowUp className="h-4 w-4 text-[#6D6D6D]" />
-              </button>
-              <button
-                type="button"
-                className={`w-full cursor-pointer bg-[#F7F9FB] px-[14px] py-[1.75px] disabled:cursor-not-allowed disabled:opacity-60`}
-                onClick={
-                  disabledProps
-                    ? undefined
-                    : () =>
-                        setForm({
-                          ...form,
-                          performance: {
-                            ...form.performance,
-                            netOperatingIncome: Math.max(
-                              0,
-                              Number(form.performance.netOperatingIncome ?? 0) - 1
-                            ),
-                          },
-                        })
-                }
-                disabled={disabledProps}
-              >
-                <IoIosArrowDown className="h-4 w-4 text-[#6D6D6D]" />
-              </button>
-            </div>
           </div>
           {errors.netOperatingIncome && (
             <p className="mt-1 text-sm text-red-500">{errors.netOperatingIncome}</p>
@@ -450,49 +236,6 @@ const SectionPerformance: React.FC<SectionPerformanceProps> = ({
                 disabled={disabledProps}
               />
             </div>
-            <div className="flex flex-col justify-center gap-[3px]">
-              <button
-                type="button"
-                className={`w-full cursor-pointer bg-[#F7F9FB] px-[14px] py-[1.75px] disabled:cursor-not-allowed disabled:opacity-60`}
-                onClick={
-                  disabledProps
-                    ? undefined
-                    : () =>
-                        setForm({
-                          ...form,
-                          performance: {
-                            ...form.performance,
-                            expensesAnnual: Number(form.performance.expensesAnnual ?? 0) + 1,
-                          },
-                        })
-                }
-                disabled={disabledProps}
-              >
-                <IoIosArrowUp className="h-4 w-4 text-[#6D6D6D]" />
-              </button>
-              <button
-                type="button"
-                className={`w-full cursor-pointer bg-[#F7F9FB] px-[14px] py-[1.75px] disabled:cursor-not-allowed disabled:opacity-60`}
-                onClick={
-                  disabledProps
-                    ? undefined
-                    : () =>
-                        setForm({
-                          ...form,
-                          performance: {
-                            ...form.performance,
-                            expensesAnnual: Math.max(
-                              0,
-                              Number(form.performance.expensesAnnual ?? 0) - 1
-                            ),
-                          },
-                        })
-                }
-                disabled={disabledProps}
-              >
-                <IoIosArrowDown className="h-4 w-4 text-[#6D6D6D]" />
-              </button>
-            </div>
           </div>
           {errors.expensesAnnual && (
             <p className="mt-1 text-sm text-red-500">{errors.expensesAnnual}</p>
@@ -510,14 +253,14 @@ const SectionPerformance: React.FC<SectionPerformanceProps> = ({
         </button>
         <div className="flex gap-2">
           {isDraft && (
-          <button
-            type="button"
-            className="cursor-pointer rounded-xl border border-[#00272C] px-6 py-2 font-semibold text-black disabled:cursor-not-allowed disabled:opacity-60 max-md:text-xs"
-            onClick={handleSaveAsDraft}
-            disabled={isLoading}
-          >
-            {isLoading ? "Saving..." : "Save as draft"} 
-          </button>
+            <button
+              type="button"
+              className="cursor-pointer rounded-xl border border-[#00272C] px-6 py-2 font-semibold text-black disabled:cursor-not-allowed disabled:opacity-60 max-md:text-xs"
+              onClick={handleSaveAsDraft}
+              disabled={isLoading}
+            >
+              {isLoading ? "Saving..." : "Save as draft"}
+            </button>
           )}
           <button
             type="button"
