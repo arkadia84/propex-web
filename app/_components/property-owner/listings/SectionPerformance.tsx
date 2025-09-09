@@ -267,7 +267,7 @@ const SectionPerformance: React.FC<SectionPerformanceProps> = ({
             className={`cursor-pointer rounded-xl bg-[#00272C] px-6 py-2 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60 max-md:text-xs`}
             onClick={handleNext}
           >
-            Next: Contacts
+            Next: Listing Info
           </button>
         </div>
       </div>
