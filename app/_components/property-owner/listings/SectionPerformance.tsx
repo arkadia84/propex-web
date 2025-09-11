@@ -1,9 +1,9 @@
 "use client";
 import { formatNumber, parseFormattedNumber } from "@/app/_helpers";
-import { PropertyOwnerListingForm } from "@/app/_types/property-owner-listing";
+import { ImperativeRef, PropertyOwnerListingForm } from "@/app/_types/property-owner-listing";
 import { validatePerformance } from "@/app/_utils/validation";
 import { Label } from "@radix-ui/react-label";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useImperativeHandle, useState } from "react";
 import { InputNumber } from "../../InputNumber";
 
 interface SectionPerformanceProps {
@@ -15,6 +15,7 @@ interface SectionPerformanceProps {
   handleSaveAsDraft: () => void;
   isLoading: boolean;
   isDraft?: boolean;
+  ref: React.RefObject<ImperativeRef | null>;
 }
 
 const SectionPerformance: React.FC<SectionPerformanceProps> = ({
@@ -26,6 +27,7 @@ const SectionPerformance: React.FC<SectionPerformanceProps> = ({
   handleSaveAsDraft,
   isLoading,
   isDraft,
+  ref,
 }) => {
   const [isMounted, setIsMounted] = useState(false);
   const [errors, setErrors] = useState({
@@ -50,14 +52,7 @@ const SectionPerformance: React.FC<SectionPerformanceProps> = ({
     setIsMounted(true);
   }, []);
 
-  const handleNext = () => {
-    if (disabledProps) {
-      onNext(form);
-      return;
-    }
-
-    console.log(form);
-
+  const validateForm = () => {
     const result = validatePerformance(form);
     if (!result.success) {
       setErrors({
@@ -68,8 +63,21 @@ const SectionPerformance: React.FC<SectionPerformanceProps> = ({
         netOperatingIncome: result.errors.netOperatingIncome || "",
         expensesAnnual: result.errors.expensesAnnual || "",
       });
+      return false;
+    }
+    return true;
+  };
+
+  const handleNext = () => {
+    if (disabledProps) {
+      onNext(form);
       return;
     }
+
+    if (!validateForm()) {
+      return;
+    }
+
     setErrors({
       averageDailyRate: "",
       occupanceRate: "",
@@ -80,6 +88,12 @@ const SectionPerformance: React.FC<SectionPerformanceProps> = ({
     });
     onNext(form);
   };
+
+  useImperativeHandle(ref, () => {
+    return {
+      validateForm: validateForm,
+    };
+  });
 
   if (!isMounted) return <>loading..</>;
 

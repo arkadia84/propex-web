@@ -1,10 +1,10 @@
 import { IconInfo } from "@/app/_assets/svg/IconInfo";
 import { formatNumber, parseFormattedNumber } from "@/app/_helpers";
 import { useClickOutside } from "@/app/_hooks/useClickOutside";
-import { PropertyOwnerListingForm } from "@/app/_types/property-owner-listing";
+import { ImperativeRef, PropertyOwnerListingForm } from "@/app/_types/property-owner-listing";
 import { validateListingInfo } from "@/app/_utils/validation";
 import { AnimatePresence, motion } from "framer-motion";
-import React, { useRef, useState } from "react";
+import React, { useImperativeHandle, useRef, useState } from "react";
 import { InputNumber } from "../../InputNumber";
 import { Label } from "../../Label";
 
@@ -18,6 +18,7 @@ interface SectionListingInfoProps {
   handleSaveAsDraft: () => void;
   isLoading: boolean;
   isDraft?: boolean;
+  ref: React.RefObject<ImperativeRef | null>;
 }
 
 export default function SectionListingInfo({
@@ -30,6 +31,7 @@ export default function SectionListingInfo({
   handleSaveAsDraft,
   isLoading,
   isDraft,
+  ref,
 }: SectionListingInfoProps) {
   const [errors, setErrors] = useState({
     totalAmountNeeded: "",
@@ -46,11 +48,7 @@ export default function SectionListingInfo({
     setErrors((prev) => ({ ...prev, [name]: "" }));
   };
 
-  const handleNext = () => {
-    if (disabledProps) {
-      onNext(form);
-      return;
-    }
+  const validateForm = () => {
     const result = validateListingInfo(form);
     if (!result.success) {
       setErrors({
@@ -58,8 +56,21 @@ export default function SectionListingInfo({
         financingDuration: result.errors.financingDuration || "",
         minimumRaise: result.errors.minimumRaise || "",
       });
+      return false;
+    }
+    return true;
+  };
+
+  const handleNext = () => {
+    if (disabledProps) {
+      onNext(form);
       return;
     }
+
+    if (!validateForm()) {
+      return;
+    }
+
     setErrors({
       totalAmountNeeded: "",
       financingDuration: "",
@@ -67,6 +78,12 @@ export default function SectionListingInfo({
     });
     onNext(form);
   };
+
+  useImperativeHandle(ref, () => {
+    return {
+      validateForm: validateForm,
+    };
+  });
 
   return (
     <form className="space-y-6">
