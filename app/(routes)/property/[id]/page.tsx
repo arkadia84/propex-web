@@ -172,7 +172,7 @@ const PropertyPage = () => {
         {/* Header */}
         <button
           onClick={() => router.back()}
-          className="mb-4 flex cursor-pointer items-center rounded-xl border border-[#D9DFDF] px-[15px] py-[6.5px] text-sm text-black"
+          className="mb-4 flex cursor-pointer items-center rounded-xl border border-[#D9DFDF] px-[15px] py-[6.5px] text-sm text-black transition-all duration-300 hover:bg-gray-100"
         >
           <FaArrowLeft />
           <span className="ml-2.25">Back</span>
@@ -181,9 +181,9 @@ const PropertyPage = () => {
         {/* Image Gallery */}
         <ImageGallery photos={(property?.medias ?? []).map((media) => media.url)} />
 
-        <div className="mx-auto mt-6 flex max-w-6xl flex-col gap-8 md:flex-row">
+        <div className="mx-auto mt-6 grid max-w-6xl grid-cols-1 gap-8 lg:max-w-6xl lg:grid-cols-3">
           {/* Left/Main Content */}
-          <div className="max-w-[614px] flex-1">
+          <div className="w-full lg:col-span-2">
             {/* Title & Info */}
             <h1 className="mb-1 text-2xl font-bold">{property?.name}</h1>
             <div className="mb-3 text-sm text-[#6D6D6D]">
@@ -375,17 +375,19 @@ const PropertyPage = () => {
                   Co-own this property and enjoy access rights like personal stays or voting on
                   usage
                 </div>
-                <button
+                <motion.button
                   onClick={() => {
                     if (property?.tokenPurchased !== property?.tokenTotal) {
                       setVisibleModalBuyToken(true);
                     }
                   }}
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
                   disabled={property?.tokenPurchased === property?.tokenTotal}
-                  className="w-full cursor-pointer rounded-lg bg-[#00272C] py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                  className="w-full cursor-pointer rounded-lg bg-[#00272C] py-3 text-sm font-semibold text-white hover:bg-[#003740] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {property?.tokenPurchased === property?.tokenTotal ? "Sold Out" : "Purchase"}
-                </button>
+                </motion.button>
               </div>
             </div>
             {/* Location Section */}
@@ -453,9 +455,10 @@ const PropertyPage = () => {
 
             <SectionFaq />
           </div>
+
           {/* Right/Sidebar */}
-          <div className="w-full flex-shrink-0 max-lg:hidden md:w-[340px]">
-            <div className="relative sticky top-8 z-10 rounded-xl border border-[#F2F2F280] bg-white p-6 shadow-md">
+          <div className="w-full max-lg:hidden">
+            <div className="sticky top-8 z-10 rounded-xl border border-[#F2F2F280] bg-white p-6 shadow-md">
               <div className="mb-2 flex items-center justify-between text-sm text-[#6D6D6D]">
                 <span>Ownership Token Price</span>
                 <span className="font-openSans flex h-4.5 w-fit items-center justify-center rounded-full bg-[#E6ECED] px-1 text-[10px] leading-[135%] font-bold text-[#00272C]">
@@ -558,17 +561,19 @@ const PropertyPage = () => {
               <div className="mb-4 rounded-lg bg-[#F7F9FB] p-3 text-center text-xs text-[#222222]">
                 Co-own this property and enjoy access rights like personal stays or voting on usage
               </div>
-              <button
+              <motion.button
                 onClick={() => {
                   if (property?.tokenPurchased !== property?.tokenTotal) {
                     setVisibleModalBuyToken(true);
                   }
                 }}
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
                 disabled={property?.tokenPurchased === property?.tokenTotal}
-                className="w-full cursor-pointer rounded-lg bg-[#00272C] py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                className="w-full cursor-pointer rounded-lg bg-[#00272C] px-5 py-3 text-sm font-semibold text-white hover:bg-[#003740] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {property?.tokenPurchased === property?.tokenTotal ? "Sold Out" : "Purchase"}
-              </button>
+              </motion.button>
             </div>
           </div>
         </div>
