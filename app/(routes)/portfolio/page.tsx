@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { getListPortfolio, getPortfolioStats } from "@/app/_services/portfolio";
 import { PortfolioItem, IResponsePortfolioStats, PortfolioProperty } from "@/app/_types/portfolio";
 import { formatNumber, toTitleCaseLocation } from "@/app/_helpers";
+import { motion } from "framer-motion";
 
 const MyPortfolio = () => {
   const router = useRouter();
@@ -160,12 +161,14 @@ const MyPortfolio = () => {
                       </div>
 
                       {/* Tombol Discuss */}
-                      <button
-                        className="font-openSans cursor-pointer rounded-xl bg-[#00272C] px-6 py-[9.5px] text-sm font-semibold whitespace-nowrap text-white"
+                      <motion.button
+                        whileHover={{ scale: 1.05 }}
+                        whileTap={{ scale: 0.95 }}
+                        className="font-openSans cursor-pointer rounded-xl bg-[#00272C] px-6 py-[9.5px] text-sm font-semibold whitespace-nowrap text-white hover:bg-[#003740]"
                         onClick={() => router.push(`/dao/${property.id}`)}
                       >
                         Discuss
-                      </button>
+                      </motion.button>
                     </div>
                   </div>
                 </div>

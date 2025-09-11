@@ -306,14 +306,14 @@ const SectionLocation: React.FC<SectionLocationProps> = ({
         </button>
         <div className="flex gap-2">
           {isDraft && (
-          <button
-            type="button"
-            className="cursor-pointer rounded-xl border border-[#00272C] px-6 py-2 font-semibold text-black disabled:cursor-not-allowed disabled:opacity-60 max-md:text-xs"
-            onClick={handleSaveAsDraft}
-            disabled={isLoading}
-          >
-            {isLoading ? "Saving..." : "Save as draft"} 
-          </button>
+            <button
+              type="button"
+              className="cursor-pointer rounded-xl border border-[#00272C] px-6 py-2 font-semibold text-black disabled:cursor-not-allowed disabled:opacity-60 max-md:text-xs"
+              onClick={handleSaveAsDraft}
+              disabled={isLoading}
+            >
+              {isLoading ? "Saving..." : "Save as draft"}
+            </button>
           )}
           <button
             type="button"

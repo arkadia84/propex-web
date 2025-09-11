@@ -1,6 +1,8 @@
+"use client";
 import { useState } from "react";
 import Modal from "@/app/_components/Modal";
 import Image from "next/image";
+import { motion } from "framer-motion";
 
 interface ModalConfirmProposalProps {
   isOpen: boolean;
@@ -36,21 +38,27 @@ const ModalConfirmProposal: React.FC<ModalConfirmProposalProps> = ({
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Confirm Proposal Submission">
-      <div className="flex flex-col pt-6 pb-0 w-full px-0">
+      <div className="flex w-full flex-col px-0 pt-6 pb-0">
         {/* Proposal Card */}
-        <div className="flex max-md:flex-col max-md:items-start items-center gap-4 bg-white border border-[#E5E5E5] rounded-xl px-4 py-4 mx-[20px] mb-6">
-          <div className="max-md:w-full max-md:h-auto w-16 h-16 min-w-[125px] min-h-[110px] rounded-lg overflow-hidden">
-            <Image src={image} alt="Proposal" width={125} height={110} className="object-cover w-full h-full" />
+        <div className="mx-[20px] mb-6 flex items-center gap-4 rounded-xl border border-[#E5E5E5] bg-white px-4 py-4 max-md:flex-col max-md:items-start">
+          <div className="h-16 min-h-[110px] w-16 min-w-[125px] overflow-hidden rounded-lg max-md:h-auto max-md:w-full">
+            <Image
+              src={image}
+              alt="Proposal"
+              width={125}
+              height={110}
+              className="h-full w-full object-cover"
+            />
           </div>
-          <div className="flex-1 flex flex-col gap-1">
-            <div className="font-bold text-base text-[#222] leading-tight">{title}</div>
-            <div className="text-xs text-[#6D6D6D] mb-2">Submitted by {submitter}</div>
-            <div className="flex bg-[#F7F9FB] rounded-lg max-w-[186px]">
-              <div className="px-3 py-2 flex flex-col items-start">
+          <div className="flex flex-1 flex-col gap-1">
+            <div className="text-base leading-tight font-bold text-[#222]">{title}</div>
+            <div className="mb-2 text-xs text-[#6D6D6D]">Submitted by {submitter}</div>
+            <div className="flex max-w-[186px] rounded-lg bg-[#F7F9FB]">
+              <div className="flex flex-col items-start px-3 py-2">
                 <span className="text-[10px] text-[#6D6D6D]">Voting Period</span>
                 <span className="text-xs font-semibold text-[#222]">{votingPeriod}</span>
               </div>
-              <div className="px-3 py-2 flex flex-col items-start border-l border-[#D9DFDF]">
+              <div className="flex flex-col items-start border-l border-[#D9DFDF] px-3 py-2">
                 <span className="text-[10px] text-[#6D6D6D]">Threshold</span>
                 <span className="text-xs font-semibold text-[#222]">{threshold}</span>
               </div>
@@ -58,37 +66,39 @@ const ModalConfirmProposal: React.FC<ModalConfirmProposalProps> = ({
           </div>
         </div>
         {/* Info */}
-        <div className="text-[#344054] text-sm mb-6 px-[20px]">
+        <div className="mb-6 px-[20px] text-sm text-[#344054]">
           By confirming, your proposal will be submitted and can be viewed by all property owners.
         </div>
-        <hr className="border-t border-[#E5E5E5] mb-6 mt-2" />
+        <hr className="mt-2 mb-6 border-t border-[#E5E5E5]" />
         {/* Button */}
-        <div className="flex justify-end w-full gap-3 pb-4 px-[20px]">
+        <div className="flex w-full justify-end gap-3 px-[20px] pb-4">
           <button
             onClick={onClose}
             disabled={isLoading}
-            className="border-2 border-[#00272C] text-[#00272C] py-[11px] px-4 rounded-xl font-semibold text-sm bg-white hover:bg-[#F7F9FB] transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+            className="cursor-pointer rounded-xl border border-[#00272C] bg-white px-4 py-[11px] text-sm font-semibold text-[#00272C] transition hover:bg-[#F7F9FB] disabled:cursor-not-allowed disabled:opacity-60"
           >
             Cancel
           </button>
-          <button
+          <motion.button
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
             onClick={handleSubmit}
             disabled={isLoading}
-            className="flex items-center justify-center gap-2 bg-[#00272C] text-white py-[11px] px-4 rounded-xl font-semibold text-sm hover:bg-[#00363d] transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+            className="flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#00272C] px-4 py-[11px] text-sm font-semibold text-white transition hover:bg-[#00363d] hover:bg-[#003740] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isLoading ? (
               <>
-                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></div>
                 Submitting...
               </>
             ) : (
-              'Submit Proposal'
+              "Submit Proposal"
             )}
-          </button>
+          </motion.button>
         </div>
       </div>
     </Modal>
   );
 };
 
-export default ModalConfirmProposal; 
+export default ModalConfirmProposal;

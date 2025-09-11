@@ -1,10 +1,11 @@
-import React, { useState } from "react";
+import React, { useImperativeHandle, useState } from "react";
 import { Label } from "../../Label";
 import { Input } from "../../Input";
-import { PropertyOwnerListingForm } from "@/app/_types/property-owner-listing";
+import { ImperativeRef, PropertyOwnerListingForm } from "@/app/_types/property-owner-listing";
 import { validateContacts } from "@/app/_utils/validation";
 
 interface SectionContactsProps {
+  ref: React.RefObject<ImperativeRef | null>;
   form: PropertyOwnerListingForm;
   setForm: (form: PropertyOwnerListingForm) => void;
   onPrev: () => void;
@@ -24,6 +25,7 @@ export default function SectionContacts({
   handleSaveAsDraft,
   isLoading,
   isDraft,
+  ref,
 }: SectionContactsProps) {
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -36,16 +38,30 @@ export default function SectionContacts({
     setErrors((prev) => ({ ...prev, [name]: "" }));
   };
 
+  const validateForm = () => {
+    const result = validateContacts(form);
+    if (!result.success) {
+      setErrors(result.errors);
+      return false;
+    }
+    return true;
+  };
+
   const handleNext = () => {
     if (!disabledProps) {
-      const result = validateContacts(form);
-      if (!result.success) {
-        setErrors(result.errors);
+      const result = validateForm();
+      if (!result) {
         return;
       }
     }
     onNext(form);
   };
+
+  useImperativeHandle(ref, () => {
+    return {
+      validateForm: validateForm,
+    };
+  });
 
   return (
     <form className="space-y-6">
@@ -128,14 +144,14 @@ export default function SectionContacts({
         </button>
         <div className="flex gap-2">
           {isDraft && (
-          <button
-            type="button"
-            className="cursor-pointer rounded-xl border border-[#00272C] px-6 py-2 font-semibold text-black disabled:cursor-not-allowed disabled:opacity-60 max-md:text-xs"
-            onClick={handleSaveAsDraft}
-            disabled={isLoading}
-          >
-            {isLoading ? "Saving..." : "Save as draft"}
-          </button> 
+            <button
+              type="button"
+              className="cursor-pointer rounded-xl border border-[#00272C] px-6 py-2 font-semibold text-black disabled:cursor-not-allowed disabled:opacity-60 max-md:text-xs"
+              onClick={handleSaveAsDraft}
+              disabled={isLoading}
+            >
+              {isLoading ? "Saving..." : "Save as draft"}
+            </button>
           )}
           <button
             type="button"

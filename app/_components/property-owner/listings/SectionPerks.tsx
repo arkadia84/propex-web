@@ -1,7 +1,7 @@
 import { formatNumber, parseFormattedNumber } from "@/app/_helpers";
-import { PropertyOwnerListingForm } from "@/app/_types/property-owner-listing";
+import { ImperativeRef, PropertyOwnerListingForm } from "@/app/_types/property-owner-listing";
 import { validatePerks } from "@/app/_utils/validation";
-import { useState } from "react";
+import { useImperativeHandle, useState } from "react";
 import { FaRegTrashAlt } from "react-icons/fa";
 import { FiPlus } from "react-icons/fi";
 import { InputNumber } from "../../InputNumber";
@@ -18,6 +18,7 @@ interface SectionPerksProps {
   isLoading: boolean;
   isDraft?: boolean;
   onRemovePerkWithId?: (id: string | number) => void;
+  ref: React.RefObject<ImperativeRef | null>;
 }
 
 interface PerkErrors {
@@ -36,6 +37,7 @@ export default function SectionPerks({
   isLoading,
   isDraft,
   onRemovePerkWithId,
+  ref,
 }: SectionPerksProps) {
   const [errors, setErrors] = useState<PerkErrors[]>([]);
 
@@ -74,22 +76,36 @@ export default function SectionPerks({
     setErrors(newErrors);
   };
 
+  const validateForm = () => {
+    const result = validatePerks(form);
+    if (!result.success) {
+      // Convert error object to PerkErrors[]
+      const errorArr: PerkErrors[] = form.perks.map((_, idx) => result.errors[idx] || {});
+      setErrors(errorArr);
+      return false;
+    }
+    return true;
+  };
+
   // Handle next with validation
   const handleNext = () => {
     if (disabledProps) {
       onNext();
       return;
     }
-    const result = validatePerks(form);
-    if (!result.success) {
-      // Convert error object to PerkErrors[]
-      const errorArr: PerkErrors[] = form.perks.map((_, idx) => result.errors[idx] || {});
-      setErrors(errorArr);
+    if (!validateForm()) {
       return;
     }
+
     setErrors([]);
     onNext();
   };
+
+  useImperativeHandle(ref, () => {
+    return {
+      validateForm: validateForm,
+    };
+  });
 
   return (
     <form className="space-y-6">

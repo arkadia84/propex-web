@@ -50,6 +50,7 @@ export interface PropertyPerformance {
 }
 
 export interface SectionAboutPropertyProps {
+  ref: React.RefObject<ImperativeRef | null>;
   onRemovePhotoWithId?: (id: number | string) => void;
   errorLeaseDuration: string;
   setErrorLeaseDuration: (errorLeaseDuration: string) => void;
@@ -125,4 +126,8 @@ export interface SectionReviewProps {
   form: PropertyOwnerListingForm;
   disabledProps?: boolean;
   handleSaveAsDraft: () => void;
+}
+
+export interface ImperativeRef {
+  validateForm: () => boolean | null;
 }

@@ -1,8 +1,12 @@
 "use client";
-import { DocumentType, PropertyOwnerListingForm } from "@/app/_types/property-owner-listing";
+import {
+  DocumentType,
+  ImperativeRef,
+  PropertyOwnerListingForm,
+} from "@/app/_types/property-owner-listing";
 import { documentStorage } from "@/app/_utils/documentStorage";
 import { validateDocuments } from "@/app/_utils/validation";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useImperativeHandle, useState } from "react";
 import { useDropzone } from "react-dropzone";
 import { FaRegTrashAlt } from "react-icons/fa";
 import { FiPlus } from "react-icons/fi";
@@ -22,6 +26,7 @@ interface DocumentInfo {
 }
 
 interface SectionDocumentsProps {
+  ref: React.RefObject<ImperativeRef | null>;
   form: PropertyOwnerListingForm;
   setForm: (form: PropertyOwnerListingForm) => void;
   onPrev: () => void;
@@ -43,6 +48,7 @@ export default function SectionDocuments({
   handleSaveAsDraft,
   isLoading,
   isDraft,
+  ref,
 }: SectionDocumentsProps) {
   const [docInfos, setDocInfos] = useState<DocumentInfo[]>([]);
   const [errors, setErrors] = useState<{ global?: string; perDoc?: Record<number, string> }>({});
@@ -227,12 +233,7 @@ export default function SectionDocuments({
     }
   };
 
-  const handleNext = () => {
-    if (disabledProps) {
-      onNext(form);
-      return;
-    }
-
+  function validateForm() {
     const result = validateDocuments(form);
     if (!result.success) {
       const perDoc: Record<number, string> = {};
@@ -253,6 +254,18 @@ export default function SectionDocuments({
       });
 
       setErrors({ global, perDoc });
+      return false;
+    }
+    return true;
+  }
+
+  const handleNext = () => {
+    if (disabledProps) {
+      onNext(form);
+      return;
+    }
+
+    if (!validateForm()) {
       return;
     }
 
@@ -329,6 +342,12 @@ export default function SectionDocuments({
     const i = Math.floor(Math.log(bytes) / Math.log(k));
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
   };
+
+  useImperativeHandle(ref, () => {
+    return {
+      validateForm: validateForm,
+    };
+  });
 
   return (
     <form className="space-y-6">

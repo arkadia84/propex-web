@@ -108,7 +108,7 @@ export default function SectionRecommendation({ propertyId }: SectionRecommendat
 
   if (isLoading) {
     return (
-      <section className="w-full max-w-[614px]">
+      <section className="w-full">
         <div className="animate-pulse">
           <div className="mb-4 h-6 w-48 rounded bg-gray-200"></div>
           <div className="flex gap-4">
@@ -123,7 +123,7 @@ export default function SectionRecommendation({ propertyId }: SectionRecommendat
 
   if (error) {
     return (
-      <section className="w-full max-w-[614px]">
+      <section className="w-full">
         <div className="text-red-500">{error}</div>
       </section>
     );
@@ -134,7 +134,7 @@ export default function SectionRecommendation({ propertyId }: SectionRecommendat
   }
 
   return (
-    <section className="mx-auto w-full max-w-full px-4 max-md:px-0 md:max-w-[614px] md:px-0">
+    <section className="mx-auto w-full">
       <Carousel
         items={recommendations}
         renderItem={renderLinkItem}

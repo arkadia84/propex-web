@@ -9,6 +9,7 @@ import Header from "./_components/Header";
 import { appConfig } from "./_libs/config";
 import { Providers } from "./providers";
 
+
 export const metadata: Metadata = {
   title: "Propex",
   description: "Revolutionize real estate investment",

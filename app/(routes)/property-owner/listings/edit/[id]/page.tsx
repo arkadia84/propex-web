@@ -1,7 +1,11 @@
 "use client";
 import React, { useEffect, useState, useRef } from "react";
 import SectionAboutProperty from "@/app/_components/property-owner/listings/SectionAboutProperty";
-import { PerkProperty, PropertyOwnerListingForm } from "@/app/_types/property-owner-listing";
+import {
+  ImperativeRef,
+  PerkProperty,
+  PropertyOwnerListingForm,
+} from "@/app/_types/property-owner-listing";
 import SectionContacts from "@/app/_components/property-owner/listings/SectionContacts";
 import SectionDocuments from "@/app/_components/property-owner/listings/SectionDocuments";
 import SectionPerks from "@/app/_components/property-owner/listings/SectionPerks";
@@ -129,6 +133,12 @@ export default function EditListingPage() {
   const [deletedMediaIds, setDeletedMediaIds] = useState<(number | string)[]>([]);
   const [deletedPerkIds, setDeletedPerksIds] = useState<(number | string)[]>([]);
   const [minimumRaise, setMinimumRaise] = useState(0);
+  const imperativeAbout = useRef<ImperativeRef>(null);
+  const imperativeContacts = useRef<ImperativeRef>(null);
+  const imperativeDocuments = useRef<ImperativeRef>(null);
+  const imperativePerks = useRef<ImperativeRef>(null);
+  const imperativePerformance = useRef<ImperativeRef>(null);
+  const imperativeListingInfo = useRef<ImperativeRef>(null);
   const [form, setForm] = useState<EditPropertyOwnerListingForm>({
     ...state.listingForm,
     photos: state.listingForm?.photos ?? Array(7).fill(null),
@@ -245,9 +255,6 @@ export default function EditListingPage() {
   }));
 
   const handleStepClick = async (targetStep: number) => {
-    if (targetStep > activeStep + 1) {
-      return;
-    }
     // Jika dari step Location (1) ke step berikutnya, ambil detail lokasi dulu
     if (activeStep === 1 && targetStep === 2) {
       const updatedForm = await getLocationDetails(form);
@@ -328,7 +335,29 @@ export default function EditListingPage() {
     };
   }, [activeStep, dispatch]);
 
+  const handleValidateForm = () => {
+    if (imperativeAbout.current) {
+      imperativeAbout.current.validateForm();
+    }
+    if (imperativeContacts.current) {
+      imperativeContacts.current.validateForm();
+    }
+    if (imperativeDocuments.current) {
+      imperativeDocuments.current.validateForm();
+    }
+    if (imperativePerks.current) {
+      imperativePerks.current.validateForm();
+    }
+    if (imperativePerformance.current) {
+      imperativePerformance.current.validateForm();
+    }
+    if (imperativeListingInfo.current) {
+      imperativeListingInfo.current.validateForm();
+    }
+  };
+
   const handleSubmit = async () => {
+    handleValidateForm();
     const sectionValidators = [
       validateAboutProperty,
       () => ({ success: true, errors: {} }), // Location (skip for now)
@@ -807,8 +836,9 @@ export default function EditListingPage() {
           <Steps steps={steps} onStepClick={handleStepClick} />
         </div>
         <div className="col-span-9 max-md:col-span-12 max-md:px-4 max-md:pl-0">
-          {activeStep === 0 && (
+          <div style={{ display: activeStep === 0 ? "block" : "none" }}>
             <SectionAboutProperty
+              ref={imperativeAbout}
               form={form}
               setForm={setForm}
               onNext={handleNext}
@@ -823,8 +853,8 @@ export default function EditListingPage() {
               isDraft={isDraft}
               isLoading={isLoadingSubmit}
             />
-          )}
-          {activeStep === 1 && (
+          </div>
+          <div style={{ display: activeStep === 1 ? "block" : "none" }}>
             <SectionLocation
               form={form}
               setForm={setForm}
@@ -834,9 +864,10 @@ export default function EditListingPage() {
               isDraft={isDraft}
               isLoading={isLoadingSubmit}
             />
-          )}
-          {activeStep === 2 && (
+          </div>
+          <div style={{ display: activeStep === 2 ? "block" : "none" }}>
             <SectionContacts
+              ref={imperativeContacts}
               form={form}
               setForm={setForm}
               onNext={handleNext}
@@ -845,9 +876,10 @@ export default function EditListingPage() {
               isDraft={isDraft}
               isLoading={isLoadingSubmit}
             />
-          )}
-          {activeStep === 3 && (
+          </div>
+          <div style={{ display: activeStep === 3 ? "block" : "none" }}>
             <SectionDocuments
+              ref={imperativeDocuments}
               form={form}
               setForm={setForm}
               onPrev={() => setActiveStep(2)}
@@ -857,9 +889,10 @@ export default function EditListingPage() {
               isDraft={isDraft}
               isLoading={isLoadingSubmit}
             />
-          )}
-          {activeStep === 4 && (
+          </div>
+          <div style={{ display: activeStep === 4 ? "block" : "none" }}>
             <SectionPerks
+              ref={imperativePerks}
               form={form}
               setForm={setForm}
               onPrev={() => setActiveStep(3)}
@@ -871,9 +904,10 @@ export default function EditListingPage() {
               isDraft={isDraft}
               isLoading={isLoadingSubmit}
             />
-          )}
-          {activeStep === 5 && (
+          </div>
+          <div style={{ display: activeStep === 5 ? "block" : "none" }}>
             <SectionPerformance
+              ref={imperativePerformance}
               form={form}
               setForm={setForm}
               onPrev={() => setActiveStep(4)}
@@ -882,9 +916,10 @@ export default function EditListingPage() {
               isDraft={isDraft}
               isLoading={isLoadingSubmit}
             />
-          )}
-          {activeStep === 6 && (
+          </div>
+          <div style={{ display: activeStep === 6 ? "block" : "none" }}>
             <SectionListingInfo
+              ref={imperativeListingInfo}
               form={form}
               setForm={setForm}
               onPrev={() => setActiveStep(5)}
@@ -900,8 +935,8 @@ export default function EditListingPage() {
               isDraft={isDraft}
               isLoading={isLoadingSubmit}
             />
-          )}
-          {activeStep === 7 && (
+          </div>
+          <div style={{ display: activeStep === 7 ? "block" : "none" }}>
             <SectionReview
               handleSubmit={showModalSubmitListing}
               onPrev={() => setActiveStep(6)}
@@ -911,7 +946,7 @@ export default function EditListingPage() {
               isDraft={isDraft}
               isLoading={isLoadingSubmit}
             />
-          )}
+          </div>
         </div>
       </div>
       <ModalSubmitListing

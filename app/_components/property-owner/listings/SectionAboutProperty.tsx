@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useImperativeHandle, useState } from "react";
 import { Input } from "@/app/_components/Input";
 import { InputNumber } from "@/app/_components/InputNumber";
 import { Label } from "@/app/_components/Label";
@@ -155,6 +155,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
   handleSaveAsDraft,
   isLoading,
   isDraft,
+  ref,
 }) => {
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -295,6 +296,12 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
   useEffect(() => {
     loadPhotosFromStorage();
   }, []);
+
+  useImperativeHandle(ref, () => {
+    return {
+      validateForm: validateForm,
+    };
+  });
 
   if (!ismounted) return <>Loading...</>;
 
