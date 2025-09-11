@@ -235,7 +235,7 @@ const ImageGallery = ({
                       duration: 0.3,
                       ease: "easeInOut",
                     }}
-                    className="relative h-[186px] w-full"
+                    className="relative h-[186px] lg:h-[500px] w-full"
                   >
                     <Image
                       src={allValidPhotos[activeIndex]}
