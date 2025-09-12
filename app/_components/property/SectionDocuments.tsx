@@ -103,7 +103,7 @@ export default function SectionDocuments({ documents }: SectionDocumentsProps) {
   return (
     <section>
       <h2 className="mb-4 text-lg font-semibold">Documents</h2>
-      <div className="flex items-center gap-4 flex-wrap">
+      <div className="flex flex-wrap items-center gap-4">
         {docInfos.map((doc, i) => (
           <div key={i}>
             {doc.isValidUrl ? (
@@ -119,7 +119,9 @@ export default function SectionDocuments({ documents }: SectionDocumentsProps) {
                 <div className="mb-1 max-w-[120px] truncate text-sm font-semibold text-[#222]">
                   {doc.title}
                 </div>
-                <div className="text-xs text-[#6D6D6D]">{doc.type}</div>
+                <div className="w-full">
+                  <div className="line-clamp-1 text-xs text-[#6D6D6D]">{doc.type}</div>
+                </div>
               </Link>
             ) : (
               <div className="flex max-w-[144px] min-w-[132px] flex-col items-start rounded-xl border border-[#E7E7E7] bg-gray-50 px-3 py-3 opacity-50">
@@ -129,7 +131,9 @@ export default function SectionDocuments({ documents }: SectionDocumentsProps) {
                 <div className="mb-1 max-w-[120px] truncate text-sm font-semibold text-[#222]">
                   {doc.title}
                 </div>
-                <div className="text-xs text-[#6D6D6D]">{doc.type}</div>
+                <div className="w-full">
+                  <div className="line-clamp-1 text-xs text-[#6D6D6D]">{doc.type}</div>
+                </div>
               </div>
             )}
           </div>
