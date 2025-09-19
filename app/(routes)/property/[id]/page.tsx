@@ -124,14 +124,14 @@ const PropertyPage = () => {
 
   // Handle Join Waitlist
   const handleWaitlist = () => {
-    if(!property?.isComingSoon) {
+    if (!property?.isComingSoon) {
       return;
     }
 
     const data: IRequestWaitlist = {
       id: property.id
     }
-    if(isInWaitingList) {
+    if (isInWaitingList) {
       leaveWaitlist(data).then((res) => {
         setIsInWaitingList(res.data)
       }).catch((err) => {
@@ -190,7 +190,7 @@ const PropertyPage = () => {
   useEffect(() => {
     // set waitlist status for first time
     const setWaitinglistStatus = async () => {
-      if(state.user) {
+      if (state.user) {
         const data: IRequestWaitlist = {
           id: property?.id as number
         }
