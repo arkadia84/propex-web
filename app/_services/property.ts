@@ -13,7 +13,8 @@ import {
   IResponseCreateFractionalizeInquiry,
   IRequestCreateInvestorPayment,
   IMultiSigWallet,
-  IRequestMultisigTransferFunds
+  IRequestMultisigTransferFunds,
+  IRequestWaitlist
 } from "../_types/property";
 import { IResponseGetListNFTMultiSig } from "../_types/wallet";
 
@@ -56,5 +57,17 @@ export const updatePropertyOwnerListing = async (data: FormData) =>
       'Content-Type': 'multipart/form-data',
     },
   }).then((res) => res.data);
+
+export const joinWaitlist = async (data: IRequestWaitlist) =>
+  await propexAPI.post('/property/waitlist/join', data)
+    .then((res) => res.data);
+
+export const leaveWaitlist = async (data: IRequestWaitlist) =>
+  await propexAPI.delete(`/property/waitlist/${data.id}`)
+    .then((res) => res.data);
+
+export const checkWaitlist = async (data: IRequestWaitlist) =>
+  await propexAPI.post('/property/waitlist/check', data)
+    .then((res) => res.data);
 
 export const sendNotification = async (payload: IRequestSendNotification) => await propexPublicAPI.post<IResponseData<IResponseSendNotification>>("/test/notification/send", payload).then((res) => res.data);

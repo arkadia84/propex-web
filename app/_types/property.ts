@@ -65,6 +65,7 @@ export interface DataProperty {
   ownerId: number;
   isHotDeal: boolean;
   isSellingFast: boolean;
+  isComingSoon: boolean;
   createdAt: Date;
   updatedAt: Date;
   medias: Media[];
@@ -228,6 +229,7 @@ export interface DataPropertyOwner {
   ownerId: number;
   isHotDeal: boolean;
   isSellingFast: boolean;
+  isComingSoon: boolean
   createdAt: Date;
   updatedAt: Date;
   medias: Media[];
@@ -355,4 +357,8 @@ export interface IResponseCreateFractionalizeInquiry {
 export interface IRequestCreateInvestorPayment {
   id: number;
   amount: number;
+}
+
+export interface IRequestWaitlist {
+  id: number;
 }
