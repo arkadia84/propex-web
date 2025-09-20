@@ -39,6 +39,21 @@ export enum LeaseType {
   FREEHOLD = 1,
   LEASEHOLD = 2,
 }
+
+export enum TimelineStatus {
+  "MINTED"    = 1,
+  "LISTED"    = 2,
+  "PURCHASED" = 3,
+  "SOLD"      = 4,
+}
+
+export interface PropertyTimeline {
+  address: string;
+  amount?: number;
+  status: TimelineStatus;
+  timestamp: string;
+}
+
 export interface DataProperty {
   id: number;
   name: string;
@@ -94,6 +109,7 @@ export interface DataProperty {
   endDate: Date;
   publishedAt: string;
   customUrl: string;
+  timeline: PropertyTimeline[];
 }
 
 export interface DataOwners {

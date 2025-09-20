@@ -11,6 +11,7 @@ import PropertyExtraContent from "@/app/_components/property/SectionLinks";
 import SectionPerks from "@/app/_components/property/SectionPerks";
 import SectionPropertyPerformance from "@/app/_components/property/SectionPropertyPerformance";
 import SectionRecommendation from "@/app/_components/property/SectionRecommendation";
+import SectionTimeline from "@/app/_components/property/SectionTimeline";
 import { QuillReadOnlyRenderer } from "@/app/_components/quill/QuillReadOnlyRenderer";
 import ModalTermsAndConditions from "@/app/_components/register/ModalTermsAndConditions";
 import {
@@ -459,6 +460,11 @@ const PropertyPage = () => {
               <hr className="my-6 border-[#E7E7E7]" />
 
               <SectionFaq />
+
+              <hr className="my-6 border-[#E7E7E7]" />
+
+              <SectionTimeline timeline={property?.timeline} />
+
             </div>
 
             {/* Right/Sidebar */}
