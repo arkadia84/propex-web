@@ -24,9 +24,9 @@ import {
 import { useClickOutside } from "@/app/_hooks/useClickOutside";
 import { calculateFinancingDuration } from "@/app/_libs/utils";
 import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
-import { getDetailProperty } from "@/app/_services/property";
+import { checkWaitlist, getDetailProperty, joinWaitlist, leaveWaitlist } from "@/app/_services/property";
 import { IModalNotif } from "@/app/_types/modalNotif";
-import { DataProperty, IDataBuyToken, LeaseType } from "@/app/_types/property";
+import { DataProperty, IDataBuyToken, IRequestWaitlist, LeaseType } from "@/app/_types/property";
 import { quillContentToText } from "@/app/_utils/quillDeltaParser";
 import { AnimatePresence, motion } from "framer-motion";
 import dynamic from "next/dynamic";
@@ -70,6 +70,7 @@ const PropertyPage = () => {
     price: 0,
     shares: 0,
   });
+  const [isInWaitingList, setIsInWaitingList] = useState(false);
   const [dataNotif, setDataNotif] = useState<IModalNotif>({
     type: "success",
     title: "Success",
@@ -122,6 +123,30 @@ const PropertyPage = () => {
     }
   };
 
+  // Handle Join Waitlist
+  const handleWaitlist = () => {
+    if (!property?.isComingSoon) {
+      return;
+    }
+
+    const data: IRequestWaitlist = {
+      id: property.id
+    }
+    if (isInWaitingList) {
+      leaveWaitlist(data).then((res) => {
+        setIsInWaitingList(res.data)
+      }).catch((err) => {
+        console.log(err)
+      })
+    } else {
+      joinWaitlist(data).then((res) => {
+        setIsInWaitingList(res.data)
+      }).catch((err) => {
+        console.log(err)
+      })
+    }
+  }
+
   // Update active tab on scroll
   useEffect(() => {
     const handleScroll = () => {
@@ -162,6 +187,23 @@ const PropertyPage = () => {
   useEffect(() => {
     if (!property) return;
   }, [dataBuyToken]);
+
+  useEffect(() => {
+    // set waitlist status for first time
+    const setWaitinglistStatus = async () => {
+      if (state.user) {
+        const data: IRequestWaitlist = {
+          id: property?.id as number
+        }
+        const res = await checkWaitlist(data)
+        setIsInWaitingList(res.data)
+      }
+    }
+
+    if (property?.isComingSoon){
+      setWaitinglistStatus()
+    }
+  }, [])
 
   if (!state.user) return null;
 
@@ -280,15 +322,21 @@ const PropertyPage = () => {
                 <div className="relative rounded-xl border border-[#F2F2F280] bg-white p-6 shadow-md">
                   <div className="mb-2 flex items-center justify-between text-sm text-[#6D6D6D]">
                     <span>Ownership Token Price</span>
-                    <span className="font-openSans flex h-4.5 w-fit items-center justify-center rounded-full bg-[#E6ECED] px-1 text-[10px] leading-[135%] font-bold">
-                      {property?.publishedAt
-                        ? calculateFinancingDuration(
-                            property?.publishedAt,
-                            property?.financingDuration
-                          ) <= 1
-                          ? "1 Day Left"
-                          : `${calculateFinancingDuration(property?.publishedAt, property?.financingDuration)} Days Left`
-                        : `${property?.financingDuration} Days Left`}
+                    <span className="font-openSans flex items-center justify-center text-[10px] leading-[135%] font-bold">
+                      {property?.isComingSoon
+                        ? <span className="flex w-fit rounded-full px-1 py-0.5 bg-[#CCEEFF] text-[#004B66]">Coming Soon</span>
+                        : <span className="flex w-fit rounded-full px-1 py-0.5 bg-[#E6ECED] text-[#00272C]">
+                            {property?.publishedAt
+                              ? calculateFinancingDuration(
+                                  property?.publishedAt,
+                                  property?.financingDuration
+                                ) <= 1
+                                ? "1 Day Left"
+                                : `${calculateFinancingDuration(property?.publishedAt, property?.financingDuration)} Days Left`
+                              : `${property?.financingDuration} Days Left`
+                            }
+                          </span>
+                      }
                     </span>
                   </div>
                   <div className="mb-4 flex items-center gap-2">
@@ -378,12 +426,16 @@ const PropertyPage = () => {
                     </div>
                   </div>
                   <div className="mb-4 rounded-lg bg-[#F7F9FB] p-3 text-center text-xs text-[#222222]">
-                    Co-own this property and enjoy access rights like personal stays or voting on
-                    usage
+                    {property?.isComingSoon
+                      ? "Join the waitlist today for early access to property co-ownership."
+                      : "Co-own this property and enjoy access rights like personal stays or voting on usage"
+                    }
                   </div>
                   <motion.button
                     onClick={() => {
-                      if (property?.tokenPurchased !== property?.tokenTotal) {
+                      if (property?.isComingSoon) {
+                        handleWaitlist();
+                      } else if (property?.tokenPurchased !== property?.tokenTotal) {
                         setVisibleModalBuyToken(true);
                       }
                     }}
@@ -392,7 +444,7 @@ const PropertyPage = () => {
                     disabled={property?.tokenPurchased === property?.tokenTotal}
                     className="w-full cursor-pointer rounded-lg bg-[#00272C] py-3 text-sm font-semibold text-white hover:bg-[#003740] disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    {property?.tokenPurchased === property?.tokenTotal ? "Sold Out" : "Purchase"}
+                    {property?.isComingSoon ? isInWaitingList ? "Cancel" : "Join Waitlist" : property?.tokenPurchased === property?.tokenTotal ? "Sold Out" : "Purchase"}
                   </motion.button>
                 </div>
               </div>
@@ -472,15 +524,21 @@ const PropertyPage = () => {
               <div className="sticky top-8 z-10 rounded-xl border border-[#F2F2F280] bg-white p-6 shadow-md">
                 <div className="mb-2 flex items-center justify-between text-sm text-[#6D6D6D]">
                   <span>Ownership Token Price</span>
-                  <span className="font-openSans flex h-4.5 w-fit items-center justify-center rounded-full bg-[#E6ECED] px-1 text-[10px] leading-[135%] font-bold text-[#00272C]">
-                    {property?.publishedAt
-                      ? calculateFinancingDuration(
-                          property?.publishedAt,
-                          property?.financingDuration
-                        ) <= 1
-                        ? "1 Day Left"
-                        : `${calculateFinancingDuration(property?.publishedAt, property?.financingDuration)} Days Left`
-                      : `${property?.financingDuration} Days Left`}
+                  <span className="font-openSans flex items-center justify-center text-[10px] leading-[135%] font-bold">
+                    {property?.isComingSoon
+                      ? <span className="w-fit rounded-full px-1 py-0.5 bg-[#CCEEFF] text-[#004B66]">Coming Soon</span>
+                      : <span className="w-fit rounded-full px-1 py-0.5 bg-[#E6ECED] text-[#00272C]">
+                          {property?.publishedAt
+                            ? calculateFinancingDuration(
+                                property?.publishedAt,
+                                property?.financingDuration
+                              ) <= 1
+                              ? "1 Day Left"
+                              : `${calculateFinancingDuration(property?.publishedAt, property?.financingDuration)} Days Left`
+                            : `${property?.financingDuration} Days Left`
+                          }
+                        </span>
+                    }
                   </span>
                 </div>
                 <div className="mb-4 flex items-center gap-2">
@@ -570,12 +628,16 @@ const PropertyPage = () => {
                   </div>
                 </div>
                 <div className="mb-4 rounded-lg bg-[#F7F9FB] p-3 text-center text-xs text-[#222222]">
-                  Co-own this property and enjoy access rights like personal stays or voting on
-                  usage
+                  {property?.isComingSoon
+                    ? "Join the waitlist today for early access to property co-ownership."
+                    : "Co-own this property and enjoy access rights like personal stays or voting on usage"
+                  }
                 </div>
                 <motion.button
                   onClick={() => {
-                    if (property?.tokenPurchased !== property?.tokenTotal) {
+                    if (property?.isComingSoon) {
+                      handleWaitlist();
+                    } else if (property?.tokenPurchased !== property?.tokenTotal) {
                       setVisibleModalBuyToken(true);
                     }
                   }}
@@ -584,7 +646,7 @@ const PropertyPage = () => {
                   disabled={property?.tokenPurchased === property?.tokenTotal}
                   className="w-full cursor-pointer rounded-lg bg-[#00272C] px-5 py-3 text-sm font-semibold text-white hover:bg-[#003740] disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {property?.tokenPurchased === property?.tokenTotal ? "Sold Out" : "Purchase"}
+                  {property?.isComingSoon ? isInWaitingList ? "Cancel" : "Join Waitlist" : property?.tokenPurchased === property?.tokenTotal ? "Sold Out" : "Purchase"}
                 </motion.button>
               </div>
             </div>

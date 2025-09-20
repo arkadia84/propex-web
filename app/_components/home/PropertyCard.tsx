@@ -30,6 +30,7 @@ interface Property {
   publishedAt?: string | null;
   pastAPY?: number;
   customUrl?: string;
+  isComingSoon?: boolean;
 }
 
 const PropertyCard = ({ property }: { property: Property }) => {
@@ -224,26 +225,30 @@ const PropertyCard = ({ property }: { property: Property }) => {
           <div className="flex items-center justify-between gap-1">
             <Pil
               variant={
-                property.soldPercentage >= 100
-                  ? "soldOut"
-                  : property.publishedAt
-                    ? calculateFinancingDuration(
-                        property.publishedAt,
-                        property.financingDuration
-                      ) >= 7
-                      ? "primary"
-                      : "danger"
-                    : "default"
+                property.isComingSoon
+                  ? "comingSoon"
+                  : property.soldPercentage >= 100
+                    ? "soldOut"
+                    : property.publishedAt
+                      ? calculateFinancingDuration(
+                          property.publishedAt,
+                          property.financingDuration
+                        ) >= 7
+                        ? "primary"
+                        : "danger"
+                      : "default"
               }
             >
-              {property.soldPercentage >= 100
-                ? "Sold Out"
-                : property.publishedAt
-                  ? calculateFinancingDuration(property.publishedAt, property.financingDuration) <=
-                    1
-                    ? "1 Day Left"
-                    : `${calculateFinancingDuration(property.publishedAt, property.financingDuration)} Days Left`
-                  : `${property.financingDuration} Days Left`}
+              {property.isComingSoon
+                ? "Coming Soon"
+                : property.soldPercentage >= 100
+                  ? "Sold Out"
+                  : property.publishedAt
+                    ? calculateFinancingDuration(property.publishedAt, property.financingDuration) <=
+                      1
+                      ? "1 Day Left"
+                      : `${calculateFinancingDuration(property.publishedAt, property.financingDuration)} Days Left`
+                    : `${property.financingDuration} Days Left`}
             </Pil>
             {!!property.pastAPY && (
               <Pil variant={"default"} className="bg-background-200 text-secondary">

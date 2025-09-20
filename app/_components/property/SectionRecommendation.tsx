@@ -70,6 +70,7 @@ export default function SectionRecommendation({ propertyId }: SectionRecommendat
               <IconSellingFast />
             ) : undefined,
           },
+          isComingSoon: property.isComingSoon,
           image: property.medias.map((media) => media.url),
           avatars:
             property.ownerships?.map((o) => o.user.profilePicture || "/images/buyer1.png") || [],

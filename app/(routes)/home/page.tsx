@@ -89,6 +89,7 @@ export default function HomePage() {
             <IconSellingFast />
           ) : undefined,
         },
+        isComingSoon: property.isComingSoon,
         image: property.medias.map((media) => media.url),
         avatars: property.ownerships.map((o) => o.user.profilePicture || "/images/buyer1.png"),
         extraBuyers: property.totalInvestors,

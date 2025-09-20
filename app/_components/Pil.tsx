@@ -14,6 +14,7 @@ export function Pil({
     danger: "bg-[#FFE7CD] text-[#EF6915]",
     primary: "bg-[#E6ECED] text-[#00272C]",
     soldOut: "bg-[#E6F0FF] text-[#1565C0] border border-[#90CAF9]",
+    comingSoon: "bg-[#CCEEFF] text-[#004B66]",
   } as const;
 
   return (
