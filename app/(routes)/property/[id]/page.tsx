@@ -441,10 +441,10 @@ const PropertyPage = () => {
                     }}
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
-                    disabled={property?.tokenPurchased === property?.tokenTotal}
+                    disabled={property?.tokenPurchased === property?.tokenTotal || (property?.isComingSoon && isInWaitingList)}
                     className="w-full cursor-pointer rounded-lg bg-[#00272C] py-3 text-sm font-semibold text-white hover:bg-[#003740] disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    {property?.isComingSoon ? isInWaitingList ? "Cancel" : "Join Waitlist" : property?.tokenPurchased === property?.tokenTotal ? "Sold Out" : "Purchase"}
+                    {property?.isComingSoon ? "Join Waitlist" : property?.tokenPurchased === property?.tokenTotal ? "Sold Out" : "Purchase"}
                   </motion.button>
                 </div>
               </div>
@@ -643,10 +643,10 @@ const PropertyPage = () => {
                   }}
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
-                  disabled={property?.tokenPurchased === property?.tokenTotal}
+                  disabled={property?.tokenPurchased === property?.tokenTotal || property?.isComingSoon && isInWaitingList}
                   className="w-full cursor-pointer rounded-lg bg-[#00272C] px-5 py-3 text-sm font-semibold text-white hover:bg-[#003740] disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {property?.isComingSoon ? isInWaitingList ? "Cancel" : "Join Waitlist" : property?.tokenPurchased === property?.tokenTotal ? "Sold Out" : "Purchase"}
+                  {property?.isComingSoon ? "Join Waitlist" : property?.tokenPurchased === property?.tokenTotal ? "Sold Out" : "Purchase"}
                 </motion.button>
               </div>
             </div>
