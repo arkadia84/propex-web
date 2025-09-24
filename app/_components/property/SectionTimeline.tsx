@@ -1,4 +1,5 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import IconClock from "@/app/_assets/svg/IconClock";
 import IconSold from "@/app/_assets/svg/IconSold";
 import IconBought from "@/app/_assets/svg/IconBought";
@@ -29,12 +30,10 @@ const icons: Record<TimelineStatus, React.ReactNode> = {
 };
 
 const Dots: React.FC = () => (
-  <div className="flex justify-center items-center">
-    <div className="flex flex-col space-y-1">
-      <span className="w-1.5 h-1.5 bg-gray-300 rounded-full"></span>
-      <span className="w-1.5 h-1.5 bg-gray-300 rounded-full"></span>
-      <span className="w-1.5 h-1.5 bg-gray-300 rounded-full"></span>
-    </div>
+  <div className="flex flex-col space-y-1">
+    <span className="w-1.5 h-1.5 bg-gray-300 rounded-full"></span>
+    <span className="w-1.5 h-1.5 bg-gray-300 rounded-full"></span>
+    <span className="w-1.5 h-1.5 bg-gray-300 rounded-full"></span>
   </div>
 );
 
@@ -79,23 +78,28 @@ type Props = {
 }
 
 export default function SectionTimeline({ timeline  }: Props) {
-  const { firstItems, lastItems } = useMemo(() => {
+  const [open, setOpen] = useState(false);
+
+  const { firstItems, hiddenItems, lastItems } = useMemo(() => {
     if (timeline) {
       const secondLast = timeline.slice(-2);
       if (timeline.length >= 6 ) {
         return {
           firstItems: timeline.slice(0, 4),
+          hiddenItems: timeline.slice(4, timeline.length - 2),
           lastItems: secondLast,
         }
       } else {
         return {
           firstItems: timeline.slice(0, timeline.length - 2),
+          hiddenItems: [],
           lastItems: secondLast,
         }
       }
     } else {
       return {
         firstItems: [],
+        hiddenItems: [],
         lastItems: [],
       }
     }
@@ -104,15 +108,49 @@ export default function SectionTimeline({ timeline  }: Props) {
   return (
     <div className="flex w-full flex-col">
       <h2 className="mb-6 text-lg font-semibold">Property Timeline</h2>
-      <div className="space-y-4">
-        {firstItems.map((item, idx) => (
-          <TimelineCard key={idx} item={item} />
-        ))}
-        <Dots />
-        {lastItems.map((item, idx) => (
-          <TimelineCard key={idx} item={item} />
-        ))}
+
+      <div className="max-h-[80vh] overflow-y-auto pr-6">
+        <div className="space-y-4">
+          {firstItems.map((item, idx) => (
+            <TimelineCard key={idx} item={item} />
+          ))}
+        </div>
+
+        {hiddenItems.length > 0 ?
+          <div className="py-4">
+            <button
+              onClick={() => setOpen(!open)}
+              className="flex w-full justify-center items-center hover:opacity-70 "
+            >
+              {!open && <Dots />}
+            </button>
+
+            <AnimatePresence initial={false}>
+              {open && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: "auto", opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.4, ease: "easeInOut" }}
+                  className="w-full space-y-4"
+                >
+                  {hiddenItems.map((item, idx) => (
+                    <TimelineCard key={idx} item={item} />
+                  ))}
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div> :
+          <div className="pt-4" />
+        }
+
+        <div className="space-y-4">
+          {lastItems.map((item, idx) => (
+            <TimelineCard key={idx} item={item} />
+          ))}
+        </div>
       </div>
     </div>
+
   );
 };
