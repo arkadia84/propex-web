@@ -116,30 +116,33 @@ export default function SectionTimeline({ timeline  }: Props) {
           ))}
         </div>
 
-        <div className="py-4">
-          <button
-            onClick={() => setOpen(!open)}
-            className="flex w-full justify-center items-center hover:opacity-70 "
-          >
-            {!open && <Dots />}
-          </button>
+        {hiddenItems.length > 0 ?
+          <div className="py-4">
+            <button
+              onClick={() => setOpen(!open)}
+              className="flex w-full justify-center items-center hover:opacity-70 "
+            >
+              {!open && <Dots />}
+            </button>
 
-          <AnimatePresence initial={false}>
-            {open && (
-              <motion.div
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: "auto", opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.4, ease: "easeInOut" }}
-                className="w-full space-y-4"
-              >
-                {hiddenItems.map((item, idx) => (
-                  <TimelineCard key={idx} item={item} />
-                ))}
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
+            <AnimatePresence initial={false}>
+              {open && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: "auto", opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.4, ease: "easeInOut" }}
+                  className="w-full space-y-4"
+                >
+                  {hiddenItems.map((item, idx) => (
+                    <TimelineCard key={idx} item={item} />
+                  ))}
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div> :
+          <div className="pt-4" />
+        }
 
         <div className="space-y-4">
           {lastItems.map((item, idx) => (
