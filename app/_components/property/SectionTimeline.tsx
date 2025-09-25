@@ -120,7 +120,7 @@ export default function SectionTimeline({ timeline  }: Props) {
           <div className="py-4">
             <button
               onClick={() => setOpen(!open)}
-              className="flex w-full justify-center items-center rounded cursor-pointer transition duration-100 ease-in-out hover:bg-gray-100 hover:opacity-70"
+              className="flex w-full justify-center items-center rounded cursor-pointer transition duration-100 ease-in-out hover:bg-gray-100"
             >
               {!open && <Dots />}
             </button>
