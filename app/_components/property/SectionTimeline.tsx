@@ -8,6 +8,7 @@ import IconMint from "@/app/_assets/svg/IconMint";
 import { cn, shortenAddress } from "@/app/_libs/utils";
 import { PropertyTimeline, TimelineStatus } from "@/app/_types/property";
 import { formatNumber, parseFormattedNumber } from "@/app/_helpers";
+import { FiExternalLink } from "react-icons/fi";
 
 // Conditional Mapping
 const statusColors: Record<TimelineStatus, string> = {
@@ -79,12 +80,13 @@ const TimelineCard: React.FC<{ item: PropertyTimeline }> = ({item}) => {
           onClick={handleExploreBlockchain}
           className={
             cn(
+              'flex flex-row items-center gap-1',
               item.status === TimelineStatus.PURCHASED? "cursor-pointer" : "cursor-not-allowed",
               'hover:underline hover:text-primary'
             )
           }
         >
-          {renderAddress(item.status, item.address)}
+          {item.status === TimelineStatus.PURCHASED && <FiExternalLink />} {renderAddress(item.status, item.address)}
         </span>
         <div className="flex items-center gap-2">
             <IconClock />
