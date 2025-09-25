@@ -267,12 +267,6 @@ const PropertyPage = () => {
                       </Link>
                     </>
                   ) : null}
-                  <Link
-                    href={"/dao/" + (id as string)}
-                    className="font-openSans flex items-center gap-2 rounded-xl border border-[#D9DFDF] px-4 py-[9px] text-sm font-semibold"
-                  >
-                    View DAO
-                  </Link>
                 </div>
               </div>
               {/* Tabs */}
@@ -505,6 +499,10 @@ const PropertyPage = () => {
 
               <hr className="my-6 border-[#E7E7E7]" />
 
+              <SectionTimeline timeline={property?.timeline} />
+
+              <hr className="my-6 border-[#E7E7E7]" />
+
               <div ref={recommendationRef} className="scroll-mt-32">
                 <SectionRecommendation propertyId={id as string} />
               </div>
@@ -512,10 +510,6 @@ const PropertyPage = () => {
               <hr className="my-6 border-[#E7E7E7]" />
 
               <SectionFaq />
-
-              <hr className="my-6 border-[#E7E7E7]" />
-
-              <SectionTimeline timeline={property?.timeline} />
 
             </div>
 
