@@ -5,7 +5,7 @@ import IconSold from "@/app/_assets/svg/IconSold";
 import IconBought from "@/app/_assets/svg/IconBought";
 import IconSale from "@/app/_assets/svg/IconSale";
 import IconMint from "@/app/_assets/svg/IconMint";
-import { shortenAddress } from "@/app/_libs/utils";
+import { cn, shortenAddress } from "@/app/_libs/utils";
 import { PropertyTimeline, TimelineStatus } from "@/app/_types/property";
 import { formatNumber, parseFormattedNumber } from "@/app/_helpers";
 
@@ -44,6 +44,16 @@ const TimelineCard: React.FC<{ item: PropertyTimeline }> = ({item}) => {
     return `${prefix} ${shortenAddress(address)}`;
   }
 
+  const handleExploreBlockchain = () => {
+    if (item.status !== TimelineStatus.PURCHASED) {
+      return;
+    }
+    if (item.address) {
+      const url = `https://jiffyscan.xyz/userOpHash/${item.address}`;
+      window.open(url, '_blank');
+    }
+  };
+
   return (
     <div
       className="border border-[#D9DFDF] rounded-lg p-4 shadow-sm bg-white space-y-3"
@@ -52,7 +62,9 @@ const TimelineCard: React.FC<{ item: PropertyTimeline }> = ({item}) => {
       <div className="flex justify-between items-center">
         <div className="flex items-center space-x-4">
           {icons[item.status]}
-          <span className="font-medium">{titles[item.status](formatNumber(parseFormattedNumber(String(item.amount))))}</span>
+          <span className="font-medium">
+            {titles[item.status](formatNumber(parseFormattedNumber(String(item.amount))))}
+          </span>
         </div>
         <span
           className={`px-2 py-1 rounded-full text-xs font-semibold ${statusColors[item.status]}`}
@@ -63,7 +75,17 @@ const TimelineCard: React.FC<{ item: PropertyTimeline }> = ({item}) => {
 
       {/* Row 2: description + timestamp */}
       <div className="flex justify-between items-center px-3 py-2 rounded-lg text-sm text-gray-500 bg-[#F7F9FB]">
-        <span>{renderAddress(item.status, item.address)}</span>
+        <span
+          onClick={handleExploreBlockchain}
+          className={
+            cn(
+              item.status === TimelineStatus.PURCHASED? "cursor-pointer" : "cursor-not-allowed",
+              'hover:underline hover:text-primary'
+            )
+          }
+        >
+          {renderAddress(item.status, item.address)}
+        </span>
         <div className="flex items-center gap-2">
             <IconClock />
           {item.timestamp}
