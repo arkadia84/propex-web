@@ -30,10 +30,10 @@ const icons: Record<TimelineStatus, React.ReactNode> = {
 };
 
 const Dots: React.FC = () => (
-  <div className="flex flex-col space-y-1">
-    <span className="w-1.5 h-1.5 bg-gray-300 rounded-full"></span>
-    <span className="w-1.5 h-1.5 bg-gray-300 rounded-full"></span>
-    <span className="w-1.5 h-1.5 bg-gray-300 rounded-full"></span>
+  <div className="flex flex-col space-y-2">
+    <span className="w-1.5 h-1.5 bg-[#D9D9D9] rounded-full"></span>
+    <span className="w-1.5 h-1.5 bg-[#D9D9D9] rounded-full"></span>
+    <span className="w-1.5 h-1.5 bg-[#D9D9D9] rounded-full"></span>
   </div>
 );
 
@@ -120,7 +120,7 @@ export default function SectionTimeline({ timeline  }: Props) {
           <div className="py-4">
             <button
               onClick={() => setOpen(!open)}
-              className="flex w-full justify-center items-center hover:opacity-70 "
+              className="flex w-full justify-center items-center rounded cursor-pointer transition duration-100 ease-in-out hover:bg-gray-100 hover:opacity-70"
             >
               {!open && <Dots />}
             </button>
