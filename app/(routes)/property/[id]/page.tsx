@@ -203,7 +203,7 @@ const PropertyPage = () => {
     if (property?.isComingSoon){
       setWaitinglistStatus()
     }
-  }, [])
+  }, [property?.id, property?.isComingSoon, state.user])
 
   if (!state.user) return null;
 

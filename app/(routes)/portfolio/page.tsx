@@ -58,7 +58,7 @@ const MyPortfolio = () => {
         <h1 className="font-openSans mb-6 text-2xl font-semibold">My Portfolio</h1>
 
         <div className="mb-6">
-          <div className="flex max-w-[263px] gap-6 rounded-xl bg-[#F7F9FB] px-6 py-3">
+          <div className="flex w-fit gap-6 rounded-xl bg-[#F7F9FB] px-6 py-3">
             {tabCounts.map((tab, i) => (
               <div
                 key={tab.id}
