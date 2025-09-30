@@ -5,7 +5,7 @@ import IconSold from "@/app/_assets/svg/IconSold";
 import IconBought from "@/app/_assets/svg/IconBought";
 import IconSale from "@/app/_assets/svg/IconSale";
 import IconMint from "@/app/_assets/svg/IconMint";
-import { cn, shortenAddress } from "@/app/_libs/utils";
+import { cn, getUrlExplorer, shortenAddress } from "@/app/_libs/utils";
 import { PropertyTimeline, TimelineStatus } from "@/app/_types/property";
 import { formatNumber, parseFormattedNumber } from "@/app/_helpers";
 import { FiExternalLink } from "react-icons/fi";
@@ -50,7 +50,7 @@ const TimelineCard: React.FC<{ item: PropertyTimeline }> = ({item}) => {
       return;
     }
     if (item.address) {
-      const url = `https://jiffyscan.xyz/userOpHash/${item.address}`;
+      const url = getUrlExplorer(item.address);
       window.open(url, '_blank');
     }
   };

@@ -86,3 +86,10 @@ export function calculateFinancingDuration(publishedAt: string, totalDays: numbe
   // If the period has ended, return 0
   return daysLeft > 0 ? daysLeft : 0;
 }
+
+export function getUrlExplorer(hash: string) {
+  // const explorerUrl = 'https://basescan.org/tx/';
+  const explorerUrlTestnet = 'https://jiffyscan.xyz/userOpHash/';
+
+  return `${explorerUrlTestnet}${hash}`;
+}
