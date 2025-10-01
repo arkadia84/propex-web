@@ -219,7 +219,7 @@ const PropertyCard = ({ property }: { property: Property }) => {
             ))}
             <div className="font-openSans flex gap-1 rounded-full border-2 border-white bg-[#F6FFDC] px-2 py-1 text-xs font-semibold text-[#222222] shadow-sm">
               <FiUsers />
-              {property.totalInvestors}
+              {property.avatars.length}
             </div>
           </div>
           {/* Financing Duration */}

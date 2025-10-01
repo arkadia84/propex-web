@@ -29,6 +29,7 @@ interface Property {
   totalTokens: number;
   type: "Villa" | "Apartment" | "Hotel" | "Yacht" | "Land";
   financingDuration: number;
+  totalInvestors: number;
 }
 
 interface SectionRecommendationProps {
@@ -91,6 +92,7 @@ export default function SectionRecommendation({ propertyId }: SectionRecommendat
           customUrl: property.customUrl,
           publishedAt: property.publishedAt,
           pastAPY: property.pastAPY,
+          totalInvestors: property.totalInvestors
         })) as Property[];
         setRecommendations(mappedProperties);
         setError(null);
