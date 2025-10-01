@@ -46,6 +46,7 @@ interface Property {
   customUrl?: string;
   pastAPY?: number;
   publishedAt?: string | null;
+  totalInvestors: number;
 }
 
 export default function HomePage() {
@@ -104,6 +105,7 @@ export default function HomePage() {
         customUrl: property.customUrl,
         publishedAt: property.publishedAt,
         pastAPY: property.pastAPY,
+        totalInvestors: property.totalInvestors,
       })) as Property[];
       setProperties(mappedProperties);
     } catch (error) {
