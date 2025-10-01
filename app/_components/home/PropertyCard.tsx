@@ -207,7 +207,7 @@ const PropertyCard = ({ property }: { property: Property }) => {
         <div className="relative mt-4 px-3">
           {/* Avatars Pembeli - Moved outside image container */}
           <div className="absolute -top-[55%] left-2 z-20 flex -translate-y-[55%] items-center -space-x-[10px]">
-            {property.avatars.map((avatar: string, index: number) => (
+            {property.avatars.slice(0, 3).map((avatar: string, index: number) => (
               <Image
                 key={index}
                 src={avatar}

@@ -126,7 +126,7 @@ const PopupCardMap = ({ property, onClose }: { property: Property, onClose?: () 
           {/* Avatars and CTA */}
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center -space-x-[10px]">
-              {property.avatars.map((avatar: string, index: number) => (
+              {property.avatars.slice(0, 3).map((avatar: string, index: number) => (
                 <Image
                   key={index}
                   src={avatar}

@@ -232,7 +232,7 @@ const PropertyProposal = () => {
                   <div className="mt-4 flex items-center">
                     {/* TODO: Integrate real investors data if available */}
                     <div className="flex -space-x-2">
-                      {property?.ownerships?.map((owner) => (
+                      {property?.ownerships?.slice(0, 3).map((owner) => (
                         <Image
                           src={owner.user.profilePicture || "/images/avatar-default.png"}
                           width={24}
@@ -245,7 +245,7 @@ const PropertyProposal = () => {
                     </div>
                     <span className="font-openSans flex gap-1 rounded-full border border-white bg-[#F6FFDC] px-2 py-1 text-xs font-semibold text-[#222222]">
                       <FiUsers className="mr-1" />
-                      {property?.totalInvestors ?? 0}
+                      {property?.ownerships?.length ?? 0}
                     </span>
                   </div>
                 </div>
@@ -334,7 +334,7 @@ const PropertyProposal = () => {
             </div>
           </div>
 
-          <div className="relative sticky top-0 z-10 h-[373px] rounded-xl px-3 py-4 shadow-xl">
+          <div className="relative top-0 z-10 h-[373px] rounded-xl px-3 py-4 shadow-xl">
             <div className="mb-4 flex items-center justify-between rounded-lg bg-[#F5F5F4] px-3 py-2">
               <p className="text-sm text-[#6D6D6D]">You Own</p>
               {/* TODO: Integrate real ownership data if available */}

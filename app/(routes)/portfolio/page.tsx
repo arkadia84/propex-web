@@ -144,7 +144,7 @@ const MyPortfolio = () => {
                     <div className="mt-4 flex justify-between">
                       {/* Avatars */}
                       <div className="flex items-center -space-x-[10px]">
-                        {avatars.map((avatar: string, index: number) => (
+                        {avatars.slice(0, 3).map((avatar: string, index: number) => (
                           <Image
                             key={index}
                             src={avatar}
@@ -156,7 +156,7 @@ const MyPortfolio = () => {
                         ))}
                         <div className="!font-openSans flex gap-1 rounded-full border border-white bg-[#F6FFDC] px-2 py-1 text-xs font-semibold text-[#222222]">
                           <FiUsers />
-                          {property.totalInvestors}
+                          {avatars.length}
                         </div>
                       </div>
 
