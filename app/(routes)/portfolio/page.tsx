@@ -160,14 +160,13 @@ const MyPortfolio = () => {
                         </div>
                       </div>
 
-                      {/* Tombol Discuss */}
                       <motion.button
                         whileHover={{ scale: 1.05 }}
                         whileTap={{ scale: 0.95 }}
                         className="font-openSans cursor-pointer rounded-xl bg-[#00272C] px-6 py-[9.5px] text-sm font-semibold whitespace-nowrap text-white hover:bg-[#003740]"
-                        onClick={() => router.push(`/dao/${property.id}`)}
+                        onClick={() => router.push(`/property/${property.id}#documents`)}
                       >
-                        Discuss
+                        View Documents
                       </motion.button>
                     </div>
                   </div>
