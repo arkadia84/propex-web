@@ -53,6 +53,10 @@ export default function SendTokenDialog({
       toast.error("Please fill in all fields");
       return;
     }
+    if(Number(amount) <= 0) {
+      toast.error("Amount must be greater than 0");
+      return;
+    }
     // if (amount > selectedToken.balance) {
     //     toast.error('Insufficient balance');
     //     return;

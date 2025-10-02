@@ -175,6 +175,15 @@ const PropertyPage = () => {
   }, []);
 
   useEffect(() => {
+    if(isMounted) {
+      const windowHash = window.location.hash;
+      if(windowHash === "#documents") {
+        documentsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+  }, [isMounted])
+
+  useEffect(() => {
     getDetailProperty(id as string)
       .then((res) => {
         setProperty(res.data);
@@ -482,7 +491,7 @@ const PropertyPage = () => {
                 />
               </div>
 
-              <hr className="my-6 border-[#E7E7E7]" />
+              <hr id="documents" className="my-6 border-[#E7E7E7]" />
 
               <div ref={documentsRef} className="scroll-mt-32">
                 <SectionDocuments documents={property?.documents || []} />
