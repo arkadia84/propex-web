@@ -114,7 +114,7 @@ const SectionPerformance: React.FC<SectionPerformanceProps> = ({
                 name="averageDailyRate"
                 placeholder="0"
                 value={
-                  formatNumber(parseFormattedNumber(String(form.performance.averageDailyRate))) || 0
+                  formatNumber(parseFormattedNumber(String(form.performance?.averageDailyRate))) || 0
                 }
                 onChange={handleInputChange}
                 min={0}
@@ -144,6 +144,7 @@ const SectionPerformance: React.FC<SectionPerformanceProps> = ({
                 }
                 onChange={handleInputChange}
                 min={0}
+                max={100}
                 className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
                 disabled={disabledProps}
               />
@@ -168,6 +169,7 @@ const SectionPerformance: React.FC<SectionPerformanceProps> = ({
                 value={formatNumber(parseFormattedNumber(String(form.performance.pastAPY))) || 0}
                 onChange={handleInputChange}
                 min={0}
+                max={100}
                 className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
                 disabled={disabledProps}
               />
