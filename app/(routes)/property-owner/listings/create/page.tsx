@@ -599,12 +599,20 @@ export default function CreateListingPage() {
           : null;
 
       if (errorMessage) {
-        toast.error(errorMessage);
-        setDataNotif({
-          type: "error",
-          title: "Failed to save draft",
-          description: `${errorMessage}. Please try again.`,
-        });
+        if(errorMessage.toLowerCase().includes("required property")) {
+          setDataNotif({
+            type: "error",
+            title: "Failed to save draft",
+            description: "Please fill in Property Name to save draft",
+          })
+        } else {
+          toast.error(errorMessage);
+          setDataNotif({
+            type: "error",
+            title: "Failed to save draft",
+            description: `${errorMessage}. Please try again.`,
+          });
+        }
       } else {
         toast.error("Failed to save draft. Please try again.");
         setDataNotif({
