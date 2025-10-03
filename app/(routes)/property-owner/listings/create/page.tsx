@@ -599,12 +599,20 @@ export default function CreateListingPage() {
           : null;
 
       if (errorMessage) {
-        toast.error(errorMessage);
-        setDataNotif({
-          type: "error",
-          title: "Failed to save draft",
-          description: `${errorMessage}. Please try again.`,
-        });
+        if(errorMessage.toLowerCase().includes("required property")) {
+          setDataNotif({
+            type: "error",
+            title: "Failed to save draft",
+            description: "Please fill in Property Name to save draft",
+          })
+        } else {
+          toast.error(errorMessage);
+          setDataNotif({
+            type: "error",
+            title: "Failed to save draft",
+            description: `${errorMessage}. Please try again.`,
+          });
+        }
       } else {
         toast.error("Failed to save draft. Please try again.");
         setDataNotif({
@@ -628,11 +636,11 @@ export default function CreateListingPage() {
         <FaArrowLeft />
         <span className="ml-2.25">Back</span>
       </button>
-      <div className="grid grid-cols-12 gap-8">
+      <div className="grid grid-cols-12 gap-4">
         <div className="col-span-3 max-md:hidden">
           <Steps steps={steps} onStepClick={handleStepClick} />
         </div>
-        <div className="col-span-9 max-md:col-span-12 max-md:px-4">
+        <div className="col-start-4 col-span-9 max-lg:col-start-5 max-md:col-start-1 max-md:col-span-12 max-md:px-4">
           <div style={{ display: activeStep === 0 ? "block" : "none" }}>
             <SectionAboutProperty
               form={form}
