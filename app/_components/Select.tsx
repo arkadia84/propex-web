@@ -57,7 +57,7 @@ const Select: React.FC<SelectProps> = ({
         onClick={disabled ? undefined : () => setIsOpen(!isOpen)}
         aria-disabled={disabled}
       >
-        <span className={cn(!selectedOption ? 'text-[#D9D9D9]' : 'text-gray-900')}>{selectedOption ? selectedOption.label : placeholder}</span>
+        <span className={cn(!selectedOption ? 'text-[#D9D9D9]' : 'text-gray-900', 'whitespace-nowrap')}>{selectedOption ? selectedOption.label : placeholder}</span>
         <IoIosArrowDown className={cn('transition-transform', isOpen ? 'rotate-180' : '')} />
       </div>
       {error && <p className="mt-1 text-xs text-red-500">{error}</p>}

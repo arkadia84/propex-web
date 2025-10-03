@@ -14,6 +14,7 @@ import { IoDocumentTextOutline } from "react-icons/io5";
 import { MdTitle } from "react-icons/md";
 import { Input } from "../../Input";
 import { Label } from "../../Label";
+import { SubmitButton } from "@/app/_components/property-owner/listings/SubmitButton";
 
 interface DocumentInfo {
   url: string;
@@ -490,34 +491,14 @@ export default function SectionDocuments({
       <hr className="my-6 border-[#D9DFDF]" />
 
       {/* Navigation buttons */}
-      <div className="mt-8 flex justify-between">
-        <button
-          type="button"
-          className={`cursor-pointer rounded-xl border border-[#00272C] px-6 py-2 font-semibold text-black disabled:cursor-not-allowed disabled:opacity-60 max-md:text-xs`}
-          onClick={onPrev}
-        >
-          Previous
-        </button>
-        <div className="flex gap-2">
-          {isDraft && (
-            <button
-              type="button"
-              className="cursor-pointer rounded-xl border border-[#00272C] px-6 py-2 font-semibold text-black disabled:cursor-not-allowed disabled:opacity-60 max-md:text-xs"
-              onClick={handleSaveAsDraft}
-              disabled={isLoading}
-            >
-              {isLoading ? "Saving..." : "Save as draft"}
-            </button>
-          )}
-          <button
-            type="button"
-            className={`cursor-pointer rounded-xl bg-[#00272C] px-6 py-2 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60 max-md:text-xs`}
-            onClick={handleNext}
-          >
-            Next: Perks
-          </button>
-        </div>
-      </div>
+      <SubmitButton
+        isDraft={!!isDraft}
+        isLoading={isLoading}
+        handleSaveAsDraft={handleSaveAsDraft}
+        handleNext={handleNext}
+        handlePrev={onPrev}
+        steps={4}
+      />
     </form>
   );
 }

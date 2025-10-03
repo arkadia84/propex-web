@@ -3,7 +3,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import ImageGallery from "@/app/_components/property/ImageGallery";
 import { FaBed, FaBath } from "react-icons/fa";
 import { PiRuler } from "react-icons/pi";
-import { FaCheck, FaGlobe } from "react-icons/fa6";
+import { FaGlobe } from "react-icons/fa6";
 import { FiExternalLink } from "react-icons/fi";
 import { IoIosArrowDown } from "react-icons/io";
 import dynamic from "next/dynamic";
@@ -19,6 +19,7 @@ import { IconInfo } from "@/app/_assets/svg/IconInfo";
 import { useClickOutside } from "@/app/_hooks/useClickOutside";
 import { AnimatePresence, motion } from "framer-motion";
 import { PropertyStatus } from "@/app/_types/property";
+import { SubmitButton } from "@/app/_components/property-owner/listings/SubmitButton";
 
 const MapBoxLocation = dynamic(() => import("@/app/_components/property/MapboxLocation"), {
   ssr: false,
@@ -280,42 +281,16 @@ const SectionReview = ({
             </div>
 
             <hr className="my-6 border-[#D9DFDF]" />
-            <div className="mt-8 flex justify-between">
-              <button
-                type="button"
-                className="cursor-pointer rounded-xl border border-[#00272C] px-6 py-2 font-semibold text-black max-md:text-xs"
-                onClick={onPrev}
-              >
-                Previous
-              </button>
-              <div className="flex gap-2">
-                {isDraft && (
-                  <button
-                    type="button"
-                    className="cursor-pointer rounded-xl border border-[#00272C] px-6 py-2 font-semibold text-black disabled:cursor-not-allowed disabled:opacity-60 max-md:text-xs"
-                    onClick={handleSaveAsDraft}
-                    disabled={isLoading}
-                  >
-                    {isLoading ? "Saving..." : "Save as draft"}
-                  </button>
-                )}
-                {!!!disabledProps && (
-                  <button
-                    type="button"
-                    className="flex cursor-pointer items-center gap-2 rounded-xl bg-[#00272C] px-6 py-2 font-semibold text-white max-md:text-xs"
-                    onClick={handleSubmit}
-                  >
-                    <FaCheck />{" "}
-                    {status === PropertyStatus.APPROVED ||
-                    status === PropertyStatus.PAID ||
-                    status === PropertyStatus.PUBLISHED ||
-                    status === PropertyStatus.PENDING
-                      ? "Save Changes"
-                      : "Submit Listing"}
-                  </button>
-                )}
-              </div>
-            </div>
+            <SubmitButton
+              isDraft={!!isDraft}
+              isLoading={isLoading}
+              handleSaveAsDraft={handleSaveAsDraft}
+              handleNext={handleSubmit}
+              handlePrev={onPrev}
+              steps={8}
+              disabledProps={disabledProps}
+              status={status}
+            />
           </div>
         </div>
       </div>

@@ -7,6 +7,7 @@ import { FiPlus } from "react-icons/fi";
 import { InputNumber } from "../../InputNumber";
 import { Label } from "../../Label";
 import { TextArea } from "../../TextArea";
+import { SubmitButton } from "@/app/_components/property-owner/listings/SubmitButton";
 
 interface SectionPerksProps {
   form: PropertyOwnerListingForm;
@@ -224,34 +225,14 @@ export default function SectionPerks({
         </button>
       </div>
       <hr className="my-6 border-[#D9DFDF]" />
-      <div className="mt-8 flex justify-between">
-        <button
-          type="button"
-          className={`cursor-pointer rounded-xl border border-[#00272C] px-6 py-2 font-semibold text-black disabled:cursor-not-allowed disabled:opacity-60 max-md:text-xs`}
-          onClick={onPrev}
-        >
-          Previous
-        </button>
-        <div className="flex gap-2">
-          {isDraft && (
-            <button
-              type="button"
-              className="cursor-pointer rounded-xl border border-[#00272C] px-6 py-2 font-semibold text-black disabled:cursor-not-allowed disabled:opacity-60 max-md:text-xs"
-              onClick={handleSaveAsDraft}
-              disabled={isLoading}
-            >
-              {isLoading ? "Saving..." : "Save as draft"}
-            </button>
-          )}
-          <button
-            type="button"
-            className={`cursor-pointer rounded-xl bg-[#00272C] px-6 py-2 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60 max-md:text-xs`}
-            onClick={handleNext}
-          >
-            Next: Performance
-          </button>
-        </div>
-      </div>
+      <SubmitButton
+        isDraft={!!isDraft}
+        isLoading={isLoading}
+        handleSaveAsDraft={handleSaveAsDraft}
+        handleNext={handleNext}
+        handlePrev={onPrev}
+        steps={5}
+      />
     </form>
   );
 }

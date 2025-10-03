@@ -223,7 +223,7 @@ const PropertyCard = ({ property }: { property: Property }) => {
             </div>
           </div>
           {/* Financing Duration */}
-          <div className="flex items-center justify-between gap-1">
+          <div className="flex items-center justify-between gap-1 whitespace-nowrap">
             <Pil
               variant={
                 property.isComingSoon

@@ -4,6 +4,7 @@ import { LoadingState } from "@/app/_components/LoadingState";
 import ModalFractionalizeProperty from "@/app/_components/property-owner/payment/ModalFractionalizeProperty";
 import ModalNotif from "@/app/_components/property-owner/payment/ModalNotif";
 import { calculateValueSold, calculateValueSoldPercentage, formatNumber } from "@/app/_helpers";
+import { cn } from "@/app/_libs/utils";
 import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
 import {
   createFractionalizeExecute,
@@ -215,15 +216,17 @@ const MyListings = () => {
         </div>
 
         {/* Listings Info */}
-        <div className="mb-5 flex items-end justify-between max-lg:w-full max-md:flex-col max-md:items-start">
+        <div className="mb-5 flex items-end justify-between gap-4 max-lg:w-full max-md:flex-col max-md:items-start">
           <div className="flex gap-6 rounded-xl bg-[#F7F9FB] px-4 py-3 max-lg:w-full max-lg:justify-center lg:px-6">
             {tabCounts.map((tab, idx) => (
               <div
                 key={tab.id}
-                className={`flex flex-col gap-1 ${idx === tabCounts.length - 1 ? "" : "border-r border-[#D9DFDF] pr-6"}`}
+                className={
+                  cn("flex flex-col gap-1", idx === tabCounts.length - 1 ? "" : "border-r border-[#D9DFDF] pr-6")
+                }
               >
-                <span className={`text-sm text-[#6D6D6D] max-lg:text-[10px]`}>{tab.label}</span>
-                <span className="font-semibold text-black max-lg:text-xs">
+                <span className="text-sm text-[#6D6D6D] max-lg:text-[10px]">{tab.label}</span>
+                <span className="font-semibold text-black max-lg:text-xs whitespace-nowrap">
                   {tab.count} Listings
                 </span>
               </div>
@@ -261,7 +264,7 @@ const MyListings = () => {
             {listings.map((listing) => (
               <div
                 key={listing.id}
-                className="box-shadow-card-modal-buy-token relative flex h-full w-full cursor-pointer gap-3 rounded-xl p-2 max-md:flex-col"
+                className="box-shadow-card-modal-buy-token relative flex h-full w-full cursor-pointer gap-3 rounded-xl p-2 max-lg:flex-col"
                 onClick={() => router.push(`/property-owner/listings/view/${listing.id}`)}
               >
                 {/* Property Image */}
@@ -317,7 +320,7 @@ const MyListings = () => {
                       {/* Value */}
                       <div className="border-r border-[#D9DFDF] pr-3">
                         <p className="text-[8px] text-[#6D6D6D] lg:text-xs">Value</p>
-                        <p className="text-xs font-semibold text-[#222222] lg:text-sm">
+                        <p className="text-xs font-semibold text-[#222222] lg:text-sm whitespace-nowrap">
                           {formatCurrency(listing.value)}
                         </p>
                       </div>
@@ -326,7 +329,7 @@ const MyListings = () => {
                       {listing.status === PropertyStatus.PUBLISHED && (
                         <div className="border-r border-[#D9DFDF] pr-3">
                           <p className="text-[8px] text-[#6D6D6D] lg:text-xs">Tokenization</p>
-                          <p className="text-xs font-semibold text-[#222222] lg:text-sm">
+                          <p className="text-xs font-semibold text-[#222222] lg:text-sm whitespace-nowrap">
                             {formatNumber(listing.tokenTotal)} Tokens
                           </p>
                         </div>
@@ -335,7 +338,7 @@ const MyListings = () => {
                       {listing.status === PropertyStatus.PUBLISHED ? (
                         <div>
                           <p className="text-[8px] text-[#6D6D6D] lg:text-xs">End Date</p>
-                          <p className="text-xs font-semibold text-[#222222] lg:text-sm">
+                          <p className="text-xs font-semibold text-[#222222] lg:text-sm whitespace-nowrap">
                             {listing.publishedAt
                               ? new Date(
                                   new Date(listing.publishedAt).getTime() +
@@ -353,7 +356,7 @@ const MyListings = () => {
                           <p className="text-[8px] text-[#6D6D6D] lg:text-xs">
                             Fundraising Duration
                           </p>
-                          <p className="text-xs font-semibold text-[#222222] lg:text-sm">
+                          <p className="text-xs font-semibold text-[#222222] lg:text-sm whitespace-nowrap">
                             {formatNumber(listing.financingDuration)} Days
                           </p>
                         </div>
@@ -363,7 +366,7 @@ const MyListings = () => {
                       {listing.status === PropertyStatus.PUBLISHED && (
                         <div className="border-x border-[#D9DFDF] px-3">
                           <p className="text-[8px] text-[#6D6D6D] lg:text-xs">Value Sold</p>
-                          <p className="text-xs font-semibold text-[#222222] lg:text-sm">
+                          <p className="text-xs font-semibold text-[#222222] lg:text-sm whitespace-nowrap">
                             $
                             {calculateValueSold(
                               listing.value,
@@ -386,7 +389,7 @@ const MyListings = () => {
                       {listing.status === PropertyStatus.PUBLISHED && (
                         <div>
                           <p className="text-[8px] text-[#6D6D6D] lg:text-xs">Earnings</p>
-                          <p className="text-xs font-semibold text-[#222222] lg:text-sm">
+                          <p className="text-xs font-semibold text-[#222222] lg:text-sm whitespace-nowrap">
                             {formatCurrency(listing?.earnings || 0)}
                           </p>
                         </div>

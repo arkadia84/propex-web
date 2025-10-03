@@ -13,7 +13,7 @@ interface StepsProps {
 
 export function Steps({ steps, onStepClick }: StepsProps) {
   return (
-    <div className="space-y-4 bg-white rounded-xl p-6 border border-[#D9DFDF]">
+    <div className="space-y-4 bg-white rounded-xl p-6 border border-[#D9DFDF] min-w-fit">
       {steps.map((step, index) => {
         const content = (
           <div key={step.name} className="relative">
