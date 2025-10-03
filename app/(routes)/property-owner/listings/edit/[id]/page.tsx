@@ -269,26 +269,7 @@ export default function EditListingPage() {
 
   const handleNext = (updatedForm?: EditPropertyOwnerListingForm) => {
     const formToValidate = updatedForm || form;
-    const sectionValidators = [
-      validateAboutProperty,
-      () => ({ success: true, errors: {} }), // Location (skip for now)
-      validateContacts,
-      validateDocuments,
-      validatePerks,
-      validatePerformance,
-      validateListingInfo,
-    ];
-    for (let i = 0; i < sectionValidators.length; i++) {
-      if (i === 1) continue;
-      const result = sectionValidators[i](formToValidate);
-      if (!result.success) {
-        setActiveStep(i);
-        Object.values(result.errors)
-          .filter((e): e is string => typeof e === "string")
-          .forEach((error) => toast.error(error));
-        return;
-      }
-    }
+
     dispatch({ listingForm: formToValidate });
     setActiveStep((prev) => prev + 1);
   };
