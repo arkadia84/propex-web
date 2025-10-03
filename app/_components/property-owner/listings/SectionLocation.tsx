@@ -5,22 +5,11 @@ import { Label } from "@radix-ui/react-label";
 import { Input } from "../../Input";
 import dynamic from "next/dynamic";
 import { SubmitButton } from "@/app/_components/property-owner/listings/SubmitButton";
-import { PropertyOwnerListingForm } from "@/app/_types/property-owner-listing";
+import { SectionLocationProps } from "@/app/_types/property-owner-listing";
 const MapBoxLocation = dynamic(
   () => import("@/app/_components/property-owner/listings/MapBoxLocation"),
   { ssr: false }
 );
-
-interface SectionLocationProps {
-  onPrev: () => void;
-  onNext: (form: PropertyOwnerListingForm) => void;
-  form: PropertyOwnerListingForm;
-  setForm: (form: PropertyOwnerListingForm) => void;
-  disabledProps?: boolean;
-  handleSaveAsDraft: () => void;
-  isLoading: boolean;
-  isDraft?: boolean;
-}
 
 interface Suggestion {
   mapbox_id: string;
@@ -65,7 +54,7 @@ const SectionLocation: React.FC<SectionLocationProps> = ({
   // Update lat/lng when user clicks on map or searches
   const handleMapChange = ({ lat, lng }: { lat: number; lng: number }) => {
     if (disabledProps) return;
-    setForm({ ...form, location: { lat, lng } });
+    setForm(prev => ({ ...prev, location: { lat, lng } }));
   };
 
   // Handle address update from map
@@ -165,7 +154,7 @@ const SectionLocation: React.FC<SectionLocationProps> = ({
     const detail = await fetchSuggestionDetail(suggestion);
     if (detail && detail.geometry && detail.geometry.coordinates) {
       const [lng, lat] = detail.geometry.coordinates;
-      setForm({ ...form, location: { lat, lng } });
+      setForm(prev => ({ ...prev, location: { lat, lng } }));
     }
   };
 
@@ -190,15 +179,14 @@ const SectionLocation: React.FC<SectionLocationProps> = ({
         const addressParts = [mainFeature.text, subdistrict, city, region, country].filter(Boolean);
         const address = addressParts.join(", ");
         const updatedForm = {
-          ...form,
           address: address,
           city: city,
           country: country,
           region: region || "",
           subdistrict: subdistrict || "",
         };
-        setForm(updatedForm);
-        onNext(updatedForm);
+        setForm(prev => ({ ...prev, ...updatedForm }));
+        onNext();
       }
     } catch (error) {
       console.error("Error fetching location details:", error);
@@ -207,7 +195,7 @@ const SectionLocation: React.FC<SectionLocationProps> = ({
 
   const handleNext = () => {
     if (disabledProps) {
-      onNext(form);
+      onNext();
       return;
     } else if (form.location.lng && form.location.lat) {
       getLocationDetails();

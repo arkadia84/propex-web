@@ -1,3 +1,5 @@
+import React from "react";
+
 export type DocumentType = { id?: number | string; file?: File; url?: string; title: string };
 export interface PropertyOwnerListingForm {
   propertyType: number;
@@ -55,7 +57,7 @@ export interface SectionAboutPropertyProps {
   errorLeaseDuration: string;
   setErrorLeaseDuration: (errorLeaseDuration: string) => void;
   form: PropertyOwnerListingForm;
-  setForm: (form: PropertyOwnerListingForm) => void;
+  setForm: React.Dispatch<React.SetStateAction<PropertyOwnerListingForm>>;
   draggedPhotoIdx: number | null;
   setDraggedPhotoIdx: (idx: number | null) => void;
   onNext: () => void;
@@ -69,14 +71,16 @@ export interface SectionLocationProps {
   onPrev: () => void;
   onNext: () => void;
   form: PropertyOwnerListingForm;
-  setForm: (form: PropertyOwnerListingForm) => void;
+  setForm: React.Dispatch<React.SetStateAction<PropertyOwnerListingForm>>;
   disabledProps?: boolean;
   handleSaveAsDraft: () => void;
+  isLoading: boolean;
+  isDraft?: boolean;
 }
 
 export interface SectionContactsProps {
   form: PropertyOwnerListingForm;
-  setForm: (form: PropertyOwnerListingForm) => void;
+  setForm: React.Dispatch<React.SetStateAction<PropertyOwnerListingForm>>;
   onPrev: () => void;
   onNext: (form: PropertyOwnerListingForm) => void;
   disabledProps?: boolean;
@@ -85,7 +89,7 @@ export interface SectionContactsProps {
 
 export interface SectionDocumentsProps {
   form: PropertyOwnerListingForm;
-  setForm: (form: PropertyOwnerListingForm) => void;
+  setForm: React.Dispatch<React.SetStateAction<PropertyOwnerListingForm>>;
   onPrev: () => void;
   onNext: (form: PropertyOwnerListingForm) => void;
   onRemoveDocumentWithId?: (id: number | string) => void;
@@ -95,7 +99,7 @@ export interface SectionDocumentsProps {
 
 export interface SectionPerksProps {
   form: PropertyOwnerListingForm;
-  setForm: (form: PropertyOwnerListingForm) => void;
+  setForm: React.Dispatch<React.SetStateAction<PropertyOwnerListingForm>>;
   onPrev: () => void;
   onNext: () => void;
   disabledProps?: boolean;
@@ -104,7 +108,7 @@ export interface SectionPerksProps {
 
 export interface SectionListingInfoProps {
   form: PropertyOwnerListingForm;
-  setForm: (form: PropertyOwnerListingForm) => void;
+  setForm: React.Dispatch<React.SetStateAction<PropertyOwnerListingForm>>;
   onPrev: () => void;
   onNext: (form: PropertyOwnerListingForm) => void;
   disabledProps?: boolean;
@@ -113,7 +117,7 @@ export interface SectionListingInfoProps {
 
 export interface SectionPerformanceProps {
   form: PropertyOwnerListingForm;
-  setForm: (form: PropertyOwnerListingForm) => void;
+  setForm: React.Dispatch<React.SetStateAction<PropertyOwnerListingForm>>;
   onPrev: () => void;
   onNext: () => void;
   disabledProps?: boolean;
