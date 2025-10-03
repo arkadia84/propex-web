@@ -282,7 +282,7 @@ export const listingInfoSchema = z
       .min(1, "Financing duration is required and must be at least 1 day"),
   })
   .superRefine((data, ctx) => {
-    if (data.minimumRaise > data.totalAmountNeeded) {
+    if (data.minimumRaise >= data.totalAmountNeeded) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         message: "Minimum raise cannot be greater than total amount needed",
