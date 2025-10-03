@@ -128,7 +128,7 @@ export default function ProfileCard({ user, amount, onSendClick, onReceiveClick,
                         <div className="flex justify-between items-end mt-6 max-md:flex-col max-md:items-start max-md:gap-3">
                             <div className="flex flex-col gap-1">
                                 <p className="text-white text-xs font-medium">{isMultiSig ? "Available" : "Balance"}</p>
-                                <p className="text-white text-base font-semibold">{formatNumber(amount || 0)} {isMultiSig ? "Ownership Token" : "Mock USDC"}</p>
+                                <p className="text-white text-base font-semibold">{formatNumber(amount || 0)} {isMultiSig ? "Ownership Token" : "USDC"}</p>
                             </div>
                             <div className="flex flex-col text-right gap-1 max-md:text-left">
                                 <p className="text-white text-xs font-medium">Address</p>
