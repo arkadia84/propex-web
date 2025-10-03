@@ -459,7 +459,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
         <div>
           <div
-            className={`rounded-lg border px-4 py-2 ${errors.bedroom ? "border-red-500" : "border-[#D9DFDF]"} flex items-center gap-4 bg-white max-md:gap-2 ${disabledProps ? "opacity-60" : ""}`}
+            className={`rounded-lg border px-4 py-2 ${errors.bedroom ? "border-red-500" : "border-[#D9DFDF]"} flex items-center gap-4 bg-white max-lg:gap-1 ${disabledProps ? "opacity-60" : ""}`}
           >
             <div className="h-5 w-5">
               <IoBedOutline color="#6D6D6D" size={18} />
@@ -490,7 +490,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
                 }
                 disabled={disabledProps}
               >
-                <IoIosArrowUp className="h-4 w-4 text-[#6D6D6D]" />
+                <IoIosArrowUp className="h-4 w-4 max-lg:w-2 text-[#6D6D6D]" />
               </button>
               <button
                 type="button"
@@ -503,7 +503,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
                 }
                 disabled={disabledProps}
               >
-                <IoIosArrowDown className="h-4 w-4 text-[#6D6D6D]" />
+                <IoIosArrowDown className="h-4 w-4 max-lg:w-2 text-[#6D6D6D]" />
               </button>
             </div>
           </div>
@@ -511,7 +511,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
         </div>
         <div>
           <div
-            className={`rounded-lg border px-4 py-2 ${errors.bathroom ? "border-red-500" : "border-[#D9DFDF]"} flex items-center gap-4 bg-white max-md:gap-2 ${disabledProps ? "opacity-60" : ""}`}
+            className={`rounded-lg border px-4 py-2 ${errors.bathroom ? "border-red-500" : "border-[#D9DFDF]"} flex items-center gap-4 bg-white max-lg:gap-1 ${disabledProps ? "opacity-60" : ""}`}
           >
             <div className="h-5 w-5">
               <LuBath color="#6D6D6D" size={18} />
@@ -542,7 +542,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
                 }
                 disabled={disabledProps}
               >
-                <IoIosArrowUp className="h-4 w-4 text-[#6D6D6D]" />
+                <IoIosArrowUp className="h-4 w-4 max-lg:w-2 text-[#6D6D6D]" />
               </button>
               <button
                 type="button"
@@ -555,7 +555,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
                 }
                 disabled={disabledProps}
               >
-                <IoIosArrowDown className="h-4 w-4 text-[#6D6D6D]" />
+                <IoIosArrowDown className="h-4 w-4 max-lg:w-2 text-[#6D6D6D]" />
               </button>
             </div>
           </div>
@@ -563,13 +563,13 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
         </div>
         <div className="col-span-2 md:col-span-1">
           <div
-            className={`rounded-lg border px-4 py-2 ${errors.area ? "border-red-500" : "border-[#D9DFDF]"} flex items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
+            className={`rounded-lg border px-4 py-2 ${errors.area ? "border-red-500" : "border-[#D9DFDF]"} flex items-center gap-4 bg-white max-lg:gap-1 ${disabledProps ? "opacity-60" : ""}`}
           >
             <div className="h-5 w-5">
               <IconArea />
             </div>
             <div className="w-full flex-1">
-              <Label className="text-xs text-[#6D6D6D]" htmlFor="area">
+              <Label className="text-xs text-[#6D6D6D] whitespace-nowrap" htmlFor="area">
                 Area (m²) <span className="text-red-500">*</span>
               </Label>
               <InputNumber
@@ -594,7 +594,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
                 }
                 disabled={disabledProps}
               >
-                <IoIosArrowUp className="h-4 w-4 text-[#6D6D6D]" />
+                <IoIosArrowUp className="h-4 w-4 max-lg:w-2 text-[#6D6D6D]" />
               </button>
               <button
                 type="button"
@@ -606,7 +606,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
                 }
                 disabled={disabledProps}
               >
-                <IoIosArrowDown className="h-4 w-4 text-[#6D6D6D]" />
+                <IoIosArrowDown className="h-4 w-4 max-lg:w-2 text-[#6D6D6D]" />
               </button>
             </div>
           </div>
