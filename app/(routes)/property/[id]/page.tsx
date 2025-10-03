@@ -370,7 +370,7 @@ const PropertyPage = () => {
                       </div>
                       <div className="flex items-center gap-1 text-sm font-semibold text-[#222]">
                         <FiUsers />
-                        {property?.totalInvestors}
+                        {property?.ownerships.length || 0}
                       </div>
                     </div>
                   </div>
@@ -571,7 +571,7 @@ const PropertyPage = () => {
                     </div>
                     <div className="flex items-center gap-1 text-sm font-semibold text-[#222]">
                       <FiUsers />
-                      {property?.totalInvestors}
+                      {property?.ownerships.length || 0}
                     </div>
                   </div>
                 </div>
