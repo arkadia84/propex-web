@@ -119,7 +119,7 @@ export default function SectionPerks({
               className={`grid grid-cols-2 gap-4 rounded-lg bg-[#F2F2F280] p-3 ${disabledProps ? "opacity-60" : ""}`}
             >
               <div className="col-span-2 flex items-center justify-between">
-                <Label className="mb-2 text-xs font-semibold text-[#222222]">{`Perks ${idx + 1}`}</Label>
+                <Label className="text-xs font-semibold text-[#222222]">{`Perks ${idx + 1}`}</Label>
                 <button
                   type="button"
                   className={`cursor-pointer ${disabledProps ? "cursor-not-allowed opacity-60" : ""}`}
@@ -216,7 +216,7 @@ export default function SectionPerks({
       <div className="flex">
         <button
           type="button"
-          className={`flex w-auto cursor-pointer items-center gap-2 rounded-lg border border-[#00272C] px-4 py-2 text-sm font-semibold text-[#00272C] disabled:cursor-not-allowed disabled:opacity-60`}
+          className={`flex w-auto cursor-pointer items-center gap-2 rounded-lg border border-[#00272C] px-4 py-2 text-sm font-semibold text-[#00272C] disabled:cursor-not-allowed disabled:opacity-60 max-md:text-xs`}
           onClick={disabledProps ? undefined : handleAddPerk}
           disabled={disabledProps}
         >
