@@ -804,19 +804,19 @@ export default function EditListingPage() {
   }
 
   return (
-    <div className="container mx-auto px-6 py-8">
+    <div className="container mx-auto px-4 py-8 md:px-16">
       <button
         onClick={handleBack}
-        className="mb-4 flex cursor-pointer items-center rounded-xl border border-[#D9DFDF] px-[15px] py-[6.5px] text-sm text-black"
+        className="mb-4 flex cursor-pointer items-center rounded-xl border border-[#D9DFDF] px-[15px] py-[6.5px] text-sm text-black max-md:ml-0"
       >
         <FaArrowLeft />
         <span className="ml-2.25">Back</span>
       </button>
-      <div className="grid grid-cols-12 gap-8">
+      <div className="grid grid-cols-12 gap-4">
         <div className="col-span-3 max-md:hidden">
           <Steps steps={steps} onStepClick={handleStepClick} />
         </div>
-        <div className="col-span-9 max-md:col-span-12 max-md:px-4 max-md:pl-0">
+        <div className="col-span-9 col-start-4 max-lg:col-start-5 max-md:col-span-12 max-md:col-start-1 max-md:px-0">
           <div style={{ display: activeStep === 0 ? "block" : "none" }}>
             <SectionAboutProperty
               ref={imperativeAbout}

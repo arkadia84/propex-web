@@ -631,7 +631,7 @@ export default function CreateListingPage() {
     <div className="container mx-auto px-4 py-8 md:px-16">
       <button
         onClick={handleBack}
-        className="mb-4 flex cursor-pointer items-center rounded-xl border border-[#D9DFDF] px-[15px] py-[6.5px] text-sm text-black max-md:ml-4"
+        className="mb-4 flex cursor-pointer items-center rounded-xl border border-[#D9DFDF] px-[15px] py-[6.5px] text-sm text-black max-md:ml-0"
       >
         <FaArrowLeft />
         <span className="ml-2.25">Back</span>
@@ -640,7 +640,7 @@ export default function CreateListingPage() {
         <div className="col-span-3 max-md:hidden">
           <Steps steps={steps} onStepClick={handleStepClick} />
         </div>
-        <div className="col-start-4 col-span-9 max-lg:col-start-5 max-md:col-start-1 max-md:col-span-12 max-md:px-4">
+        <div className="col-start-4 col-span-9 max-lg:col-start-5 max-md:col-start-1 max-md:col-span-12 max-md:px-0">
           <div style={{ display: activeStep === 0 ? "block" : "none" }}>
             <SectionAboutProperty
               form={form}

@@ -315,7 +315,7 @@ export default function PaymentPage() {
   }
 
   return (
-    <div className="min-h-screen bg-white py-8">
+    <div className="min-h-screen bg-white py-8 max-lg:px-4">
       <h1 className="mb-8 text-center text-2xl font-bold">Payment</h1>
       <div className="mx-auto max-w-[516px]">
         {/* Card */}

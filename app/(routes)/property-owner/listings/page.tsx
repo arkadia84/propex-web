@@ -217,12 +217,12 @@ const MyListings = () => {
 
         {/* Listings Info */}
         <div className="mb-5 flex items-end justify-between gap-4 max-lg:w-full max-md:flex-col max-md:items-start">
-          <div className="flex gap-6 rounded-xl bg-[#F7F9FB] px-4 py-3 max-lg:w-full max-lg:justify-center lg:px-6">
+          <div className="flex lg:gap-6 gap-2 rounded-xl bg-[#F7F9FB] px-2 py-3 max-lg:w-full max-lg:justify-center lg:px-6">
             {tabCounts.map((tab, idx) => (
               <div
                 key={tab.id}
                 className={
-                  cn("flex flex-col gap-1", idx === tabCounts.length - 1 ? "" : "border-r border-[#D9DFDF] pr-6")
+                  cn("flex flex-col gap-1", idx === tabCounts.length - 1 ? "" : "border-r border-[#D9DFDF] lg:pr-6 pr-2")
                 }
               >
                 <span className="text-sm text-[#6D6D6D] max-lg:text-[10px]">{tab.label}</span>
@@ -231,7 +231,7 @@ const MyListings = () => {
                 </span>
               </div>
             ))}
-            <div className={`flex flex-col gap-1 border-l border-[#D9DFDF] pl-6`}>
+            <div className={`flex flex-col gap-1 border-l border-[#D9DFDF] lg:pl-6 pl-2`}>
               <span className={`text-sm text-[#6D6D6D] max-lg:text-[10px]`}>Total Earnings</span>
               <span className="font-semibold text-black max-lg:text-xs">
                 $

@@ -57,7 +57,7 @@ const Modal:FC<IModalProps> = ({ isOpen, onClose, title, children, hideHeader = 
         >
           <motion.div
             ref={modalRef}
-            className={`bg-white rounded-3xl max-md:rounded-none overflow-hidden w-full max-w-lg md:max-w-[554px] max-h-[100dvh] overflow-y-auto shadow-lg ${classNameContent}`}
+            className={`bg-white rounded-3xl overflow-hidden w-full max-w-lg max-lg:mx-2 md:max-w-[554px] max-h-[100dvh] overflow-y-auto shadow-lg ${classNameContent}`}
             initial={{ y: -50, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: -50, opacity: 0 }}

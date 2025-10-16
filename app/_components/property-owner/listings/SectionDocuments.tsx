@@ -367,8 +367,8 @@ export default function SectionDocuments({
                 className={`rounded-lg bg-[#F2F2F280] p-3 ${disabledProps ? "opacity-60" : ""}`}
               >
                 {/* Header with label and delete button */}
-                <div className="flex items-center justify-between">
-                  <Label className="mb-2 text-xs font-semibold text-[#222222]">
+                <div className="flex mb-4 items-center justify-between">
+                  <Label className="text-xs font-semibold text-[#222222]">
                     {`Document ${idx + 1}`} <span className="text-red-500">*</span>
                   </Label>
                   <button
@@ -383,7 +383,7 @@ export default function SectionDocuments({
 
                 {/* Title input */}
                 <div
-                  className={`rounded-lg border px-4 py-2 ${errors.perDoc?.[idx] ? "border-red-500" : "border-[#D9DFDF]"} col-span-2 mb-2 flex items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
+                  className={`rounded-lg border px-4 py-2 ${errors.perDoc?.[idx] ? "border-red-500" : "border-[#D9DFDF]"} col-span-2 mb-4 flex items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
                 >
                   <div className="h-5 w-5">
                     <MdTitle size={20} />
