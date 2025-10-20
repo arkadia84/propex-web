@@ -24,7 +24,12 @@ import {
 import { useClickOutside } from "@/app/_hooks/useClickOutside";
 import { calculateFinancingDuration } from "@/app/_libs/utils";
 import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
-import { checkWaitlist, getDetailProperty, joinWaitlist, leaveWaitlist } from "@/app/_services/property";
+import {
+  checkWaitlist,
+  getDetailProperty,
+  joinWaitlist,
+  leaveWaitlist,
+} from "@/app/_services/property";
 import { IModalNotif } from "@/app/_types/modalNotif";
 import { DataProperty, IDataBuyToken, IRequestWaitlist, LeaseType } from "@/app/_types/property";
 import { quillContentToText } from "@/app/_utils/quillDeltaParser";
@@ -55,6 +60,9 @@ const TAB_LIST = [
   { key: "performance", label: "Performance" },
   { key: "recommendation", label: "Recommendation" },
 ];
+
+const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "62881037958692";
+const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://dev.propex.app";
 
 const PropertyPage = () => {
   const router = useRouter();
@@ -130,22 +138,35 @@ const PropertyPage = () => {
     }
 
     const data: IRequestWaitlist = {
-      id: property.id
-    }
+      id: property.id,
+    };
     if (isInWaitingList) {
-      leaveWaitlist(data).then((res) => {
-        setIsInWaitingList(res.data)
-      }).catch((err) => {
-        console.log(err)
-      })
+      leaveWaitlist(data)
+        .then((res) => {
+          setIsInWaitingList(res.data);
+        })
+        .catch((err) => {
+          console.log(err);
+        });
     } else {
-      joinWaitlist(data).then((res) => {
-        setIsInWaitingList(res.data)
-      }).catch((err) => {
-        console.log(err)
-      })
+      joinWaitlist(data)
+        .then((res) => {
+          setIsInWaitingList(res.data);
+        })
+        .catch((err) => {
+          console.log(err);
+        });
     }
-  }
+  };
+
+  const handleContactUs = () => {
+    const message = `
+    I have a question about the property: ${property?.name}
+    Property Link: ${APP_URL}/property/${id}
+    `;
+    const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+    window.open(whatsappUrl, "_blank");
+  };
 
   // Update active tab on scroll
   useEffect(() => {
@@ -175,13 +196,13 @@ const PropertyPage = () => {
   }, []);
 
   useEffect(() => {
-    if(isMounted) {
+    if (isMounted) {
       const windowHash = window.location.hash;
-      if(windowHash === "#documents") {
+      if (windowHash === "#documents") {
         documentsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
       }
     }
-  }, [isMounted])
+  }, [isMounted]);
 
   useEffect(() => {
     getDetailProperty(id as string)
@@ -202,17 +223,17 @@ const PropertyPage = () => {
     const setWaitinglistStatus = async () => {
       if (state.user) {
         const data: IRequestWaitlist = {
-          id: property?.id as number
-        }
-        const res = await checkWaitlist(data)
-        setIsInWaitingList(res.data)
+          id: property?.id as number,
+        };
+        const res = await checkWaitlist(data);
+        setIsInWaitingList(res.data);
       }
-    }
+    };
 
-    if (property?.isComingSoon){
-      setWaitinglistStatus()
+    if (property?.isComingSoon) {
+      setWaitinglistStatus();
     }
-  }, [property?.id, property?.isComingSoon, state.user])
+  }, [property?.id, property?.isComingSoon, state.user]);
 
   if (!state.user) return null;
 
@@ -326,20 +347,22 @@ const PropertyPage = () => {
                   <div className="mb-2 flex items-center justify-between text-sm text-[#6D6D6D]">
                     <span>Ownership Token Price</span>
                     <span className="font-openSans flex items-center justify-center text-[10px] leading-[135%] font-bold">
-                      {property?.isComingSoon
-                        ? <span className="flex w-fit rounded-full px-1 py-0.5 bg-[#CCEEFF] text-[#004B66]">Coming Soon</span>
-                        : <span className="flex w-fit rounded-full px-1 py-0.5 bg-[#E6ECED] text-[#00272C]">
-                            {property?.publishedAt
-                              ? calculateFinancingDuration(
-                                  property?.publishedAt,
-                                  property?.financingDuration
-                                ) <= 1
-                                ? "1 Day Left"
-                                : `${calculateFinancingDuration(property?.publishedAt, property?.financingDuration)} Days Left`
-                              : `${property?.financingDuration} Days Left`
-                            }
-                          </span>
-                      }
+                      {property?.isComingSoon ? (
+                        <span className="flex w-fit rounded-full bg-[#CCEEFF] px-1 py-0.5 text-[#004B66]">
+                          Coming Soon
+                        </span>
+                      ) : (
+                        <span className="flex w-fit rounded-full bg-[#E6ECED] px-1 py-0.5 text-[#00272C]">
+                          {property?.publishedAt
+                            ? calculateFinancingDuration(
+                                property?.publishedAt,
+                                property?.financingDuration
+                              ) <= 1
+                              ? "1 Day Left"
+                              : `${calculateFinancingDuration(property?.publishedAt, property?.financingDuration)} Days Left`
+                            : `${property?.financingDuration} Days Left`}
+                        </span>
+                      )}
                     </span>
                   </div>
                   <div className="mb-4 flex items-center gap-2">
@@ -431,8 +454,7 @@ const PropertyPage = () => {
                   <div className="mb-4 rounded-lg bg-[#F7F9FB] p-3 text-center text-xs text-[#222222]">
                     {property?.isComingSoon
                       ? "Join the waitlist today for early access to property co-ownership."
-                      : "Co-own this property and enjoy access rights like personal stays or voting on usage"
-                    }
+                      : "Co-own this property and enjoy access rights like personal stays or voting on usage"}
                   </div>
                   <motion.button
                     onClick={() => {
@@ -444,10 +466,28 @@ const PropertyPage = () => {
                     }}
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
-                    disabled={property?.tokenPurchased === property?.tokenTotal || (property?.isComingSoon && isInWaitingList)}
-                    className="w-full cursor-pointer rounded-lg bg-[#00272C] py-3 text-sm font-semibold text-white hover:bg-[#003740] disabled:cursor-not-allowed disabled:opacity-50"
+                    disabled={
+                      property?.tokenPurchased === property?.tokenTotal ||
+                      (property?.isComingSoon && isInWaitingList)
+                    }
+                    className="w-full cursor-pointer mb-4 rounded-lg bg-[#00272C] py-3 text-sm font-semibold text-white hover:bg-[#003740] disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    {property?.isComingSoon ? "Join Waitlist" : property?.tokenPurchased === property?.tokenTotal ? "Sold Out" : "Purchase"}
+                    {property?.isComingSoon
+                      ? "Join Waitlist"
+                      : property?.tokenPurchased === property?.tokenTotal
+                        ? "Sold Out"
+                        : "Purchase"}
+                  </motion.button>
+                  <p className="mb-4 text-center text-xs">
+                    Need help buying without crypto? Contact us.
+                  </p>
+                  <motion.button
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    onClick={handleContactUs}
+                    className="w-full cursor-pointer rounded-lg border border-[#D9DFDF] py-3 text-sm font-semibold text-[#00272C] hover:bg-[#D9DFDF] disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    Contact Us
                   </motion.button>
                 </div>
               </div>
@@ -519,7 +559,6 @@ const PropertyPage = () => {
               <hr className="my-6 border-[#E7E7E7]" />
 
               <SectionFaq />
-
             </div>
 
             {/* Right/Sidebar */}
@@ -528,20 +567,22 @@ const PropertyPage = () => {
                 <div className="mb-2 flex items-center justify-between text-sm text-[#6D6D6D]">
                   <span>Ownership Token Price</span>
                   <span className="font-openSans flex items-center justify-center text-[10px] leading-[135%] font-bold">
-                    {property?.isComingSoon
-                      ? <span className="w-fit rounded-full px-1 py-0.5 bg-[#CCEEFF] text-[#004B66]">Coming Soon</span>
-                      : <span className="w-fit rounded-full px-1 py-0.5 bg-[#E6ECED] text-[#00272C]">
-                          {property?.publishedAt
-                            ? calculateFinancingDuration(
-                                property?.publishedAt,
-                                property?.financingDuration
-                              ) <= 1
-                              ? "1 Day Left"
-                              : `${calculateFinancingDuration(property?.publishedAt, property?.financingDuration)} Days Left`
-                            : `${property?.financingDuration} Days Left`
-                          }
-                        </span>
-                    }
+                    {property?.isComingSoon ? (
+                      <span className="w-fit rounded-full bg-[#CCEEFF] px-1 py-0.5 text-[#004B66]">
+                        Coming Soon
+                      </span>
+                    ) : (
+                      <span className="w-fit rounded-full bg-[#E6ECED] px-1 py-0.5 text-[#00272C]">
+                        {property?.publishedAt
+                          ? calculateFinancingDuration(
+                              property?.publishedAt,
+                              property?.financingDuration
+                            ) <= 1
+                            ? "1 Day Left"
+                            : `${calculateFinancingDuration(property?.publishedAt, property?.financingDuration)} Days Left`
+                          : `${property?.financingDuration} Days Left`}
+                      </span>
+                    )}
                   </span>
                 </div>
                 <div className="mb-4 flex items-center gap-2">
@@ -633,8 +674,7 @@ const PropertyPage = () => {
                 <div className="mb-4 rounded-lg bg-[#F7F9FB] p-3 text-center text-xs text-[#222222]">
                   {property?.isComingSoon
                     ? "Join the waitlist today for early access to property co-ownership."
-                    : "Co-own this property and enjoy access rights like personal stays or voting on usage"
-                  }
+                    : "Co-own this property and enjoy access rights like personal stays or voting on usage"}
                 </div>
                 <motion.button
                   onClick={() => {
@@ -646,10 +686,28 @@ const PropertyPage = () => {
                   }}
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
-                  disabled={property?.tokenPurchased === property?.tokenTotal || property?.isComingSoon && isInWaitingList}
-                  className="w-full cursor-pointer rounded-lg bg-[#00272C] px-5 py-3 text-sm font-semibold text-white hover:bg-[#003740] disabled:cursor-not-allowed disabled:opacity-50"
+                  disabled={
+                    property?.tokenPurchased === property?.tokenTotal ||
+                    (property?.isComingSoon && isInWaitingList)
+                  }
+                  className="mb-4 w-full cursor-pointer rounded-lg bg-[#00272C] px-5 py-3 text-sm font-semibold text-white hover:bg-[#003740] disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {property?.isComingSoon ? "Join Waitlist" : property?.tokenPurchased === property?.tokenTotal ? "Sold Out" : "Purchase"}
+                  {property?.isComingSoon
+                    ? "Join Waitlist"
+                    : property?.tokenPurchased === property?.tokenTotal
+                      ? "Sold Out"
+                      : "Purchase"}
+                </motion.button>
+                <p className="mb-4 text-center text-xs">
+                  Need help buying without crypto? Contact us.
+                </p>
+                <motion.button
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={handleContactUs}
+                  className="w-full cursor-pointer rounded-lg border border-[#D9DFDF] py-3 text-sm font-semibold text-[#00272C] hover:bg-[#D9DFDF] disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  Contact Us
                 </motion.button>
               </div>
             </div>
