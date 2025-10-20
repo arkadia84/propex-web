@@ -601,6 +601,31 @@ export default function EditListingPage() {
     setIsLoadingSubmit(true);
 
     try {
+      // Validate minimum images requirement
+      const validPhotos = form.photos.filter(photo => {
+        if (!photo) return false;
+        if (photo instanceof File) return true;
+        if (typeof photo === 'string') {
+          return (photo as string).trim() !== '';
+        }
+        if (typeof photo === 'object' && photo !== null && 'url' in photo) {
+          return !!photo.url;
+        }
+        return false;
+      });
+      
+      if (validPhotos.length < 3) {
+        toast.error("Please upload at least 3 images before saving as draft.");
+        setDataNotif({
+          type: "error",
+          title: "Insufficient images",
+          description: "Please upload at least 3 images before saving as draft.",
+        });
+        setVisibleModalNotif(true);
+        setIsLoadingSubmit(false);
+        return;
+      }
+
       // Save current form state to localStorage before saving draft
       dispatch({ listingForm: form });
 

@@ -8,6 +8,7 @@ import { Toaster } from "react-hot-toast";
 import Header from "./_components/Header";
 import { appConfig } from "./_libs/config";
 import { Providers } from "./providers";
+import HelpCrunchWidget from "./_components/HelpCrunchWidget";
 
 
 export const metadata: Metadata = {
@@ -43,6 +44,7 @@ export default function RootLayout({
           <Header />
           {children}
           <Toaster />
+          <HelpCrunchWidget />
         </Providers>
         {/* </Web3Provider> */}
 
@@ -50,8 +52,10 @@ export default function RootLayout({
         <Script id="helpcrunch-settings" strategy="beforeInteractive">
           {`
             window.helpcrunchSettings = {
-                organization: 'propex',
-                appId: 'e47f34d0-abdf-4ef3-94f8-a7a97632a548',
+                organization: 'propexapp',
+                appId: 'd7c2f644-3bd5-4f04-afb0-1539af314be4',
+                loadImmediately: true,
+                enableWidget: true
               };
           `}
         </Script>
