@@ -59,8 +59,7 @@ const ModalProceedPayment: FC<IModalProceedPaymentProps> = ({
     ? safePercent(Number(dataBuyToken?.tokenCount || 0), property.tokenTotal)
     : "0.00";
 
-  // 5% platform fee
-  const totalPrice = property ? (property.tokenPrice * Number(dataBuyToken?.tokenCount || 0)) + (property.tokenPrice * Number(dataBuyToken?.tokenCount || 0)) : 0;
+  const totalPrice = property ? property.tokenPrice * Number(dataBuyToken?.tokenCount || 0) : 0;
 
   return (
     <Modal
