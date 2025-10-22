@@ -6,7 +6,6 @@ import { DataProperty, IDataBuyToken, LeaseType } from "@/app/_types/property";
 import { IModalNotif } from "@/app/_types/modalNotif";
 import { formatNumber, safePercent } from "@/app/_helpers";
 import { createInvestorPayment } from "@/app/_services/property";
-import { appConfig } from "@/app/_libs/config";
 
 interface IModalProceedPaymentProps {
   visible: boolean,
