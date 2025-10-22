@@ -6,7 +6,6 @@ import { DataProperty, IDataBuyToken, LeaseType } from "@/app/_types/property";
 import { IModalNotif } from "@/app/_types/modalNotif";
 import { formatNumber, safePercent } from "@/app/_helpers";
 import { createInvestorPayment } from "@/app/_services/property";
-import { appConfig } from "@/app/_libs/config";
 
 interface IModalProceedPaymentProps {
   visible: boolean,
@@ -60,8 +59,7 @@ const ModalProceedPayment: FC<IModalProceedPaymentProps> = ({
     ? safePercent(Number(dataBuyToken?.tokenCount || 0), property.tokenTotal)
     : "0.00";
 
-  // 5% platform fee
-  const totalPrice = property ? (property.tokenPrice * Number(dataBuyToken?.tokenCount || 0)) + (property.tokenPrice * Number(dataBuyToken?.tokenCount || 0) * appConfig.FEE_PLATFORM) : 0;
+  const totalPrice = property ? property.tokenPrice * Number(dataBuyToken?.tokenCount || 0) : 0;
 
   return (
     <Modal
@@ -125,7 +123,7 @@ const ModalProceedPayment: FC<IModalProceedPaymentProps> = ({
           <div className="flex items-center justify-between text-xs">
             <span className="text-[#222222]">Platform Fee</span>
             <span className="font-semibold text-[#222222]">
-              {appConfig.FEE_PLATFORM * 100}%
+              FREE
             </span>
           </div>
           <div className="flex justify-between items-center text-xs">
