@@ -1,14 +1,12 @@
 import { openSans, poppins } from "@/app/_helpers/font";
 import type { Metadata } from "next";
-import Script from "next/script";
 import "../style/index.css";
-// import { Web3Provider } from "./_providers/Web3Provider";
 import "quill/dist/quill.snow.css";
 import { Toaster } from "react-hot-toast";
 import Header from "./_components/Header";
 import { appConfig } from "./_libs/config";
 import { Providers } from "./providers";
-import HelpCrunchWidget from "./_components/HelpCrunchWidget";
+import WhatsappWidget from "./_components/WhatsappWidget";
 
 
 export const metadata: Metadata = {
@@ -44,12 +42,14 @@ export default function RootLayout({
           <Header />
           {children}
           <Toaster />
-          <HelpCrunchWidget />
+          <WhatsappWidget />
+          {/* <HelpCrunchWidget /> */}
         </Providers>
         {/* </Web3Provider> */}
 
         {/* HelpCrunch Settings */}
-        <Script id="helpcrunch-settings" strategy="beforeInteractive">
+        {/* Disabled for now */}
+        {/* <Script id="helpcrunch-settings" strategy="beforeInteractive">
           {`
             window.helpcrunchSettings = {
                 organization: 'propexapp',
@@ -58,10 +58,11 @@ export default function RootLayout({
                 enableWidget: true
               };
           `}
-        </Script>
+        </Script> */}
 
         {/* HelpCrunch Script Loader */}
-        <Script id="helpcrunch-loader" strategy="afterInteractive">
+        {/* Disabled for now */}
+        {/* <Script id="helpcrunch-loader" strategy="afterInteractive">
           {`
               (function(w,d){
                 var hS=w.helpcrunchSettings;
@@ -86,7 +87,7 @@ export default function RootLayout({
                 }
               })(window, document);
           `}
-        </Script>
+        </Script> */}
       </body>
     </html>
   );
