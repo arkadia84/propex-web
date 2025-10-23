@@ -1,5 +1,6 @@
 "use client";
 import { IconInfo } from "@/app/_assets/svg/IconInfo";
+import { Pil } from "@/app/_components/Pil";
 import ImageGallery from "@/app/_components/property/ImageGallery";
 import ModalBuyToken from "@/app/_components/property/ModalBuyToken";
 import ModalNotif from "@/app/_components/property/ModalNotif";
@@ -269,7 +270,7 @@ const PropertyPage = () => {
               </div>
               {/* Property Info Badges */}
               <div className="mb-6 flex flex-wrap items-end justify-between gap-2">
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   <span className="flex h-8 items-center gap-2 rounded-lg bg-[#F5F5F4] px-3 py-1 text-xs">
                     <FaBed className="text-[#00272C]" />{" "}
                     {formatNumber(parseFormattedNumber(String(property?.bedroomCount || 0)))}{" "}
@@ -284,8 +285,41 @@ const PropertyPage = () => {
                     <PiRuler className="text-[#00272C]" />{" "}
                     {formatNumber(parseFormattedNumber(String(property?.landArea || 0)))} m²
                   </span>
+
+                  <span className="font-openSans flex items-center justify-center text-xs leading-[135%] font-bold">
+                    <Pil
+                      variant={
+                        property?.isComingSoon
+                          ? "comingSoon"
+                          : property?.soldPercentage && property.soldPercentage >= 100
+                            ? "soldOut"
+                            : property?.publishedAt
+                              ? calculateFinancingDuration(
+                                  property?.publishedAt,
+                                  property?.financingDuration
+                                ) >= 7
+                                ? "primary"
+                                : "danger"
+                              : "default"
+                      }
+                      className="h-8 rounded-lg px-3 py-1 text-xs"
+                    >
+                      {property?.isComingSoon
+                        ? "Coming Soon"
+                        : property?.soldPercentage && property.soldPercentage >= 100
+                          ? "Sold Out"
+                          : property?.publishedAt
+                            ? calculateFinancingDuration(
+                                property?.publishedAt,
+                                property?.financingDuration
+                              ) <= 1
+                              ? "1 Day Left"
+                              : `${calculateFinancingDuration(property?.publishedAt, property?.financingDuration)} Days Left`
+                            : `${property?.financingDuration} Days Left`}
+                    </Pil>
+                  </span>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex items-center gap-2">
                   {property?.airbnbListingLink ? (
                     <>
                       <Link
@@ -346,24 +380,6 @@ const PropertyPage = () => {
                 <div className="relative rounded-xl border border-[#F2F2F280] bg-white p-6 shadow-md">
                   <div className="mb-2 flex items-center justify-between text-sm text-[#6D6D6D]">
                     <span>Ownership Token Price</span>
-                    <span className="font-openSans flex items-center justify-center text-[10px] leading-[135%] font-bold">
-                      {property?.isComingSoon ? (
-                        <span className="flex w-fit rounded-full bg-[#CCEEFF] px-1 py-0.5 text-[#004B66]">
-                          Coming Soon
-                        </span>
-                      ) : (
-                        <span className="flex w-fit rounded-full bg-[#E6ECED] px-1 py-0.5 text-[#00272C]">
-                          {property?.publishedAt
-                            ? calculateFinancingDuration(
-                                property?.publishedAt,
-                                property?.financingDuration
-                              ) <= 1
-                              ? "1 Day Left"
-                              : `${calculateFinancingDuration(property?.publishedAt, property?.financingDuration)} Days Left`
-                            : `${property?.financingDuration} Days Left`}
-                        </span>
-                      )}
-                    </span>
                   </div>
                   <div className="mb-4 flex items-center gap-2">
                     <Image
@@ -470,7 +486,7 @@ const PropertyPage = () => {
                       property?.tokenPurchased === property?.tokenTotal ||
                       (property?.isComingSoon && isInWaitingList)
                     }
-                    className="w-full cursor-pointer mb-4 rounded-lg bg-[#00272C] py-3 text-sm font-semibold text-white hover:bg-[#003740] disabled:cursor-not-allowed disabled:opacity-50"
+                    className="mb-4 w-full cursor-pointer rounded-lg bg-[#00272C] py-3 text-sm font-semibold text-white hover:bg-[#003740] disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {property?.isComingSoon
                       ? "Join Waitlist"
@@ -566,24 +582,6 @@ const PropertyPage = () => {
               <div className="sticky top-8 z-10 rounded-xl border border-[#F2F2F280] bg-white p-6 shadow-md">
                 <div className="mb-2 flex items-center justify-between text-sm text-[#6D6D6D]">
                   <span>Ownership Token Price</span>
-                  <span className="font-openSans flex items-center justify-center text-[10px] leading-[135%] font-bold">
-                    {property?.isComingSoon ? (
-                      <span className="w-fit rounded-full bg-[#CCEEFF] px-1 py-0.5 text-[#004B66]">
-                        Coming Soon
-                      </span>
-                    ) : (
-                      <span className="w-fit rounded-full bg-[#E6ECED] px-1 py-0.5 text-[#00272C]">
-                        {property?.publishedAt
-                          ? calculateFinancingDuration(
-                              property?.publishedAt,
-                              property?.financingDuration
-                            ) <= 1
-                            ? "1 Day Left"
-                            : `${calculateFinancingDuration(property?.publishedAt, property?.financingDuration)} Days Left`
-                          : `${property?.financingDuration} Days Left`}
-                      </span>
-                    )}
-                  </span>
                 </div>
                 <div className="mb-4 flex items-center gap-2">
                   <Image

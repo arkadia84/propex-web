@@ -204,7 +204,7 @@ const PropertyCard = ({ property }: { property: Property }) => {
           </div>
         </div>
 
-        <div className="relative mt-4 px-3">
+        <div className="relative mt-4 px-1">
           {/* Avatars Pembeli - Moved outside image container */}
           <div className="absolute -top-[55%] left-2 z-20 flex -translate-y-[55%] items-center -space-x-[10px]">
             {property.avatars.slice(0, 3).map((avatar: string, index: number) => (
@@ -223,7 +223,7 @@ const PropertyCard = ({ property }: { property: Property }) => {
             </div>
           </div>
           {/* Financing Duration */}
-          <div className="flex items-center justify-between gap-1 whitespace-nowrap">
+          <div className="flex items-center justify-between gap-1 mb-1 whitespace-nowrap">
             <Pil
               variant={
                 property.isComingSoon
@@ -309,7 +309,7 @@ const PropertyCard = ({ property }: { property: Property }) => {
         </div>
       </div>
       {/* Progress Bar always at the bottom */}
-      <div className="mt-3 flex items-center gap-2">
+      <div className="mt-3 flex items-center gap-2 px-1">
         <div className="h-[6px] w-full rounded-full bg-gray-200">
           <div
             className="h-[6px] rounded-full bg-[#00272C]"
