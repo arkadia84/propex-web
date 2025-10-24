@@ -111,7 +111,7 @@ const MapBoxLocation: React.FC<MapBoxLocationProps> = ({ lat, lng, onChange, onA
   }, [lat, lng]);
 
   return (
-    <div className={`relative w-full h-[320px] rounded-xl overflow-hidden ${disabled ? 'opacity-60 pointer-events-none' : ''}`} style={{ minHeight: 240 }}>
+    <div className={`relative w-full h-full rounded-xl overflow-hidden ${disabled ? 'opacity-60 pointer-events-none' : ''}`} style={{ minHeight: 240 }}>
       <div ref={mapContainer} className="absolute inset-0 w-full h-full z-0" />
       {/* Marker is now a real Mapbox marker with Lottie animation */}
     </div>

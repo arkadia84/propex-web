@@ -68,7 +68,7 @@ const MapBoxLocation: React.FC<MapBoxLocationProps> = ({ lng, lat }) => {
   return (
     <div
       ref={mapContainer}
-      className="w-full h-[240px] rounded-xl overflow-hidden"
+      className="w-full h-full rounded-xl overflow-hidden"
       style={{ minHeight: 240 }}
     />
   );
