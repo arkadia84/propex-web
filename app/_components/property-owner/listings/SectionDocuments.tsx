@@ -371,14 +371,17 @@ export default function SectionDocuments({
                   <Label className="text-xs font-semibold text-[#222222]">
                     {`Document ${idx + 1}`} <span className="text-red-500">*</span>
                   </Label>
-                  <button
-                    type="button"
-                    className={`cursor-pointer ${disabledProps ? "cursor-not-allowed opacity-60" : ""}`}
-                    onClick={disabledProps ? undefined : () => handleRemoveDocument(idx)}
-                    disabled={disabledProps}
-                  >
-                    <FaRegTrashAlt className="text-sm text-[#FF4C0D]" size={14} />
-                  </button>
+                  {docInfo.name !== 'LLC Agreement' && (
+                    <button
+                      type="button"
+                      className={`cursor-pointer ${disabledProps ? "cursor-not-allowed opacity-60" : ""}`}
+                      onClick={disabledProps ? undefined : () => handleRemoveDocument(idx)}
+                      disabled={disabledProps}
+                    >
+                      <FaRegTrashAlt className="text-sm text-[#FF4C0D]" size={14} />
+                    </button>
+                  )}
+                  
                 </div>
 
                 {/* Title input */}
@@ -426,17 +429,20 @@ export default function SectionDocuments({
                           </p>
                         </div>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          // Clear the uploaded file and show upload/URL options
-                          handleRemoveDocumentFile(idx);
-                        }}
-                        className="cursor-pointer text-sm text-red-600 hover:text-red-800"
-                        disabled={disabledProps}
-                      >
-                        <FaRegTrashAlt className="text-sm text-[#FF4C0D]" size={14} />
-                      </button>
+                      {docInfo.name !== 'LLC Agreement' && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            // Clear the uploaded file and show upload/URL options
+                            handleRemoveDocumentFile(idx);
+                          }}
+                          className="cursor-pointer text-sm text-red-600 hover:text-red-800"
+                          disabled={disabledProps}
+                        >
+                          <FaRegTrashAlt className="text-sm text-[#FF4C0D]" size={14} />
+                        </button>
+                      )}
+                      
                     </div>
                   ) : (
                     <>
