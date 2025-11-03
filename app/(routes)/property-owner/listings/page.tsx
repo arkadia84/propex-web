@@ -208,7 +208,7 @@ const MyListings = () => {
   };
 
   return (
-    <div className="bg-white p-6">
+    <div className="bg-white min-h-screen p-6">
       <div className="mx-auto max-w-[1120px]">
         {/* Header with button */}
         <div className="mb-8 flex items-center justify-between">

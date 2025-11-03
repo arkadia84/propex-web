@@ -272,8 +272,9 @@ const SectionLocation: React.FC<SectionLocationProps> = ({
         </form>
         <div
           className={`overflow-hidden rounded-xl border border-[#D9DFDF] bg-white ${disabledProps ? "pointer-events-none opacity-60" : ""}`}
+          style={{ width: '100%' }}
         >
-          <div className="relative h-[320px] w-full">
+          <div className="relative w-full" style={{ height: '400px', width: '100%' }}>
             <MapBoxLocation
               lat={form.location.lat}
               lng={form.location.lng}

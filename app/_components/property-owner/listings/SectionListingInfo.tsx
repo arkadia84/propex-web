@@ -1,10 +1,9 @@
 import { IconInfo } from "@/app/_assets/svg/IconInfo";
 import { formatNumber, parseFormattedNumber } from "@/app/_helpers";
-import { useClickOutside } from "@/app/_hooks/useClickOutside";
 import { ImperativeRef, PropertyOwnerListingForm } from "@/app/_types/property-owner-listing";
 import { validateListingInfo } from "@/app/_utils/validation";
 import { AnimatePresence, motion } from "framer-motion";
-import React, { useImperativeHandle, useRef, useState } from "react";
+import React, { useImperativeHandle, useState } from "react";
 import { InputNumber } from "../../InputNumber";
 import { Label } from "../../Label";
 import { SubmitButton } from "@/app/_components/property-owner/listings/SubmitButton";
@@ -97,7 +96,7 @@ export default function SectionListingInfo({
             >
               <div className="w-full flex-1">
                 <Label className="text-xs text-[#6D6D6D]" htmlFor="totalAmountNeeded">
-                  Total Amount Needed (USD) <span className="text-red-500">*</span>
+                  Sell Price (USD) <InfoSellPrice /> <span className="text-red-500">*</span>
                 </Label>
                 <InputNumber
                   id="totalAmountNeeded"
@@ -181,28 +180,28 @@ export default function SectionListingInfo({
   );
 }
 
-function InfoMinimumRaised() {
+function InfoSellPrice() {
   const [isOpen, setIsOpen] = useState(false);
-  const infoRef = useRef<HTMLDivElement>(null);
-  useClickOutside(infoRef, () => setIsOpen(false));
   return (
     <div className="relative flex items-center justify-center">
-      <button
-        type="button"
-        className="cursor-pointer text-[#222222]"
-        onClick={() => setIsOpen(!isOpen)}
+      <button 
+        type="button" 
+        className="cursor-pointer text-[#222222]" 
+        onMouseEnter={() => setIsOpen(true)}
+        onMouseLeave={() => setIsOpen(false)}
       >
         <IconInfo />
       </button>
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={{ opacity: 0, y: -10, scale: 0.8 }}
+            initial={{ opacity: 0, y: 10, scale: 0.8 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -10, scale: 0.8 }}
+            exit={{ opacity: 0, y: 10, scale: 0.8 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
-            ref={infoRef}
-            className="absolute top-full mt-2 w-[247px] max-w-[247px] rounded-lg border border-[#E4E4E4] bg-[#F5F5F4] px-3 py-2"
+            className="absolute bottom-full mb-2 w-[300px] max-w-[300px] rounded-lg border border-[#E4E4E4] bg-[#F5F5F4] px-3 py-2"
+            onMouseEnter={() => setIsOpen(true)}
+            onMouseLeave={() => setIsOpen(false)}
           >
             <svg
               width="12"
@@ -210,7 +209,7 @@ function InfoMinimumRaised() {
               viewBox="0 0 12 10"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
-              className="absolute bottom-full left-1/2 -mb-px -translate-x-1/2 rotate-180"
+              className="absolute top-full left-1/2 -mt-px -translate-x-1/2"
             >
               <path
                 d="M6.43262 9.25C6.24013 9.5831 5.75987 9.5831 5.56738 9.25L1.23731 1.75C1.04486 1.41667 1.28502 0.999999 1.66992 0.999999L10.3301 1C10.715 1 10.9551 1.41667 10.7627 1.75L6.43262 9.25Z"
@@ -218,7 +217,56 @@ function InfoMinimumRaised() {
                 stroke="#E4E4E4"
               />
             </svg>
-            <div className="absolute bottom-full left-1/2 z-10 -mb-px w-[8.5px] -translate-x-1/2 rotate-180 border-b-2 border-[#f5f5f4]" />
+            <div className="absolute top-full left-1/2 z-10 -mt-px w-[8.5px] -translate-x-1/2 border-b-2 border-[#f5f5f4]" />
+
+            <p className="font-openSans font-regular text-center text-[10px] leading-[135%] text-[#222222]">
+              {"Propex charges a 2.5% transaction fee on each sale. If your property is listed at $100,000, you'll receive $97,500 after the fee is deducted."}
+            </p>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+function InfoMinimumRaised() {
+  const [isOpen, setIsOpen] = useState(false);
+  return (
+    <div className="relative flex items-center justify-center">
+      <button
+        type="button"
+        className="cursor-pointer text-[#222222]"
+        onMouseEnter={() => setIsOpen(true)}
+        onMouseLeave={() => setIsOpen(false)}
+      >
+        <IconInfo />
+      </button>
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: 10, scale: 0.8 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 10, scale: 0.8 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            className="absolute bottom-full mb-2 w-[247px] max-w-[247px] rounded-lg border border-[#E4E4E4] bg-[#F5F5F4] px-3 py-2"
+            onMouseEnter={() => setIsOpen(true)}
+            onMouseLeave={() => setIsOpen(false)}
+          >
+            <svg
+              width="12"
+              height="10"
+              viewBox="0 0 12 10"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              className="absolute top-full left-1/2 -mt-px -translate-x-1/2"
+            >
+              <path
+                d="M6.43262 9.25C6.24013 9.5831 5.75987 9.5831 5.56738 9.25L1.23731 1.75C1.04486 1.41667 1.28502 0.999999 1.66992 0.999999L10.3301 1C10.715 1 10.9551 1.41667 10.7627 1.75L6.43262 9.25Z"
+                fill="#F5F5F4"
+                stroke="#E4E4E4"
+              />
+            </svg>
+            <div className="absolute top-full left-1/2 z-10 -mt-px w-[8.5px] -translate-x-1/2 border-b-2 border-[#f5f5f4]" />
 
             <p className="font-openSans font-regular text-center text-[10px] leading-[135%] text-[#222222]">
               Minimum Target: is the minimum amount of funds required for the sale to be valid. If

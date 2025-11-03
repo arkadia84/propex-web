@@ -111,6 +111,7 @@ export interface DataProperty {
   publishedAt: string;
   customUrl: string;
   timeline: PropertyTimeline[];
+  soldPercentage: number;
 }
 
 export interface DataOwners {

@@ -33,7 +33,6 @@ const ImageGallery = ({
       return URL.createObjectURL(photo);
     }
     if (typeof photo === "object" && "url" in photo) {
-      console.log(photo.url, "photo.url");
       return photo.url;
     }
     return null;
@@ -44,8 +43,6 @@ const ImageGallery = ({
     .map((photo) => getPhotoUrl(photo))
     .filter((url): url is string => url !== null)
     .slice(0, 5);
-
-  console.log(validPhotos, "validPhotos");
 
   // For modal, show all valid photos
   const allValidPhotos = photos
