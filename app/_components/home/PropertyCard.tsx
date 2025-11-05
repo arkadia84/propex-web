@@ -7,7 +7,6 @@ import { calculateFinancingDuration, cn } from "@/app/_libs/utils";
 import { motion, AnimatePresence } from "framer-motion";
 import { formatNumber, toTitleCaseLocation } from "@/app/_helpers";
 import { Pil } from "../Pil";
-import { PropertyStatus as PropertyStatusType } from "@/app/_types/property";
 interface PropertyStatus {
   title: string;
   icon?: React.ReactNode;
