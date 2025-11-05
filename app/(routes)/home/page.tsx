@@ -17,6 +17,7 @@ import { DataProperty, PropertyParams } from "../../_types/property";
 import PropertyCardSkeleton from "../../_components/home/PropertyCardSkeleton";
 import { formatNumber, getPropertyType } from "@/app/_helpers";
 import { motion } from "framer-motion";
+import { PropertyStatus as PropertyStatusType } from "@/app/_types/property";
 
 const PropertyMap = dynamic(() => import("@/app/_components/home/PropertyMap"), { ssr: false });
 
@@ -83,7 +84,7 @@ export default function HomePage() {
         soldPercentage: Math.round((property.tokenPurchased / property.tokenTotal) * 100),
         minToken: property.minPurchase,
         status: {
-          title: property.isHotDeal ? "Hot Deal" : property.isSellingFast ? "Selling Fast" : "",
+          title: property.status === PropertyStatusType.PAID && property.isComingSoon ? "TBD" : property.isHotDeal ? "Hot Deal" : property.isSellingFast ? "Selling Fast" : "",
           icon: property.isHotDeal ? (
             "🔥"
           ) : property.isSellingFast ? (
