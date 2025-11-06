@@ -3,11 +3,8 @@
 import { useEffect, useState, useRef } from "react";
 import { Button } from "@/app/_components/Button";
 import Image from "next/image";
-import { appConfig } from "@/app/_libs/config";
 import { useRouter } from "next/navigation";
 import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
-import { postVerifiedStatus } from "@/app/_services/auth";
-import toast from "react-hot-toast";
 
 const clientId = process.env.NEXT_PUBLIC_CLIENT_ID;
 
@@ -132,7 +129,15 @@ export function KYCVerification({
           >
             Previous: Select Role
           </Button>
-          {
+          <Button
+            type="button"
+            onClick={() => setIsModalOpen(true)}
+            className="md:w-[200px] text-white"
+            disabled={!formData.isVerified}
+          >
+            Create your Profile
+          </Button>
+          {/* {
             appConfig.isDevelopment === "development" ? (
               <Button
                 type="button"
@@ -168,7 +173,7 @@ export function KYCVerification({
                 Create your Profile
               </Button>
             )
-          }
+          } */}
         </div>
       </div>
     </div>
