@@ -3,8 +3,6 @@
 import { useEffect, useState, useRef } from "react";
 import { Button } from "@/app/_components/Button";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
-import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
 
 const clientId = process.env.NEXT_PUBLIC_CLIENT_ID;
 
@@ -38,10 +36,8 @@ export function KYCVerification({
   onPrevious,
   setIsModalOpen,
 }: KYCVerificationProps) {
-  const router = useRouter();
   const [blockpassReady, setBlockpassReady] = useState(false);
   const blockpassInstance = useRef<BlockpassKYCConnectInstance | null>(null);
-  const { state } = useGlobalContext();
 
   useEffect(() => {
     const script = document.createElement("script");
