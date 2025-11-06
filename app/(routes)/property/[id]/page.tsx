@@ -15,6 +15,7 @@ import SectionRecommendation from "@/app/_components/property/SectionRecommendat
 import SectionTimeline from "@/app/_components/property/SectionTimeline";
 import { QuillReadOnlyRenderer } from "@/app/_components/quill/QuillReadOnlyRenderer";
 import ModalTermsAndConditions from "@/app/_components/register/ModalTermsAndConditions";
+import KYCDialog from "@/app/_components/register/KYCDialog";
 import {
   formatNumber,
   getPropertyType,
@@ -25,12 +26,15 @@ import {
 import { useClickOutside } from "@/app/_hooks/useClickOutside";
 import { calculateFinancingDuration } from "@/app/_libs/utils";
 import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
+import { getInfo } from "@/app/_services/auth";
+import { toast } from "react-hot-toast";
 import {
   checkWaitlist,
   getDetailProperty,
   joinWaitlist,
   leaveWaitlist,
 } from "@/app/_services/property";
+import { postVerifiedStatus } from "@/app/_services/auth";
 import { IModalNotif } from "@/app/_types/modalNotif";
 import { DataProperty, IDataBuyToken, IRequestWaitlist, LeaseType } from "@/app/_types/property";
 import { quillContentToText } from "@/app/_utils/quillDeltaParser";
@@ -69,7 +73,7 @@ const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://dev.propex.app";
 const PropertyPage = () => {
   const router = useRouter();
   const { id } = useParams();
-  const { state } = useGlobalContext();
+  const { state, dispatch } = useGlobalContext();
 
   const [visibleModalBuyToken, setVisibleModalBuyToken] = useState(false);
   const [visibleModalProceedPayment, setVisibleModalProceedPayment] = useState(false);
@@ -90,6 +94,8 @@ const PropertyPage = () => {
   const [activeTab, setActiveTab] = useState("about");
   const [showFullDescription, setShowFullDescription] = useState(false);
   const [visibleModalTermsAndConditions, setVisibleModalTermsAndConditions] = useState(false);
+  const [visibleKYCDialog, setVisibleKYCDialog] = useState(false);
+  const [kycFormData, setKycFormData] = useState({ isVerified: false });
 
   // Section refs
   const aboutRef = useRef<HTMLDivElement | null>(null);
@@ -236,6 +242,36 @@ const PropertyPage = () => {
       setWaitinglistStatus();
     }
   }, [property?.id, property?.isComingSoon, state.user]);
+
+  // Handler for KYC form data updates
+  const handleKYCFormDataUpdate = async (data: Partial<{ isVerified: boolean }>) => {
+    setKycFormData((prev) => ({ ...prev, ...data }));
+    
+    // If verification is complete, update backend and proceed with purchase
+    if (data.isVerified) {
+      try {
+        // Update verification status in backend
+        await postVerifiedStatus({ verified: true });
+        
+        // Refresh user info to get updated verification status
+        const userInfo = await getInfo();
+        
+        // Update global state with new user info
+        dispatch({ user: userInfo.data });
+        
+        // Close KYC dialog
+        setVisibleKYCDialog(false);
+        
+        // Show success message
+        toast.success("Account verified successfully! You can now purchase tokens.");
+        
+        router.refresh();
+      } catch (error: any) {
+        console.error("Error updating verification status:", error);
+        toast.error(error?.response?.data?.message || "Failed to update verification status");
+      }
+    }
+  };
 
   if (!state.user) return null;
 
@@ -392,7 +428,12 @@ const PropertyPage = () => {
                     />
 
                     <span className="text-2xl font-bold">
-                      {property?.status === PropertyStatusType.PAID && property?.isComingSoon ? "TBD" : property?.tokenPrice ? formatNumber(property?.tokenPrice) : "0"} USDC
+                      {property?.status === PropertyStatusType.PAID && property?.isComingSoon
+                        ? "TBD"
+                        : property?.tokenPrice
+                          ? formatNumber(property?.tokenPrice)
+                          : "0"}{" "}
+                      USDC
                     </span>
                   </div>
                   <div className="mb-4 flex justify-between text-xs text-[#6D6D6D]">
@@ -593,7 +634,12 @@ const PropertyPage = () => {
                     className="object-contain"
                   />
                   <span className="text-2xl font-bold">
-                    {property?.status === PropertyStatusType.PAID && property?.isComingSoon ? "TBD" : property?.tokenPrice ? formatNumber(property?.tokenPrice) : "0"} USDC
+                    {property?.status === PropertyStatusType.PAID && property?.isComingSoon
+                      ? "TBD"
+                      : property?.tokenPrice
+                        ? formatNumber(property?.tokenPrice)
+                        : "0"}{" "}
+                    USDC
                   </span>
                 </div>
                 <div className="mb-4 flex justify-between text-xs text-[#6D6D6D]">
@@ -638,7 +684,11 @@ const PropertyPage = () => {
                       Minimum Raised <InfoMinimumRaised />
                     </div>
                     <span className="font-semibold text-[#222]">
-                      {property?.status === PropertyStatusType.PAID && property?.isComingSoon ? "TBD" : property?.minimumRaise ? `$${formatNumber(parseFormattedNumber(String(property?.minimumRaise || 0)))}` : "0"}
+                      {property?.status === PropertyStatusType.PAID && property?.isComingSoon
+                        ? "TBD"
+                        : property?.minimumRaise
+                          ? `$${formatNumber(parseFormattedNumber(String(property?.minimumRaise || 0)))}`
+                          : "0"}
                     </span>
                   </div>
                   <div className="flex justify-between text-xs">
@@ -677,11 +727,17 @@ const PropertyPage = () => {
                 </div>
                 <motion.button
                   onClick={() => {
-                    if (property?.isComingSoon) {
-                      handleWaitlist();
-                    } else if (property?.tokenPurchased !== property?.tokenTotal) {
-                      setVisibleModalBuyToken(true);
+                    if (!state?.user?.verified) {
+                      // Show KYC dialog to force verification
+                      setVisibleKYCDialog(true);
+                    } else {
+                      if (property?.isComingSoon) {
+                        handleWaitlist();
+                      } else if (property?.tokenPurchased !== property?.tokenTotal) {
+                        setVisibleModalBuyToken(true);
+                      }
                     }
+                    
                   }}
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
@@ -691,11 +747,13 @@ const PropertyPage = () => {
                   }
                   className="mb-4 w-full cursor-pointer rounded-lg bg-[#00272C] px-5 py-3 text-sm font-semibold text-white hover:bg-[#003740] disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {property?.isComingSoon
-                    ? "Join Waitlist"
-                    : property?.tokenPurchased === property?.tokenTotal
-                      ? "Sold Out"
-                      : "Purchase"}
+                  {!state?.user?.verified
+                    ? "Verify your account"
+                    : property?.isComingSoon
+                      ? "Join Waitlist"
+                      : property?.tokenPurchased === property?.tokenTotal
+                        ? "Sold Out"
+                        : "Purchase"}
                 </motion.button>
                 <p className="mb-4 text-center text-xs">
                   Need help buying without crypto? Contact us.
@@ -756,6 +814,12 @@ const PropertyPage = () => {
           setIsModalAccountCreatedOpen={setVisibleModalTermsAndConditions}
           showFooter={false}
           showProfile={false}
+        />
+        <KYCDialog
+          isOpen={visibleKYCDialog}
+          onClose={() => setVisibleKYCDialog(false)}
+          formData={kycFormData}
+          updateFormData={handleKYCFormDataUpdate}
         />
       </div>
     </>

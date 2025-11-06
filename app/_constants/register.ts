@@ -9,7 +9,7 @@ export const getStepStatus = (currentPath: string): RegisterStep[] => {
   const baseSteps = [
     { id: 1, name: "Create your Profile", link: "/register/profile" },
     { id: 2, name: "Select your Role", link: "/register/role" },
-    { id: 3, name: "KYC", link: "/register/kyc" },
+    // { id: 3, name: "KYC", link: "/register/kyc" },
   ];
 
   return baseSteps.map((step) => {
