@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import Modal from "@/app/_components/Modal";
 import { KYCVerification } from "@/app/_components/register/KYCVerification";
 
@@ -19,7 +19,6 @@ export const KYCDialog: React.FC<KYCDialogProps> = ({
   formData = { isVerified: false },
   updateFormData = () => {},
 }) => {
-  const [_isModalOpen, setIsModalOpen] = useState(false);
 
   return (
     <Modal
@@ -31,7 +30,6 @@ export const KYCDialog: React.FC<KYCDialogProps> = ({
         <KYCVerification
           formData={formData}
           updateFormData={updateFormData}
-          setIsModalOpen={setIsModalOpen}
         />
       </div>
     </Modal>

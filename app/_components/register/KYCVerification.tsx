@@ -17,7 +17,6 @@ type FormData = {
 interface KYCVerificationProps {
   formData: FormData;
   updateFormData: (data: Partial<FormData>) => void;
-  setIsModalOpen: (isOpen: boolean) => void;
 }
 
 interface BlockpassKYCConnectInstance {
@@ -32,8 +31,6 @@ interface WindowWithBlockpass extends Window {
 export function KYCVerification({
   formData,
   updateFormData,
-  // onPrevious,
-  // setIsModalOpen,
 }: KYCVerificationProps) {
   const [blockpassReady, setBlockpassReady] = useState(false);
   const blockpassInstance = useRef<BlockpassKYCConnectInstance | null>(null);
