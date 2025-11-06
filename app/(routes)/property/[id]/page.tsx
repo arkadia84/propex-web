@@ -46,6 +46,7 @@ import { FaArrowLeft } from "react-icons/fa6";
 import { FiExternalLink, FiUsers } from "react-icons/fi";
 import { IoIosArrowDown } from "react-icons/io";
 import { PiRuler } from "react-icons/pi";
+import { PropertyStatus as PropertyStatusType } from "@/app/_types/property";
 
 const MapBoxLocation = dynamic(() => import("@/app/_components/property/MapboxLocation"), {
   ssr: false,
@@ -391,7 +392,7 @@ const PropertyPage = () => {
                     />
 
                     <span className="text-2xl font-bold">
-                      {formatNumber(property?.tokenPrice || 0)} USDC
+                      {property?.status === PropertyStatusType.PAID && property?.isComingSoon ? "TBD" : property?.tokenPrice ? formatNumber(property?.tokenPrice) : "0"} USDC
                     </span>
                   </div>
                   <div className="mb-4 flex justify-between text-xs text-[#6D6D6D]">
@@ -592,7 +593,7 @@ const PropertyPage = () => {
                     className="object-contain"
                   />
                   <span className="text-2xl font-bold">
-                    {formatNumber(property?.tokenPrice || 0)} USDC
+                    {property?.status === PropertyStatusType.PAID && property?.isComingSoon ? "TBD" : property?.tokenPrice ? formatNumber(property?.tokenPrice) : "0"} USDC
                   </span>
                 </div>
                 <div className="mb-4 flex justify-between text-xs text-[#6D6D6D]">
@@ -637,7 +638,7 @@ const PropertyPage = () => {
                       Minimum Raised <InfoMinimumRaised />
                     </div>
                     <span className="font-semibold text-[#222]">
-                      ${formatNumber(parseFormattedNumber(String(property?.minimumRaise || 0)))}
+                      {property?.status === PropertyStatusType.PAID && property?.isComingSoon ? "TBD" : property?.minimumRaise ? `$${formatNumber(parseFormattedNumber(String(property?.minimumRaise || 0)))}` : "0"}
                     </span>
                   </div>
                   <div className="flex justify-between text-xs">

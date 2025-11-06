@@ -110,7 +110,7 @@ const PropertyCard = ({ property }: { property: Property }) => {
     >
       <div className="relative flex flex-1 flex-col">
         {/* Label Status */}
-        {property.status.title && (
+        {property.status.title && property.status.title !== "TBD" && (
           <div className="font-openSans shadow-card-status absolute -top-2 left-4 z-10 flex items-center gap-1 rounded-full bg-white px-3 py-1 text-sm font-semibold text-black">
             <div className="h-4 w-4">{property.status.icon}</div>
             <p>{property.status.title}</p>
@@ -285,7 +285,7 @@ const PropertyCard = ({ property }: { property: Property }) => {
                 />
                 <p className="text-xs text-[#222222]">
                   <span className="font-openSans font-semibold">
-                    {property.pricePerToken ? formatNumber(property.pricePerToken) : "0"}
+                    {property.status.title === "TBD" ? "TBD" : property.pricePerToken ? formatNumber(property.pricePerToken) : "0"}
                   </span>
                 </p>
               </div>
