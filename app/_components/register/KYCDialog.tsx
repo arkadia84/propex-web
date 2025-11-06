@@ -19,7 +19,7 @@ export const KYCDialog: React.FC<KYCDialogProps> = ({
   formData = { isVerified: false },
   updateFormData = () => {},
 }) => {
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [_isModalOpen, setIsModalOpen] = useState(false);
 
   return (
     <Modal

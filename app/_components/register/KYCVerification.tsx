@@ -33,7 +33,7 @@ export function KYCVerification({
   formData,
   updateFormData,
   // onPrevious,
-  setIsModalOpen,
+  // setIsModalOpen,
 }: KYCVerificationProps) {
   const [blockpassReady, setBlockpassReady] = useState(false);
   const blockpassInstance = useRef<BlockpassKYCConnectInstance | null>(null);

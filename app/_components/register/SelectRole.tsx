@@ -2,7 +2,7 @@ import { Button } from "@/app/_components/Button";
 import { RadioGroup, RadioGroupItem } from "@/app/_components/RadioGroup";
 import { Label } from "@/app/_components/Label";
 import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
-import { getInfo, postSelectRole, postVerifiedStatus, setReferrer, updateProfile } from "@/app/_services/auth";
+import { getInfo, postSelectRole, setReferrer, updateProfile } from "@/app/_services/auth";
 import { FcGoogle } from "react-icons/fc";
 import { MdOutlineMailOutline } from "react-icons/md";
 import { FaWhatsapp } from "react-icons/fa";
@@ -25,8 +25,6 @@ interface SelectRoleProps {
 export function SelectRole({ formData, updateFormData, onNext, onPrevious }: SelectRoleProps) {
   const { state, dispatch } = useGlobalContext();
   const router = useRouter();
-
-  console.log(formData);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
