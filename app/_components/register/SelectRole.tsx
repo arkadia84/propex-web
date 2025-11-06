@@ -2,12 +2,13 @@ import { Button } from "@/app/_components/Button";
 import { RadioGroup, RadioGroupItem } from "@/app/_components/RadioGroup";
 import { Label } from "@/app/_components/Label";
 import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
-import { postSelectRole, setReferrer, updateProfile } from "@/app/_services/auth";
+import { getInfo, postSelectRole, setReferrer, updateProfile } from "@/app/_services/auth";
 import { FcGoogle } from "react-icons/fc";
 import { MdOutlineMailOutline } from "react-icons/md";
 import { FaWhatsapp } from "react-icons/fa";
 import { toast } from "react-hot-toast";
 import { AxiosError } from "axios";
+import { useRouter } from "next/navigation";
 type FormData = {
   role: string;
   email: string;
@@ -22,9 +23,8 @@ interface SelectRoleProps {
 }
 
 export function SelectRole({ formData, updateFormData, onNext, onPrevious }: SelectRoleProps) {
-  const { state } = useGlobalContext();
-
-  console.log(formData);
+  const { state, dispatch } = useGlobalContext();
+  const router = useRouter();
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -161,12 +161,40 @@ export function SelectRole({ formData, updateFormData, onNext, onPrevious }: Sel
         >
           Previous: Create your Profile
         </Button>
-        <Button
+        {/* <Button
           type="submit"
           disabled={!formData.role}
           className="bg-[#00272C] text-white hover:bg-[#00272C]/90 md:w-[200px]"
         >
           Next: KYC
+        </Button> */}
+        <Button
+          type="button"
+          onClick={async () => {
+            try {
+              await updateProfile({ name: localStorage.getItem("firstName") + " " + localStorage.getItem("lastName") || "", role: formData.role === "property-owner" ? 2 : 1 });
+              const userInfo = await getInfo();
+        
+              // Update global state with new user info
+              dispatch({ user: userInfo.data });
+              localStorage.removeItem("firstName");
+              localStorage.removeItem("lastName");
+              localStorage.removeItem("referralCode");
+              if (state?.user?.role === 2) {
+                router.push("/property-owner/listings");
+              } else {
+                router.push("/home");
+              }
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            } catch (error: any) {
+              if (error?.response?.data?.message) {
+                toast.error(error.response.data.message);
+              }
+            }
+          }}
+          className="md:w-[200px] text-white"
+        >
+          Finish Registration
         </Button>
       </div>
     </form>
