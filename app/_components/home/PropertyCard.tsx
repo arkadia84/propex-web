@@ -20,6 +20,7 @@ interface Property {
   pricePerToken: number;
   value: number;
   soldPercentage: number;
+  isSoldOut: boolean;
   minToken: number;
   status: PropertyStatus;
   image: string[];
@@ -228,7 +229,7 @@ const PropertyCard = ({ property }: { property: Property }) => {
               variant={
                 property.isComingSoon
                   ? "comingSoon"
-                  : property.soldPercentage >= 100
+                  : property.isSoldOut
                     ? "soldOut"
                     : property.publishedAt
                       ? calculateFinancingDuration(
@@ -242,7 +243,7 @@ const PropertyCard = ({ property }: { property: Property }) => {
             >
               {property.isComingSoon
                 ? "Coming Soon"
-                : property.soldPercentage >= 100
+                : property.isSoldOut
                   ? "Sold Out"
                   : property.publishedAt
                     ? calculateFinancingDuration(property.publishedAt, property.financingDuration) <=
