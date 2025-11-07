@@ -33,7 +33,8 @@ interface Property {
   ownership: string;
   pricePerToken: number;
   value: number;
-  soldPercentage: number;
+  soldPercentage: number; // Legacy
+  isSoldOut: boolean;
   minToken: number;
   status: PropertyStatus;
   image: string[];
@@ -92,6 +93,7 @@ export default function HomePage() {
           ) : undefined,
         },
         isComingSoon: property.isComingSoon,
+        isSoldOut: property.isSoldOut,
         image: property.medias.map((media) => media.url),
         avatars: property.ownerships.map((o) => o.user.profilePicture || "/images/buyer1.png"),
         extraBuyers: property.totalInvestors,

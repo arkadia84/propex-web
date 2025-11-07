@@ -328,7 +328,7 @@ const PropertyPage = () => {
                       variant={
                         property?.isComingSoon
                           ? "comingSoon"
-                          : property?.soldPercentage && property.soldPercentage >= 100
+                          : property?.isSoldOut
                             ? "soldOut"
                             : property?.publishedAt
                               ? calculateFinancingDuration(
@@ -343,7 +343,7 @@ const PropertyPage = () => {
                     >
                       {property?.isComingSoon
                         ? "Coming Soon"
-                        : property?.soldPercentage && property.soldPercentage >= 100
+                        : property?.isSoldOut
                           ? "Sold Out"
                           : property?.publishedAt
                             ? calculateFinancingDuration(
@@ -751,7 +751,7 @@ const PropertyPage = () => {
                     ? "Verify your account"
                     : property?.isComingSoon
                       ? "Join Waitlist"
-                      : property?.tokenPurchased === property?.tokenTotal
+                      : property?.isSoldOut
                         ? "Sold Out"
                         : "Purchase"}
                 </motion.button>

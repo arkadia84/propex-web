@@ -81,6 +81,7 @@ export interface DataProperty {
   isHotDeal: boolean;
   isSellingFast: boolean;
   isComingSoon: boolean;
+  isSoldOut: boolean;
   createdAt: Date;
   updatedAt: Date;
   medias: Media[];
