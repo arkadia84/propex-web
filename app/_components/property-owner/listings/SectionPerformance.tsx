@@ -1,5 +1,5 @@
 "use client";
-import { formatNumber, parseFormattedNumber } from "@/app/_helpers";
+import { formatNumber } from "@/app/_helpers";
 import { ImperativeRef, PropertyOwnerListingForm } from "@/app/_types/property-owner-listing";
 import { validatePerformance } from "@/app/_utils/validation";
 import { Label } from "@radix-ui/react-label";
