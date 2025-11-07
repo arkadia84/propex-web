@@ -17,8 +17,6 @@ type FormData = {
 interface KYCVerificationProps {
   formData: FormData;
   updateFormData: (data: Partial<FormData>) => void;
-  onPrevious: () => void;
-  setIsModalOpen: (isOpen: boolean) => void;
 }
 
 interface BlockpassKYCConnectInstance {
@@ -33,8 +31,6 @@ interface WindowWithBlockpass extends Window {
 export function KYCVerification({
   formData,
   updateFormData,
-  onPrevious,
-  setIsModalOpen,
 }: KYCVerificationProps) {
   const [blockpassReady, setBlockpassReady] = useState(false);
   const blockpassInstance = useRef<BlockpassKYCConnectInstance | null>(null);
@@ -71,7 +67,6 @@ export function KYCVerification({
       blockpassInstance.current.startKYCConnect();
 
       blockpassInstance.current.on("KYCConnectSuccess", () => {
-        console.log("User verified via Blockpass");
         updateFormData({ isVerified: true });
       });
     } else {
@@ -116,7 +111,7 @@ export function KYCVerification({
           )}
         </div>
 
-        <div className="flex flex-col gap-2 md:flex-row md:justify-between w-full">
+        {/* <div className="flex flex-col gap-2 md:flex-row md:justify-between w-full">
           <Button
             type="button"
             variant="outline"
@@ -133,7 +128,7 @@ export function KYCVerification({
           >
             Create your Profile
           </Button>
-          {/* {
+          {
             appConfig.isDevelopment === "development" ? (
               <Button
                 type="button"
@@ -169,8 +164,8 @@ export function KYCVerification({
                 Create your Profile
               </Button>
             )
-          } */}
-        </div>
+          }
+        </div> */}
       </div>
     </div>
   );

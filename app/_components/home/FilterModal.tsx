@@ -30,6 +30,7 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
     max: undefined,
   });
   const [selectedTypes, setSelectedTypes] = useState<PropertyType[]>([]);
+  const [propertyStatusOption, setPropertyStatusOption] = useState<string>("all");
 
   // Location states
   const [location, setLocation] = useState<LocationState>({
@@ -292,6 +293,22 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
       filterValues.push(typeValues.join(";"));
       filterOperators.push("=");
       filterKeys.push("type");
+    }
+
+    if (propertyStatusOption === "comingSoon") {
+      filterValues.push(true.toString());
+      filterOperators.push("=");
+      filterKeys.push("isComingSoon");
+    }
+    else if (propertyStatusOption === "active") {
+      filterValues.push(false.toString());
+      filterOperators.push("=");
+      filterKeys.push("isComingSoon");
+    }
+    else if (propertyStatusOption === "soldOut") {
+      filterValues.push(true.toString());
+      filterOperators.push("=");
+      filterKeys.push("isSoldOut");
     }
 
     // Update params with new filter values
@@ -597,6 +614,65 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
               placeholder="Select Country"
               isLoading={isLoading.countries}
             />
+          </div>
+        </div>
+
+        {/* Property Status */}
+        <div className="mb-6">
+          <div className="mb-3 flex items-center justify-between">
+            <div className="mb-3 w-full rounded-xl bg-[#F8F8F7] py-3 pr-2 pl-4">
+              <h3 className="font-openSans font-semibold">Property Status</h3>
+            </div>
+          </div>
+          <div className="space-y-2">
+            <label className="flex items-center gap-2">
+              <input
+                type="radio"
+                name="propertyStatus"
+                className="h-4 w-4 cursor-pointer"
+                checked={propertyStatusOption === "all"}
+                onChange={() => setPropertyStatusOption("all")}
+              />
+              <span className="flex items-center gap-1">
+                All
+              </span>
+            </label>
+            <label className="flex items-center gap-2">
+              <input
+                type="radio"
+                name="propertyStatus"
+                className="h-4 w-4 cursor-pointer"
+                checked={propertyStatusOption === "comingSoon"}
+                onChange={() => setPropertyStatusOption("comingSoon")}
+              />
+              <span className="flex items-center gap-1">
+                Coming Soon
+              </span>
+            </label>
+            <label className="flex items-center gap-2">
+              <input
+                type="radio"
+                name="propertyStatus"
+                className="h-4 w-4 cursor-pointer"
+                checked={propertyStatusOption === "active"}
+                onChange={() => setPropertyStatusOption("active")}
+              />
+              <span className="flex items-center gap-1">
+                Active
+              </span>
+            </label>
+            <label className="flex items-center gap-2">
+              <input
+                type="radio"
+                name="propertyStatus"
+                className="h-4 w-4 cursor-pointer"
+                checked={propertyStatusOption === "soldOut"}
+                onChange={() => setPropertyStatusOption("soldOut")}
+              />
+              <span className="flex items-center gap-1">
+                Sold Out
+              </span>
+            </label>
           </div>
         </div>
       </div>

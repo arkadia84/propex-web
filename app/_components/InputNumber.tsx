@@ -10,8 +10,8 @@ const InputNumber = React.forwardRef<HTMLInputElement, InputNumberProps>(
   ({ className, min, max, onChange, value, name, ...props }, ref) => {
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
       const val = e.target.value;
-      // Allow numbers and commas
-      if (/^[\d,]*$/.test(val)) {
+      // Allow numbers, commas, and a single decimal point
+      if (/^[0-9,]*\.?[0-9]*$/.test(val)) {
         let numStr = val;
         if (min !== undefined || max !== undefined) {
           // Remove commas for min/max check
@@ -39,8 +39,8 @@ const InputNumber = React.forwardRef<HTMLInputElement, InputNumberProps>(
       <input
         name={name}
         type="text"
-        inputMode="numeric"
-        pattern="[0-9]*"
+        inputMode="decimal"
+        pattern="[0-9,]*\.?[0-9]*"
         className={cn(
           'flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50',
           className

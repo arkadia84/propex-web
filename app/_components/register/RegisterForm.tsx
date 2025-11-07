@@ -3,7 +3,7 @@ import { FC, useState, useEffect } from "react"
 import { Steps } from "@/app/_components/register/Steps"
 import { CreateProfile } from "@/app/_components/register/CreateProfile"
 import { SelectRole } from "@/app/_components/register/SelectRole"
-import { KYCVerification } from "@/app/_components/register/KYCVerification"
+// import { KYCVerification } from "@/app/_components/register/KYCVerification"
 import ModalTermsAndConditions from "./ModalTermsAndConditions"
 import ModalAccountCreated from "./ModalAccountCreated"
 import { RegisterStep, getStepStatus } from "@/app/_constants/register"
@@ -68,7 +68,7 @@ const RegisterForm:FC<RegisterFormProps> = ({ currentStep, onNext, onPrevious })
               <p className="text-[#222222]">
                 {currentStep === 1 && "Provide your personal details to help us set up your profile"}
                 {currentStep === 2 && "Choose the role that will define how you'll be using the app"}
-                {currentStep === 3 && "Verify your identity by completing the KYC process to ensure a secure and trusted experience"}
+                {/* {currentStep === 3 && "Verify your identity by completing the KYC process to ensure a secure and trusted experience"} */}
               </p>
             </div>
 
@@ -87,14 +87,15 @@ const RegisterForm:FC<RegisterFormProps> = ({ currentStep, onNext, onPrevious })
                 onPrevious={onPrevious}
               />
             )}
-            {currentStep === 3 && (
+            {/* KYC step commented out - only 2 steps now: SelectRole and RegisterForm */}
+            {/* {currentStep === 3 && (
               <KYCVerification
                 formData={formData}
                 updateFormData={updateFormData}
                 onPrevious={onPrevious}
                 setIsModalOpen={setIsModalOpen}
               />
-            )}
+            )} */}
           </div>
         </div>
       </div>
