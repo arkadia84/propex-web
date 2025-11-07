@@ -19,6 +19,7 @@ interface Property {
   pricePerToken: number;
   value: number;
   soldPercentage: number;
+  isSoldOut: boolean;
   minToken: number;
   status: PropertyStatus;
   image: string[];
@@ -71,6 +72,7 @@ export default function SectionRecommendation({ propertyId }: SectionRecommendat
               <IconSellingFast />
             ) : undefined,
           },
+          isSoldOut: property.isSoldOut,
           isComingSoon: property.isComingSoon,
           image: property.medias.map((media) => media.url),
           avatars:

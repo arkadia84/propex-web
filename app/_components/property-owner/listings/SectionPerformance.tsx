@@ -40,18 +40,94 @@ const SectionPerformance: React.FC<SectionPerformanceProps> = ({
     expensesAnnual: "",
   });
 
+  const decimalFields = new Set<string>(["averageDailyRate", "occupanceRate", "pastAPY"]);
+
+  const getInitialPerformanceValues = () => ({
+    averageDailyRate:
+      form.performance?.averageDailyRate !== undefined
+        ? formatNumber(Number(form.performance.averageDailyRate))
+        : "",
+    occupanceRate:
+      form.performance?.occupanceRate !== undefined
+        ? formatNumber(Number(form.performance.occupanceRate))
+        : "",
+    pastAPY:
+      form.performance?.pastAPY !== undefined
+        ? formatNumber(Number(form.performance.pastAPY))
+        : "",
+    grossRentalIncome:
+      form.performance?.grossRentalIncome !== undefined
+        ? formatNumber(Number(form.performance.grossRentalIncome))
+        : "",
+    netOperatingIncome:
+      form.performance?.netOperatingIncome !== undefined
+        ? formatNumber(Number(form.performance.netOperatingIncome))
+        : "",
+    expensesAnnual:
+      form.performance?.expensesAnnual !== undefined
+        ? formatNumber(Number(form.performance.expensesAnnual))
+        : "",
+  });
+
+  const [performanceValues, setPerformanceValues] = useState(getInitialPerformanceValues);
+
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
   ) => {
     if (disabledProps) return;
     const { name, value } = e.target;
-    setForm({ ...form, performance: { ...form.performance, [name]: parseFormattedNumber(value) } });
+
+    const isDecimalField = decimalFields.has(name);
+
+    if (value === "") {
+      const displayValue = "0";
+      setPerformanceValues((prev) => ({ ...prev, [name]: displayValue }));
+
+      setForm({
+        ...form,
+        performance: {
+          ...form.performance,
+          [name]: 0,
+        },
+      });
+
+      setErrors((prev) => ({ ...prev, [name]: "" }));
+      return;
+    }
+
+    const sanitizedValue = value.replace(/,/g, "");
+
+    if (!isDecimalField && sanitizedValue.includes(".")) {
+      // Prevent decimal input for integer-only fields by ignoring update
+      return;
+    }
+
+    setPerformanceValues((prev) => ({ ...prev, [name]: value }));
+
+    if (!sanitizedValue.endsWith(".")) {
+      const parsedValue = Number(sanitizedValue);
+
+      if (!Number.isNaN(parsedValue)) {
+        setForm({
+          ...form,
+          performance: {
+            ...form.performance,
+            [name]: parsedValue,
+          },
+        });
+      }
+    }
+
     setErrors((prev) => ({ ...prev, [name]: "" }));
   };
 
   useEffect(() => {
     setIsMounted(true);
   }, []);
+
+  useEffect(() => {
+    setPerformanceValues(getInitialPerformanceValues());
+  }, [form.performance.averageDailyRate, form.performance.occupanceRate, form.performance.pastAPY, form.performance.grossRentalIncome, form.performance.netOperatingIncome, form.performance.expensesAnnual]);
 
   const validateForm = () => {
     const result = validatePerformance(form);
@@ -114,9 +190,7 @@ const SectionPerformance: React.FC<SectionPerformanceProps> = ({
                 id="averageDailyRate"
                 name="averageDailyRate"
                 placeholder="0"
-                value={
-                  formatNumber(parseFormattedNumber(String(form.performance?.averageDailyRate))) || 0
-                }
+                value={performanceValues.averageDailyRate}
                 onChange={handleInputChange}
                 min={0}
                 className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
@@ -140,9 +214,7 @@ const SectionPerformance: React.FC<SectionPerformanceProps> = ({
                 id="occupanceRate"
                 name="occupanceRate"
                 placeholder="0"
-                value={
-                  formatNumber(parseFormattedNumber(String(form.performance?.occupanceRate))) || 0
-                }
+                value={performanceValues.occupanceRate}
                 onChange={handleInputChange}
                 min={0}
                 max={100}
@@ -167,7 +239,7 @@ const SectionPerformance: React.FC<SectionPerformanceProps> = ({
                 id="pastAPY"
                 name="pastAPY"
                 placeholder="0"
-                value={formatNumber(parseFormattedNumber(String(form.performance?.pastAPY))) || 0}
+                value={performanceValues.pastAPY}
                 onChange={handleInputChange}
                 min={0}
                 max={100}
@@ -190,10 +262,7 @@ const SectionPerformance: React.FC<SectionPerformanceProps> = ({
                 id="grossRentalIncome"
                 name="grossRentalIncome"
                 placeholder="0"
-                value={
-                  formatNumber(parseFormattedNumber(String(form.performance?.grossRentalIncome))) ||
-                  0
-                }
+                value={performanceValues.grossRentalIncome}
                 onChange={handleInputChange}
                 min={0}
                 className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
@@ -217,10 +286,7 @@ const SectionPerformance: React.FC<SectionPerformanceProps> = ({
                 id="netOperatingIncome"
                 name="netOperatingIncome"
                 placeholder="0"
-                value={
-                  formatNumber(parseFormattedNumber(String(form.performance?.netOperatingIncome))) ||
-                  0
-                }
+                value={performanceValues.netOperatingIncome}
                 onChange={handleInputChange}
                 min={0}
                 className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
@@ -244,9 +310,7 @@ const SectionPerformance: React.FC<SectionPerformanceProps> = ({
                 id="expensesAnnual"
                 name="expensesAnnual"
                 placeholder="0"
-                value={
-                  formatNumber(parseFormattedNumber(String(form.performance?.expensesAnnual))) || 0
-                }
+                value={performanceValues.expensesAnnual}
                 onChange={handleInputChange}
                 min={0}
                 className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
