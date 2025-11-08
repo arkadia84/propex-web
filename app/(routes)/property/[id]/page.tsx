@@ -516,15 +516,13 @@ const PropertyPage = () => {
                   </div>
                   <motion.button
                     onClick={() => {
-                      if (!state?.user?.verified) {
+                      if (property?.isComingSoon && !isInWaitingList) {
+                        handleWaitlist();
+                      } else if (!state?.user?.verified) {
                         // Show KYC dialog to force verification
                         setVisibleKYCDialog(true);
                       } else {
-                        if (property?.isComingSoon) {
-                          handleWaitlist();
-                        } else if (!property?.isSoldOut) {
-                          setVisibleModalBuyToken(true);
-                        }
+                        setVisibleModalBuyToken(true);
                       }
                     }}
                     whileHover={{ scale: 1.05 }}
@@ -535,12 +533,12 @@ const PropertyPage = () => {
                     }
                     className="mb-4 w-full cursor-pointer rounded-lg bg-[#00272C] py-3 text-sm font-semibold text-white hover:bg-[#003740] disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    {!state?.user?.verified
-                    ? "Verify your account"
-                    : property?.isComingSoon
-                      ? "Join Waitlist"
-                      : property?.isSoldOut
-                        ? "Sold Out"
+                    {property?.isComingSoon
+                    ? "Join Waitlist"
+                    : property?.isSoldOut 
+                      ? "Sold Out"
+                      : !state?.user?.verified
+                        ? "Verify your account"
                         : "Purchase"}
                   </motion.button>
                   <p className="mb-4 text-center text-xs">
@@ -734,15 +732,13 @@ const PropertyPage = () => {
                 </div>
                 <motion.button
                   onClick={() => {
-                    if (!state?.user?.verified) {
+                    if (property?.isComingSoon && !isInWaitingList) {
+                      handleWaitlist();
+                    } else if (!state?.user?.verified) {
                       // Show KYC dialog to force verification
                       setVisibleKYCDialog(true);
                     } else {
-                      if (property?.isComingSoon) {
-                        handleWaitlist();
-                      } else if (!property?.isSoldOut) {
-                        setVisibleModalBuyToken(true);
-                      }
+                      setVisibleModalBuyToken(true);
                     }
                   }}
                   whileHover={{ scale: 1.05 }}
@@ -753,12 +749,12 @@ const PropertyPage = () => {
                   }
                   className="mb-4 w-full cursor-pointer rounded-lg bg-[#00272C] px-5 py-3 text-sm font-semibold text-white hover:bg-[#003740] disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {!state?.user?.verified
-                    ? "Verify your account"
-                    : property?.isComingSoon
-                      ? "Join Waitlist"
-                      : property?.isSoldOut
-                        ? "Sold Out"
+                  {property?.isComingSoon
+                    ? "Join Waitlist"
+                    : property?.isSoldOut 
+                      ? "Sold Out"
+                      : !state?.user?.verified
+                        ? "Verify your account"
                         : "Purchase"}
                 </motion.button>
                 <p className="mb-4 text-center text-xs">
