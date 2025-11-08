@@ -516,23 +516,30 @@ const PropertyPage = () => {
                   </div>
                   <motion.button
                     onClick={() => {
-                      if (property?.isComingSoon) {
-                        handleWaitlist();
-                      } else if (property?.tokenPurchased !== property?.tokenTotal) {
-                        setVisibleModalBuyToken(true);
+                      if (!state?.user?.verified) {
+                        // Show KYC dialog to force verification
+                        setVisibleKYCDialog(true);
+                      } else {
+                        if (property?.isComingSoon) {
+                          handleWaitlist();
+                        } else if (!property?.isSoldOut) {
+                          setVisibleModalBuyToken(true);
+                        }
                       }
                     }}
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
                     disabled={
-                      property?.tokenPurchased === property?.tokenTotal ||
+                      !property?.isSoldOut ||
                       (property?.isComingSoon && isInWaitingList)
                     }
                     className="mb-4 w-full cursor-pointer rounded-lg bg-[#00272C] py-3 text-sm font-semibold text-white hover:bg-[#003740] disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    {property?.isComingSoon
+                    {!state?.user?.verified
+                    ? "Verify your account"
+                    : property?.isComingSoon
                       ? "Join Waitlist"
-                      : property?.tokenPurchased === property?.tokenTotal
+                      : property?.isSoldOut
                         ? "Sold Out"
                         : "Purchase"}
                   </motion.button>
@@ -733,16 +740,15 @@ const PropertyPage = () => {
                     } else {
                       if (property?.isComingSoon) {
                         handleWaitlist();
-                      } else if (property?.tokenPurchased !== property?.tokenTotal) {
+                      } else if (!property?.isSoldOut) {
                         setVisibleModalBuyToken(true);
                       }
                     }
-                    
                   }}
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   disabled={
-                    property?.tokenPurchased === property?.tokenTotal ||
+                    property?.isSoldOut ||
                     (property?.isComingSoon && isInWaitingList)
                   }
                   className="mb-4 w-full cursor-pointer rounded-lg bg-[#00272C] px-5 py-3 text-sm font-semibold text-white hover:bg-[#003740] disabled:cursor-not-allowed disabled:opacity-50"
