@@ -16,6 +16,7 @@ import SectionTimeline from "@/app/_components/property/SectionTimeline";
 import { QuillReadOnlyRenderer } from "@/app/_components/quill/QuillReadOnlyRenderer";
 import ModalTermsAndConditions from "@/app/_components/register/ModalTermsAndConditions";
 import KYCDialog from "@/app/_components/register/KYCDialog";
+import Modal from "@/app/_components/Modal";
 import {
   formatNumber,
   getPropertyType,
@@ -94,6 +95,7 @@ const PropertyPage = () => {
   const [activeTab, setActiveTab] = useState("about");
   const [showFullDescription, setShowFullDescription] = useState(false);
   const [visibleModalTermsAndConditions, setVisibleModalTermsAndConditions] = useState(false);
+  const [visibleModalWaitlistSuccess, setVisibleModalWaitlistSuccess] = useState(false);
   const [visibleKYCDialog, setVisibleKYCDialog] = useState(false);
   const [kycFormData, setKycFormData] = useState({ isVerified: false });
 
@@ -151,6 +153,7 @@ const PropertyPage = () => {
     if (isInWaitingList) {
       leaveWaitlist(data)
         .then((res) => {
+          toast.success("You have successfully left the waitlist");
           setIsInWaitingList(res.data);
         })
         .catch((err) => {
@@ -160,6 +163,9 @@ const PropertyPage = () => {
       joinWaitlist(data)
         .then((res) => {
           setIsInWaitingList(res.data);
+          if (res.data) {
+            setVisibleModalWaitlistSuccess(true);
+          }
         })
         .catch((err) => {
           console.log(err);
@@ -817,6 +823,26 @@ const PropertyPage = () => {
           showFooter={false}
           showProfile={false}
         />
+        <Modal
+          isOpen={visibleModalWaitlistSuccess}
+          onClose={() => setVisibleModalWaitlistSuccess(false)}
+          title="Waitlist Joined"
+        >
+          <div className="px-6 py-4">
+            <p className="text-sm text-[#222222]">
+              You have successfully joined the waitlist. We'll inform you if the property becomes available.
+            </p>
+            <div className="mt-6 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setVisibleModalWaitlistSuccess(false)}
+                className="rounded-md bg-[#00272C] px-4 py-2 text-sm font-semibold text-white hover:bg-[#00272C]/90"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </Modal>
         <KYCDialog
           isOpen={visibleKYCDialog}
           onClose={() => setVisibleKYCDialog(false)}
