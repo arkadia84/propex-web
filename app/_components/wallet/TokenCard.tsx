@@ -43,7 +43,7 @@ export default function TokenCard({ token, index }: TokenCardProps) {
                         )}
                     </div>
                     <div className="ml-4">
-                        <h3 className="font-semibold text-[#222222]">{token.symbol === "USDC" && pathname === "/wallet" ? "Mock USDC" : token.symbol}</h3>
+                        <h3 className="font-semibold text-[#222222]">{token.symbol === "USDC" && pathname === "/wallet" ? "USDC" : token.symbol}</h3>
                         <p className="text-xs text-[#6D6D6D]">{formatNumber(Number(token.balance))} {token.symbol}</p>
                     </div>
                 </div>

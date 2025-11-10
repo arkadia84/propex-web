@@ -88,8 +88,8 @@ export function calculateFinancingDuration(publishedAt: string, totalDays: numbe
 }
 
 export function getUrlExplorer(hash: string) {
-  // const explorerUrl = 'https://basescan.org/tx/';
-  const explorerUrlTestnet = 'https://jiffyscan.xyz/userOpHash/';
+  const explorerUrl = 'https://basescan.org/tx/';
+  // const explorerUrlTestnet = 'https://jiffyscan.xyz/userOpHash/';
 
-  return `${explorerUrlTestnet}${hash}`;
+  return `${explorerUrl}${hash}`;
 }

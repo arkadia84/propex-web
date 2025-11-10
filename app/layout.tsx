@@ -8,7 +8,6 @@ import { appConfig } from "./_libs/config";
 import { Providers } from "./providers";
 import WhatsappWidget from "./_components/WhatsappWidget";
 
-
 export const metadata: Metadata = {
   title: "Propex",
   description: "Revolutionize real estate investment",
