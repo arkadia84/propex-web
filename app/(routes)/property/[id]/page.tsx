@@ -1,4 +1,5 @@
 "use client";
+import Lottie from "lottie-react";
 import { IconInfo } from "@/app/_assets/svg/IconInfo";
 import { Pil } from "@/app/_components/Pil";
 import ImageGallery from "@/app/_components/property/ImageGallery";
@@ -52,6 +53,7 @@ import { FiExternalLink, FiUsers } from "react-icons/fi";
 import { IoIosArrowDown } from "react-icons/io";
 import { PiRuler } from "react-icons/pi";
 import { PropertyStatus as PropertyStatusType } from "@/app/_types/property";
+import checkAnimation from "@/public/lottie/check-animation.json";
 
 const MapBoxLocation = dynamic(() => import("@/app/_components/property/MapboxLocation"), {
   ssr: false,
@@ -96,6 +98,8 @@ const PropertyPage = () => {
   const [showFullDescription, setShowFullDescription] = useState(false);
   const [visibleModalTermsAndConditions, setVisibleModalTermsAndConditions] = useState(false);
   const [visibleModalWaitlistSuccess, setVisibleModalWaitlistSuccess] = useState(false);
+  const [showWaitlistAnimation, setShowWaitlistAnimation] = useState(false);
+  const [waitlistAnimationKey, setWaitlistAnimationKey] = useState(0);
   const [visibleKYCDialog, setVisibleKYCDialog] = useState(false);
   const [kycFormData, setKycFormData] = useState({ isVerified: false });
 
@@ -155,6 +159,7 @@ const PropertyPage = () => {
         .then((res) => {
           toast.success("You have successfully left the waitlist");
           setIsInWaitingList(res.data);
+          setShowWaitlistAnimation(false);
         })
         .catch((err) => {
           console.log(err);
@@ -164,6 +169,8 @@ const PropertyPage = () => {
         .then((res) => {
           setIsInWaitingList(res.data);
           if (res.data) {
+            setWaitlistAnimationKey((prev) => prev + 1);
+            setShowWaitlistAnimation(true);
             setVisibleModalWaitlistSuccess(true);
           }
         })
@@ -180,6 +187,11 @@ const PropertyPage = () => {
     `;
     const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
     window.open(whatsappUrl, "_blank");
+  };
+
+  const handleCloseWaitlistModal = () => {
+    setVisibleModalWaitlistSuccess(false);
+    setShowWaitlistAnimation(false);
   };
 
   // Update active tab on scroll
@@ -539,13 +551,32 @@ const PropertyPage = () => {
                     }
                     className="mb-4 w-full cursor-pointer rounded-lg bg-[#00272C] py-3 text-sm font-semibold text-white hover:bg-[#003740] disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    {property?.isComingSoon
-                    ? "Join Waitlist"
-                    : property?.isSoldOut 
-                      ? "Sold Out"
-                      : !state?.user?.verified
-                        ? "Verify your account"
-                        : "Purchase"}
+                    {property?.isComingSoon ? (
+                      <span className="flex items-center justify-center gap-2">
+                        {showWaitlistAnimation ? (
+                          <>
+                            <span className="h-6 w-6">
+                              <Lottie
+                                key={waitlistAnimationKey}
+                                animationData={checkAnimation}
+                                loop={false}
+                              />
+                            </span>
+                            <span>Joined Waitlist</span>
+                          </>
+                        ) : isInWaitingList ? (
+                          "Joined Waitlist"
+                        ) : (
+                          "Join Waitlist"
+                        )}
+                      </span>
+                    ) : property?.isSoldOut ? (
+                      "Sold Out"
+                    ) : !state?.user?.verified ? (
+                      "Verify your account"
+                    ) : (
+                      "Purchase"
+                    )}
                   </motion.button>
                   <p className="mb-4 text-center text-xs">
                     Need help buying without crypto? Contact us.
@@ -755,13 +786,31 @@ const PropertyPage = () => {
                   }
                   className="mb-4 w-full cursor-pointer rounded-lg bg-[#00272C] px-5 py-3 text-sm font-semibold text-white hover:bg-[#003740] disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {property?.isComingSoon
-                    ? "Join Waitlist"
-                    : property?.isSoldOut 
-                      ? "Sold Out"
-                      : !state?.user?.verified
-                        ? "Verify your account"
-                        : "Purchase"}
+                  {property?.isComingSoon ? (
+                      <span className="flex items-center justify-center gap-2">
+                        {showWaitlistAnimation ? (
+                          <>
+                            <span className="h-6 w-6">
+                              <Lottie
+                                key={waitlistAnimationKey}
+                                animationData={checkAnimation}
+                                loop={false}
+                              />
+                            </span>
+                          </>
+                        ) : (isInWaitingList ? (
+                          "Joined Waitlist"
+                        ) : (
+                          "Join Waitlist"
+                        ))}
+                      </span>
+                    ) : property?.isSoldOut ? (
+                      "Sold Out"
+                    ) : !state?.user?.verified ? (
+                      "Verify your account"
+                    ) : (
+                      "Purchase"
+                    )}
                 </motion.button>
                 <p className="mb-4 text-center text-xs">
                   Need help buying without crypto? Contact us.
@@ -825,17 +874,17 @@ const PropertyPage = () => {
         />
         <Modal
           isOpen={visibleModalWaitlistSuccess}
-          onClose={() => setVisibleModalWaitlistSuccess(false)}
+          onClose={handleCloseWaitlistModal}
           title="Waitlist Joined"
         >
           <div className="px-6 py-4">
             <p className="text-sm text-[#222222]">
-              You have successfully joined the waitlist. We'll inform you if the property becomes available.
+              You have successfully joined the waitlist. We&apos;ll inform you if the property becomes available.
             </p>
             <div className="mt-6 flex justify-end">
               <button
                 type="button"
-                onClick={() => setVisibleModalWaitlistSuccess(false)}
+                onClick={handleCloseWaitlistModal}
                 className="rounded-md bg-[#00272C] px-4 py-2 text-sm font-semibold text-white hover:bg-[#00272C]/90"
               >
                 Close
