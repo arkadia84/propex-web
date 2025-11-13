@@ -148,7 +148,7 @@ const ImageGallery = ({
             alt="Main Property Photo"
             fill
             className="rounded-lg object-cover"
-            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 556px"
+            sizes="(max-width: 1024px) 100vw, (max-width: 1200px) 50vw, 556px"
             priority
           />
         </div>
@@ -202,7 +202,7 @@ const ImageGallery = ({
               <MdKeyboardArrowLeft />
             </button>
             <div
-              className="relative flex h-[60vw] max-h-[80vh] w-[90vw] max-w-3xl flex-col items-center justify-center gap-4"
+              className="relative flex h-[60v] max-h-[80vh] w-[90vw] max-w-[1200px] flex-col items-center justify-center gap-4"
               onTouchStart={onTouchStart}
               onTouchMove={onTouchMove}
               onTouchEnd={onTouchEnd}
@@ -232,14 +232,14 @@ const ImageGallery = ({
                       duration: 0.3,
                       ease: "easeInOut",
                     }}
-                    className="relative h-[186px] lg:h-[500px] w-full"
+                    className="relative h-[560px] lg:h-[800px] w-full"
                   >
                     <Image
                       src={allValidPhotos[activeIndex]}
                       alt={`Enlarged Property Photo ${activeIndex + 1}`}
                       fill
                       className="rounded-lg object-contain"
-                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 556px"
+                      sizes="(max-width: 1280px) 100vw, (max-width: 1440px) 50vw, 1200px"
                       onError={() => setModalImageError(true)}
                     />
                   </motion.div>
