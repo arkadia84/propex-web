@@ -28,6 +28,8 @@ interface Property {
   totalTokens: number;
   type: "Villa" | "Apartment" | "Hotel" | "Yacht" | "Land";
   customUrl?: string;
+  isComingSoon?: boolean;
+  isSoldOut?: boolean;
 }
 
 const PopupCardMap = ({ property, onClose }: { property: Property, onClose?: () => void }) => {
@@ -151,7 +153,7 @@ const PopupCardMap = ({ property, onClose }: { property: Property, onClose?: () 
                 }
               }}
             >
-              {property.soldAmount === property.totalTokens ? "Sold Out" : "Buy Now"}
+              {property.isComingSoon ? "Coming Soon" : property.isSoldOut ? "Sold Out" : "Buy Now"}
             </button>
           </div>
         </div>
