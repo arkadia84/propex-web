@@ -100,6 +100,7 @@ const PropertyPage = () => {
   const [waitlistAnimationKey, setWaitlistAnimationKey] = useState(0);
   const [visibleKYCDialog, setVisibleKYCDialog] = useState(false);
   const [kycFormData, setKycFormData] = useState({ isVerified: false });
+  const [currentImage, setCurrentImage] = useState(1);
 
   // Section refs
   const aboutRef = useRef<HTMLDivElement | null>(null);
@@ -295,22 +296,42 @@ const PropertyPage = () => {
 
   return (
     <>
-      <div className="min-h-screen">
+      <div className="min-h-screen w-full">
         {/* <PropertyHead property={property} propertyId={id as string} /> */}
-        <div className="mx-auto max-w-[1120px] rounded-lg bg-[#FFFFFF33] p-6">
+        <div className="mx-auto max-w-[1120px] rounded-lg bg-[#FFFFFF33] md:p-6">
           {/* Header */}
-          <button
-            onClick={() => router.back()}
-            className="mb-4 flex cursor-pointer items-center rounded-xl border border-[#D9DFDF] px-[15px] py-[6.5px] text-sm text-black transition-all duration-300 hover:bg-gray-100"
-          >
-            <FaArrowLeft />
-            <span className="ml-2.25">Back</span>
-          </button>
+          <div className="hidden pt-6 md:block">
+            <BackButton />
+          </div>
 
           {/* Image Gallery */}
-          <ImageGallery photos={(property?.medias ?? []).map((media) => media.url)} />
+          <section>
+            {/* MOBILE HERO IMAGE GALLERY */}
+            <div className="relative w-full lg:hidden">
+              <ImageGallery
+                photos={(property?.medias ?? []).map((m) => m.url)}
+                useMobileHero={true}
+                onIndexChange={(i) => setCurrentImage(i + 1)}
+                BackButtonSlot={<BackButton />}
+              />
 
-          <div className="mx-auto mt-6 grid max-w-6xl grid-cols-1 gap-8 lg:max-w-6xl lg:grid-cols-3">
+              {/* INDEX INDICATOR */}
+              <div className="absolute right-3 bottom-6 z-20 rounded-full bg-[#00000080] px-3 py-1 text-xs font-semibold text-white">
+                {currentImage}/{property?.medias?.length || 0}
+              </div>
+            </div>
+
+            {/* DESKTOP VERSION  */}
+            <div className="hidden lg:block">
+              <ImageGallery
+                photos={(property?.medias ?? []).map((m) => m.url)}
+                useMobileHero={false}
+              />
+            </div>
+          </section>
+
+          <div className="relative z-30 mx-auto -mt-4 grid max-w-6xl grid-cols-1 gap-8 rounded-2xl bg-white p-6 lg:mt-6 lg:max-w-6xl lg:grid-cols-3 lg:bg-[#FFFFFF33] lg:p-0">
+            {" "}
             {/* Left/Main Content */}
             <div className="w-full lg:col-span-2">
               {/* Title & Info */}
@@ -655,7 +676,6 @@ const PropertyPage = () => {
 
               <SectionFaq />
             </div>
-
             {/* Right/Sidebar */}
             <div className="w-full max-lg:hidden">
               <div className="sticky top-8 z-10 rounded-xl border border-[#F2F2F280] bg-white p-6 shadow-md">
@@ -879,6 +899,19 @@ const PropertyPage = () => {
         />
       </div>
     </>
+  );
+};
+
+const BackButton = () => {
+  const router = useRouter();
+  return (
+    <button
+      onClick={() => router.back()}
+      className="mb-4 flex w-fit cursor-pointer items-center rounded-xl border border-[#D9DFDF] bg-white px-[15px] py-[6.5px] text-sm text-black transition-all duration-300 hover:bg-gray-100"
+    >
+      <FaArrowLeft />
+      <span className="ml-2.25">Back</span>
+    </button>
   );
 };
 

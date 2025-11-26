@@ -5,7 +5,6 @@ import { IoIosArrowBack, IoIosArrowForward } from "react-icons/io";
 
 type CarouselProps = {
   items: any[];
-
   renderItem: (item: any) => React.ReactNode;
   title: string;
 };

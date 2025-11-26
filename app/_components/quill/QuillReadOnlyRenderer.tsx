@@ -23,7 +23,6 @@ export const QuillReadOnlyRenderer: React.FC<QuillReadOnlyRendererProps> = ({
   }, []);
 
   // Helper function to determine content type and set it properly
-
   const setContent = useCallback(
     (
       quillInstance: { setContents: (delta: any) => void; setText: (text: string) => void },

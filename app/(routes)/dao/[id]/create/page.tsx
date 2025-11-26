@@ -254,7 +254,7 @@ export default function CreateDaoProposalPage() {
               placeholder="Input Proposal Title"
               value={form.title}
               onChange={handleInputChange}
-              className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+              className="h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
             />
           </div>
           {errors.title && <p className="mt-1 mb-2 text-sm text-red-500">{errors.title}</p>}
@@ -275,7 +275,7 @@ export default function CreateDaoProposalPage() {
                   value={formatNumber(parseFormattedNumber(String(form.votingPeriod || 0)))}
                   onChange={(e) => handleNumberChange("votingPeriod", e.target.value)}
                   min={1}
-                  className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                  className="h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
                 />
               </div>
             </div>
@@ -297,7 +297,7 @@ export default function CreateDaoProposalPage() {
                   value={formatNumber(parseFormattedNumber(String(form.threshold || 0)))}
                   onChange={(e) => handleNumberChange("threshold", e.target.value)}
                   min={1}
-                  className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                  className="h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
                 />
               </div>
             </div>
@@ -316,7 +316,7 @@ export default function CreateDaoProposalPage() {
               value={form.description}
               onChange={handleDescriptionChange}
               placeholder="Input Proposal Description"
-              className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+              className="h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
               error={!!errors.description}
             />
           </div>
@@ -348,7 +348,7 @@ export default function CreateDaoProposalPage() {
                     placeholder="Input support label"
                     value={form.supportLabel}
                     onChange={handleInputChange}
-                    className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                    className="h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
                   />
                 </div>
               </div>
@@ -373,7 +373,7 @@ export default function CreateDaoProposalPage() {
                     placeholder="Input reject label"
                     value={form.rejectLabel}
                     onChange={handleInputChange}
-                    className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                    className="h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
                   />
                 </div>
               </div>
@@ -400,7 +400,7 @@ export default function CreateDaoProposalPage() {
                         placeholder="Input abstain label"
                         value={form.abstainLabel}
                         onChange={handleInputChange}
-                        className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                        className="h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
                       />
                     </div>
                   </div>

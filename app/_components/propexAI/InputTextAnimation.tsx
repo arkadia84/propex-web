@@ -17,7 +17,6 @@ export default function InputTextAnimation() {
   const [value, setValue] = useState("");
   const [animating, setAnimating] = useState(false);
   const inputRef = useRef(null);
-
   const intervalRef = useRef<any>(null);
   const router = useRouter();
 

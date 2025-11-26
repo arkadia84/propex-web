@@ -14,7 +14,6 @@ export default function InputTextNoAnimation() {
   const [value, setValue] = useState("");
   const [animating, setAnimating] = useState(false);
   const inputRef = useRef(null);
-
   const intervalRef = useRef<any>(null);
 
   // Animasi hanya untuk placeholder

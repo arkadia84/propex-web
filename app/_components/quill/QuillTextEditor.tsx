@@ -67,7 +67,6 @@ export const QuillTextEditor: React.FC<QuillTextEditorProps> = ({
       });
 
       // Simple paste handler
-
       quillRef.current.clipboard.addMatcher(Node.ELEMENT_NODE, (node: HTMLElement, delta: any) => {
         if (node.tagName === "LI") {
           const text = node.innerText || node.textContent || "";
