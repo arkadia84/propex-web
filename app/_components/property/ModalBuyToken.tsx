@@ -30,7 +30,8 @@ const ModalBuyToken: FC<IModalBuyTokenProps> = ({
   // State
   const [tokenCount, setTokenCount] = useState<number | string>(property?.minPurchase || 1);
   const [sliderValue, setSliderValue] = useState(0);
-  const [agreed, setAgreed] = useState(true);
+  const [agreedTermsAndConditions, setAgreedTermsAndConditions] = useState(true);
+  const [agreedPurchaseAgreement, setAgreedPurchaseAgreement] = useState(true);
 
   const { state } = useGlobalContext();
 
@@ -107,7 +108,8 @@ const ModalBuyToken: FC<IModalBuyTokenProps> = ({
     if (!visible) return;
     setTokenCount(property.minPurchase);
     setSliderValue((property.minPurchase / property.tokenTotal) * 100);
-    setAgreed(false);
+    setAgreedTermsAndConditions(false);
+    setAgreedPurchaseAgreement(false);
   }, [property, visible]);
 
   // Update data when token count changes
@@ -171,8 +173,10 @@ const ModalBuyToken: FC<IModalBuyTokenProps> = ({
 
       {/* Terms & Buy Button */}
       <FooterActions
-        agreed={agreed}
-        setAgreed={setAgreed}
+        agreedTermsAndConditions={agreedTermsAndConditions}
+        setAgreedTermsAndConditions={setAgreedTermsAndConditions}
+        agreedPurchaseAgreement={agreedPurchaseAgreement}
+        setAgreedPurchaseAgreement={setAgreedPurchaseAgreement}
         tokenCount={Number(tokenCount)}
         onBuyClick={() => {
           setVisibleModalProceedPayment(true);
@@ -351,44 +355,73 @@ const PriceSummary: FC<{
 
 // Footer Actions Component
 const FooterActions: FC<{
-  agreed: boolean;
-  setAgreed: (value: boolean) => void;
+  agreedTermsAndConditions: boolean;
+  agreedPurchaseAgreement: boolean;
+  setAgreedTermsAndConditions: (value: boolean) => void;
+  setAgreedPurchaseAgreement: (value: boolean) => void;
   onBuyClick: () => void;
   tokenCount: number;
   setVisibleModalTermsAndConditions: () => void;
-}> = ({ agreed, setAgreed, onBuyClick, tokenCount, setVisibleModalTermsAndConditions }) => (
+}> = ({ agreedTermsAndConditions, setAgreedTermsAndConditions, agreedPurchaseAgreement, setAgreedPurchaseAgreement, onBuyClick, tokenCount, setVisibleModalTermsAndConditions }) => (
   <div className="box-shadow-footer-modal-buy-token flex w-full flex-col items-center justify-between gap-3 px-5 py-4 max-sm:pb-12 md:flex-row">
-    <label className="flex cursor-pointer items-center gap-2 select-none">
-      <span
-        className={`flex h-5 w-5 items-center justify-center rounded border-2 ${agreed ? "border-[#00272C] bg-[#00272C]" : "border-[#D9DFDF] bg-white"}`}
-      >
-        {agreed && <FiCheck className="text-white" size={16} />}
-      </span>
-      <span className="text-sm text-[#222]">
-        I have agreed to{" "}
-        <a
-          href="#"
-          className="text-[#00272C] underline"
-          onClick={(e) => {
-            e.preventDefault();
-            setVisibleModalTermsAndConditions();
-          }}
+    <div className="flex flex-col gap-2">
+      <label className="flex cursor-pointer items-center gap-2 select-none">
+        <span
+          className={`flex h-5 w-5 items-center justify-center rounded border-2 ${agreedTermsAndConditions ? "border-[#00272C] bg-[#00272C]" : "border-[#D9DFDF] bg-white"}`}
         >
-          Terms & Conditions
-        </a>
-      </span>
-      <input
-        type="checkbox"
-        checked={agreed}
-        onChange={() => setAgreed(!agreed)}
-        className="hidden"
-      />
-    </label>
+          {agreedTermsAndConditions && <FiCheck className="text-white" size={16} />}
+        </span>
+        <span className="text-sm text-[#222]">
+          I have agreed to{" "}
+          <a
+            href="#"
+            className="text-[#00272C] underline"
+            onClick={(e) => {
+              e.preventDefault();
+              setVisibleModalTermsAndConditions();
+            }}
+          >
+            Terms & Conditions
+          </a>
+        </span>
+        <input
+          type="checkbox"
+          checked={agreedTermsAndConditions}
+          onChange={() => setAgreedTermsAndConditions(!agreedTermsAndConditions)}
+          className="hidden"
+        />
+      </label>
+
+      <label className="flex cursor-pointer items-center gap-2 select-none">
+        <span
+          className={`flex h-5 w-5 items-center justify-center rounded border-2 ${agreedPurchaseAgreement ? "border-[#00272C] bg-[#00272C]" : "border-[#D9DFDF] bg-white"}`}
+        >
+          {agreedPurchaseAgreement && <FiCheck className="text-white" size={16} />}
+        </span>
+        <span className="text-sm text-[#222]">
+          I have agreed to{" "}
+          <a
+            href="/documents/Token%20Purchase%20Agreement.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[#00272C] underline"
+          >
+            Purchase Agreement
+          </a>
+        </span>
+        <input
+          type="checkbox"
+          checked={agreedPurchaseAgreement}
+          onChange={() => setAgreedPurchaseAgreement(!agreedPurchaseAgreement)}
+          className="hidden"
+        />
+      </label>
+    </div>
     <motion.button
       whileHover={{ scale: 1.05 }}
       whileTap={{ scale: 0.95 }}
-      className="cursor-pointer rounded-lg disabled:cursor-not-allowed bg-[#00272C] px-8 py-3 text-base font-semibold text-white transition-colors hover:bg-[#003740] disabled:opacity-60"
-      disabled={!agreed || tokenCount <= 0}
+      className="cursor-pointer rounded-lg bg-[#00272C] px-8 py-3 text-base font-semibold text-white transition-colors hover:bg-[#003740] disabled:cursor-not-allowed disabled:opacity-60"
+      disabled={!agreedTermsAndConditions || !agreedPurchaseAgreement || tokenCount <= 0}
       onClick={onBuyClick}
     >
       Buy Now
