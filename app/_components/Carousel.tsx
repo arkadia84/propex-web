@@ -4,9 +4,7 @@ import { motion } from "framer-motion";
 import { IoIosArrowBack, IoIosArrowForward } from "react-icons/io";
 
 type CarouselProps = {
-  /* eslint-disable  @typescript-eslint/no-explicit-any */
   items: any[];
-  /* eslint-disable  @typescript-eslint/no-explicit-any */
   renderItem: (item: any) => React.ReactNode;
   title: string;
 };
