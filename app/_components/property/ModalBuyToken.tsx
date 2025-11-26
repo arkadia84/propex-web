@@ -362,7 +362,15 @@ const FooterActions: FC<{
   onBuyClick: () => void;
   tokenCount: number;
   setVisibleModalTermsAndConditions: () => void;
-}> = ({ agreedTermsAndConditions, setAgreedTermsAndConditions, agreedPurchaseAgreement, setAgreedPurchaseAgreement, onBuyClick, tokenCount, setVisibleModalTermsAndConditions }) => (
+}> = ({
+  agreedTermsAndConditions,
+  setAgreedTermsAndConditions,
+  agreedPurchaseAgreement,
+  setAgreedPurchaseAgreement,
+  onBuyClick,
+  tokenCount,
+  setVisibleModalTermsAndConditions,
+}) => (
   <div className="box-shadow-footer-modal-buy-token flex w-full flex-col items-center justify-between gap-3 px-5 py-4 max-sm:pb-12 md:flex-row">
     <div className="flex flex-col gap-2">
       <label className="flex cursor-pointer items-center gap-2 select-none">

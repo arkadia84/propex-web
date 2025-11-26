@@ -15,7 +15,6 @@ import SectionPropertyPerformance from "@/app/_components/property/SectionProper
 import SectionRecommendation from "@/app/_components/property/SectionRecommendation";
 import SectionTimeline from "@/app/_components/property/SectionTimeline";
 import { QuillReadOnlyRenderer } from "@/app/_components/quill/QuillReadOnlyRenderer";
-import ModalTermsAndConditions from "@/app/_components/register/ModalTermsAndConditions";
 import KYCDialog from "@/app/_components/register/KYCDialog";
 import Modal from "@/app/_components/Modal";
 import {
@@ -96,7 +95,6 @@ const PropertyPage = () => {
   const [isMounted, setIsMounted] = useState(false);
   const [activeTab, setActiveTab] = useState("about");
   const [showFullDescription, setShowFullDescription] = useState(false);
-  const [visibleModalTermsAndConditions, setVisibleModalTermsAndConditions] = useState(false);
   const [visibleModalWaitlistSuccess, setVisibleModalWaitlistSuccess] = useState(false);
   const [showWaitlistAnimation, setShowWaitlistAnimation] = useState(false);
   const [waitlistAnimationKey, setWaitlistAnimationKey] = useState(0);
@@ -264,25 +262,25 @@ const PropertyPage = () => {
   // Handler for KYC form data updates
   const handleKYCFormDataUpdate = async (data: Partial<{ isVerified: boolean }>) => {
     setKycFormData((prev) => ({ ...prev, ...data }));
-    
+
     // If verification is complete, update backend and proceed with purchase
     if (data.isVerified) {
       try {
         // Update verification status in backend
         await postVerifiedStatus({ verified: true });
-        
+
         // Refresh user info to get updated verification status
         const userInfo = await getInfo();
-        
+
         // Update global state with new user info
         dispatch({ user: userInfo.data });
-        
+
         // Close KYC dialog
         setVisibleKYCDialog(false);
-        
+
         // Show success message
         toast.success("Account verified successfully! You can now purchase tokens.");
-        
+
         router.refresh();
       } catch (error: any) {
         console.error("Error updating verification status:", error);
@@ -545,10 +543,7 @@ const PropertyPage = () => {
                     }}
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
-                    disabled={
-                      !property?.isSoldOut ||
-                      (property?.isComingSoon && isInWaitingList)
-                    }
+                    disabled={!property?.isSoldOut || (property?.isComingSoon && isInWaitingList)}
                     className="mb-4 w-full cursor-pointer rounded-lg bg-[#00272C] py-3 text-sm font-semibold text-white hover:bg-[#003740] disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {property?.isComingSoon ? (
@@ -780,37 +775,34 @@ const PropertyPage = () => {
                   }}
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
-                  disabled={
-                    property?.isSoldOut ||
-                    (property?.isComingSoon && isInWaitingList)
-                  }
+                  disabled={property?.isSoldOut || (property?.isComingSoon && isInWaitingList)}
                   className="mb-4 w-full cursor-pointer rounded-lg bg-[#00272C] px-5 py-3 text-sm font-semibold text-white hover:bg-[#003740] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {property?.isComingSoon ? (
-                      <span className="flex items-center justify-center gap-2">
-                        {showWaitlistAnimation ? (
-                          <>
-                            <span className="h-6 w-6">
-                              <Lottie
-                                key={waitlistAnimationKey}
-                                animationData={checkAnimation}
-                                loop={false}
-                              />
-                            </span>
-                          </>
-                        ) : (isInWaitingList ? (
-                          "Joined Waitlist"
-                        ) : (
-                          "Join Waitlist"
-                        ))}
-                      </span>
-                    ) : property?.isSoldOut ? (
-                      "Sold Out"
-                    ) : !state?.user?.verified ? (
-                      "Verify your account"
-                    ) : (
-                      "Purchase"
-                    )}
+                    <span className="flex items-center justify-center gap-2">
+                      {showWaitlistAnimation ? (
+                        <>
+                          <span className="h-6 w-6">
+                            <Lottie
+                              key={waitlistAnimationKey}
+                              animationData={checkAnimation}
+                              loop={false}
+                            />
+                          </span>
+                        </>
+                      ) : isInWaitingList ? (
+                        "Joined Waitlist"
+                      ) : (
+                        "Join Waitlist"
+                      )}
+                    </span>
+                  ) : property?.isSoldOut ? (
+                    "Sold Out"
+                  ) : !state?.user?.verified ? (
+                    "Verify your account"
+                  ) : (
+                    "Purchase"
+                  )}
                 </motion.button>
                 <p className="mb-4 text-center text-xs">
                   Need help buying without crypto? Contact us.
@@ -847,7 +839,6 @@ const PropertyPage = () => {
           setDataBuyToken={setDataBuyToken}
           setVisibleModalProceedPayment={setVisibleModalProceedPayment}
           isInvestor={true}
-          setVisibleModalTermsAndConditions={setVisibleModalTermsAndConditions}
         />
         <ModalProceedPayment
           visible={visibleModalProceedPayment}
@@ -861,17 +852,6 @@ const PropertyPage = () => {
             state?.user?.wallets?.find((wallet: any) => wallet.symbol === "USDC")?.balance || 0
           )}
         />
-        <ModalTermsAndConditions
-          title="Terms and Conditions"
-          isOpen={visibleModalTermsAndConditions}
-          onClose={() => setVisibleModalTermsAndConditions(false)}
-          email={state?.user?.email || ""}
-          name={state?.user?.name || ""}
-          userType="Buyer"
-          setIsModalAccountCreatedOpen={setVisibleModalTermsAndConditions}
-          showFooter={false}
-          showProfile={false}
-        />
         <Modal
           isOpen={visibleModalWaitlistSuccess}
           onClose={handleCloseWaitlistModal}
@@ -879,7 +859,8 @@ const PropertyPage = () => {
         >
           <div className="px-6 py-4">
             <p className="text-sm text-[#222222]">
-              You have successfully joined the waitlist. We&apos;ll inform you if the property becomes available.
+              You have successfully joined the waitlist. We&apos;ll inform you if the property
+              becomes available.
             </p>
             <div className="mt-6 flex justify-end">
               <button
