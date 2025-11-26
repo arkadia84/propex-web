@@ -191,7 +191,6 @@ export const GlobalContextProvider: FC<PropsWithChildren> = (props) => {
       innerWidth: window.innerWidth,
       innerHeight: window.innerHeight,
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (

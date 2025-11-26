@@ -161,7 +161,6 @@ export default function CreateDaoProposalPage() {
         threshold: form.threshold ? `${form?.threshold || 0}` : "-",
       });
       setShowNotifModal(true);
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
       console.error("Failed to create proposal:", error);
       setNotifData({
@@ -181,7 +180,7 @@ export default function CreateDaoProposalPage() {
       <div className="w-full flex-1">
         <button
           onClick={() => router.back()}
-          className="mb-4 flex cursor-pointer items-center rounded-xl border border-[#D9DFDF] hover:bg-gray-100 px-[15px] py-[6.5px] text-sm text-black max-md:ml-4"
+          className="mb-4 flex cursor-pointer items-center rounded-xl border border-[#D9DFDF] px-[15px] py-[6.5px] text-sm text-black hover:bg-gray-100 max-md:ml-4"
         >
           <FaArrowLeft />
           <span className="ml-2.25 font-semibold">Back</span>
@@ -255,7 +254,7 @@ export default function CreateDaoProposalPage() {
               placeholder="Input Proposal Title"
               value={form.title}
               onChange={handleInputChange}
-              className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+              className="h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
             />
           </div>
           {errors.title && <p className="mt-1 mb-2 text-sm text-red-500">{errors.title}</p>}
@@ -276,7 +275,7 @@ export default function CreateDaoProposalPage() {
                   value={formatNumber(parseFormattedNumber(String(form.votingPeriod || 0)))}
                   onChange={(e) => handleNumberChange("votingPeriod", e.target.value)}
                   min={1}
-                  className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                  className="h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
                 />
               </div>
             </div>
@@ -298,7 +297,7 @@ export default function CreateDaoProposalPage() {
                   value={formatNumber(parseFormattedNumber(String(form.threshold || 0)))}
                   onChange={(e) => handleNumberChange("threshold", e.target.value)}
                   min={1}
-                  className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                  className="h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
                 />
               </div>
             </div>
@@ -317,7 +316,7 @@ export default function CreateDaoProposalPage() {
               value={form.description}
               onChange={handleDescriptionChange}
               placeholder="Input Proposal Description"
-              className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+              className="h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
               error={!!errors.description}
             />
           </div>
@@ -349,7 +348,7 @@ export default function CreateDaoProposalPage() {
                     placeholder="Input support label"
                     value={form.supportLabel}
                     onChange={handleInputChange}
-                    className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                    className="h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
                   />
                 </div>
               </div>
@@ -374,7 +373,7 @@ export default function CreateDaoProposalPage() {
                     placeholder="Input reject label"
                     value={form.rejectLabel}
                     onChange={handleInputChange}
-                    className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                    className="h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
                   />
                 </div>
               </div>
@@ -401,7 +400,7 @@ export default function CreateDaoProposalPage() {
                         placeholder="Input abstain label"
                         value={form.abstainLabel}
                         onChange={handleInputChange}
-                        className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                        className="h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
                       />
                     </div>
                   </div>

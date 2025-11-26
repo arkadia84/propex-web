@@ -12,7 +12,6 @@ interface ImageGalleryProps {
   useMobileHero?: boolean;
   onIndexChange?: (index: number) => void;
   BackButtonSlot?: React.ReactNode;
-  currentIndex?: number;
 }
 
 const ImageGallery = ({
@@ -21,13 +20,13 @@ const ImageGallery = ({
   useMobileHero = false,
   onIndexChange,
   BackButtonSlot,
-  currentIndex,
 }: ImageGalleryProps) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const [modalImageError, setModalImageError] = useState(false);
   const [touchStart, setTouchStart] = useState<number | null>(null);
   const [touchEnd, setTouchEnd] = useState<number | null>(null);
+  const scrollTimeout = React.useRef<NodeJS.Timeout | null>(null);
 
   const getPhotoUrl = (
     photo: File | string | { id: string | number; url: string } | null
@@ -59,20 +58,29 @@ const ImageGallery = ({
   const minSwipeDistance = 50;
 
   const onTouchStart = (e: React.TouchEvent) => {
-    setTouchEnd(null);
-    setTouchStart(e.targetTouches[0].clientX);
+    setTouchStart(e.touches[0].clientX);
+    setTouchEnd(e.touches[0].clientX);
   };
 
   const onTouchMove = (e: React.TouchEvent) => {
-    setTouchEnd(e.targetTouches[0].clientX);
+    setTouchEnd(e.touches[0].clientX);
   };
 
   const onTouchEnd = () => {
-    if (!touchStart || !touchEnd) return;
+    if (touchStart === null || touchEnd === null) return;
 
     const distance = touchStart - touchEnd;
-    if (distance > minSwipeDistance) nextImage();
-    if (distance < -minSwipeDistance) prevImage();
+
+    if (distance > minSwipeDistance) {
+      nextImage(); // swipe left
+    }
+    if (distance < -minSwipeDistance) {
+      prevImage(); // swipe right
+    }
+
+    // prevent repeated triggering during next renders
+    setTouchStart(null);
+    setTouchEnd(null);
   };
 
   const prevImage = () => {
@@ -107,9 +115,15 @@ const ImageGallery = ({
             className="flex w-full snap-x snap-mandatory overflow-x-auto"
             onScroll={(e) => {
               const container = e.currentTarget;
-              const index = Math.round(container.scrollLeft / container.offsetWidth);
-              setActiveIndex(index);
-              onIndexChange?.(index);
+
+              if (scrollTimeout.current) clearTimeout(scrollTimeout.current);
+
+              // When scroll stops for 120ms → update index ONCE
+              scrollTimeout.current = setTimeout(() => {
+                const index = Math.round(container.scrollLeft / container.offsetWidth);
+                setActiveIndex(index);
+                onIndexChange?.(index);
+              }, 120);
             }}
           >
             {allValidPhotos.map((url, idx) => (
@@ -208,6 +222,7 @@ const ImageGallery = ({
 
             <div
               className="relative flex h-[60v] max-h-[80vh] w-[90vw] max-w-[1200px] flex-col items-center justify-center gap-4"
+              style={{ touchAction: "pan-y" }}
               onTouchStart={onTouchStart}
               onTouchMove={onTouchMove}
               onTouchEnd={onTouchEnd}

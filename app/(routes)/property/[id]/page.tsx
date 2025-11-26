@@ -315,7 +315,6 @@ const PropertyPage = () => {
                 useMobileHero={true}
                 onIndexChange={(i) => setCurrentImage(i + 1)}
                 BackButtonSlot={<BackButton />}
-                currentIndex={currentImage - 1}
               />
 
               {/* INDEX INDICATOR */}
@@ -326,7 +325,10 @@ const PropertyPage = () => {
 
             {/* DESKTOP VERSION  */}
             <div className="hidden lg:block">
-              <ImageGallery photos={(property?.medias ?? []).map((m) => m.url)} />
+              <ImageGallery
+                photos={(property?.medias ?? []).map((m) => m.url)}
+                useMobileHero={false}
+              />
             </div>
           </section>
 
@@ -848,7 +850,6 @@ const PropertyPage = () => {
           setDataNotif={setDataNotif}
           setVisibleModalNotif={setVisibleModalNotif}
           balance={Number(
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             state?.user?.wallets?.find((wallet: any) => wallet.symbol === "USDC")?.balance || 0
           )}
         />
@@ -869,7 +870,6 @@ const PropertyPage = () => {
           setDataNotif={setDataNotif}
           setVisibleModalNotif={setVisibleModalNotif}
           balance={Number(
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             state?.user?.wallets?.find((wallet: any) => wallet.symbol === "USDC")?.balance || 0
           )}
         />

@@ -158,12 +158,10 @@ const ModalBuyToken: FC<IModalBuyTokenProps> = ({
         </div>
 
         {/* Price & Shares Summary */}
-        {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
         <PriceSummary
           totalPrice={totalPrice}
           ownershipPercentage={ownershipPercentage}
           balance={
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             state?.user?.wallets?.find((wallet: any) => wallet.symbol === "USDC")?.balance || 0
           }
         />
@@ -387,7 +385,7 @@ const FooterActions: FC<{
     <motion.button
       whileHover={{ scale: 1.05 }}
       whileTap={{ scale: 0.95 }}
-      className="cursor-pointer rounded-lg disabled:cursor-not-allowed bg-[#00272C] px-8 py-3 text-base font-semibold text-white transition-colors hover:bg-[#003740] disabled:opacity-60"
+      className="cursor-pointer rounded-lg bg-[#00272C] px-8 py-3 text-base font-semibold text-white transition-colors hover:bg-[#003740] disabled:cursor-not-allowed disabled:opacity-60"
       disabled={!agreed || tokenCount <= 0}
       onClick={onBuyClick}
     >

@@ -57,11 +57,9 @@ export const isJsonString = (jsonString: string) => {
   }
 };
 
-/* eslint-disable  @typescript-eslint/no-explicit-any */
 export const debounce = <T extends (...args: any) => any>(func: T, wait?: number) => {
   let timeout: NodeJS.Timeout | number | undefined;
 
-  /* eslint-disable  @typescript-eslint/no-explicit-any */
   return (...args: any) => {
     const later = () => {
       timeout = undefined;

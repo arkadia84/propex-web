@@ -52,7 +52,6 @@ const ModalNotif: React.FC<ModalNotifProps> = ({
             "Your payment has been received. You can view your property in your portfolio page",
         });
       }
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
       if (setVisibleModalNotif && setDataNotif) {
         setVisibleModalNotif(true);

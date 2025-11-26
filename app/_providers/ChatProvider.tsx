@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import { createContext, useEffect, useState } from "react";
@@ -8,15 +7,9 @@ import { ChatContextType, Message } from "../_types/chat";
 import { getSocket } from "../_libs/socket";
 import { usePathname } from "next/navigation";
 
-export const ChatContext = createContext<ChatContextType | null>(
-  null
-);
+export const ChatContext = createContext<ChatContextType | null>(null);
 
-export const ChatProvider = ({
-  children,
-}: {
-  children: React.ReactNode;
-}) => {
+export const ChatProvider = ({ children }: { children: React.ReactNode }) => {
   const [threadId, setThreadId] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [isCreatingThread, setIsCreatingThread] = useState(false);
@@ -31,8 +24,7 @@ export const ChatProvider = ({
     const maybeThreadId = segments[segments.length - 1];
 
     // Basic UUID v4 pattern check (optional but safe)
-    const uuidRegex =
-      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
     if (uuidRegex.test(maybeThreadId)) {
       setThreadId(maybeThreadId);
@@ -47,13 +39,15 @@ export const ChatProvider = ({
   const getThreadIdFromURL = () => {
     const segments = pathname.split("/");
     const maybeThreadId = segments[segments.length - 1];
-    const uuidRegex =
-      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
     return uuidRegex.test(maybeThreadId) ? maybeThreadId : null;
   };
 
   const initializeSocket = async () => {
-    if (initializingSocket || isConnected || !socket) { console.warn("⚠️ Socket already initialized or unavailable"); return; }
+    if (initializingSocket || isConnected || !socket) {
+      console.warn("⚠️ Socket already initialized or unavailable");
+      return;
+    }
     setInitializingSocket(true);
 
     try {
@@ -107,11 +101,15 @@ export const ChatProvider = ({
   const createThread = async () => {
     setIsCreatingThread(true);
     try {
-      const { data } = await propexAPI.post("/ai/thread", {}, {
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
+      const { data } = await propexAPI.post(
+        "/ai/thread",
+        {},
+        {
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
       return data.data;
     } catch (error) {
       console.error(error);
@@ -139,8 +137,6 @@ export const ChatProvider = ({
     await initializeSocket();
     setIsLoading(false);
   };
-
-
 
   const sendMessage = (message: string) => {
     if (!threadId || !message.trim() || !socket) return;

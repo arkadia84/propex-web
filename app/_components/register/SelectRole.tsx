@@ -51,7 +51,7 @@ export function SelectRole({ formData, updateFormData, onNext, onPrevious }: Sel
         const referralCode = localStorage.getItem("referralCode");
 
         if (referralCode) {
-          if(state.user?.refererId) return onNext();
+          if (state.user?.refererId) return onNext();
           await setReferrer({
             referralCode: referralCode,
           });
@@ -172,9 +172,13 @@ export function SelectRole({ formData, updateFormData, onNext, onPrevious }: Sel
           type="button"
           onClick={async () => {
             try {
-              await updateProfile({ name: localStorage.getItem("firstName") + " " + localStorage.getItem("lastName") || "", role: formData.role === "property-owner" ? 2 : 1 });
+              await updateProfile({
+                name:
+                  localStorage.getItem("firstName") + " " + localStorage.getItem("lastName") || "",
+                role: formData.role === "property-owner" ? 2 : 1,
+              });
               const userInfo = await getInfo();
-        
+
               // Update global state with new user info
               dispatch({ user: userInfo.data });
               localStorage.removeItem("firstName");
@@ -185,14 +189,13 @@ export function SelectRole({ formData, updateFormData, onNext, onPrevious }: Sel
               } else {
                 router.push("/home");
               }
-              // eslint-disable-next-line @typescript-eslint/no-explicit-any
             } catch (error: any) {
               if (error?.response?.data?.message) {
                 toast.error(error.response.data.message);
               }
             }
           }}
-          className="md:w-[200px] text-white"
+          className="text-white md:w-[200px]"
         >
           Finish Registration
         </Button>
