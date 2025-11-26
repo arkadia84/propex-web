@@ -158,12 +158,11 @@ const ModalBuyToken: FC<IModalBuyTokenProps> = ({
         </div>
 
         {/* Price & Shares Summary */}
-        {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+        {}
         <PriceSummary
           totalPrice={totalPrice}
           ownershipPercentage={ownershipPercentage}
           balance={
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             state?.user?.wallets?.find((wallet: any) => wallet.symbol === "USDC")?.balance || 0
           }
         />

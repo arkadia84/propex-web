@@ -8,15 +8,13 @@ import { FiSend } from "react-icons/fi";
 import { useChat } from "@/app/_hooks/useChat";
 
 export default function InputTextNoAnimation() {
-  const placeholders = [
-    "“Find me 3-bed homes in Canggu under $500K near the beach”",
-  ];
+  const placeholders = ["“Find me 3-bed homes in Canggu under $500K near the beach”"];
 
   const [currentPlaceholder, setCurrentPlaceholder] = useState(0);
   const [value, setValue] = useState("");
   const [animating, setAnimating] = useState(false);
   const inputRef = useRef(null);
-  /* eslint-disable  @typescript-eslint/no-explicit-any */
+
   const intervalRef = useRef<any>(null);
 
   // Animasi hanya untuk placeholder
@@ -32,12 +30,7 @@ export default function InputTextNoAnimation() {
     };
   }, [placeholders.length]);
 
-  const {
-    isConnected,
-    threadId,
-    sendMessage,
-    initializeSocket,
-  } = useChat();
+  const { isConnected, threadId, sendMessage, initializeSocket } = useChat();
 
   useEffect(() => {
     if (threadId && !isConnected) {
@@ -69,7 +62,7 @@ export default function InputTextNoAnimation() {
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') {
+    if (e.key === "Enter") {
       handleSubmit();
     }
   };
@@ -83,8 +76,8 @@ export default function InputTextNoAnimation() {
           value={value}
           onChange={(e) => setValue(e.target.value)}
           className={cn(
-            "w-full text-white/70 p-4 rounded-xl",
-            "focus:outline-none focus:ring-2 focus:ring-emerald-400/50",
+            "w-full rounded-xl p-4 text-white/70",
+            "focus:ring-2 focus:ring-emerald-400/50 focus:outline-none",
             "border border-[#D9E1EC] text-black",
             animating && "text-transparent"
           )}
@@ -96,7 +89,7 @@ export default function InputTextNoAnimation() {
           {!value && (
             <motion.p
               key={currentPlaceholder} // Penting untuk AnimatePresence
-              className="absolute left-4 top-1/2 -translate-y-1/2 text-[#999999] max-md:text-xs max-md:top-1/2 max-md:-translate-y-[35%] pointer-events-none"
+              className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-[#999999] max-md:top-1/2 max-md:-translate-y-[35%] max-md:text-xs"
             >
               {placeholders[currentPlaceholder]}
             </motion.p>
@@ -108,11 +101,11 @@ export default function InputTextNoAnimation() {
           disabled={!threadId || !isConnected}
           transition={{ duration: 0.2 }}
           className={cn(
-            "absolute right-2 top-1/2 -translate-y-1/2",
+            "absolute top-1/2 right-2 -translate-y-1/2",
             "h-10 w-10 rounded-lg bg-[#00272C]",
             "flex items-center justify-center",
-            "disabled:opacity-50 disabled:cursor-not-allowed",
-            "transition-all duration-300 ease-out cursor-pointer"
+            "disabled:cursor-not-allowed disabled:opacity-50",
+            "cursor-pointer transition-all duration-300 ease-out"
           )}
           onClick={() => handleSubmit()}
         >

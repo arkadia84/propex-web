@@ -161,7 +161,6 @@ export default function CreateDaoProposalPage() {
         threshold: form.threshold ? `${form?.threshold || 0}` : "-",
       });
       setShowNotifModal(true);
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
       console.error("Failed to create proposal:", error);
       setNotifData({
@@ -181,7 +180,7 @@ export default function CreateDaoProposalPage() {
       <div className="w-full flex-1">
         <button
           onClick={() => router.back()}
-          className="mb-4 flex cursor-pointer items-center rounded-xl border border-[#D9DFDF] hover:bg-gray-100 px-[15px] py-[6.5px] text-sm text-black max-md:ml-4"
+          className="mb-4 flex cursor-pointer items-center rounded-xl border border-[#D9DFDF] px-[15px] py-[6.5px] text-sm text-black hover:bg-gray-100 max-md:ml-4"
         >
           <FaArrowLeft />
           <span className="ml-2.25 font-semibold">Back</span>

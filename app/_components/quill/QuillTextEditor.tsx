@@ -20,7 +20,6 @@ export const QuillTextEditor: React.FC<QuillTextEditorProps> = ({
   error = false,
   disabled = false,
 }) => {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const quillRef = useRef<any>(null);
   const [isInitialized, setIsInitialized] = useState(false);
   const [editorNode, setEditorNode] = useState<HTMLDivElement | null>(null);
@@ -68,7 +67,7 @@ export const QuillTextEditor: React.FC<QuillTextEditorProps> = ({
       });
 
       // Simple paste handler
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+
       quillRef.current.clipboard.addMatcher(Node.ELEMENT_NODE, (node: HTMLElement, delta: any) => {
         if (node.tagName === "LI") {
           const text = node.innerText || node.textContent || "";

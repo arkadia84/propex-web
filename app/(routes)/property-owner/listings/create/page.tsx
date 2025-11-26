@@ -367,7 +367,6 @@ export default function CreateListingPage() {
         });
       }
       documentStorage.completeCleanup();
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
       console.error("Error submitting property:", error);
       if (error?.response?.data?.message) {
@@ -454,18 +453,18 @@ export default function CreateListingPage() {
 
     try {
       // Validate minimum images requirement
-      const validPhotos = form.photos.filter(photo => {
+      const validPhotos = form.photos.filter((photo) => {
         if (!photo) return false;
         if (photo instanceof File) return true;
-        if (typeof photo === 'string') {
-          return (photo as string).trim() !== '';
+        if (typeof photo === "string") {
+          return (photo as string).trim() !== "";
         }
-        if (typeof photo === 'object' && photo !== null && 'url' in photo) {
+        if (typeof photo === "object" && photo !== null && "url" in photo) {
           return !!photo.url;
         }
         return false;
       });
-      
+
       if (validPhotos.length < 3) {
         toast.error("Please upload at least 3 images before saving as draft.");
         setDataNotif({
@@ -624,12 +623,12 @@ export default function CreateListingPage() {
           : null;
 
       if (errorMessage) {
-        if(errorMessage.toLowerCase().includes("required property")) {
+        if (errorMessage.toLowerCase().includes("required property")) {
           setDataNotif({
             type: "error",
             title: "Failed to save draft",
             description: "Please fill in Property Name to save draft",
-          })
+          });
         } else {
           toast.error(errorMessage);
           setDataNotif({
@@ -665,7 +664,7 @@ export default function CreateListingPage() {
         <div className="col-span-3 max-md:hidden">
           <Steps steps={steps} onStepClick={handleStepClick} />
         </div>
-        <div className="col-start-4 col-span-9 max-lg:col-start-5 max-md:col-start-1 max-md:col-span-12 max-md:px-0">
+        <div className="col-span-9 col-start-4 max-lg:col-start-5 max-md:col-span-12 max-md:col-start-1 max-md:px-0">
           <div style={{ display: activeStep === 0 ? "block" : "none" }}>
             <SectionAboutProperty
               form={form}

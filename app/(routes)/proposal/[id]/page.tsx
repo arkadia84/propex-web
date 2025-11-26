@@ -64,14 +64,12 @@ const PropertyProposal = () => {
           try {
             const propRes = await getDetailProperty(String(res.data.propertyId));
             setProperty(propRes.data);
-            // eslint-disable-next-line @typescript-eslint/no-unused-vars
           } catch (err) {
             setProperty(null);
           } finally {
             setLoadingProperty(false);
           }
         }
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
       } catch (err) {
         setProposal(null);
         setLoadingProposal(false);
@@ -232,16 +230,18 @@ const PropertyProposal = () => {
                   <div className="mt-4 flex items-center">
                     {/* TODO: Integrate real investors data if available */}
                     <div className="flex -space-x-2">
-                      {property?.ownerships?.slice(0, 3).map((owner) => (
-                        <Image
-                          src={owner.user.profilePicture || "/images/avatar-default.png"}
-                          width={24}
-                          height={24}
-                          alt="Buyer"
-                          className="h-6 w-6 rounded-full border-2 border-white"
-                          key={owner.user.id}
-                        />
-                      ))}
+                      {property?.ownerships
+                        ?.slice(0, 3)
+                        .map((owner) => (
+                          <Image
+                            src={owner.user.profilePicture || "/images/avatar-default.png"}
+                            width={24}
+                            height={24}
+                            alt="Buyer"
+                            className="h-6 w-6 rounded-full border-2 border-white"
+                            key={owner.user.id}
+                          />
+                        ))}
                     </div>
                     <span className="font-openSans flex gap-1 rounded-full border border-white bg-[#F6FFDC] px-2 py-1 text-xs font-semibold text-[#222222]">
                       <FiUsers className="mr-1" />
