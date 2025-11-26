@@ -77,31 +77,31 @@ const getStatusBadge = (status: number) => {
       );
     case PropertyStatus.APPROVED:
       return (
-        <div className="inline-block rounded rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold text-blue-800">
+        <div className="inline-block rounded bg-blue-100 px-3 py-1 text-xs font-semibold text-blue-800">
           APPROVED
         </div>
       );
     case PropertyStatus.REJECTED:
       return (
-        <div className="inline-block rounded rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-800">
+        <div className="inline-block rounded bg-red-100 px-3 py-1 text-xs font-semibold text-red-800">
           REJECTED
         </div>
       );
     case PropertyStatus.PAID:
       return (
-        <div className="inline-block rounded rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">
+        <div className="inline-block rounded bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">
           ACTIVE UNLISTED
         </div>
       );
     case PropertyStatus.PUBLISHED:
       return (
-        <div className="inline-block rounded rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">
+        <div className="inline-block rounded bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">
           ACTIVE LISTED
         </div>
       );
     case PropertyStatus.REFUNDED:
       return (
-        <div className="inline-block rounded rounded-full bg-purple-100 px-3 py-1 text-xs font-semibold text-purple-800">
+        <div className="inline-block rounded bg-purple-100 px-3 py-1 text-xs font-semibold text-purple-800">
           REFUNDED
         </div>
       );
@@ -178,7 +178,6 @@ const PropertyPage = () => {
   const [isMounted, setIsMounted] = useState(false);
   const [activeTab, setActiveTab] = useState("about");
   const [showFullDescription, setShowFullDescription] = useState(false);
-  const [visibleModalTermsAndConditions, setVisibleModalTermsAndConditions] = useState(false);
 
   // Section refs
   const aboutRef = useRef<HTMLDivElement | null>(null);
@@ -544,7 +543,7 @@ const PropertyPage = () => {
           {/* Right/Sidebar */}
           <div className="w-full flex-shrink-0 max-lg:hidden md:w-[340px]">
             {property?.status === PropertyStatus.PUBLISHED && (
-              <div className="relative sticky top-8 z-10 rounded-xl border border-[#F2F2F280] bg-white px-3 py-4 shadow-md">
+              <div className="relative top-8 z-10 rounded-xl border border-[#F2F2F280] bg-white px-3 py-4 shadow-md">
                 <div className="mb-2 text-sm text-[#6D6D6D]">Ownership Token Price</div>
                 <div className="mb-4 flex items-center gap-2">
                   <Image
@@ -686,7 +685,6 @@ const PropertyPage = () => {
         property={property as DataProperty}
         setDataBuyToken={setDataBuyToken}
         setVisibleModalProceedPayment={setVisibleModalProceedPayment}
-        setVisibleModalTermsAndConditions={setVisibleModalTermsAndConditions}
       />
       <ModalProceedPayment
         visible={visibleModalProceedPayment}
@@ -713,18 +711,6 @@ const PropertyPage = () => {
         data={modalNotifData}
         onFractionalize={() => setIsModalNotifOpen(false)}
         isFractionalize={true}
-      />
-
-      <ModalTermsAndConditions
-        title="Terms and Conditions"
-        isOpen={visibleModalTermsAndConditions}
-        onClose={() => setVisibleModalTermsAndConditions(false)}
-        email={state?.user?.email || ""}
-        name={state?.user?.name || ""}
-        userType="Buyer"
-        setIsModalAccountCreatedOpen={setVisibleModalTermsAndConditions}
-        showFooter={false}
-        showProfile={false}
       />
     </div>
   );
