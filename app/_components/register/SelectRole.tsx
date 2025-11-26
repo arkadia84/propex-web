@@ -173,12 +173,14 @@ export function SelectRole({ formData, updateFormData, onNext, onPrevious }: Sel
               localStorage.removeItem("firstName");
               localStorage.removeItem("lastName");
               localStorage.removeItem("referralCode");
-              if (state?.user?.role === 2) {
-                router.push("/property-owner/listings");
-              } else {
-                router.push("/home");
-              }
-              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+
+              setTimeout(() => {
+                if (formData.role === "property-owner") {
+                  router.push("/property-owner/listings");
+                } else {
+                  router.push("/home");
+                }
+              }, 1000);
             } catch (error: any) {
               if (error?.response?.data?.message) {
                 toast.error(error.response.data.message);
@@ -186,6 +188,7 @@ export function SelectRole({ formData, updateFormData, onNext, onPrevious }: Sel
             }
           }}
           className="md:w-[200px] text-white"
+          disabled={!formData.role}
         >
           Finish Registration
         </Button>
