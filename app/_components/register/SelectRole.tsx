@@ -98,24 +98,17 @@ export function SelectRole({ formData, updateFormData, onNext, onPrevious }: Sel
         className="mb-12 grid grid-cols-1 gap-6 md:grid-cols-2"
       >
         <div>
-          <RadioGroupItem
-            value="property-owner"
-            id="property-owner"
-            className="peer sr-only"
-            disabled
+          <RadioGroupItem value="property-owner" id="property-owner" className="peer sr-only"
           />
           <Label
             htmlFor="property-owner"
-            className="relative flex h-full cursor-not-allowed items-center gap-4 rounded-xl border border-[#E7E7E7] bg-[#F7F9FB] px-4 py-3 opacity-60"
+            className="flex h-full cursor-pointer items-center gap-4 rounded-xl border border-[#E7E7E7] bg-white px-4 py-3 transition-all peer-data-[state=checked]:border-1 peer-data-[state=checked]:border-[#222222] hover:bg-[#F7F9FB]"
           >
             <div className="mt-1 flex-shrink-0">
               <div
-                className={`flex h-5 w-5 items-center justify-center rounded-full border border-[#999999] bg-[#E7E7E7]`}
+                className={`h-5 w-5 rounded-full border ${formData.role === "property-owner" ? "border-[#00272C] bg-[#00272C]" : "border-[#999999]"} flex items-center justify-center`}
               >
-                {/* No inner dot since it's disabled */}
-                {/* {formData.role === "property-owner" && (
-                  <div className="h-2 w-2 rounded-full bg-white" />
-                )} */}
+                {formData.role === "property-owner" && <div className="h-2 w-2 rounded-full bg-white" />}
               </div>
             </div>
             <div>
