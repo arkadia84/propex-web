@@ -28,10 +28,7 @@ interface WindowWithBlockpass extends Window {
   BlockpassKYCConnect: new (clientId: string) => BlockpassKYCConnectInstance;
 }
 
-export function KYCVerification({
-  formData,
-  updateFormData,
-}: KYCVerificationProps) {
+export function KYCVerification({ formData, updateFormData }: KYCVerificationProps) {
   const [blockpassReady, setBlockpassReady] = useState(false);
   const blockpassInstance = useRef<BlockpassKYCConnectInstance | null>(null);
 
@@ -44,9 +41,7 @@ export function KYCVerification({
 
     script.onload = () => {
       if (typeof window !== "undefined" && "BlockpassKYCConnect" in window) {
-        const blockpass = new (window as WindowWithBlockpass).BlockpassKYCConnect(
-          clientId || ""
-        );
+        const blockpass = new (window as WindowWithBlockpass).BlockpassKYCConnect(clientId || "");
 
         blockpassInstance.current = blockpass;
         setBlockpassReady(true);
@@ -77,11 +72,11 @@ export function KYCVerification({
   return (
     <div className="space-y-6">
       <div className="flex flex-col items-center justify-center space-y-4 text-center">
-        <div className="relative w-24 h-24">
+        <div className="relative h-24 w-24">
           <Image
             src="/images/kyc-icon.png"
             alt="KYC Verification"
-            className="w-full h-full pointer-events-none"
+            className="pointer-events-none h-full w-full"
             width={96}
             height={96}
           />
@@ -90,10 +85,9 @@ export function KYCVerification({
         <div className="flex flex-col space-y-2">
           <h3 className="text-lg font-medium">Complete KYC Process</h3>
           <button
-            className={`text-xs font-semibold ${formData.isVerified
-              ? "text-[#006609] bg-[#CCFFD0]"
-              : "text-[#454D10] bg-[#F6FFDC]"
-              } py-1 px-3 rounded-full`}
+            className={`text-xs font-semibold ${
+              formData.isVerified ? "bg-[#CCFFD0] text-[#006609]" : "bg-[#F6FFDC] text-[#454D10]"
+            } rounded-full px-3 py-1`}
           >
             {formData.isVerified ? "ACCOUNT VERIFIED" : "PENDING VERIFICATION"}
           </button>
@@ -103,7 +97,7 @@ export function KYCVerification({
               type="button"
               id="blockpass-kyc-connect"
               onClick={handleConnectBlockpass}
-              className="md:w-[200px] text-white"
+              className="text-white md:w-[200px]"
               disabled={!blockpassReady}
             >
               {blockpassReady ? "Verify your Account" : "Loading..."}
@@ -143,7 +137,7 @@ export function KYCVerification({
                     } else {
                       router.push("/home");
                     }
-                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                   
                   } catch (error: any) {
                     if (error?.response?.data?.message) {
                       toast.error(error.response.data.message);

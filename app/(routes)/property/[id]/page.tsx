@@ -15,7 +15,6 @@ import SectionPropertyPerformance from "@/app/_components/property/SectionProper
 import SectionRecommendation from "@/app/_components/property/SectionRecommendation";
 import SectionTimeline from "@/app/_components/property/SectionTimeline";
 import { QuillReadOnlyRenderer } from "@/app/_components/quill/QuillReadOnlyRenderer";
-import ModalTermsAndConditions from "@/app/_components/register/ModalTermsAndConditions";
 import KYCDialog from "@/app/_components/register/KYCDialog";
 import Modal from "@/app/_components/Modal";
 import {
@@ -96,7 +95,6 @@ const PropertyPage = () => {
   const [isMounted, setIsMounted] = useState(false);
   const [activeTab, setActiveTab] = useState("about");
   const [showFullDescription, setShowFullDescription] = useState(false);
-  const [visibleModalTermsAndConditions, setVisibleModalTermsAndConditions] = useState(false);
   const [visibleModalWaitlistSuccess, setVisibleModalWaitlistSuccess] = useState(false);
   const [showWaitlistAnimation, setShowWaitlistAnimation] = useState(false);
   const [waitlistAnimationKey, setWaitlistAnimationKey] = useState(0);
@@ -860,7 +858,6 @@ const PropertyPage = () => {
           setDataBuyToken={setDataBuyToken}
           setVisibleModalProceedPayment={setVisibleModalProceedPayment}
           isInvestor={true}
-          setVisibleModalTermsAndConditions={setVisibleModalTermsAndConditions}
         />
         <ModalProceedPayment
           visible={visibleModalProceedPayment}
@@ -872,17 +869,6 @@ const PropertyPage = () => {
           balance={Number(
             state?.user?.wallets?.find((wallet: any) => wallet.symbol === "USDC")?.balance || 0
           )}
-        />
-        <ModalTermsAndConditions
-          title="Terms and Conditions"
-          isOpen={visibleModalTermsAndConditions}
-          onClose={() => setVisibleModalTermsAndConditions(false)}
-          email={state?.user?.email || ""}
-          name={state?.user?.name || ""}
-          userType="Buyer"
-          setIsModalAccountCreatedOpen={setVisibleModalTermsAndConditions}
-          showFooter={false}
-          showProfile={false}
         />
         <Modal
           isOpen={visibleModalWaitlistSuccess}

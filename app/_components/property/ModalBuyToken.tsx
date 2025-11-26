@@ -15,7 +15,6 @@ interface IModalBuyTokenProps {
   property: DataProperty;
   setDataBuyToken: (data: IDataBuyToken) => void;
   isInvestor?: boolean;
-  setVisibleModalTermsAndConditions: (visible: boolean) => void;
 }
 
 const ModalBuyToken: FC<IModalBuyTokenProps> = ({
@@ -25,7 +24,6 @@ const ModalBuyToken: FC<IModalBuyTokenProps> = ({
   property,
   setDataBuyToken,
   isInvestor = false,
-  setVisibleModalTermsAndConditions,
 }) => {
   // State
   const [tokenCount, setTokenCount] = useState<number | string>(property?.minPurchase || 1);
@@ -160,12 +158,11 @@ const ModalBuyToken: FC<IModalBuyTokenProps> = ({
         </div>
 
         {/* Price & Shares Summary */}
-        {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+        {}
         <PriceSummary
           totalPrice={totalPrice}
           ownershipPercentage={ownershipPercentage}
           balance={
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             state?.user?.wallets?.find((wallet: any) => wallet.symbol === "USDC")?.balance || 0
           }
         />
@@ -183,7 +180,6 @@ const ModalBuyToken: FC<IModalBuyTokenProps> = ({
           setVisible(false);
         }}
         setVisibleModalTermsAndConditions={() => {
-          setVisibleModalTermsAndConditions(true);
           setVisible(false);
         }}
       />
@@ -362,7 +358,14 @@ const FooterActions: FC<{
   onBuyClick: () => void;
   tokenCount: number;
   setVisibleModalTermsAndConditions: () => void;
-}> = ({ agreedTermsAndConditions, setAgreedTermsAndConditions, agreedPurchaseAgreement, setAgreedPurchaseAgreement, onBuyClick, tokenCount, setVisibleModalTermsAndConditions }) => (
+}> = ({
+  agreedTermsAndConditions,
+  setAgreedTermsAndConditions,
+  agreedPurchaseAgreement,
+  setAgreedPurchaseAgreement,
+  onBuyClick,
+  tokenCount,
+}) => (
   <div className="box-shadow-footer-modal-buy-token flex w-full flex-col items-center justify-between gap-3 px-5 py-4 max-sm:pb-12 md:flex-row">
     <div className="flex flex-col gap-2">
       <label className="flex cursor-pointer items-center gap-2 select-none">
@@ -378,10 +381,10 @@ const FooterActions: FC<{
             className="text-[#00272C] underline"
             onClick={(e) => {
               e.preventDefault();
-              setVisibleModalTermsAndConditions();
+              window.open("/doc/PropexTOS.pdf", "_blank");
             }}
           >
-            Terms & Conditions
+            Terms of Service
           </a>
         </span>
         <input
