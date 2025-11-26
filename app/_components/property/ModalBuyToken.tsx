@@ -15,7 +15,6 @@ interface IModalBuyTokenProps {
   property: DataProperty;
   setDataBuyToken: (data: IDataBuyToken) => void;
   isInvestor?: boolean;
-  setVisibleModalTermsAndConditions: (visible: boolean) => void;
 }
 
 const ModalBuyToken: FC<IModalBuyTokenProps> = ({
@@ -25,7 +24,6 @@ const ModalBuyToken: FC<IModalBuyTokenProps> = ({
   property,
   setDataBuyToken,
   isInvestor = false,
-  setVisibleModalTermsAndConditions,
 }) => {
   // State
   const [tokenCount, setTokenCount] = useState<number | string>(property?.minPurchase || 1);
@@ -183,7 +181,6 @@ const ModalBuyToken: FC<IModalBuyTokenProps> = ({
           setVisible(false);
         }}
         setVisibleModalTermsAndConditions={() => {
-          setVisibleModalTermsAndConditions(true);
           setVisible(false);
         }}
       />
@@ -369,7 +366,6 @@ const FooterActions: FC<{
   setAgreedPurchaseAgreement,
   onBuyClick,
   tokenCount,
-  setVisibleModalTermsAndConditions,
 }) => (
   <div className="box-shadow-footer-modal-buy-token flex w-full flex-col items-center justify-between gap-3 px-5 py-4 max-sm:pb-12 md:flex-row">
     <div className="flex flex-col gap-2">
@@ -386,10 +382,10 @@ const FooterActions: FC<{
             className="text-[#00272C] underline"
             onClick={(e) => {
               e.preventDefault();
-              setVisibleModalTermsAndConditions();
+              window.open("/doc/PropexTOS.pdf", "_blank");
             }}
           >
-            Terms & Conditions
+            Terms of Service
           </a>
         </span>
         <input
