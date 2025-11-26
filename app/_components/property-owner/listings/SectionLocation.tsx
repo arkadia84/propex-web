@@ -4,22 +4,12 @@ import { FiMapPin } from "react-icons/fi";
 import { Label } from "@radix-ui/react-label";
 import { Input } from "../../Input";
 import dynamic from "next/dynamic";
-import { PropertyOwnerListingForm } from "@/app/_types/property-owner-listing";
+import { SubmitButton } from "@/app/_components/property-owner/listings/SubmitButton";
+import { SectionLocationProps } from "@/app/_types/property-owner-listing";
 const MapBoxLocation = dynamic(
   () => import("@/app/_components/property-owner/listings/MapBoxLocation"),
   { ssr: false }
 );
-
-interface SectionLocationProps {
-  onPrev: () => void;
-  onNext: (form: PropertyOwnerListingForm) => void;
-  form: PropertyOwnerListingForm;
-  setForm: (form: PropertyOwnerListingForm) => void;
-  disabledProps?: boolean;
-  handleSaveAsDraft: () => void;
-  isLoading: boolean;
-  isDraft?: boolean;
-}
 
 interface Suggestion {
   mapbox_id: string;
@@ -64,7 +54,7 @@ const SectionLocation: React.FC<SectionLocationProps> = ({
   // Update lat/lng when user clicks on map or searches
   const handleMapChange = ({ lat, lng }: { lat: number; lng: number }) => {
     if (disabledProps) return;
-    setForm({ ...form, location: { lat, lng } });
+    setForm(prev => ({ ...prev, location: { lat, lng } }));
   };
 
   // Handle address update from map
@@ -164,7 +154,7 @@ const SectionLocation: React.FC<SectionLocationProps> = ({
     const detail = await fetchSuggestionDetail(suggestion);
     if (detail && detail.geometry && detail.geometry.coordinates) {
       const [lng, lat] = detail.geometry.coordinates;
-      setForm({ ...form, location: { lat, lng } });
+      setForm(prev => ({ ...prev, location: { lat, lng } }));
     }
   };
 
@@ -189,15 +179,14 @@ const SectionLocation: React.FC<SectionLocationProps> = ({
         const addressParts = [mainFeature.text, subdistrict, city, region, country].filter(Boolean);
         const address = addressParts.join(", ");
         const updatedForm = {
-          ...form,
           address: address,
           city: city,
           country: country,
           region: region || "",
           subdistrict: subdistrict || "",
         };
-        setForm(updatedForm);
-        onNext(updatedForm);
+        setForm(prev => ({ ...prev, ...updatedForm }));
+        onNext();
       }
     } catch (error) {
       console.error("Error fetching location details:", error);
@@ -206,7 +195,7 @@ const SectionLocation: React.FC<SectionLocationProps> = ({
 
   const handleNext = () => {
     if (disabledProps) {
-      onNext(form);
+      onNext();
       return;
     } else if (form.location.lng && form.location.lat) {
       getLocationDetails();
@@ -283,8 +272,9 @@ const SectionLocation: React.FC<SectionLocationProps> = ({
         </form>
         <div
           className={`overflow-hidden rounded-xl border border-[#D9DFDF] bg-white ${disabledProps ? "pointer-events-none opacity-60" : ""}`}
+          style={{ width: '100%' }}
         >
-          <div className="relative h-[320px] w-full">
+          <div className="relative w-full" style={{ height: '400px', width: '100%' }}>
             <MapBoxLocation
               lat={form.location.lat}
               lng={form.location.lng}
@@ -296,34 +286,14 @@ const SectionLocation: React.FC<SectionLocationProps> = ({
         </div>
       </div>
       <hr className="my-6 border-[#D9DFDF]" />
-      <div className="mt-8 flex justify-between">
-        <button
-          type="button"
-          className={`cursor-pointer rounded-xl border border-[#00272C] px-6 py-2 font-semibold text-black disabled:cursor-not-allowed disabled:opacity-60 max-md:text-xs`}
-          onClick={onPrev}
-        >
-          Previous<span className="max-md:hidden"> : About Property</span>
-        </button>
-        <div className="flex gap-2">
-          {isDraft && (
-          <button
-            type="button"
-            className="cursor-pointer rounded-xl border border-[#00272C] px-6 py-2 font-semibold text-black disabled:cursor-not-allowed disabled:opacity-60 max-md:text-xs"
-            onClick={handleSaveAsDraft}
-            disabled={isLoading}
-          >
-            {isLoading ? "Saving..." : "Save as draft"} 
-          </button>
-          )}
-          <button
-            type="button"
-            className={`cursor-pointer rounded-xl bg-[#00272C] px-6 py-2 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60 max-md:text-xs`}
-            onClick={handleNext}
-          >
-            Next: Contacts
-          </button>
-        </div>
-      </div>
+      <SubmitButton
+        isDraft={!!isDraft}
+        isLoading={isLoading}
+        handleSaveAsDraft={handleSaveAsDraft}
+        handleNext={handleNext}
+        handlePrev={onPrev}
+        steps={2}
+      />
     </div>
   );
 };

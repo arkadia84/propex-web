@@ -1,7 +1,11 @@
 "use client";
 import React, { useEffect, useState, useRef } from "react";
 import SectionAboutProperty from "@/app/_components/property-owner/listings/SectionAboutProperty";
-import { PerkProperty, PropertyOwnerListingForm } from "@/app/_types/property-owner-listing";
+import {
+  ImperativeRef,
+  PerkProperty,
+  PropertyOwnerListingForm,
+} from "@/app/_types/property-owner-listing";
 import SectionContacts from "@/app/_components/property-owner/listings/SectionContacts";
 import SectionDocuments from "@/app/_components/property-owner/listings/SectionDocuments";
 import SectionPerks from "@/app/_components/property-owner/listings/SectionPerks";
@@ -40,6 +44,7 @@ import { DocumentType } from "@/app/_types/property-owner-listing";
 import { photoStorage } from "@/app/_utils/photoStorage";
 import SectionPerformance from "@/app/_components/property-owner/listings/SectionPerformance";
 import { PropertyStatus } from "@/app/_types/property";
+import { documentStorage } from "@/app/_utils/documentStorage";
 
 // Helper to get comma-separated IDs
 const getCommaSeparatedIds = (arr: (number | string)[]) => arr.filter(Boolean).join(",");
@@ -128,6 +133,12 @@ export default function EditListingPage() {
   const [deletedMediaIds, setDeletedMediaIds] = useState<(number | string)[]>([]);
   const [deletedPerkIds, setDeletedPerksIds] = useState<(number | string)[]>([]);
   const [minimumRaise, setMinimumRaise] = useState(0);
+  const imperativeAbout = useRef<ImperativeRef>(null);
+  const imperativeContacts = useRef<ImperativeRef>(null);
+  const imperativeDocuments = useRef<ImperativeRef>(null);
+  const imperativePerks = useRef<ImperativeRef>(null);
+  const imperativePerformance = useRef<ImperativeRef>(null);
+  const imperativeListingInfo = useRef<ImperativeRef>(null);
   const [form, setForm] = useState<EditPropertyOwnerListingForm>({
     ...state.listingForm,
     photos: state.listingForm?.photos ?? Array(7).fill(null),
@@ -191,9 +202,13 @@ export default function EditListingPage() {
             totalAmountNeeded: d.value,
             financingDuration: d.financingDuration,
             minPurchase: d.minPurchase,
-            photos: d.medias ? d.medias.map((m) => ({id: m.id, url: m.url})) : [],
+            photos: d.medias ? d.medias.map((m) => ({ id: m.id, url: m.url })) : [],
             documents: d.documents
-              ? d.documents.map((doc) => ({ id: doc.id, url: doc.url, title: doc.title }))
+              ? d.documents.map((doc) => ({
+                  id: doc.id,
+                  url: doc.url,
+                  title: doc.title,
+                }))
               : [],
             perks: d.perks
               ? d.perks.map((perk) => ({
@@ -240,9 +255,6 @@ export default function EditListingPage() {
   }));
 
   const handleStepClick = async (targetStep: number) => {
-    if (targetStep > activeStep + 1) {
-      return;
-    }
     // Jika dari step Location (1) ke step berikutnya, ambil detail lokasi dulu
     if (activeStep === 1 && targetStep === 2) {
       const updatedForm = await getLocationDetails(form);
@@ -257,26 +269,7 @@ export default function EditListingPage() {
 
   const handleNext = (updatedForm?: EditPropertyOwnerListingForm) => {
     const formToValidate = updatedForm || form;
-    const sectionValidators = [
-      validateAboutProperty,
-      () => ({ success: true, errors: {} }), // Location (skip for now)
-      validateContacts,
-      validateDocuments,
-      validatePerks,
-      validatePerformance,
-      validateListingInfo,
-    ];
-    for (let i = 0; i < sectionValidators.length; i++) {
-      if (i === 1) continue;
-      const result = sectionValidators[i](formToValidate);
-      if (!result.success) {
-        setActiveStep(i);
-        Object.values(result.errors)
-          .filter((e): e is string => typeof e === "string")
-          .forEach((error) => toast.error(error));
-        return;
-      }
-    }
+
     dispatch({ listingForm: formToValidate });
     setActiveStep((prev) => prev + 1);
   };
@@ -292,6 +285,7 @@ export default function EditListingPage() {
     }
     // Clear photos using the new utility
     photoStorage.completeCleanup();
+    documentStorage.completeCleanup();
     // Clear form data from context
     dispatch({ listingForm: undefined });
     leaveConfirmedRef.current = true;
@@ -322,7 +316,29 @@ export default function EditListingPage() {
     };
   }, [activeStep, dispatch]);
 
+  const handleValidateForm = () => {
+    if (imperativeAbout.current) {
+      imperativeAbout.current.validateForm();
+    }
+    if (imperativeContacts.current) {
+      imperativeContacts.current.validateForm();
+    }
+    if (imperativeDocuments.current) {
+      imperativeDocuments.current.validateForm();
+    }
+    if (imperativePerks.current) {
+      imperativePerks.current.validateForm();
+    }
+    if (imperativePerformance.current) {
+      imperativePerformance.current.validateForm();
+    }
+    if (imperativeListingInfo.current) {
+      imperativeListingInfo.current.validateForm();
+    }
+  };
+
   const handleSubmit = async () => {
+    handleValidateForm();
     const sectionValidators = [
       validateAboutProperty,
       () => ({ success: true, errors: {} }), // Location (skip for now)
@@ -337,6 +353,9 @@ export default function EditListingPage() {
       const result = sectionValidators[i](form);
       if (!result.success) {
         setActiveStep(i);
+
+        toast.error("Please fill in all required fields.");
+        setVisibleModalSubmitListing(false);
         Object.values(result.errors)
           .filter((e): e is string => typeof e === "string")
           .forEach((error) => toast.error(error));
@@ -438,9 +457,25 @@ export default function EditListingPage() {
       updatedForm.documents.forEach((document: DocumentType, index: number) => {
         if (document && document.id !== null && document.id !== undefined) {
           formData.append(`documents.${index}.id`, String(document.id));
+
+          // If document has file (new upload), send file and title
+          if (document.file) {
+            formData.append(`documents.${index}.title`, document.title);
+            formData.append(`documents.${index}.file`, document.file);
+          } else {
+            // If document has URL (existing document), send id, title, and
+            formData.append(`documents.${index}.title`, document.title);
+            if (document.url) {
+              formData.append(`documents.${index}.file`, document.url);
+            }
+          }
+        } else {
+          // New document - send title and file only
+          formData.append(`documents.${index}.title`, document.title);
+          if (document.file) {
+            formData.append(`documents.${index}.file`, document.file);
+          }
         }
-        formData.append(`documents.${index}.url`, document.url);
-        formData.append(`documents.${index}.title`, document.title);
       });
       if (deletedDocumentIds.length > 0) {
         formData.append("deletedDocumentId", getCommaSeparatedIds(deletedDocumentIds));
@@ -464,7 +499,6 @@ export default function EditListingPage() {
       if (deletedPerkIds.length > 0) {
         formData.append("deletedPerkId", getCommaSeparatedIds(deletedPerkIds));
       }
-      
 
       // Add performance
       formData.append("averageDailyRate", String(form.performance.averageDailyRate));
@@ -482,11 +516,7 @@ export default function EditListingPage() {
           if (photo instanceof File) {
             formData.append(`photos.${index}`, photo);
           } else if (typeof photo === "string") {
-            // If it's a URL, send as .url
-            if (photo.startsWith("http://") || photo.startsWith("https://")) {
-              formData.append(`photos.${index}`, photo);
-            } else if (photo.startsWith("data:image")) {
-              // If base64, convert to File
+            if (photo.startsWith("data:image")) {
               const base64Data = photo.split(",")[1];
               if (!base64Data) return;
               try {
@@ -504,14 +534,6 @@ export default function EditListingPage() {
                 return;
               }
             }
-          } else if (
-            photo &&
-            typeof photo === "object" &&
-            "url" in photo &&
-            typeof photo.url === "string"
-          ) {
-            // If object with url (from API), treat as existing
-            formData.append(`photos.${index}`, photo.url);
           }
         }
       );
@@ -543,7 +565,9 @@ export default function EditListingPage() {
               ? "Your changes for this property has been applied."
               : "Your property listing has been updated. You can view the changes in My Portfolio page.",
         });
-      } // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      }
+      documentStorage.completeCleanup();
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
       console.error("Error submitting property:", error);
       if (error?.response?.data?.message) {
@@ -577,6 +601,31 @@ export default function EditListingPage() {
     setIsLoadingSubmit(true);
 
     try {
+      // Validate minimum images requirement
+      const validPhotos = form.photos.filter(photo => {
+        if (!photo) return false;
+        if (photo instanceof File) return true;
+        if (typeof photo === 'string') {
+          return (photo as string).trim() !== '';
+        }
+        if (typeof photo === 'object' && photo !== null && 'url' in photo) {
+          return !!photo.url;
+        }
+        return false;
+      });
+      
+      if (validPhotos.length < 3) {
+        toast.error("Please upload at least 3 images before saving as draft.");
+        setDataNotif({
+          type: "error",
+          title: "Insufficient images",
+          description: "Please upload at least 3 images before saving as draft.",
+        });
+        setVisibleModalNotif(true);
+        setIsLoadingSubmit(false);
+        return;
+      }
+
       // Save current form state to localStorage before saving draft
       dispatch({ listingForm: form });
 
@@ -625,14 +674,33 @@ export default function EditListingPage() {
       // Add documents (only if they have content)
       if (form.documents && form.documents.length > 0) {
         form.documents.forEach((document: DocumentType, index: number) => {
-          if (document.url || document.title) {
+          if (document.title || document.file || document.url) {
             if (document.id) {
               formData.append(`documents.${index}.id`, String(document.id));
+
+              // If document has file (new upload), send file and title
+              if (document.file) {
+                formData.append(`documents.${index}.title`, document.title || "");
+                formData.append(`documents.${index}.file`, document.file);
+              } else {
+                // If document has URL (existing document), send id, title, and URL
+                formData.append(`documents.${index}.title`, document.title || "");
+                if (document.url) {
+                  formData.append(`documents.${index}.url`, document.url);
+                }
+              }
+            } else {
+              // New document - send title and file only
+              formData.append(`documents.${index}.title`, document.title || "");
+              if (document.file) {
+                formData.append(`documents.${index}.file`, document.file);
+              }
             }
-            formData.append(`documents.${index}.url`, document.url || "");
-            formData.append(`documents.${index}.title`, document.title || "");
           }
         });
+      }
+      if (deletedDocumentIds.length > 0) {
+        formData.append("deletedDocumentId", getCommaSeparatedIds(deletedDocumentIds));
       }
 
       // Add perks (only if they have content)
@@ -650,6 +718,9 @@ export default function EditListingPage() {
             formData.append(`perks.${index}.description`, perk.description || "");
           }
         });
+      }
+      if (deletedPerkIds.length > 0) {
+        formData.append("deletedPerkId", getCommaSeparatedIds(deletedPerkIds));
       }
 
       // Add performance data (only if filled)
@@ -669,17 +740,24 @@ export default function EditListingPage() {
 
       // Add photos (only if they exist)
       if (form.photos && form.photos.length > 0) {
+        const photosFileTypes: string[] = [];
+        
         form.photos.forEach(
-          (photo: string | File | { id?: number | string; url?: string } | null, index: number) => {
+          (photo: { id?: number | string; url?: string } | string | File | null, index: number) => {
             if (!photo) return;
+            
             if (photo instanceof File) {
               formData.append(`photos.${index}`, photo);
+              // Extract file extension from File object
+              const fileExtension = photo.name.split('.').pop()?.toLowerCase() || 'jpg';
+              photosFileTypes[index] = fileExtension;
             } else if (typeof photo === "string") {
-              // If it's a URL, send as .url
-              if (photo.startsWith("http://") || photo.startsWith("https://")) {
-                formData.append(`photos.${index}`, photo);
-              } else if (photo.startsWith("data:image")) {
-                // If base64, convert to File
+              if (photo.startsWith("data:image")) {
+                // Extract file type from data URL (e.g., "data:image/png;base64,...")
+                const mimeMatch = photo.match(/data:image\/([^;]+)/);
+                const fileType = mimeMatch ? mimeMatch[1] : 'jpg';
+                photosFileTypes[index] = fileType;
+                
                 const base64Data = photo.split(",")[1];
                 if (!base64Data) return;
                 try {
@@ -689,25 +767,31 @@ export default function EditListingPage() {
                     byteArrays.push(byteCharacters.charCodeAt(i));
                   }
                   const byteArray = new Uint8Array(byteArrays);
-                  const blob = new Blob([byteArray], { type: "image/jpeg" });
-                  const file = new File([blob], `photo_${index}.jpg`, { type: "image/jpeg" });
+                  const blob = new Blob([byteArray], { type: `image/${fileType}` });
+                  const file = new File([blob], `photo_${index}.${fileType}`, { type: `image/${fileType}` });
                   formData.append(`photos.${index}`, file);
                 } catch (e) {
                   console.error("Invalid base64 photo at index", index, e);
                   return;
                 }
               }
-            } else if (
-              photo &&
-              typeof photo === "object" &&
-              "url" in photo &&
-              typeof photo.url === "string"
-            ) {
-              // If object with url (from API), treat as existing
-              formData.append(`photos.${index}`, photo.url);
+            } else if (typeof photo === 'object' && photo !== null && 'url' in photo) {
+              // For existing photos with URL, try to extract file type from URL
+              const urlExtension = photo.url?.split('.').pop()?.toLowerCase();
+              photosFileTypes[index] = urlExtension || 'jpg';
             }
           }
         );
+        
+        // Append photosFileType as array of strings
+        if (photosFileTypes.length > 0) {
+          formData.append("photosFileType", JSON.stringify(photosFileTypes));
+        }
+      }
+
+      if (deletedMediaIds.length > 0) {
+        console.log(deletedMediaIds, "deletedMediaIds");
+        formData.append("deletedMediaId", getCommaSeparatedIds(deletedMediaIds));
       }
 
       const response = await updatePropertyOwnerListing(formData);
@@ -722,6 +806,8 @@ export default function EditListingPage() {
         });
         setVisibleModalNotif(true);
       }
+
+      documentStorage.completeCleanup();
     } catch (error: unknown) {
       console.error("Error saving draft:", error);
 
@@ -763,36 +849,38 @@ export default function EditListingPage() {
   }
 
   return (
-    <div className="container mx-auto px-6 py-8">
+    <div className="container mx-auto px-4 py-8 md:px-16">
       <button
         onClick={handleBack}
-        className="mb-4 flex cursor-pointer items-center rounded-xl border border-[#D9DFDF] px-[15px] py-[6.5px] text-sm text-black"
+        className="mb-4 flex cursor-pointer items-center rounded-xl border border-[#D9DFDF] px-[15px] py-[6.5px] text-sm text-black max-md:ml-0"
       >
         <FaArrowLeft />
         <span className="ml-2.25">Back</span>
       </button>
-      <div className="grid grid-cols-12 gap-8">
+      <div className="grid grid-cols-12 gap-4">
         <div className="col-span-3 max-md:hidden">
           <Steps steps={steps} onStepClick={handleStepClick} />
         </div>
-        <div className="col-span-9 max-md:col-span-12 max-md:px-4 max-md:pl-0">
-          {activeStep === 0 && (
+        <div className="col-span-9 col-start-4 max-lg:col-start-5 max-md:col-span-12 max-md:col-start-1 max-md:px-0">
+          <div style={{ display: activeStep === 0 ? "block" : "none" }}>
             <SectionAboutProperty
+              ref={imperativeAbout}
               form={form}
               setForm={setForm}
               onNext={handleNext}
               draggedPhotoIdx={null}
               setDraggedPhotoIdx={() => {}}
-             
-              onRemovePhotoWithId={(id: string | number) => setDeletedMediaIds((prev) => [...prev, id])}
+              onRemovePhotoWithId={(id: string | number) =>
+                setDeletedMediaIds((prev) => [...prev, id])
+              }
               errorLeaseDuration={errorLeaseDuration}
               setErrorLeaseDuration={setErrorLeaseDuration}
               handleSaveAsDraft={handleSaveAsDraft}
               isDraft={isDraft}
               isLoading={isLoadingSubmit}
             />
-          )}
-          {activeStep === 1 && (
+          </div>
+          <div style={{ display: activeStep === 1 ? "block" : "none" }}>
             <SectionLocation
               form={form}
               setForm={setForm}
@@ -802,9 +890,10 @@ export default function EditListingPage() {
               isDraft={isDraft}
               isLoading={isLoadingSubmit}
             />
-          )}
-          {activeStep === 2 && (
+          </div>
+          <div style={{ display: activeStep === 2 ? "block" : "none" }}>
             <SectionContacts
+              ref={imperativeContacts}
               form={form}
               setForm={setForm}
               onNext={handleNext}
@@ -813,9 +902,10 @@ export default function EditListingPage() {
               isDraft={isDraft}
               isLoading={isLoadingSubmit}
             />
-          )}
-          {activeStep === 3 && (
+          </div>
+          <div style={{ display: activeStep === 3 ? "block" : "none" }}>
             <SectionDocuments
+              ref={imperativeDocuments}
               form={form}
               setForm={setForm}
               onPrev={() => setActiveStep(2)}
@@ -825,21 +915,25 @@ export default function EditListingPage() {
               isDraft={isDraft}
               isLoading={isLoadingSubmit}
             />
-          )}
-          {activeStep === 4 && (
+          </div>
+          <div style={{ display: activeStep === 4 ? "block" : "none" }}>
             <SectionPerks
+              ref={imperativePerks}
               form={form}
               setForm={setForm}
               onPrev={() => setActiveStep(3)}
               onNext={handleNext}
-              onRemovePerkWithId={(id: string | number) => setDeletedPerksIds((prev) => [...prev, id])}
+              onRemovePerkWithId={(id: string | number) =>
+                setDeletedPerksIds((prev) => [...prev, id])
+              }
               handleSaveAsDraft={handleSaveAsDraft}
               isDraft={isDraft}
               isLoading={isLoadingSubmit}
             />
-          )}
-          {activeStep === 5 && (
+          </div>
+          <div style={{ display: activeStep === 5 ? "block" : "none" }}>
             <SectionPerformance
+              ref={imperativePerformance}
               form={form}
               setForm={setForm}
               onPrev={() => setActiveStep(4)}
@@ -848,9 +942,10 @@ export default function EditListingPage() {
               isDraft={isDraft}
               isLoading={isLoadingSubmit}
             />
-          )}
-          {activeStep === 6 && (
+          </div>
+          <div style={{ display: activeStep === 6 ? "block" : "none" }}>
             <SectionListingInfo
+              ref={imperativeListingInfo}
               form={form}
               setForm={setForm}
               onPrev={() => setActiveStep(5)}
@@ -866,8 +961,8 @@ export default function EditListingPage() {
               isDraft={isDraft}
               isLoading={isLoadingSubmit}
             />
-          )}
-          {activeStep === 7 && (
+          </div>
+          <div style={{ display: activeStep === 7 ? "block" : "none" }}>
             <SectionReview
               handleSubmit={showModalSubmitListing}
               onPrev={() => setActiveStep(6)}
@@ -877,7 +972,7 @@ export default function EditListingPage() {
               isDraft={isDraft}
               isLoading={isLoadingSubmit}
             />
-          )}
+          </div>
         </div>
       </div>
       <ModalSubmitListing

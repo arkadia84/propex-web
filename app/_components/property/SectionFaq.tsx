@@ -29,47 +29,41 @@ const faqs = [
     question: "Why does Propex use LLCs in Wyoming?",
     answer: (
       <>
-        Wyoming LLCs offer strong legal protections, favorable business
-        regulations, and clear blockchain-friendly laws. This structure ensures
-        a secure and transparent framework for real estate tokenization and
-        investor rights. More over, Wyoming has established a special regulatory
-        framework allowing DAOs to register as LLCs. A DAO LLC can be
-        member-managed (like a traditional LLC) or governed by smart contracts
-        (like a classical DAO). This structure limits members{"'"} personal
-        liability for the LLC{"'"}s debts. For each tokenized real estate
-        property:
+        Wyoming LLCs offer strong legal protections, favorable business regulations, and clear
+        blockchain-friendly laws. This structure ensures a secure and transparent framework for real
+        estate tokenization and investor rights. More over, Wyoming has established a special
+        regulatory framework allowing DAOs to register as LLCs. A DAO LLC can be member-managed
+        (like a traditional LLC) or governed by smart contracts (like a classical DAO). This
+        structure limits members{"'"} personal liability for the LLC{"'"}s debts. For each tokenized
+        real estate property:
         <br />
         <br />
         <ul className="list-decimal pl-4">
           <li>
-            <b>Formation</b> - A new LLC (or series LLC) is registered in
-            Wyoming, benefiting from a streamlined process with minimal
-            paperwork. Governance is defined by a smart contract, articles of
-            organization, and an operating agreement. Ownership is represented
-            by digital tokens.
+            <b>Formation</b> - A new LLC (or series LLC) is registered in Wyoming, benefiting from a
+            streamlined process with minimal paperwork. Governance is defined by a smart contract,
+            articles of organization, and an operating agreement. Ownership is represented by
+            digital tokens.
           </li>
           <li>
-            <b>Capital Distribution</b> - The LLC is represented by a NFT
-            (ERC721) that can be sold or fractionalized by its owner. Issued
-            tokens, typically named after the property, can be purchased by the
-            LLC members which grant them with voting rights and ownership
-            representation. Once they acquired tokens, token holders must ensure
-            active governance in the companies they invest and comply with the
-            jurisdictional regulations.
+            <b>Capital Distribution</b> - The LLC is represented by a NFT (ERC721) that can be sold
+            or fractionalized by its owner. Issued tokens, typically named after the property, can
+            be purchased by the LLC members which grant them with voting rights and ownership
+            representation. Once they acquired tokens, token holders must ensure active governance
+            in the companies they invest and comply with the jurisdictional regulations.
           </li>
           <li>
-            <b>Property Acquisition</b> - The LLC purchases the property, making
-            token holders fractional owners.
+            <b>Property Acquisition</b> - The LLC purchases the property, making token holders
+            fractional owners.
           </li>
           <li>
-            <b>Governance & Earnings</b> - If the LLC asset generate revenue,
-            members must actively vote in order to receive pro-rata income and
-            capital gains after deductions for operational costs.
+            <b>Governance & Earnings</b> - If the LLC asset generate revenue, members must actively
+            vote in order to receive pro-rata income and capital gains after deductions for
+            operational costs.
           </li>
         </ul>
         <br />
-        Token values fluctuate over time based on market dynamics and property
-        performance.
+        Token values fluctuate over time based on market dynamics and property performance.
       </>
     ),
   },
@@ -81,7 +75,7 @@ export default function SectionFaq() {
 
   // Toggle individual accordion item
   const toggleAccordion = (idx: number) => {
-    setOpenState(prev => {
+    setOpenState((prev) => {
       const newState = [...prev];
       newState[idx] = !newState[idx];
       return newState;
@@ -89,13 +83,13 @@ export default function SectionFaq() {
   };
 
   return (
-    <section className="w-full flex flex-col">
-      <h2 className="text-lg font-semibold mb-6">Frequently Asked Questions</h2>
-      <div className="w-full bg-white rounded-2xl shadow-[0_4px_24px_0px_rgba(0,0,0,0.06)] p-0">
+    <section className="flex w-full flex-col">
+      <h2 className="mb-6 text-lg font-semibold">Frequently Asked Questions</h2>
+      <div className="w-full rounded-2xl bg-white p-0 shadow-[0_4px_24px_0px_rgba(0,0,0,0.06)]">
         {faqs.map((faq, idx) => (
           <div key={idx}>
             <button
-              className={`w-full flex justify-between items-center text-left px-8 py-5 focus:outline-none font-openSans font-semibold text-[#222] text-sm cursor-pointer`}
+              className={`font-openSans flex w-full cursor-pointer items-center justify-between px-8 py-5 text-left text-sm font-semibold text-[#222] focus:outline-none`}
               onClick={() => toggleAccordion(idx)}
               aria-expanded={!!openState[idx]}
               aria-controls={`faq-panel-${idx}`}
@@ -113,29 +107,27 @@ export default function SectionFaq() {
             {/* Using grid-based animation for smoother transitions */}
             <div
               id={`faq-panel-${idx}`}
-              className={`grid transition-all duration-300 ease-in-out overflow-hidden ${openState[idx] ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
-                }`}
+              className={`grid overflow-hidden transition-all duration-300 ease-in-out ${
+                openState[idx] ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+              }`}
             >
               <div className="overflow-hidden">
                 <div className="px-8 pb-4">
-                  {faq.answer && (
-                    typeof faq.answer === 'string' ? (
-                      <p className="text-[#6D6D6D] text-xs">{faq.answer}</p>
+                  {faq.answer &&
+                    (typeof faq.answer === "string" ? (
+                      <p className="text-xs text-[#6D6D6D]">{faq.answer}</p>
                     ) : (
-                      <div className="text-[#6D6D6D] text-xs">{faq.answer}</div>
-                    )
-                  )}
+                      <div className="text-xs text-[#6D6D6D]">{faq.answer}</div>
+                    ))}
                 </div>
               </div>
             </div>
 
-            {idx !== faqs.length - 1 && (
-              <div className="border-t border-[#E7E7E7] mx-8" />
-            )}
+            {idx !== faqs.length - 1 && <div className="mx-8 border-t border-[#E7E7E7]" />}
           </div>
         ))}
         <motion.button
-          className="mx-8 mb-8 mt-4 bg-[#00272C] text-white px-[35px] py-[10.5px] rounded-xl shadow-lg hover:bg-[#003740] transition-all font-semibold flex items-center gap-2"
+          className="mx-8 mt-4 mb-8 flex cursor-pointer items-center gap-2 rounded-lg bg-[#00272C] px-[35px] py-3 text-sm font-semibold text-white shadow-lg transition-all hover:bg-[#003740]"
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
           onClick={() => window.open(process.env.NEXT_PUBLIC_LINK_FAQ, "_blank")}

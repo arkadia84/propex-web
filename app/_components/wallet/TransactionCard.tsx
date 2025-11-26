@@ -10,6 +10,7 @@ import { toast } from 'react-hot-toast';
 import { postApproveTransaction, postRejectTransaction } from '@/app/_services/wallet';
 import { useState } from 'react';
 import { formatNumber } from '@/app/_helpers';
+import { getUrlExplorer } from "@/app/_libs/utils";
 
 interface TransactionCardProps {
     transaction: ISafeTransaction;
@@ -50,7 +51,7 @@ export function RegularTransactionCard({ transaction }: RegularTransactionCardPr
 
     const handleExploreBlockchain = () => {
         if (transaction.transactionHash) {
-            const url = `https://jiffyscan.xyz/userOpHash/${transaction.transactionHash}`;
+            const url = getUrlExplorer(transaction.transactionHash);;
             window.open(url, '_blank');
         }
     };
@@ -156,7 +157,7 @@ export default function TransactionCard({ transaction, fetchAllTransactions }: T
         // Use transactionHash if available
         const hash = transaction.transactionHash;
         if (hash) {
-            const url = `https://jiffyscan.xyz/userOpHash/${hash}`;
+            const url = getUrlExplorer(hash);
             window.open(url, '_blank');
         }
     };

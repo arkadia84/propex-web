@@ -33,7 +33,6 @@ const ImageGallery = ({
       return URL.createObjectURL(photo);
     }
     if (typeof photo === "object" && "url" in photo) {
-      console.log(photo.url, "photo.url");
       return photo.url;
     }
     return null;
@@ -104,6 +103,17 @@ const ImageGallery = ({
     );
   }
 
+  function handleImage(url: string) {
+    if (url && typeof url === "string" && url.startsWith("http")) {
+      return url;
+    }
+    if (url && typeof url === "string" && url.startsWith("blob:")) {
+      console.log(url, "url");
+      return url;
+    }
+    return "/images/no-image.png";
+  }
+
   return (
     <>
       {/* Mobile View: Horizontal scrollable slider including main image */}
@@ -115,7 +125,7 @@ const ImageGallery = ({
             onClick={() => openModal(index)}
           >
             <Image
-              src={url}
+              src={handleImage(url)}
               alt={`Property Photo ${index + 1}`}
               fill
               className="rounded-lg object-cover"
@@ -134,11 +144,11 @@ const ImageGallery = ({
           style={{ cursor: "pointer" }}
         >
           <Image
-            src={validPhotos[0]}
+            src={handleImage(validPhotos[0])}
             alt="Main Property Photo"
             fill
             className="rounded-lg object-cover"
-            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 556px"
+            sizes="(max-width: 1024px) 100vw, (max-width: 1200px) 50vw, 556px"
             priority
           />
         </div>
@@ -152,7 +162,7 @@ const ImageGallery = ({
               onClick={() => openModal(index + 1)}
             >
               <Image
-                src={url}
+                src={handleImage(url)}
                 alt={`Property Photo ${index + 2}`}
                 fill
                 className="rounded-lg object-cover"
@@ -192,7 +202,7 @@ const ImageGallery = ({
               <MdKeyboardArrowLeft />
             </button>
             <div
-              className="relative flex h-[60vw] max-h-[80vh] w-[90vw] max-w-3xl flex-col items-center justify-center gap-4"
+              className="relative flex h-[60v] max-h-[80vh] w-[90vw] max-w-[1200px] flex-col items-center justify-center gap-4"
               onTouchStart={onTouchStart}
               onTouchMove={onTouchMove}
               onTouchEnd={onTouchEnd}
@@ -222,14 +232,14 @@ const ImageGallery = ({
                       duration: 0.3,
                       ease: "easeInOut",
                     }}
-                    className="relative h-[186px] w-full"
+                    className="relative h-[560px] lg:h-[800px] w-full"
                   >
                     <Image
                       src={allValidPhotos[activeIndex]}
                       alt={`Enlarged Property Photo ${activeIndex + 1}`}
                       fill
                       className="rounded-lg object-contain"
-                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 556px"
+                      sizes="(max-width: 1280px) 100vw, (max-width: 1440px) 50vw, 1200px"
                       onError={() => setModalImageError(true)}
                     />
                   </motion.div>

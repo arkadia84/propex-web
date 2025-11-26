@@ -53,6 +53,10 @@ export default function SendTokenDialog({
       toast.error("Please fill in all fields");
       return;
     }
+    if(Number(amount) <= 0) {
+      toast.error("Amount must be greater than 0");
+      return;
+    }
     // if (amount > selectedToken.balance) {
     //     toast.error('Insufficient balance');
     //     return;
@@ -342,11 +346,11 @@ export default function SendTokenDialog({
                   </div>
                   <div className="flex items-center justify-between text-xs max-md:gap-2">
                     <span className="text-gray-600">To</span>
-                    <span className="font-semibold max-md:text-[11px]">{address}</span>
+                    <span className="font-semibold max-md:text-[11px] break-all text-right max-w-3xs">{address}</span>
                   </div>
                 </div>
                 <p className="text-sm text-[#344054] max-md:text-xs">
-                  You&#39;re about to send {amount} {selectedToken?.symbol} to {address}. Do you
+                  You&#39;re about to send {amount} {selectedToken?.symbol} to <span className="break-all">{address}</span>. Do you
                   want to proceed?
                 </p>
               </div>

@@ -1,23 +1,23 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import IconArea from "@/app/_assets/svg/IconArea";
+import IconHouse from "@/app/_assets/svg/IconHouse";
+import IconLink from "@/app/_assets/svg/IconLink";
 import { Input } from "@/app/_components/Input";
 import { InputNumber } from "@/app/_components/InputNumber";
 import { Label } from "@/app/_components/Label";
-import IconHouse from "@/app/_assets/svg/IconHouse";
-import { IoIosArrowUp, IoIosArrowDown } from "react-icons/io";
-import IconLink from "@/app/_assets/svg/IconLink";
+import { SubmitButton } from "@/app/_components/property-owner/listings/SubmitButton";
+import { QuillTextEditor } from "@/app/_components/quill/QuillTextEditor";
+import { formatNumber, parseFormattedNumber } from "@/app/_helpers";
+import { SectionAboutPropertyProps } from "@/app/_types/property-owner-listing";
+import { photoStorage } from "@/app/_utils/photoStorage";
+import { hasQuillContent } from "@/app/_utils/quillUtils";
+import { validateAboutProperty } from "@/app/_utils/validation";
+import dynamic from "next/dynamic";
+import React, { useEffect, useImperativeHandle, useState } from "react";
+import { useDropzone } from "react-dropzone";
+import { FaRegTrashAlt } from "react-icons/fa";
 import { IoBedOutline } from "react-icons/io5";
 import { LuBath, LuImagePlus } from "react-icons/lu";
-import IconArea from "@/app/_assets/svg/IconArea";
-import { useDropzone } from "react-dropzone";
-import { SectionAboutPropertyProps } from "@/app/_types/property-owner-listing";
-import dynamic from "next/dynamic";
-import { validateAboutProperty } from "@/app/_utils/validation";
-import { photoStorage } from "@/app/_utils/photoStorage";
-import { formatNumber, parseFormattedNumber } from "@/app/_helpers";
-import { QuillTextEditor } from "@/app/_components/quill/QuillTextEditor";
-import { hasQuillContent } from "@/app/_utils/quillUtils";
-import { FaRegTrashAlt } from "react-icons/fa";
 
 const Select = dynamic(() => import("@/app/_components/Select"), { ssr: false });
 
@@ -155,6 +155,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
   handleSaveAsDraft,
   isLoading,
   isDraft,
+  ref,
 }) => {
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -296,6 +297,12 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
     loadPhotosFromStorage();
   }, []);
 
+  useImperativeHandle(ref, () => {
+    return {
+      validateForm: validateForm,
+    };
+  });
+
   if (!ismounted) return <>Loading...</>;
 
   return (
@@ -397,40 +404,6 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
                 disabled={disabledProps}
               />
             </div>
-            <div className="flex flex-col justify-center gap-[3px] max-md:hidden">
-              <button
-                type="button"
-                className={`w-full cursor-pointer bg-[#F7F9FB] px-[14px] py-[1.75px] max-md:bg-transparent max-md:px-0 max-md:py-0 ${disabledProps ? "cursor-not-allowed opacity-60" : ""}`}
-                onClick={
-                  disabledProps
-                    ? undefined
-                    : () =>
-                        setForm({
-                          ...form,
-                          leaseDuration: String(Number(form.leaseDuration ?? 0) + 1),
-                        })
-                }
-                disabled={disabledProps}
-              >
-                <IoIosArrowUp className="h-4 w-4 text-[#6D6D6D]" />
-              </button>
-              <button
-                type="button"
-                className={`w-full cursor-pointer bg-[#F7F9FB] px-[14px] py-[1.75px] max-md:bg-transparent max-md:px-0 max-md:py-0 ${disabledProps ? "cursor-not-allowed opacity-60" : ""}`}
-                onClick={
-                  disabledProps
-                    ? undefined
-                    : () =>
-                        setForm({
-                          ...form,
-                          leaseDuration: String(Math.max(0, Number(form.leaseDuration ?? 0) - 1)),
-                        })
-                }
-                disabled={disabledProps}
-              >
-                <IoIosArrowDown className="h-4 w-4 text-[#6D6D6D]" />
-              </button>
-            </div>
           </div>
           {(errorLeaseDuration || errors.leaseDuration) && (
             <p className="mt-1 text-sm text-red-500">
@@ -482,120 +455,68 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
           {errors.description && <p className="mt-1 text-sm text-red-500">{errors.description}</p>}
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
-        <div>
-          <div
-            className={`rounded-lg border px-4 py-2 ${errors.bedroom ? "border-red-500" : "border-[#D9DFDF]"} flex items-center gap-4 bg-white max-md:gap-2 ${disabledProps ? "opacity-60" : ""}`}
-          >
-            <div className="h-5 w-5">
-              <IoBedOutline color="#6D6D6D" size={18} />
+      <div className="grid w-full grid-cols-2 gap-4 md:grid-cols-3">
+        <div className="grid w-full col-span-3 md:col-span-2 grid-cols-2 gap-4">
+          <div className="w-full">
+            <div
+              className={`w-full rounded-lg border px-4 py-2 ${errors.bedroom ? "border-red-500" : "border-[#D9DFDF]"} flex items-center gap-4 bg-white max-lg:gap-1 ${disabledProps ? "opacity-60" : ""}`}
+            >
+              <div className="h-5 w-5">
+                <IoBedOutline color="#6D6D6D" size={18} />
+              </div>
+              <div className="w-full flex-1">
+                <Label className="text-xs text-[#6D6D6D]" htmlFor="bedroom">
+                  Bedroom
+                </Label>
+                <InputNumber
+                  id="bedroom"
+                  name="bedroom"
+                  placeholder="0"
+                  value={formatNumber(parseFormattedNumber(String(form.bedroom || 0)))}
+                  onChange={handleInputChange}
+                  min={0}
+                  className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                  disabled={disabledProps}
+                />
+              </div>
             </div>
-            <div className="w-full flex-1">
-              <Label className="text-xs text-[#6D6D6D]" htmlFor="bedroom">
-                Bedroom
-              </Label>
-              <InputNumber
-                id="bedroom"
-                name="bedroom"
-                placeholder="0"
-                value={formatNumber(parseFormattedNumber(String(form.bedroom || 0)))}
-                onChange={handleInputChange}
-                min={0}
-                className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
-                disabled={disabledProps}
-              />
-            </div>
-            <div className="flex flex-col justify-center gap-[3px]">
-              <button
-                type="button"
-                className={`w-full cursor-pointer bg-[#F7F9FB] px-[14px] py-[1.75px] max-md:bg-transparent max-md:px-0 max-md:py-0 ${disabledProps ? "cursor-not-allowed opacity-60" : ""}`}
-                onClick={
-                  disabledProps
-                    ? undefined
-                    : () => setForm({ ...form, bedroom: Number(form.bedroom ?? 0) + 1 })
-                }
-                disabled={disabledProps}
-              >
-                <IoIosArrowUp className="h-4 w-4 text-[#6D6D6D]" />
-              </button>
-              <button
-                type="button"
-                className={`w-full cursor-pointer bg-[#F7F9FB] px-[14px] py-[1.75px] max-md:bg-transparent max-md:px-0 max-md:py-0 ${disabledProps ? "cursor-not-allowed opacity-60" : ""}`}
-                onClick={
-                  disabledProps
-                    ? undefined
-                    : () =>
-                        setForm({ ...form, bedroom: Math.max(0, Number(form.bedroom ?? 0) - 1) })
-                }
-                disabled={disabledProps}
-              >
-                <IoIosArrowDown className="h-4 w-4 text-[#6D6D6D]" />
-              </button>
-            </div>
+            {errors.bedroom && <p className="mt-1 text-sm text-red-500">{errors.bedroom}</p>}
           </div>
-          {errors.bedroom && <p className="mt-1 text-sm text-red-500">{errors.bedroom}</p>}
-        </div>
-        <div>
-          <div
-            className={`rounded-lg border px-4 py-2 ${errors.bathroom ? "border-red-500" : "border-[#D9DFDF]"} flex items-center gap-4 bg-white max-md:gap-2 ${disabledProps ? "opacity-60" : ""}`}
-          >
-            <div className="h-5 w-5">
-              <LuBath color="#6D6D6D" size={18} />
+          <div className="w-full">
+            <div
+              className={`w-full rounded-lg border px-4 py-2 ${errors.bathroom ? "border-red-500" : "border-[#D9DFDF]"} flex items-center gap-4 bg-white max-lg:gap-1 ${disabledProps ? "opacity-60" : ""}`}
+            >
+              <div className="h-5 w-5">
+                <LuBath color="#6D6D6D" size={18} />
+              </div>
+              <div className="w-full flex-1">
+                <Label className="text-xs text-[#6D6D6D]" htmlFor="bathroom">
+                  Bathroom
+                </Label>
+                <InputNumber
+                  id="bathroom"
+                  name="bathroom"
+                  placeholder="0"
+                  value={formatNumber(parseFormattedNumber(String(form.bathroom || 0)))}
+                  onChange={handleInputChange}
+                  min={0}
+                  className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                  disabled={disabledProps}
+                />
+              </div>
             </div>
-            <div className="w-full flex-1">
-              <Label className="text-xs text-[#6D6D6D]" htmlFor="bathroom">
-                Bathroom
-              </Label>
-              <InputNumber
-                id="bathroom"
-                name="bathroom"
-                placeholder="0"
-                value={formatNumber(parseFormattedNumber(String(form.bathroom || 0)))}
-                onChange={handleInputChange}
-                min={0}
-                className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
-                disabled={disabledProps}
-              />
-            </div>
-            <div className="flex flex-col justify-center gap-[3px]">
-              <button
-                type="button"
-                className={`w-full cursor-pointer bg-[#F7F9FB] px-[14px] py-[1.75px] max-md:bg-transparent max-md:px-0 max-md:py-0 ${disabledProps ? "cursor-not-allowed opacity-60" : ""}`}
-                onClick={
-                  disabledProps
-                    ? undefined
-                    : () => setForm({ ...form, bathroom: Number(form.bathroom ?? 0) + 1 })
-                }
-                disabled={disabledProps}
-              >
-                <IoIosArrowUp className="h-4 w-4 text-[#6D6D6D]" />
-              </button>
-              <button
-                type="button"
-                className={`w-full cursor-pointer bg-[#F7F9FB] px-[14px] py-[1.75px] max-md:bg-transparent max-md:px-0 max-md:py-0 ${disabledProps ? "cursor-not-allowed opacity-60" : ""}`}
-                onClick={
-                  disabledProps
-                    ? undefined
-                    : () =>
-                        setForm({ ...form, bathroom: Math.max(0, Number(form.bathroom ?? 0) - 1) })
-                }
-                disabled={disabledProps}
-              >
-                <IoIosArrowDown className="h-4 w-4 text-[#6D6D6D]" />
-              </button>
-            </div>
+            {errors.bathroom && <p className="mt-1 text-sm text-red-500">{errors.bathroom}</p>}
           </div>
-          {errors.bathroom && <p className="mt-1 text-sm text-red-500">{errors.bathroom}</p>}
         </div>
-        <div className="col-span-2 md:col-span-1">
+        <div className="col-span-3 w-full md:col-span-1">
           <div
-            className={`rounded-lg border px-4 py-2 ${errors.area ? "border-red-500" : "border-[#D9DFDF]"} flex items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
+            className={`rounded-lg border px-4 py-2 ${errors.area ? "border-red-500" : "border-[#D9DFDF]"} flex items-center gap-4 bg-white max-lg:gap-1 ${disabledProps ? "opacity-60" : ""}`}
           >
             <div className="h-5 w-5">
               <IconArea />
             </div>
             <div className="w-full flex-1">
-              <Label className="text-xs text-[#6D6D6D]" htmlFor="area">
+              <Label className="text-xs whitespace-nowrap text-[#6D6D6D]" htmlFor="area">
                 Area (m²) <span className="text-red-500">*</span>
               </Label>
               <InputNumber
@@ -608,32 +529,6 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
                 className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
                 disabled={disabledProps}
               />
-            </div>
-            <div className="flex flex-col justify-center gap-[3px]">
-              <button
-                type="button"
-                className={`w-full cursor-pointer bg-[#F7F9FB] px-[14px] py-[1.75px] max-md:bg-transparent max-md:px-0 max-md:py-0 ${disabledProps ? "cursor-not-allowed opacity-60" : ""}`}
-                onClick={
-                  disabledProps
-                    ? undefined
-                    : () => setForm({ ...form, area: Number(form.area ?? 0) + 1 })
-                }
-                disabled={disabledProps}
-              >
-                <IoIosArrowUp className="h-4 w-4 text-[#6D6D6D]" />
-              </button>
-              <button
-                type="button"
-                className={`w-full cursor-pointer bg-[#F7F9FB] px-[14px] py-[1.75px] max-md:bg-transparent max-md:px-0 max-md:py-0 ${disabledProps ? "cursor-not-allowed opacity-60" : ""}`}
-                onClick={
-                  disabledProps
-                    ? undefined
-                    : () => setForm({ ...form, area: Math.max(0, Number(form.area ?? 0) - 1) })
-                }
-                disabled={disabledProps}
-              >
-                <IoIosArrowDown className="h-4 w-4 text-[#6D6D6D]" />
-              </button>
             </div>
           </div>
           {errors.area && <p className="mt-1 text-sm text-red-500">{errors.area}</p>}
@@ -718,34 +613,13 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
         </div>
       </div>
       <hr className="my-6 border-[#D9DFDF]" />
-      <div className="mt-8 flex justify-between">
-        <button
-          type="button"
-          className="cursor-pointer rounded-xl border border-[#00272C] bg-white px-6 py-2 font-semibold text-black disabled:cursor-not-allowed disabled:opacity-60 max-md:text-xs"
-          disabled
-        >
-          Previous
-        </button>
-        <div className="flex gap-2">
-          {isDraft && (
-            <button
-              type="button"
-              className="cursor-pointer rounded-xl border border-[#00272C] px-6 py-2 font-semibold text-black disabled:cursor-not-allowed disabled:opacity-60 max-md:text-xs"
-              onClick={handleSaveAsDraft}
-              disabled={isLoading}
-            >
-              {isLoading ? "Saving..." : "Save as draft"}
-            </button>
-          )}
-          <button
-            type="button"
-            className={`cursor-pointer rounded-xl bg-[#00272C] px-6 py-2 font-semibold text-white max-md:text-xs`}
-            onClick={handleNext}
-          >
-            Next: Location
-          </button>
-        </div>
-      </div>
+      <SubmitButton
+        isDraft={!!isDraft}
+        isLoading={isLoading}
+        handleSaveAsDraft={handleSaveAsDraft}
+        handleNext={handleNext}
+        steps={1}
+      />
     </form>
   );
 };

@@ -19,6 +19,7 @@ interface Property {
   pricePerToken: number;
   value: number;
   soldPercentage: number;
+  isSoldOut: boolean;
   minToken: number;
   status: PropertyStatus;
   image: string[];
@@ -29,6 +30,7 @@ interface Property {
   totalTokens: number;
   type: "Villa" | "Apartment" | "Hotel" | "Yacht" | "Land";
   financingDuration: number;
+  totalInvestors: number;
 }
 
 interface SectionRecommendationProps {
@@ -70,9 +72,11 @@ export default function SectionRecommendation({ propertyId }: SectionRecommendat
               <IconSellingFast />
             ) : undefined,
           },
+          isSoldOut: property.isSoldOut,
+          isComingSoon: property.isComingSoon,
           image: property.medias.map((media) => media.url),
           avatars:
-            property.ownerships?.map((o) => o.user.profilePicture || "/images/buyer1.png") || [],
+            property.ownerships?.map((o) => o.user?.profilePicture || "/images/buyer1.png") || [],
           extraBuyers: property.totalInvestors,
           coordinates:
             property.latitude && property.longitude
@@ -90,6 +94,7 @@ export default function SectionRecommendation({ propertyId }: SectionRecommendat
           customUrl: property.customUrl,
           publishedAt: property.publishedAt,
           pastAPY: property.pastAPY,
+          totalInvestors: property.totalInvestors
         })) as Property[];
         setRecommendations(mappedProperties);
         setError(null);
@@ -108,7 +113,7 @@ export default function SectionRecommendation({ propertyId }: SectionRecommendat
 
   if (isLoading) {
     return (
-      <section className="w-full max-w-[614px]">
+      <section className="w-full">
         <div className="animate-pulse">
           <div className="mb-4 h-6 w-48 rounded bg-gray-200"></div>
           <div className="flex gap-4">
@@ -123,7 +128,7 @@ export default function SectionRecommendation({ propertyId }: SectionRecommendat
 
   if (error) {
     return (
-      <section className="w-full max-w-[614px]">
+      <section className="w-full">
         <div className="text-red-500">{error}</div>
       </section>
     );
@@ -134,7 +139,7 @@ export default function SectionRecommendation({ propertyId }: SectionRecommendat
   }
 
   return (
-    <section className="mx-auto w-full max-w-full px-4 max-md:px-0 md:max-w-[614px] md:px-0">
+    <section className="mx-auto w-full">
       <Carousel
         items={recommendations}
         renderItem={renderLinkItem}

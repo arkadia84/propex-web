@@ -29,7 +29,8 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
     min: undefined,
     max: undefined,
   });
-  const [selectedType, setSelectedType] = useState<PropertyType | null>(null);
+  const [selectedTypes, setSelectedTypes] = useState<PropertyType[]>([]);
+  const [propertyStatusOption, setPropertyStatusOption] = useState<string>("all");
 
   // Location states
   const [location, setLocation] = useState<LocationState>({
@@ -54,17 +55,20 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
       const filterOperators = currentParams.filterOperators.split(",");
 
       // Initialize property types
-      let selectedTypeValue: PropertyType | null = null;
+      const selectedTypeValues: PropertyType[] = [];
       filterKeys.forEach((key, index) => {
         if (key === "type") {
-          const value = parseInt(filterValues[index]);
-          if (value === 1) selectedTypeValue = "villa";
-          else if (value === 2) selectedTypeValue = "apartment";
-          else if (value === 3) selectedTypeValue = "hotel";
-          else if (value === 5) selectedTypeValue = "land";
+          const values = filterValues[index].split(";");
+          values.forEach((value) => {
+            const numValue = parseInt(value);
+            if (numValue === 1) selectedTypeValues.push("villa");
+            else if (numValue === 2) selectedTypeValues.push("apartment");
+            else if (numValue === 3) selectedTypeValues.push("hotel");
+            else if (numValue === 5) selectedTypeValues.push("land");
+          });
         }
       });
-      setSelectedType(selectedTypeValue);
+      setSelectedTypes(selectedTypeValues);
 
       // Initialize price filters
       let priceMin = 0;
@@ -199,10 +203,10 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
 
   // Handle type selection
   const handleTypeSelection = (type: PropertyType) => {
-    if (selectedType === type) {
-      setSelectedType(null);
+    if (selectedTypes.includes(type)) {
+      setSelectedTypes(selectedTypes.filter((t) => t !== type));
     } else {
-      setSelectedType(type);
+      setSelectedTypes([...selectedTypes, type]);
     }
   };
 
@@ -277,16 +281,34 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
     }
 
     // Add property type filters
-    if (selectedType) {
-      let typeValue = 0;
-      if (selectedType === "villa") typeValue = 1;
-      else if (selectedType === "apartment") typeValue = 2;
-      else if (selectedType === "hotel") typeValue = 3;
-      else if (selectedType === "land") typeValue = 5;
+    if (selectedTypes.length > 0) {
+      const typeValues = selectedTypes.map((selectedType) => {
+        if (selectedType === "villa") return "1";
+        else if (selectedType === "apartment") return "2";
+        else if (selectedType === "hotel") return "3";
+        else if (selectedType === "land") return "5";
+        return "0";
+      });
 
-      filterValues.push(typeValue.toString());
+      filterValues.push(typeValues.join(";"));
       filterOperators.push("=");
       filterKeys.push("type");
+    }
+
+    if (propertyStatusOption === "comingSoon") {
+      filterValues.push(true.toString());
+      filterOperators.push("=");
+      filterKeys.push("isComingSoon");
+    }
+    else if (propertyStatusOption === "active") {
+      filterValues.push(false.toString());
+      filterOperators.push("=");
+      filterKeys.push("isComingSoon");
+    }
+    else if (propertyStatusOption === "soldOut") {
+      filterValues.push(true.toString());
+      filterOperators.push("=");
+      filterKeys.push("isSoldOut");
     }
 
     // Update params with new filter values
@@ -305,7 +327,7 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
     setPriceRange([20000, 900000]);
     setInvestorRange([50, 500]);
     setLandArea({ min: undefined, max: undefined });
-    setSelectedType(null);
+    setSelectedTypes([]);
     setLocation({
       country: null,
     });
@@ -337,7 +359,7 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
             <button
               onClick={() => handleTypeSelection("villa")}
               className={`flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg border px-4 py-2 max-md:max-w-[92.5px] ${
-                selectedType === "villa"
+                selectedTypes.includes("villa")
                   ? "border-[#00272C] bg-[#00272C] text-white"
                   : "border-gray-300 hover:bg-gray-50"
               }`}
@@ -347,7 +369,7 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
             <button
               onClick={() => handleTypeSelection("apartment")}
               className={`flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg border px-4 py-2 max-md:max-w-[111px] ${
-                selectedType === "apartment"
+                selectedTypes.includes("apartment")
                   ? "border-[#00272C] bg-[#00272C] text-white"
                   : "border-gray-300 hover:bg-gray-50"
               }`}
@@ -357,7 +379,7 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
             <button
               onClick={() => handleTypeSelection("hotel")}
               className={`flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg border px-4 py-2 max-md:max-w-[92.5px] ${
-                selectedType === "hotel"
+                selectedTypes.includes("hotel")
                   ? "border-[#00272C] bg-[#00272C] text-white"
                   : "border-gray-300 hover:bg-gray-50"
               }`}
@@ -367,7 +389,7 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
             <button
               onClick={() => handleTypeSelection("land")}
               className={`flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg border px-4 py-2 max-md:max-w-[92.5px] ${
-                selectedType === "land"
+                selectedTypes.includes("land")
                   ? "border-[#00272C] bg-[#00272C] text-white"
                   : "border-gray-300 hover:bg-gray-50"
               }`}
@@ -592,6 +614,65 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
               placeholder="Select Country"
               isLoading={isLoading.countries}
             />
+          </div>
+        </div>
+
+        {/* Property Status */}
+        <div className="mb-6">
+          <div className="mb-3 flex items-center justify-between">
+            <div className="mb-3 w-full rounded-xl bg-[#F8F8F7] py-3 pr-2 pl-4">
+              <h3 className="font-openSans font-semibold">Property Status</h3>
+            </div>
+          </div>
+          <div className="space-y-2">
+            <label className="flex items-center gap-2">
+              <input
+                type="radio"
+                name="propertyStatus"
+                className="h-4 w-4 cursor-pointer"
+                checked={propertyStatusOption === "all"}
+                onChange={() => setPropertyStatusOption("all")}
+              />
+              <span className="flex items-center gap-1">
+                All
+              </span>
+            </label>
+            <label className="flex items-center gap-2">
+              <input
+                type="radio"
+                name="propertyStatus"
+                className="h-4 w-4 cursor-pointer"
+                checked={propertyStatusOption === "comingSoon"}
+                onChange={() => setPropertyStatusOption("comingSoon")}
+              />
+              <span className="flex items-center gap-1">
+                Coming Soon
+              </span>
+            </label>
+            <label className="flex items-center gap-2">
+              <input
+                type="radio"
+                name="propertyStatus"
+                className="h-4 w-4 cursor-pointer"
+                checked={propertyStatusOption === "active"}
+                onChange={() => setPropertyStatusOption("active")}
+              />
+              <span className="flex items-center gap-1">
+                Active
+              </span>
+            </label>
+            <label className="flex items-center gap-2">
+              <input
+                type="radio"
+                name="propertyStatus"
+                className="h-4 w-4 cursor-pointer"
+                checked={propertyStatusOption === "soldOut"}
+                onChange={() => setPropertyStatusOption("soldOut")}
+              />
+              <span className="flex items-center gap-1">
+                Sold Out
+              </span>
+            </label>
           </div>
         </div>
       </div>

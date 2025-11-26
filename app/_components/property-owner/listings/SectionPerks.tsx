@@ -1,13 +1,13 @@
-import React, { useState } from "react";
-import { Label } from "../../Label";
-import { PropertyOwnerListingForm } from "@/app/_types/property-owner-listing";
+import { formatNumber, parseFormattedNumber } from "@/app/_helpers";
+import { ImperativeRef, PropertyOwnerListingForm } from "@/app/_types/property-owner-listing";
+import { validatePerks } from "@/app/_utils/validation";
+import { useImperativeHandle, useState } from "react";
 import { FaRegTrashAlt } from "react-icons/fa";
 import { FiPlus } from "react-icons/fi";
-import { TextArea } from "../../TextArea";
-import { IoIosArrowDown, IoIosArrowUp } from "react-icons/io";
 import { InputNumber } from "../../InputNumber";
-import { validatePerks } from "@/app/_utils/validation";
-import { formatNumber, parseFormattedNumber } from "@/app/_helpers";
+import { Label } from "../../Label";
+import { TextArea } from "../../TextArea";
+import { SubmitButton } from "@/app/_components/property-owner/listings/SubmitButton";
 
 interface SectionPerksProps {
   form: PropertyOwnerListingForm;
@@ -19,6 +19,7 @@ interface SectionPerksProps {
   isLoading: boolean;
   isDraft?: boolean;
   onRemovePerkWithId?: (id: string | number) => void;
+  ref: React.RefObject<ImperativeRef | null>;
 }
 
 interface PerkErrors {
@@ -37,6 +38,7 @@ export default function SectionPerks({
   isLoading,
   isDraft,
   onRemovePerkWithId,
+  ref,
 }: SectionPerksProps) {
   const [errors, setErrors] = useState<PerkErrors[]>([]);
 
@@ -75,22 +77,36 @@ export default function SectionPerks({
     setErrors(newErrors);
   };
 
+  const validateForm = () => {
+    const result = validatePerks(form);
+    if (!result.success) {
+      // Convert error object to PerkErrors[]
+      const errorArr: PerkErrors[] = form.perks.map((_, idx) => result.errors[idx] || {});
+      setErrors(errorArr);
+      return false;
+    }
+    return true;
+  };
+
   // Handle next with validation
   const handleNext = () => {
     if (disabledProps) {
       onNext();
       return;
     }
-    const result = validatePerks(form);
-    if (!result.success) {
-      // Convert error object to PerkErrors[]
-      const errorArr: PerkErrors[] = form.perks.map((_, idx) => result.errors[idx] || {});
-      setErrors(errorArr);
+    if (!validateForm()) {
       return;
     }
+
     setErrors([]);
     onNext();
   };
+
+  useImperativeHandle(ref, () => {
+    return {
+      validateForm: validateForm,
+    };
+  });
 
   return (
     <form className="space-y-6">
@@ -103,7 +119,7 @@ export default function SectionPerks({
               className={`grid grid-cols-2 gap-4 rounded-lg bg-[#F2F2F280] p-3 ${disabledProps ? "opacity-60" : ""}`}
             >
               <div className="col-span-2 flex items-center justify-between">
-                <Label className="mb-2 text-xs font-semibold text-[#222222]">{`Perks ${idx + 1}`}</Label>
+                <Label className="text-xs font-semibold text-[#222222]">{`Perks ${idx + 1}`}</Label>
                 <button
                   type="button"
                   className={`cursor-pointer ${disabledProps ? "cursor-not-allowed opacity-60" : ""}`}
@@ -139,37 +155,6 @@ export default function SectionPerks({
                     <span className="text-xs text-red-500">{errors[idx].minToken}</span>
                   )}
                 </div>
-                <div className="flex flex-col justify-center gap-[3px]">
-                  <button
-                    type="button"
-                    className={`w-full cursor-pointer bg-[#F7F9FB] px-[14px] py-[1.75px] disabled:cursor-not-allowed disabled:opacity-60`}
-                    onClick={
-                      disabledProps
-                        ? undefined
-                        : () => handlePerkChange(idx, "minToken", Number(perk.minToken) + 1)
-                    }
-                    disabled={disabledProps}
-                  >
-                    <IoIosArrowUp className="h-4 w-4 text-[#6D6D6D]" />
-                  </button>
-                  <button
-                    type="button"
-                    className={`w-full cursor-pointer bg-[#F7F9FB] px-[14px] py-[1.75px] disabled:cursor-not-allowed disabled:opacity-60`}
-                    onClick={
-                      disabledProps
-                        ? undefined
-                        : () =>
-                            handlePerkChange(
-                              idx,
-                              "minToken",
-                              Math.max(0, Number(perk.minToken ?? 0) - 1)
-                            )
-                    }
-                    disabled={disabledProps}
-                  >
-                    <IoIosArrowDown className="h-4 w-4 text-[#6D6D6D]" />
-                  </button>
-                </div>
               </div>
               <div
                 className={`flex items-center gap-4 rounded-lg border border-[#D9DFDF] bg-white px-4 py-2 ${errors[idx]?.maxToken ? "border-red-500" : ""} ${disabledProps ? "opacity-60" : ""}`}
@@ -196,37 +181,6 @@ export default function SectionPerks({
                   {errors[idx]?.maxToken && (
                     <span className="text-xs text-red-500">{errors[idx].maxToken}</span>
                   )}
-                </div>
-                <div className="flex flex-col justify-center gap-[3px]">
-                  <button
-                    type="button"
-                    className={`w-full cursor-pointer bg-[#F7F9FB] px-[14px] py-[1.75px] disabled:cursor-not-allowed disabled:opacity-60`}
-                    onClick={
-                      disabledProps
-                        ? undefined
-                        : () => handlePerkChange(idx, "maxToken", Number(perk.maxToken) + 1)
-                    }
-                    disabled={disabledProps}
-                  >
-                    <IoIosArrowUp className="h-4 w-4 text-[#6D6D6D]" />
-                  </button>
-                  <button
-                    type="button"
-                    className={`w-full cursor-pointer bg-[#F7F9FB] px-[14px] py-[1.75px] disabled:cursor-not-allowed disabled:opacity-60`}
-                    onClick={
-                      disabledProps
-                        ? undefined
-                        : () =>
-                            handlePerkChange(
-                              idx,
-                              "maxToken",
-                              Math.max(0, Number(perk.maxToken ?? 0) - 1)
-                            )
-                    }
-                    disabled={disabledProps}
-                  >
-                    <IoIosArrowDown className="h-4 w-4 text-[#6D6D6D]" />
-                  </button>
                 </div>
               </div>
               <div
@@ -262,7 +216,7 @@ export default function SectionPerks({
       <div className="flex">
         <button
           type="button"
-          className={`flex w-auto cursor-pointer items-center gap-2 rounded-lg border border-[#00272C] px-4 py-2 text-sm font-semibold text-[#00272C] disabled:cursor-not-allowed disabled:opacity-60`}
+          className={`flex w-auto cursor-pointer items-center gap-2 rounded-lg border border-[#00272C] px-4 py-2 text-sm font-semibold text-[#00272C] disabled:cursor-not-allowed disabled:opacity-60 max-md:text-xs`}
           onClick={disabledProps ? undefined : handleAddPerk}
           disabled={disabledProps}
         >
@@ -271,34 +225,14 @@ export default function SectionPerks({
         </button>
       </div>
       <hr className="my-6 border-[#D9DFDF]" />
-      <div className="mt-8 flex justify-between">
-        <button
-          type="button"
-          className={`cursor-pointer rounded-xl border border-[#00272C] px-6 py-2 font-semibold text-black disabled:cursor-not-allowed disabled:opacity-60 max-md:text-xs`}
-          onClick={onPrev}
-        >
-          Previous
-        </button>
-        <div className="flex gap-2">
-          {isDraft && (
-            <button
-              type="button"
-              className="cursor-pointer rounded-xl border border-[#00272C] px-6 py-2 font-semibold text-black disabled:cursor-not-allowed disabled:opacity-60 max-md:text-xs"
-              onClick={handleSaveAsDraft}
-              disabled={isLoading}
-            >
-              {isLoading ? "Saving..." : "Save as draft"}
-            </button>
-          )}
-          <button
-            type="button"
-            className={`cursor-pointer rounded-xl bg-[#00272C] px-6 py-2 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60 max-md:text-xs`}
-            onClick={handleNext}
-          >
-            Next: Listing Info
-          </button>
-        </div>
-      </div>
+      <SubmitButton
+        isDraft={!!isDraft}
+        isLoading={isLoading}
+        handleSaveAsDraft={handleSaveAsDraft}
+        handleNext={handleNext}
+        handlePrev={onPrev}
+        steps={5}
+      />
     </form>
   );
 }

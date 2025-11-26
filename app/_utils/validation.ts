@@ -48,52 +48,67 @@ export const contactsSchema = z.object({
 export const documentsSchema = z.object({
   documents: z
     .array(
-      z.object({
-        url: z.string().min(1, "Document link is required"),
-        title: z.string().min(1, "Document title is required"),
-      })
+      z
+        .object({
+          title: z.string().min(1, "Document title is required"),
+          url: z.string().optional(),
+          file: z.any().optional(),
+          id: z.union([z.string(), z.number()]).optional(),
+        })
+        .superRefine((doc, ctx) => {
+          // Document must have either a file (new upload) or URL (existing document)
+          if (!doc.file && (!doc.url || doc.url.trim() === "")) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              message: "Document file is required",
+              path: ["file"],
+            });
+          }
+        })
     )
     .min(1, "At least one document is required"),
 });
 
 export const perksSchema = z.object({
   perks: z.array(
-    z.object({
-      minToken: z.union([z.string(), z.number()]).refine(
-        (val) => {
-          if (typeof val === "string") {
-            return val.trim() !== "";
-          }
-          if (typeof val === "number") {
-            return !isNaN(val);
-          }
-          return false;
-        },
-        { message: "Minimum token is required" }
-      ),
-      maxToken: z.union([z.string(), z.number()]).refine(
-        (val) => {
-          if (typeof val === "string") {
-            return val.trim() !== "";
-          }
-          if (typeof val === "number") {
-            return !isNaN(val);
-          }
-          return false;
-        },
-        { message: "Maximum token is required" }
-      ),
-      description: z.string().min(1, 'Description is required'),
-    }).superRefine((perk, ctx) => {
-      if (Number(perk.maxToken) < Number(perk.minToken)) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          message: 'Maximum token must be greater than minimum token',
-          path: ['maxToken'],
-        });
-      }
-    })
-  )
+    z
+      .object({
+        minToken: z.union([z.string(), z.number()]).refine(
+          (val) => {
+            if (typeof val === "string") {
+              return val.trim() !== "";
+            }
+            if (typeof val === "number") {
+              return !isNaN(val);
+            }
+            return false;
+          },
+          { message: "Minimum token is required" }
+        ),
+        maxToken: z.union([z.string(), z.number()]).refine(
+          (val) => {
+            if (typeof val === "string") {
+              return val.trim() !== "";
+            }
+            if (typeof val === "number") {
+              return !isNaN(val);
+            }
+            return false;
+          },
+          { message: "Maximum token is required" }
+        ),
+        description: z.string().min(1, "Description is required"),
+      })
+      .superRefine((perk, ctx) => {
+        if (Number(perk.maxToken) < Number(perk.minToken)) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: "Maximum token must be greater than minimum token",
+            path: ["maxToken"],
+          });
+        }
+      })
+  ),
 });
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -208,10 +223,23 @@ export const propertyListingSchema = z.object({
   }, "Main Photo, Photo 2 and Photo 3 are required"),
   documents: z
     .array(
-      z.object({
-        url: z.string().min(1, "Document link is required"),
-        title: z.string().min(1, "Document title is required"),
-      })
+      z
+        .object({
+          title: z.string().min(1, "Document title is required"),
+          url: z.string().optional(),
+          file: z.any().optional(),
+          id: z.union([z.string(), z.number()]).optional(),
+        })
+        .superRefine((doc, ctx) => {
+          // Document must have either a file (new upload) or URL (existing document)
+          if (!doc.file && (!doc.url || doc.url.trim() === "")) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              message: "Document file is required",
+              path: ["file"],
+            });
+          }
+        })
     )
     .min(1, "At least one document is required"),
   // Add other fields as needed
@@ -243,12 +271,25 @@ export const validatePropertyListing = (form: any) => {
   }
 };
 
-export const listingInfoSchema = z.object({
-  totalAmountNeeded: z
-    .number()
-    .min(1, "Total amount needed is required and must be greater than 0"),
-  financingDuration: z.number().min(1, "Financing duration is required and must be at least 1 day"),
-});
+export const listingInfoSchema = z
+  .object({
+    totalAmountNeeded: z
+      .number()
+      .min(1, "Total amount needed is required and must be greater than 0"),
+    minimumRaise: z.number().min(1, "Minimum raised is required and must be greater than 0"),
+    financingDuration: z
+      .number()
+      .min(1, "Financing duration is required and must be at least 1 day"),
+  })
+  .superRefine((data, ctx) => {
+    if (data.minimumRaise >= data.totalAmountNeeded) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Minimum raise cannot be greater than total amount needed",
+        path: ["minimumRaise"],
+      });
+    }
+  });
 
 export const validateListingInfo = (form: unknown) => {
   try {

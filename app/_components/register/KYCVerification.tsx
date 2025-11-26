@@ -3,11 +3,6 @@
 import { useEffect, useState, useRef } from "react";
 import { Button } from "@/app/_components/Button";
 import Image from "next/image";
-import { appConfig } from "@/app/_libs/config";
-import { useRouter } from "next/navigation";
-import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
-import { postVerifiedStatus } from "@/app/_services/auth";
-import toast from "react-hot-toast";
 
 const clientId = process.env.NEXT_PUBLIC_CLIENT_ID;
 
@@ -22,8 +17,6 @@ type FormData = {
 interface KYCVerificationProps {
   formData: FormData;
   updateFormData: (data: Partial<FormData>) => void;
-  onPrevious: () => void;
-  setIsModalOpen: (isOpen: boolean) => void;
 }
 
 interface BlockpassKYCConnectInstance {
@@ -38,13 +31,9 @@ interface WindowWithBlockpass extends Window {
 export function KYCVerification({
   formData,
   updateFormData,
-  onPrevious,
-  setIsModalOpen,
 }: KYCVerificationProps) {
-  const router = useRouter();
   const [blockpassReady, setBlockpassReady] = useState(false);
   const blockpassInstance = useRef<BlockpassKYCConnectInstance | null>(null);
-  const { state } = useGlobalContext();
 
   useEffect(() => {
     const script = document.createElement("script");
@@ -78,7 +67,6 @@ export function KYCVerification({
       blockpassInstance.current.startKYCConnect();
 
       blockpassInstance.current.on("KYCConnectSuccess", () => {
-        console.log("User verified via Blockpass");
         updateFormData({ isVerified: true });
       });
     } else {
@@ -123,7 +111,7 @@ export function KYCVerification({
           )}
         </div>
 
-        <div className="flex flex-col gap-2 md:flex-row md:justify-between w-full">
+        {/* <div className="flex flex-col gap-2 md:flex-row md:justify-between w-full">
           <Button
             type="button"
             variant="outline"
@@ -131,6 +119,14 @@ export function KYCVerification({
             className="md:w-[200px] hover:text-white"
           >
             Previous: Select Role
+          </Button>
+          <Button
+            type="button"
+            onClick={() => setIsModalOpen(true)}
+            className="md:w-[200px] text-white"
+            disabled={!formData.isVerified}
+          >
+            Create your Profile
           </Button>
           {
             appConfig.isDevelopment === "development" ? (
@@ -169,7 +165,7 @@ export function KYCVerification({
               </Button>
             )
           }
-        </div>
+        </div> */}
       </div>
     </div>
   );

@@ -67,16 +67,20 @@ const ModalNotif: React.FC<ModalNotifProps> = ({
     }
     const firstPhoto = form.photos[0];
 
-    if (typeof firstPhoto === 'string' && (firstPhoto as string).trim() !== '') {
+    if (typeof firstPhoto === "string" && (firstPhoto as string).trim() !== "") {
       return firstPhoto;
-    } else if (firstPhoto && typeof firstPhoto === 'object') {
-      if ('url' in firstPhoto && typeof firstPhoto.url === 'string' && firstPhoto.url.trim() !== '') {
+    } else if (firstPhoto instanceof File) {
+      return URL.createObjectURL(firstPhoto);
+    } else if (firstPhoto && typeof firstPhoto === "object") {
+      if (
+        "url" in firstPhoto &&
+        typeof firstPhoto.url === "string" &&
+        firstPhoto.url.trim() !== ""
+      ) {
         return firstPhoto.url;
-      } else if (firstPhoto instanceof File) {
-        return URL.createObjectURL(firstPhoto);
       }
     }
-    return null;
+    return "/images/no-image.png";
   };
 
   const photoUrl = getFirstPhotoUrl();
@@ -87,7 +91,7 @@ const ModalNotif: React.FC<ModalNotifProps> = ({
       onClose={handleClose}
       title=""
       hideHeader={hideHeader}
-      classNameContent="max-md:min-h-screen"
+      classNameContent=""
     >
       <div className="flex flex-col px-5 pt-5 pb-0">
         {/* Green Image/Illustration */}

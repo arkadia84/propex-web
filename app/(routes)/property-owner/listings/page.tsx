@@ -4,6 +4,7 @@ import { LoadingState } from "@/app/_components/LoadingState";
 import ModalFractionalizeProperty from "@/app/_components/property-owner/payment/ModalFractionalizeProperty";
 import ModalNotif from "@/app/_components/property-owner/payment/ModalNotif";
 import { calculateValueSold, calculateValueSoldPercentage, formatNumber } from "@/app/_helpers";
+import { cn } from "@/app/_libs/utils";
 import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
 import {
   createFractionalizeExecute,
@@ -207,7 +208,7 @@ const MyListings = () => {
   };
 
   return (
-    <div className="bg-white p-6">
+    <div className="bg-white min-h-screen p-6">
       <div className="mx-auto max-w-[1120px]">
         {/* Header with button */}
         <div className="mb-8 flex items-center justify-between">
@@ -215,20 +216,22 @@ const MyListings = () => {
         </div>
 
         {/* Listings Info */}
-        <div className="mb-5 flex items-end justify-between max-lg:w-full max-md:flex-col max-md:items-start">
-          <div className="flex gap-6 rounded-xl bg-[#F7F9FB] px-4 py-3 max-lg:w-full max-lg:justify-center lg:px-6">
+        <div className="mb-5 flex items-end justify-between gap-4 max-lg:w-full max-md:flex-col max-md:items-start">
+          <div className="flex lg:gap-6 gap-2 rounded-xl bg-[#F7F9FB] px-2 py-3 max-lg:w-full max-lg:justify-center lg:px-6">
             {tabCounts.map((tab, idx) => (
               <div
                 key={tab.id}
-                className={`flex flex-col gap-1 ${idx === tabCounts.length - 1 ? "" : "border-r border-[#D9DFDF] pr-6"}`}
+                className={
+                  cn("flex flex-col gap-1", idx === tabCounts.length - 1 ? "" : "border-r border-[#D9DFDF] lg:pr-6 pr-2")
+                }
               >
-                <span className={`text-sm text-[#6D6D6D] max-lg:text-[10px]`}>{tab.label}</span>
-                <span className="font-semibold text-black max-lg:text-xs">
+                <span className="text-sm text-[#6D6D6D] max-lg:text-[10px]">{tab.label}</span>
+                <span className="font-semibold text-black max-lg:text-xs whitespace-nowrap">
                   {tab.count} Listings
                 </span>
               </div>
             ))}
-            <div className={`flex flex-col gap-1 border-l border-[#D9DFDF] pl-6`}>
+            <div className={`flex flex-col gap-1 border-l border-[#D9DFDF] lg:pl-6 pl-2`}>
               <span className={`text-sm text-[#6D6D6D] max-lg:text-[10px]`}>Total Earnings</span>
               <span className="font-semibold text-black max-lg:text-xs">
                 $
@@ -261,22 +264,29 @@ const MyListings = () => {
             {listings.map((listing) => (
               <div
                 key={listing.id}
-                className="box-shadow-card-modal-buy-token relative flex h-full w-full cursor-pointer gap-3 rounded-xl p-2 max-md:flex-col"
+                className="box-shadow-card-modal-buy-token relative flex h-full w-full cursor-pointer gap-3 rounded-xl p-2 max-lg:flex-col"
                 onClick={() => router.push(`/property-owner/listings/view/${listing.id}`)}
               >
                 {/* Property Image */}
                 <div className="h-[149px] w-full lg:w-[320px]">
                   {listing.medias.length > 0 ? (
                     <Image
-                      src={listing.medias[0]?.url}
+                      src={
+                        listing.medias[0]?.url && typeof listing.medias[0]?.url === "string" && listing.medias[0]?.url.startsWith("http")
+                          ? listing.medias[0].url
+                          : "/images/no-image.png"
+                      }
                       alt={listing.name}
                       width={320}
                       height={149}
+                      onError={(e) => {
+                        e.currentTarget.src = "/images/no-image.png";
+                      }}
                       className="h-[149px] w-full rounded-xl object-cover lg:w-[320px]"
                     />
                   ) : (
                     <Image
-                      src="https://placehold.co/600x400?text=No+Image"
+                      src="/images/no-image.png"
                       alt={listing.name}
                       width={320}
                       height={149}
@@ -310,7 +320,7 @@ const MyListings = () => {
                       {/* Value */}
                       <div className="border-r border-[#D9DFDF] pr-3">
                         <p className="text-[8px] text-[#6D6D6D] lg:text-xs">Value</p>
-                        <p className="text-xs font-semibold text-[#222222] lg:text-sm">
+                        <p className="text-xs font-semibold text-[#222222] lg:text-sm whitespace-nowrap">
                           {formatCurrency(listing.value)}
                         </p>
                       </div>
@@ -319,7 +329,7 @@ const MyListings = () => {
                       {listing.status === PropertyStatus.PUBLISHED && (
                         <div className="border-r border-[#D9DFDF] pr-3">
                           <p className="text-[8px] text-[#6D6D6D] lg:text-xs">Tokenization</p>
-                          <p className="text-xs font-semibold text-[#222222] lg:text-sm">
+                          <p className="text-xs font-semibold text-[#222222] lg:text-sm whitespace-nowrap">
                             {formatNumber(listing.tokenTotal)} Tokens
                           </p>
                         </div>
@@ -328,7 +338,7 @@ const MyListings = () => {
                       {listing.status === PropertyStatus.PUBLISHED ? (
                         <div>
                           <p className="text-[8px] text-[#6D6D6D] lg:text-xs">End Date</p>
-                          <p className="text-xs font-semibold text-[#222222] lg:text-sm">
+                          <p className="text-xs font-semibold text-[#222222] lg:text-sm whitespace-nowrap">
                             {listing.publishedAt
                               ? new Date(
                                   new Date(listing.publishedAt).getTime() +
@@ -346,7 +356,7 @@ const MyListings = () => {
                           <p className="text-[8px] text-[#6D6D6D] lg:text-xs">
                             Fundraising Duration
                           </p>
-                          <p className="text-xs font-semibold text-[#222222] lg:text-sm">
+                          <p className="text-xs font-semibold text-[#222222] lg:text-sm whitespace-nowrap">
                             {formatNumber(listing.financingDuration)} Days
                           </p>
                         </div>
@@ -356,7 +366,7 @@ const MyListings = () => {
                       {listing.status === PropertyStatus.PUBLISHED && (
                         <div className="border-x border-[#D9DFDF] px-3">
                           <p className="text-[8px] text-[#6D6D6D] lg:text-xs">Value Sold</p>
-                          <p className="text-xs font-semibold text-[#222222] lg:text-sm">
+                          <p className="text-xs font-semibold text-[#222222] lg:text-sm whitespace-nowrap">
                             $
                             {calculateValueSold(
                               listing.value,
@@ -379,7 +389,7 @@ const MyListings = () => {
                       {listing.status === PropertyStatus.PUBLISHED && (
                         <div>
                           <p className="text-[8px] text-[#6D6D6D] lg:text-xs">Earnings</p>
-                          <p className="text-xs font-semibold text-[#222222] lg:text-sm">
+                          <p className="text-xs font-semibold text-[#222222] lg:text-sm whitespace-nowrap">
                             {formatCurrency(listing?.earnings || 0)}
                           </p>
                         </div>

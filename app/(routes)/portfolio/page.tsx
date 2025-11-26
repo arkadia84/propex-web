@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { getListPortfolio, getPortfolioStats } from "@/app/_services/portfolio";
 import { PortfolioItem, IResponsePortfolioStats, PortfolioProperty } from "@/app/_types/portfolio";
 import { formatNumber, toTitleCaseLocation } from "@/app/_helpers";
+import { motion } from "framer-motion";
 
 const MyPortfolio = () => {
   const router = useRouter();
@@ -57,7 +58,7 @@ const MyPortfolio = () => {
         <h1 className="font-openSans mb-6 text-2xl font-semibold">My Portfolio</h1>
 
         <div className="mb-6">
-          <div className="flex max-w-[263px] gap-6 rounded-xl bg-[#F7F9FB] px-6 py-3">
+          <div className="flex w-fit gap-6 rounded-xl bg-[#F7F9FB] px-6 py-3">
             {tabCounts.map((tab, i) => (
               <div
                 key={tab.id}
@@ -143,7 +144,7 @@ const MyPortfolio = () => {
                     <div className="mt-4 flex justify-between">
                       {/* Avatars */}
                       <div className="flex items-center -space-x-[10px]">
-                        {avatars.map((avatar: string, index: number) => (
+                        {avatars.slice(0, 3).map((avatar: string, index: number) => (
                           <Image
                             key={index}
                             src={avatar}
@@ -155,17 +156,18 @@ const MyPortfolio = () => {
                         ))}
                         <div className="!font-openSans flex gap-1 rounded-full border border-white bg-[#F6FFDC] px-2 py-1 text-xs font-semibold text-[#222222]">
                           <FiUsers />
-                          {property.totalInvestors}
+                          {avatars.length}
                         </div>
                       </div>
 
-                      {/* Tombol Discuss */}
-                      <button
-                        className="font-openSans cursor-pointer rounded-xl bg-[#00272C] px-6 py-[9.5px] text-sm font-semibold whitespace-nowrap text-white"
-                        onClick={() => router.push(`/dao/${property.id}`)}
+                      <motion.button
+                        whileHover={{ scale: 1.05 }}
+                        whileTap={{ scale: 0.95 }}
+                        className="font-openSans cursor-pointer rounded-xl bg-[#00272C] px-6 py-[9.5px] text-sm font-semibold whitespace-nowrap text-white hover:bg-[#003740]"
+                        onClick={() => router.push(`/property/${property.id}#documents`)}
                       >
-                        Discuss
-                      </button>
+                        View Documents
+                      </motion.button>
                     </div>
                   </div>
                 </div>

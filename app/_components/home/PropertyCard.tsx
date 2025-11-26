@@ -20,6 +20,7 @@ interface Property {
   pricePerToken: number;
   value: number;
   soldPercentage: number;
+  isSoldOut: boolean;
   minToken: number;
   status: PropertyStatus;
   image: string[];
@@ -30,13 +31,15 @@ interface Property {
   publishedAt?: string | null;
   pastAPY?: number;
   customUrl?: string;
+  isComingSoon?: boolean;
+  totalInvestors: number;
 }
 
 const PropertyCard = ({ property }: { property: Property }) => {
   const router = useRouter();
 
   const [selectedImage, setSelectedImage] = useState(
-    property?.image?.[0] || "https://placehold.co/300x200"
+    property?.image?.[0] || "/images/no-image.png"
   );
   const [hovered, setHovered] = useState(false);
 
@@ -108,7 +111,7 @@ const PropertyCard = ({ property }: { property: Property }) => {
     >
       <div className="relative flex flex-1 flex-col">
         {/* Label Status */}
-        {property.status.title && (
+        {property.status.title && property.status.title !== "TBD" && (
           <div className="font-openSans shadow-card-status absolute -top-2 left-4 z-10 flex items-center gap-1 rounded-full bg-white px-3 py-1 text-sm font-semibold text-black">
             <div className="h-4 w-4">{property.status.icon}</div>
             <p>{property.status.title}</p>
@@ -146,7 +149,7 @@ const PropertyCard = ({ property }: { property: Property }) => {
               className="relative h-[186px] w-full"
             >
               <Image
-                src={selectedImage || "https://placehold.co/600x400"}
+                src={selectedImage || "/images/no-image.png"}
                 alt={property.title}
                 fill
                 className="object-cover"
@@ -202,10 +205,10 @@ const PropertyCard = ({ property }: { property: Property }) => {
           </div>
         </div>
 
-        <div className="relative mt-4 px-3">
+        <div className="relative mt-4 px-1">
           {/* Avatars Pembeli - Moved outside image container */}
           <div className="absolute -top-[55%] left-2 z-20 flex -translate-y-[55%] items-center -space-x-[10px]">
-            {property.avatars.map((avatar: string, index: number) => (
+            {property.avatars.slice(0, 3).map((avatar: string, index: number) => (
               <Image
                 key={index}
                 src={avatar}
@@ -217,26 +220,37 @@ const PropertyCard = ({ property }: { property: Property }) => {
             ))}
             <div className="font-openSans flex gap-1 rounded-full border-2 border-white bg-[#F6FFDC] px-2 py-1 text-xs font-semibold text-[#222222] shadow-sm">
               <FiUsers />
-              {property.extraBuyers}
+              {property.avatars.length}
             </div>
           </div>
           {/* Financing Duration */}
-          <div className="flex items-center justify-between gap-1">
+          <div className="flex items-center justify-between gap-1 mb-1 whitespace-nowrap">
             <Pil
               variant={
-                property.publishedAt
-                  ? calculateFinancingDuration(property.publishedAt, property.financingDuration) >=
-                    7
-                    ? "primary"
-                    : "danger"
-                  : "default"
+                property.isComingSoon
+                  ? "comingSoon"
+                  : property.isSoldOut
+                    ? "soldOut"
+                    : property.publishedAt
+                      ? calculateFinancingDuration(
+                          property.publishedAt,
+                          property.financingDuration
+                        ) >= 7
+                        ? "primary"
+                        : "danger"
+                      : "default"
               }
             >
-              {property.publishedAt
-                ? calculateFinancingDuration(property.publishedAt, property.financingDuration) <= 1
-                  ? "1 Day Left"
-                  : `${calculateFinancingDuration(property.publishedAt, property.financingDuration)} Days Left`
-                : `${property.financingDuration} Days Left`}
+              {property.isComingSoon
+                ? "Coming Soon"
+                : property.isSoldOut
+                  ? "Sold Out"
+                  : property.publishedAt
+                    ? calculateFinancingDuration(property.publishedAt, property.financingDuration) <=
+                      1
+                      ? "1 Day Left"
+                      : `${calculateFinancingDuration(property.publishedAt, property.financingDuration)} Days Left`
+                    : `${property.financingDuration} Days Left`}
             </Pil>
             {!!property.pastAPY && (
               <Pil variant={"default"} className="bg-background-200 text-secondary">
@@ -272,7 +286,7 @@ const PropertyCard = ({ property }: { property: Property }) => {
                 />
                 <p className="text-xs text-[#222222]">
                   <span className="font-openSans font-semibold">
-                    {property.pricePerToken ? formatNumber(property.pricePerToken) : "0"}
+                    {property.status.title === "TBD" ? "TBD" : property.pricePerToken ? formatNumber(property.pricePerToken) : "0"}
                   </span>
                 </p>
               </div>
@@ -296,7 +310,7 @@ const PropertyCard = ({ property }: { property: Property }) => {
         </div>
       </div>
       {/* Progress Bar always at the bottom */}
-      <div className="mt-3 flex items-center gap-2">
+      <div className="mt-3 flex items-center gap-2 px-1">
         <div className="h-[6px] w-full rounded-full bg-gray-200">
           <div
             className="h-[6px] rounded-full bg-[#00272C]"

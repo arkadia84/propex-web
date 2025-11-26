@@ -28,6 +28,8 @@ interface Property {
   totalTokens: number;
   type: "Villa" | "Apartment" | "Hotel" | "Yacht" | "Land";
   customUrl?: string;
+  isComingSoon?: boolean;
+  isSoldOut?: boolean;
 }
 
 const PopupCardMap = ({ property, onClose }: { property: Property, onClose?: () => void }) => {
@@ -126,7 +128,7 @@ const PopupCardMap = ({ property, onClose }: { property: Property, onClose?: () 
           {/* Avatars and CTA */}
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center -space-x-[10px]">
-              {property.avatars.map((avatar: string, index: number) => (
+              {property.avatars.slice(0, 3).map((avatar: string, index: number) => (
                 <Image
                   key={index}
                   src={avatar}
@@ -151,7 +153,7 @@ const PopupCardMap = ({ property, onClose }: { property: Property, onClose?: () 
                 }
               }}
             >
-              {property.soldAmount === property.totalTokens ? "Sold Out" : "Buy Now"}
+              {property.isComingSoon ? "Coming Soon" : property.isSoldOut ? "Sold Out" : "Buy Now"}
             </button>
           </div>
         </div>

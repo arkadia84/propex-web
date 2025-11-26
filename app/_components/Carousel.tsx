@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
 import { IoIosArrowBack, IoIosArrowForward } from "react-icons/io";
 
 type CarouselProps = {
@@ -55,9 +56,9 @@ export default function Carousel({ items, renderItem, title }: CarouselProps) {
   return (
     <section className="w-full">
       <h2 className="mb-4 text-lg font-semibold">{title}</h2>
-      <div className="relative -mx-6">
+      <div className="relative">
         <div className="w-full overflow-hidden">
-          <div className="flex items-center gap-3 overflow-auto lg:hidden px-6">
+          <div className="flex items-center gap-3 overflow-auto lg:hidden">
             {items.map((item: any) => (
               <div
                 key={item.id}
@@ -98,20 +99,24 @@ export default function Carousel({ items, renderItem, title }: CarouselProps) {
 
         {/* Navigation Buttons */}
         {canPrev && (
-          <button
+          <motion.button
             onClick={() => setCurrentPage((p) => p - 1)}
-            className="absolute top-1/2 left-[-16px] z-10 max-lg:hidden flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-[#004851] text-white shadow-md md:left-[-32px] md:h-10 md:w-10"
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            className="absolute top-1/2 left-0 z-10 flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-[#00272C] text-white shadow-md hover:bg-[#003740] max-lg:hidden md:h-10 md:w-10"
           >
             <IoIosArrowBack size={20} />
-          </button>
+          </motion.button>
         )}
         {canNext && (
-          <button
+          <motion.button
             onClick={() => setCurrentPage((p) => p + 1)}
-            className="absolute top-1/2 right-[-16px] z-10 max-lg:hidden flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-[#004851] text-white shadow-md md:right-[-32px] md:h-10 md:w-10"
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            className="absolute top-1/2 right-0 z-10 flex h-8 w-8 translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-[#00272C] text-white shadow-md hover:bg-[#003740] max-lg:hidden md:h-10 md:w-10"
           >
             <IoIosArrowForward size={20} />
-          </button>
+          </motion.button>
         )}
       </div>
     </section>

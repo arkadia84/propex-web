@@ -17,6 +17,7 @@ import { DataProperty, PropertyParams } from "../../_types/property";
 import PropertyCardSkeleton from "../../_components/home/PropertyCardSkeleton";
 import { formatNumber, getPropertyType } from "@/app/_helpers";
 import { motion } from "framer-motion";
+import { PropertyStatus as PropertyStatusType } from "@/app/_types/property";
 
 const PropertyMap = dynamic(() => import("@/app/_components/home/PropertyMap"), { ssr: false });
 
@@ -32,7 +33,8 @@ interface Property {
   ownership: string;
   pricePerToken: number;
   value: number;
-  soldPercentage: number;
+  soldPercentage: number; // Legacy
+  isSoldOut: boolean;
   minToken: number;
   status: PropertyStatus;
   image: string[];
@@ -46,6 +48,7 @@ interface Property {
   customUrl?: string;
   pastAPY?: number;
   publishedAt?: string | null;
+  totalInvestors: number;
 }
 
 export default function HomePage() {
@@ -82,13 +85,15 @@ export default function HomePage() {
         soldPercentage: Math.round((property.tokenPurchased / property.tokenTotal) * 100),
         minToken: property.minPurchase,
         status: {
-          title: property.isHotDeal ? "Hot Deal" : property.isSellingFast ? "Selling Fast" : "",
+          title: property.status === PropertyStatusType.PAID && property.isComingSoon ? "TBD" : property.isHotDeal ? "Hot Deal" : property.isSellingFast ? "Selling Fast" : "",
           icon: property.isHotDeal ? (
             "🔥"
           ) : property.isSellingFast ? (
             <IconSellingFast />
           ) : undefined,
         },
+        isComingSoon: property.isComingSoon,
+        isSoldOut: property.isSoldOut,
         image: property.medias.map((media) => media.url),
         avatars: property.ownerships.map((o) => o.user.profilePicture || "/images/buyer1.png"),
         extraBuyers: property.totalInvestors,
@@ -103,6 +108,7 @@ export default function HomePage() {
         customUrl: property.customUrl,
         publishedAt: property.publishedAt,
         pastAPY: property.pastAPY,
+        totalInvestors: property.totalInvestors,
       })) as Property[];
       setProperties(mappedProperties);
     } catch (error) {
@@ -219,7 +225,7 @@ export default function HomePage() {
 
           {/* Grid Card */}
           <div
-            className={`relative grid max-h-screen grid-cols-1 justify-items-center overflow-y-auto pt-2 pb-40 ${isMinimized ? "grid-cols-1" : "lg:grid-cols-3"} z-0 gap-x-4 gap-y-4`}
+            className={`relative grid max-h-screen grid-cols-2 justify-items-center overflow-y-auto pt-2 pb-40 ${isMinimized ? "!grid-cols-1" : "lg:grid-cols-3"} z-0 gap-x-4 gap-y-4`}
           >
             {isLoading ? (
               Array.from({ length: 3 }).map((_, idx) => <PropertyCardSkeleton key={idx} />)

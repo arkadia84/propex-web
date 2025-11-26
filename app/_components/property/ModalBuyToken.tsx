@@ -1,10 +1,11 @@
+"use client";
+import { motion } from "framer-motion";
 import Image from "next/image";
 import { FC, useEffect, useState } from "react";
 import { FiMinus, FiPlus, FiCheck } from "react-icons/fi";
 import Modal from "../Modal";
 import { DataProperty, IDataBuyToken, LeaseType } from "@/app/_types/property";
 import { formatNumber, safePercent } from "@/app/_helpers";
-import { appConfig } from "@/app/_libs/config";
 import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
 
 interface IModalBuyTokenProps {
@@ -100,26 +101,21 @@ const ModalBuyToken: FC<IModalBuyTokenProps> = ({
     setSliderValue((newCount / property.tokenTotal) * 100);
   };
 
-  useEffect(() => {
-    if (visible) {
-      setTokenCount(property?.minPurchase || 1);
-    }
-    setAgreed(false);
-  }, [visible]);
-
   // set initiate data
   useEffect(() => {
     if (!property) return;
+    if (!visible) return;
     setTokenCount(property.minPurchase);
     setSliderValue((property.minPurchase / property.tokenTotal) * 100);
-  }, [property]);
+    setAgreed(false);
+  }, [property, visible]);
 
   // Update data when token count changes
   useEffect(() => {
     if (!property) return;
     let price = property.tokenPrice * Number(tokenCount);
     if (isInvestor) {
-      price = price + (price * appConfig.FEE_PLATFORM);
+      price = price;
     }
 
     const tempDataBuyToken = {
@@ -132,12 +128,8 @@ const ModalBuyToken: FC<IModalBuyTokenProps> = ({
   }, [tokenCount, property, setDataBuyToken]);
 
   return (
-    <Modal
-      isOpen={visible}
-      onClose={() => setVisible(false)}
-      title="Buy Token"
-    >
-      <div className="px-5 py-6 pb-0 mb-[13px]">
+    <Modal isOpen={visible} onClose={() => setVisible(false)} title="Buy Token">
+      <div className="mb-[13px] px-5 py-6 pb-0">
         {/* Property Card */}
         <PropertyCard property={property} soldPercentage={soldPercentage} />
 
@@ -157,17 +149,24 @@ const ModalBuyToken: FC<IModalBuyTokenProps> = ({
 
           {/* Slider */}
           <TokenSlider
-            sliderValue={sliderValue}
+            sliderValue={property?.tokenTotal === 1 ? 100 : sliderValue}
             soldPercentage={soldPercentage}
             onChange={handleSliderChange}
             maxAvailable={maxAvailableTokens}
-            minPurchase={property?.minPurchase || 0}
+            minPurchase={property?.tokenTotal === 1 ? 0 : property?.minPurchase || 0}
           />
         </div>
 
         {/* Price & Shares Summary */}
         {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-        <PriceSummary totalPrice={totalPrice} ownershipPercentage={ownershipPercentage} balance={state?.user?.wallets?.find((wallet: any) => wallet.symbol === "USDC")?.balance || 0} />
+        <PriceSummary
+          totalPrice={totalPrice}
+          ownershipPercentage={ownershipPercentage}
+          balance={
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            state?.user?.wallets?.find((wallet: any) => wallet.symbol === "USDC")?.balance || 0
+          }
+        />
       </div>
 
       {/* Terms & Buy Button */}
@@ -358,7 +357,7 @@ const FooterActions: FC<{
   tokenCount: number;
   setVisibleModalTermsAndConditions: () => void;
 }> = ({ agreed, setAgreed, onBuyClick, tokenCount, setVisibleModalTermsAndConditions }) => (
-  <div className="box-shadow-footer-modal-buy-token flex w-full flex-col items-center justify-between gap-3 px-5 py-4 md:flex-row max-sm:pb-12">
+  <div className="box-shadow-footer-modal-buy-token flex w-full flex-col items-center justify-between gap-3 px-5 py-4 max-sm:pb-12 md:flex-row">
     <label className="flex cursor-pointer items-center gap-2 select-none">
       <span
         className={`flex h-5 w-5 items-center justify-center rounded border-2 ${agreed ? "border-[#00272C] bg-[#00272C]" : "border-[#D9DFDF] bg-white"}`}
@@ -367,10 +366,14 @@ const FooterActions: FC<{
       </span>
       <span className="text-sm text-[#222]">
         I have agreed to{" "}
-        <a href="#" className="text-[#00272C] underline" onClick={(e) => {
-          e.preventDefault();
-          setVisibleModalTermsAndConditions();
-        }}>
+        <a
+          href="#"
+          className="text-[#00272C] underline"
+          onClick={(e) => {
+            e.preventDefault();
+            setVisibleModalTermsAndConditions();
+          }}
+        >
           Terms & Conditions
         </a>
       </span>
@@ -381,13 +384,15 @@ const FooterActions: FC<{
         className="hidden"
       />
     </label>
-    <button
-      className="cursor-pointer rounded-xl bg-[#00272C] px-8 py-3 text-base font-semibold text-white transition-colors disabled:opacity-60"
+    <motion.button
+      whileHover={{ scale: 1.05 }}
+      whileTap={{ scale: 0.95 }}
+      className="cursor-pointer rounded-lg disabled:cursor-not-allowed bg-[#00272C] px-8 py-3 text-base font-semibold text-white transition-colors hover:bg-[#003740] disabled:opacity-60"
       disabled={!agreed || tokenCount <= 0}
       onClick={onBuyClick}
     >
       Buy Now
-    </button>
+    </motion.button>
   </div>
 );
 

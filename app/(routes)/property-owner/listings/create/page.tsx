@@ -1,7 +1,11 @@
 "use client";
 import React, { useState, useEffect, useRef } from "react";
 import SectionAboutProperty from "@/app/_components/property-owner/listings/SectionAboutProperty";
-import { DocumentType, PropertyOwnerListingForm } from "@/app/_types/property-owner-listing";
+import {
+  DocumentType,
+  ImperativeRef,
+  PropertyOwnerListingForm,
+} from "@/app/_types/property-owner-listing";
 import SectionContacts from "@/app/_components/property-owner/listings/SectionContacts";
 import SectionDocuments from "@/app/_components/property-owner/listings/SectionDocuments";
 import SectionPerks from "@/app/_components/property-owner/listings/SectionPerks";
@@ -35,6 +39,7 @@ import { useRouter } from "next/navigation";
 import ModalConfirmation from "@/app/_components/property-owner/listings/ModalConfirmation";
 import { photoStorage } from "@/app/_utils/photoStorage";
 import SectionPerformance from "@/app/_components/property-owner/listings/SectionPerformance";
+import { documentStorage } from "@/app/_utils/documentStorage";
 
 const STEPS = [
   { id: 1, name: "About Property" },
@@ -50,6 +55,12 @@ const STEPS = [
 export default function CreateListingPage() {
   const { state, dispatch } = useGlobalContext();
   const router = useRouter();
+  const imperativeAbout = useRef<ImperativeRef>(null);
+  const imperativeContacts = useRef<ImperativeRef>(null);
+  const imperativeDocuments = useRef<ImperativeRef>(null);
+  const imperativePerks = useRef<ImperativeRef>(null);
+  const imperativePerformance = useRef<ImperativeRef>(null);
+  const imperativeListingInfo = useRef<ImperativeRef>(null);
   const [activeStep, setActiveStep] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
   const [visibleModalSubmitListing, setVisibleModalSubmitListing] = useState(false);
@@ -67,7 +78,7 @@ export default function CreateListingPage() {
       lat: state.listingForm?.location?.lat ?? DEFAULT_LAT,
       lng: state.listingForm?.location?.lng ?? DEFAULT_LNG,
     },
-    documents: (state.listingForm?.documents as DocumentType[]) ?? [""],
+    documents: (state.listingForm?.documents as DocumentType[]) ?? [{ title: "", url: "" }],
     perks: state.listingForm?.perks ?? [
       {
         minimumToken: 0,
@@ -108,9 +119,9 @@ export default function CreateListingPage() {
 
   const handleStepClick = (targetStep: number) => {
     // Don't allow clicking forward beyond the next available step
-    if (targetStep > activeStep + 1) {
-      return;
-    }
+    // if (targetStep >= activeStep + 1) {
+    //   return;
+    // }
 
     // Save current form state to localStorage
     dispatch({ listingForm: form });
@@ -126,6 +137,7 @@ export default function CreateListingPage() {
     }
     // Clear photos using the new utility
     photoStorage.completeCleanup();
+    documentStorage.completeCleanup();
     // Clear form data from context
     dispatch({ listingForm: undefined });
     leaveConfirmedRef.current = true;
@@ -133,7 +145,29 @@ export default function CreateListingPage() {
     router.back();
   };
 
+  const handleValidateForm = () => {
+    if (imperativeAbout.current) {
+      imperativeAbout.current.validateForm();
+    }
+    if (imperativeContacts.current) {
+      imperativeContacts.current.validateForm();
+    }
+    if (imperativeDocuments.current) {
+      imperativeDocuments.current.validateForm();
+    }
+    if (imperativePerks.current) {
+      imperativePerks.current.validateForm();
+    }
+    if (imperativePerformance.current) {
+      imperativePerformance.current.validateForm();
+    }
+    if (imperativeListingInfo.current) {
+      imperativeListingInfo.current.validateForm();
+    }
+  };
+
   const handleSubmit = async () => {
+    handleValidateForm();
     // Validasi semua section sebelum submit
     const sectionValidators = [
       validateAboutProperty,
@@ -159,6 +193,10 @@ export default function CreateListingPage() {
         setActiveStep(i);
         // Optionally show error toast
         toast.error("Please fill in all required fields.");
+        setVisibleModalSubmitListing(false);
+        Object.values(result.errors)
+          .filter((e): e is string => typeof e === "string")
+          .forEach((error) => toast.error(error));
         return;
       }
 
@@ -252,8 +290,17 @@ export default function CreateListingPage() {
 
       // Add documents
       (form.documents as DocumentType[]).forEach((document: DocumentType, index: number) => {
-        formData.append(`documents.${index}.url`, document.url);
         formData.append(`documents.${index}.title`, document.title);
+        if (document.file) {
+          formData.append(`documents.${index}.file`, document.file);
+        } else {
+          // Create a placeholder file for documents without files (API requirement)
+          const placeholderBlob = new Blob([""], { type: "application/octet-stream" });
+          const placeholderFile = new File([placeholderBlob], "placeholder.txt", {
+            type: "text/plain",
+          });
+          formData.append(`documents.${index}.file`, placeholderFile);
+        }
       });
 
       // Add perks
@@ -281,31 +328,33 @@ export default function CreateListingPage() {
       formData.append("expensesAnnual", String(form.performance.expensesAnnual));
 
       // Add photos
-      form.photos.forEach((photo: string | File | { id: string | number; url: string } | null, index: number) => {
-        if (!photo) return;
-        if (photo instanceof File) {
-          formData.append(`photos.${index}`, photo);
-        } else if (typeof photo === "string") {
-          // If photo is a base64 string from localStorage
-          const base64Data = photo.split(",")[1];
-          if (!base64Data) return; // skip if not valid base64
-          try {
-            const byteCharacters = atob(base64Data);
-            const byteArrays = [];
-            for (let i = 0; i < byteCharacters.length; i++) {
-              byteArrays.push(byteCharacters.charCodeAt(i));
+      form.photos.forEach(
+        (photo: string | File | { id: string | number; url: string } | null, index: number) => {
+          if (!photo) return;
+          if (photo instanceof File) {
+            formData.append(`photos.${index}`, photo);
+          } else if (typeof photo === "string") {
+            // If photo is a base64 string from localStorage
+            const base64Data = photo.split(",")[1];
+            if (!base64Data) return; // skip if not valid base64
+            try {
+              const byteCharacters = atob(base64Data);
+              const byteArrays = [];
+              for (let i = 0; i < byteCharacters.length; i++) {
+                byteArrays.push(byteCharacters.charCodeAt(i));
+              }
+              const byteArray = new Uint8Array(byteArrays);
+              const blob = new Blob([byteArray], { type: "image/jpeg" });
+              const file = new File([blob], `photo_${index}.jpg`, { type: "image/jpeg" });
+              formData.append(`photos.${index}`, file);
+            } catch (e) {
+              // Optionally log or toast error, but skip this photo
+              console.error("Invalid base64 photo at index", index, e);
+              return;
             }
-            const byteArray = new Uint8Array(byteArrays);
-            const blob = new Blob([byteArray], { type: "image/jpeg" });
-            const file = new File([blob], `photo_${index}.jpg`, { type: "image/jpeg" });
-            formData.append(`photos.${index}`, file);
-          } catch (e) {
-            // Optionally log or toast error, but skip this photo
-            console.error("Invalid base64 photo at index", index, e);
-            return;
           }
         }
-      });
+      );
 
       const response = await createPropertyOwnerListing(formData);
       if (response) {
@@ -317,6 +366,7 @@ export default function CreateListingPage() {
             "This property will be reviewed by our team. Please check your listing status in My Portfolio page to monitor submission process.",
         });
       }
+      documentStorage.completeCleanup();
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
       console.error("Error submitting property:", error);
@@ -387,7 +437,7 @@ export default function CreateListingPage() {
           lat: state.listingForm?.location?.lat ?? DEFAULT_LAT,
           lng: state.listingForm?.location?.lng ?? DEFAULT_LNG,
         },
-        documents: (state.listingForm?.documents as DocumentType[]) ?? [""],
+        documents: (state.listingForm?.documents as DocumentType[]) ?? [{ title: "", url: "" }],
         perks: state.listingForm?.perks ?? [
           {
             minimumToken: 0,
@@ -403,6 +453,31 @@ export default function CreateListingPage() {
     setIsLoading(true);
 
     try {
+      // Validate minimum images requirement
+      const validPhotos = form.photos.filter(photo => {
+        if (!photo) return false;
+        if (photo instanceof File) return true;
+        if (typeof photo === 'string') {
+          return (photo as string).trim() !== '';
+        }
+        if (typeof photo === 'object' && photo !== null && 'url' in photo) {
+          return !!photo.url;
+        }
+        return false;
+      });
+      
+      if (validPhotos.length < 3) {
+        toast.error("Please upload at least 3 images before saving as draft.");
+        setDataNotif({
+          type: "error",
+          title: "Insufficient images",
+          description: "Please upload at least 3 images before saving as draft.",
+        });
+        setVisibleModalNotif(true);
+        setIsLoading(false);
+        return;
+      }
+
       // Save current form state to localStorage before saving draft
       dispatch({ listingForm: form });
 
@@ -450,9 +525,18 @@ export default function CreateListingPage() {
       // Add documents (only if they have content)
       if (form.documents && form.documents.length > 0) {
         (form.documents as DocumentType[]).forEach((document: DocumentType, index: number) => {
-          if (document.url || document.title) {
-            formData.append(`documents.${index}.url`, document.url || "");
+          if (document.title || document.file) {
             formData.append(`documents.${index}.title`, document.title || "");
+            if (document.file) {
+              formData.append(`documents.${index}.file`, document.file);
+            } else {
+              // Create a placeholder file for documents without files (API requirement)
+              const placeholderBlob = new Blob([""], { type: "application/octet-stream" });
+              const placeholderFile = new File([placeholderBlob], "placeholder.txt", {
+                type: "text/plain",
+              });
+              formData.append(`documents.${index}.file`, placeholderFile);
+            }
           }
         });
       }
@@ -490,30 +574,32 @@ export default function CreateListingPage() {
 
       // Add photos (only if they exist)
       if (form.photos && form.photos.length > 0) {
-        form.photos.forEach((photo: string | File | { id: string | number; url: string } | null, index: number) => {
-          if (!photo) return;
-          if (photo instanceof File) {
-            formData.append(`photos.${index}`, photo);
-          } else if (typeof photo === "string" && photo.trim() !== "") {
-            // If photo is a base64 string from localStorage
-            const base64Data = photo.split(",")[1];
-            if (!base64Data) return; // skip if not valid base64
-            try {
-              const byteCharacters = atob(base64Data);
-              const byteArrays = [];
-              for (let i = 0; i < byteCharacters.length; i++) {
-                byteArrays.push(byteCharacters.charCodeAt(i));
+        form.photos.forEach(
+          (photo: string | File | { id: string | number; url: string } | null, index: number) => {
+            if (!photo) return;
+            if (photo instanceof File) {
+              formData.append(`photos.${index}`, photo);
+            } else if (typeof photo === "string" && photo.trim() !== "") {
+              // If photo is a base64 string from localStorage
+              const base64Data = photo.split(",")[1];
+              if (!base64Data) return; // skip if not valid base64
+              try {
+                const byteCharacters = atob(base64Data);
+                const byteArrays = [];
+                for (let i = 0; i < byteCharacters.length; i++) {
+                  byteArrays.push(byteCharacters.charCodeAt(i));
+                }
+                const byteArray = new Uint8Array(byteArrays);
+                const blob = new Blob([byteArray], { type: "image/jpeg" });
+                const file = new File([blob], `photo_${index}.jpg`, { type: "image/jpeg" });
+                formData.append(`photos.${index}`, file);
+              } catch (e) {
+                console.error("Invalid base64 photo at index", index, e);
+                return;
               }
-              const byteArray = new Uint8Array(byteArrays);
-              const blob = new Blob([byteArray], { type: "image/jpeg" });
-              const file = new File([blob], `photo_${index}.jpg`, { type: "image/jpeg" });
-              formData.append(`photos.${index}`, file);
-            } catch (e) {
-              console.error("Invalid base64 photo at index", index, e);
-              return;
             }
           }
-        });
+        );
       }
 
       const response = await createPropertyOwnerListing(formData);
@@ -528,6 +614,7 @@ export default function CreateListingPage() {
         });
         setVisibleModalNotif(true);
       }
+      documentStorage.completeCleanup();
     } catch (error: unknown) {
       console.error("Error saving draft:", error);
 
@@ -537,12 +624,20 @@ export default function CreateListingPage() {
           : null;
 
       if (errorMessage) {
-        toast.error(errorMessage);
-        setDataNotif({
-          type: "error",
-          title: "Failed to save draft",
-          description: `${errorMessage}. Please try again.`,
-        });
+        if(errorMessage.toLowerCase().includes("required property")) {
+          setDataNotif({
+            type: "error",
+            title: "Failed to save draft",
+            description: "Please fill in Property Name to save draft",
+          })
+        } else {
+          toast.error(errorMessage);
+          setDataNotif({
+            type: "error",
+            title: "Failed to save draft",
+            description: `${errorMessage}. Please try again.`,
+          });
+        }
       } else {
         toast.error("Failed to save draft. Please try again.");
         setDataNotif({
@@ -561,17 +656,17 @@ export default function CreateListingPage() {
     <div className="container mx-auto px-4 py-8 md:px-16">
       <button
         onClick={handleBack}
-        className="mb-4 flex cursor-pointer items-center rounded-xl border border-[#D9DFDF] px-[15px] py-[6.5px] text-sm text-black max-md:ml-4"
+        className="mb-4 flex cursor-pointer items-center rounded-xl border border-[#D9DFDF] px-[15px] py-[6.5px] text-sm text-black max-md:ml-0"
       >
         <FaArrowLeft />
         <span className="ml-2.25">Back</span>
       </button>
-      <div className="grid grid-cols-12 gap-8">
+      <div className="grid grid-cols-12 gap-4">
         <div className="col-span-3 max-md:hidden">
           <Steps steps={steps} onStepClick={handleStepClick} />
         </div>
-        <div className="col-span-9 max-md:col-span-12 max-md:px-4">
-          {activeStep === 0 && (
+        <div className="col-start-4 col-span-9 max-lg:col-start-5 max-md:col-start-1 max-md:col-span-12 max-md:px-0">
+          <div style={{ display: activeStep === 0 ? "block" : "none" }}>
             <SectionAboutProperty
               form={form}
               setForm={setForm}
@@ -582,10 +677,11 @@ export default function CreateListingPage() {
               errorLeaseDuration={errorLeaseDuration}
               setErrorLeaseDuration={setErrorLeaseDuration}
               isLoading={isLoading}
+              ref={imperativeAbout}
               handleSaveAsDraft={handleSaveAsDraft}
             />
-          )}
-          {activeStep === 1 && (
+          </div>
+          <div style={{ display: activeStep === 1 ? "block" : "none", width: "100%" }}>
             <SectionLocation
               form={form}
               setForm={setForm}
@@ -595,8 +691,8 @@ export default function CreateListingPage() {
               isLoading={isLoading}
               handleSaveAsDraft={handleSaveAsDraft}
             />
-          )}
-          {activeStep === 2 && (
+          </div>
+          <div style={{ display: activeStep === 2 ? "block" : "none" }}>
             <SectionContacts
               form={form}
               setForm={setForm}
@@ -605,9 +701,10 @@ export default function CreateListingPage() {
               onPrev={() => setActiveStep((prev) => prev - 1)}
               isLoading={isLoading}
               handleSaveAsDraft={handleSaveAsDraft}
+              ref={imperativeContacts}
             />
-          )}
-          {activeStep === 3 && (
+          </div>
+          <div style={{ display: activeStep === 3 ? "block" : "none" }}>
             <SectionDocuments
               form={form}
               setForm={setForm}
@@ -616,9 +713,10 @@ export default function CreateListingPage() {
               onNext={handleNext}
               isLoading={isLoading}
               handleSaveAsDraft={handleSaveAsDraft}
+              ref={imperativeDocuments}
             />
-          )}
-          {activeStep === 4 && (
+          </div>
+          <div style={{ display: activeStep === 4 ? "block" : "none" }}>
             <SectionPerks
               form={form}
               setForm={setForm}
@@ -627,9 +725,10 @@ export default function CreateListingPage() {
               onNext={handleNext}
               handleSaveAsDraft={handleSaveAsDraft}
               isLoading={isLoading}
+              ref={imperativePerks}
             />
-          )}
-          {activeStep === 5 && (
+          </div>
+          <div style={{ display: activeStep === 5 ? "block" : "none" }}>
             <SectionPerformance
               form={form}
               setForm={setForm}
@@ -638,9 +737,10 @@ export default function CreateListingPage() {
               onNext={handleNext}
               isLoading={isLoading}
               handleSaveAsDraft={handleSaveAsDraft}
+              ref={imperativePerformance}
             />
-          )}
-          {activeStep === 6 && (
+          </div>
+          <div style={{ display: activeStep === 6 ? "block" : "none" }}>
             <SectionListingInfo
               form={form}
               setForm={setForm}
@@ -649,9 +749,10 @@ export default function CreateListingPage() {
               onNext={handleNext}
               isLoading={isLoading}
               handleSaveAsDraft={handleSaveAsDraft}
+              ref={imperativeListingInfo}
             />
-          )}
-          {activeStep === 7 && (
+          </div>
+          <div style={{ display: activeStep === 7 ? "block" : "none" }}>
             <SectionReview
               isDraft={true}
               handleSubmit={showModalSubmitListing}
@@ -660,7 +761,7 @@ export default function CreateListingPage() {
               handleSaveAsDraft={handleSaveAsDraft}
               isLoading={isLoading}
             />
-          )}
+          </div>
         </div>
       </div>
       <ModalSubmitListing
@@ -674,7 +775,9 @@ export default function CreateListingPage() {
       />
       <ModalNotif
         isOpen={visibleModalNotif}
-        onClose={() => setVisibleModalNotif(false)}
+        onClose={() => {
+          setVisibleModalNotif(false);
+        }}
         form={form}
         data={dataNotif}
       />

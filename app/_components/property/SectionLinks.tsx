@@ -19,7 +19,7 @@ const LinkItem = ({ url }: { url: string }) => {
     domain = match ? match[1] : url;
   }
   console.log(domain);
-  const fallbackImage = "https://placehold.co/300x200?text=No+Image";
+  const fallbackImage = "/images/no-image.png";
 
   if (isLoading) {
     return (
@@ -144,7 +144,7 @@ export default function PropertyExtraContent({
   marketDatas: IMarketData[];
 }) {
   return (
-    <div className="mx-auto w-full max-w-full px-4 max-md:px-0 md:max-w-[614px] md:px-0">
+    <div className="mx-auto w-full max-w-full ">
       <LinksSection links={links} />
       <hr className="my-6 border-[#E7E7E7]" />
       <MarketDataSection marketDatas={marketDatas} />

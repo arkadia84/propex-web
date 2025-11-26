@@ -49,6 +49,9 @@ import ModalTermsAndConditions from "@/app/_components/register/ModalTermsAndCon
 import { QuillReadOnlyRenderer } from "@/app/_components/quill/QuillReadOnlyRenderer";
 import { quillContentToText } from "@/app/_utils/quillDeltaParser";
 import SectionPropertyPerformance from "@/app/_components/property/SectionPropertyPerformance";
+import { useClickOutside } from "@/app/_hooks/useClickOutside";
+import { IconInfo } from "@/app/_assets/svg/IconInfo";
+import { AnimatePresence, motion } from "framer-motion";
 
 const MapBoxLocation = dynamic(() => import("@/app/_components/property/MapboxLocation"), {
   ssr: false,
@@ -106,6 +109,52 @@ const getStatusBadge = (status: number) => {
       return null;
   }
 };
+
+function InfoMinimumRaised() {
+  const [isOpen, setIsOpen] = useState(false);
+  const infoRef = useRef<HTMLDivElement>(null);
+  useClickOutside(infoRef, () => setIsOpen(false));
+  return (
+    <div className="relative flex items-center justify-center">
+      <button className="cursor-pointer text-[#222222]" onClick={() => setIsOpen(!isOpen)}>
+        <IconInfo />
+      </button>
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: -10, scale: 0.8 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -10, scale: 0.8 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            ref={infoRef}
+            className="absolute top-full mt-2 w-[247px] max-w-[247px] rounded-lg border border-[#E4E4E4] bg-[#F5F5F4] px-3 py-2"
+          >
+            <svg
+              width="12"
+              height="10"
+              viewBox="0 0 12 10"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              className="absolute bottom-full left-1/2 -mb-px -translate-x-1/2 rotate-180"
+            >
+              <path
+                d="M6.43262 9.25C6.24013 9.5831 5.75987 9.5831 5.56738 9.25L1.23731 1.75C1.04486 1.41667 1.28502 0.999999 1.66992 0.999999L10.3301 1C10.715 1 10.9551 1.41667 10.7627 1.75L6.43262 9.25Z"
+                fill="#F5F5F4"
+                stroke="#E4E4E4"
+              />
+            </svg>
+            <div className="absolute bottom-full left-1/2 z-10 -mb-px w-[8.5px] -translate-x-1/2 rotate-180 border-b-2 border-[#f5f5f4]" />
+
+            <p className="font-openSans font-regular text-center text-[10px] leading-[135%] text-[#222222]">
+              Minimum Target: is the minimum amount of funds required for the sale to be valid. If
+              this amount isn&apos;t met before the deadline, all contributors will be refunded
+            </p>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
 
 const PropertyPage = () => {
   const router = useRouter();
@@ -394,6 +443,29 @@ const PropertyPage = () => {
                   </div>
                   <div className="flex flex-col gap-3 rounded-lg bg-[#F7F9FB] p-3">
                     <div className="flex justify-between text-xs">
+                      <div className="flex items-center gap-2 text-[#222222]">
+                        Minimum Raised <InfoMinimumRaised />
+                      </div>
+                      <span className="font-semibold text-[#222]">
+                        ${formatNumber(parseFormattedNumber(String(property?.minimumRaise || 0)))}
+                      </span>
+                    </div>
+                    <div className="flex justify-between text-xs">
+                      <span className="text-[#222222]">End Date</span>
+                      <span className="font-semibold text-[#222]">
+                        {property?.publishedAt && property?.financingDuration
+                          ? new Date(
+                              new Date(property?.publishedAt).getTime() +
+                                property?.financingDuration * 24 * 60 * 60 * 1000
+                            ).toLocaleDateString("en-GB", {
+                              month: "long",
+                              day: "numeric",
+                              year: "numeric",
+                            })
+                          : "N/A"}
+                      </span>
+                    </div>
+                    <div className="flex justify-between text-xs">
                       <span className="text-[#222222]">Value</span>
                       <span className="font-semibold text-[#222]">
                         $ {formatNumber(property?.value || 0)}
@@ -487,6 +559,29 @@ const PropertyPage = () => {
                   </span>
                 </div>
                 <div className="flex flex-col gap-3 rounded-lg bg-[#F7F9FB] p-3">
+                  <div className="flex justify-between text-xs">
+                    <div className="flex items-center gap-2 text-[#222222]">
+                      Minimum Raised <InfoMinimumRaised />
+                    </div>
+                    <span className="font-semibold text-[#222]">
+                      ${formatNumber(parseFormattedNumber(String(property?.minimumRaise || 0)))}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-xs">
+                    <span className="text-[#222222]">End Date</span>
+                    <span className="font-semibold text-[#222]">
+                      {property?.publishedAt && property?.financingDuration
+                        ? new Date(
+                            new Date(property?.publishedAt).getTime() +
+                              property?.financingDuration * 24 * 60 * 60 * 1000
+                          ).toLocaleDateString("en-GB", {
+                            month: "long",
+                            day: "numeric",
+                            year: "numeric",
+                          })
+                        : "N/A"}
+                    </span>
+                  </div>
                   <div className="flex justify-between text-xs">
                     <span className="text-[#222222]">Value</span>
                     <span className="font-semibold text-[#222]">
