@@ -22,6 +22,7 @@ type FormData = {
 interface KYCVerificationProps {
   formData: FormData;
   updateFormData: (data: Partial<FormData>) => void;
+  onClose: () => void;
 }
 
 interface BlockpassKYCConnectInstance {
@@ -33,7 +34,7 @@ interface WindowWithBlockpass extends Window {
   BlockpassKYCConnect: new (clientId: string) => BlockpassKYCConnectInstance;
 }
 
-export function KYCVerification({ formData, updateFormData }: KYCVerificationProps) {
+export function KYCVerification({ formData, updateFormData, onClose }: KYCVerificationProps) {
   const router = useRouter();
   const [blockpassReady, setBlockpassReady] = useState(false);
   const blockpassInstance = useRef<BlockpassKYCConnectInstance | null>(null);
@@ -89,7 +90,7 @@ export function KYCVerification({ formData, updateFormData }: KYCVerificationPro
           />
         </div>
 
-        <div className="flex flex-col items-center space-y-2">
+        <div className="mb-2 flex flex-col items-center space-y-2">
           <h3 className="text-lg font-medium">Complete KYC Process</h3>
           <button
             className={`text-xs font-semibold ${
@@ -113,7 +114,6 @@ export function KYCVerification({ formData, updateFormData }: KYCVerificationPro
         </div>
 
         <Button
-          type="button"
           onClick={async () => {
             try {
               await postVerifiedStatus({ verified: true });
@@ -123,20 +123,17 @@ export function KYCVerification({ formData, updateFormData }: KYCVerificationPro
 
               // Update global state with new user info
               dispatch({ user: userInfo.data });
-              if (userInfo.data.role === 2) {
-                router.push("/property-owner/listings");
-              } else {
-                router.push("/home");
-              }
+              // Close KYC dialog
+              onClose();
             } catch (error: any) {
               if (error?.response?.data?.message) {
                 toast.error(error.response.data.message);
               }
             }
           }}
-          className="text-white md:w-[200px]"
+          className="cursor-pointer rounded-lg border border-[#D9DFDF] bg-white py-3 text-sm font-semibold text-[#00272C] hover:bg-[#D9DFDF] disabled:cursor-not-allowed disabled:opacity-50 md:w-[200px]"
         >
-          Skip KYC for testing
+          Skip KYC
         </Button>
       </div>
     </div>
