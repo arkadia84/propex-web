@@ -19,22 +19,13 @@ export const KYCDialog: React.FC<KYCDialogProps> = ({
   formData = { isVerified: false },
   updateFormData = () => {},
 }) => {
-
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      title="KYC Verification"
-    >
+    <Modal isOpen={isOpen} onClose={onClose} title="KYC Verification">
       <div className="px-6 py-4">
-        <KYCVerification
-          formData={formData}
-          updateFormData={updateFormData}
-        />
+        <KYCVerification formData={formData} onClose={onClose} updateFormData={updateFormData} />
       </div>
     </Modal>
   );
 };
 
 export default KYCDialog;
-

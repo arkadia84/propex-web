@@ -15,7 +15,6 @@ import SectionPropertyPerformance from "@/app/_components/property/SectionProper
 import SectionRecommendation from "@/app/_components/property/SectionRecommendation";
 import SectionTimeline from "@/app/_components/property/SectionTimeline";
 import { QuillReadOnlyRenderer } from "@/app/_components/quill/QuillReadOnlyRenderer";
-import ModalTermsAndConditions from "@/app/_components/register/ModalTermsAndConditions";
 import KYCDialog from "@/app/_components/register/KYCDialog";
 import Modal from "@/app/_components/Modal";
 import {
@@ -96,12 +95,12 @@ const PropertyPage = () => {
   const [isMounted, setIsMounted] = useState(false);
   const [activeTab, setActiveTab] = useState("about");
   const [showFullDescription, setShowFullDescription] = useState(false);
-  const [visibleModalTermsAndConditions, setVisibleModalTermsAndConditions] = useState(false);
   const [visibleModalWaitlistSuccess, setVisibleModalWaitlistSuccess] = useState(false);
   const [showWaitlistAnimation, setShowWaitlistAnimation] = useState(false);
   const [waitlistAnimationKey, setWaitlistAnimationKey] = useState(0);
   const [visibleKYCDialog, setVisibleKYCDialog] = useState(false);
   const [kycFormData, setKycFormData] = useState({ isVerified: false });
+  const [currentImage, setCurrentImage] = useState(1);
 
   // Section refs
   const aboutRef = useRef<HTMLDivElement | null>(null);
@@ -264,25 +263,25 @@ const PropertyPage = () => {
   // Handler for KYC form data updates
   const handleKYCFormDataUpdate = async (data: Partial<{ isVerified: boolean }>) => {
     setKycFormData((prev) => ({ ...prev, ...data }));
-    
+
     // If verification is complete, update backend and proceed with purchase
     if (data.isVerified) {
       try {
         // Update verification status in backend
         await postVerifiedStatus({ verified: true });
-        
+
         // Refresh user info to get updated verification status
         const userInfo = await getInfo();
-        
+
         // Update global state with new user info
         dispatch({ user: userInfo.data });
-        
+
         // Close KYC dialog
         setVisibleKYCDialog(false);
-        
+
         // Show success message
         toast.success("Account verified successfully! You can now purchase tokens.");
-        
+
         router.refresh();
       } catch (error: any) {
         console.error("Error updating verification status:", error);
@@ -297,22 +296,42 @@ const PropertyPage = () => {
 
   return (
     <>
-      <div className="min-h-screen">
+      <div className="min-h-screen w-full">
         {/* <PropertyHead property={property} propertyId={id as string} /> */}
-        <div className="mx-auto max-w-[1120px] rounded-lg bg-[#FFFFFF33] p-6">
+        <div className="mx-auto max-w-[1120px] rounded-lg bg-[#FFFFFF33] md:p-6">
           {/* Header */}
-          <button
-            onClick={() => router.back()}
-            className="mb-4 flex cursor-pointer items-center rounded-xl border border-[#D9DFDF] px-[15px] py-[6.5px] text-sm text-black transition-all duration-300 hover:bg-gray-100"
-          >
-            <FaArrowLeft />
-            <span className="ml-2.25">Back</span>
-          </button>
+          <div className="hidden pt-6 md:block">
+            <BackButton />
+          </div>
 
           {/* Image Gallery */}
-          <ImageGallery photos={(property?.medias ?? []).map((media) => media.url)} />
+          <section>
+            {/* MOBILE HERO IMAGE GALLERY */}
+            <div className="relative w-full lg:hidden">
+              <ImageGallery
+                photos={(property?.medias ?? []).map((m) => m.url)}
+                useMobileHero={true}
+                onIndexChange={(i) => setCurrentImage(i + 1)}
+                BackButtonSlot={<BackButton />}
+              />
 
-          <div className="mx-auto mt-6 grid max-w-6xl grid-cols-1 gap-8 lg:max-w-6xl lg:grid-cols-3">
+              {/* INDEX INDICATOR */}
+              <div className="absolute right-3 bottom-6 z-20 rounded-full bg-[#00000080] px-3 py-1 text-xs font-semibold text-white">
+                {currentImage}/{property?.medias?.length || 0}
+              </div>
+            </div>
+
+            {/* DESKTOP VERSION  */}
+            <div className="hidden lg:block">
+              <ImageGallery
+                photos={(property?.medias ?? []).map((m) => m.url)}
+                useMobileHero={false}
+              />
+            </div>
+          </section>
+
+          <div className="relative z-30 mx-auto -mt-4 grid max-w-6xl grid-cols-1 gap-8 rounded-2xl bg-white p-6 lg:mt-6 lg:max-w-6xl lg:grid-cols-3 lg:bg-[#FFFFFF33] lg:p-0">
+            {" "}
             {/* Left/Main Content */}
             <div className="w-full lg:col-span-2">
               {/* Title & Info */}
@@ -545,10 +564,7 @@ const PropertyPage = () => {
                     }}
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
-                    disabled={
-                      !property?.isSoldOut ||
-                      (property?.isComingSoon && isInWaitingList)
-                    }
+                    disabled={property?.isSoldOut || (property?.isComingSoon && isInWaitingList)}
                     className="mb-4 w-full cursor-pointer rounded-lg bg-[#00272C] py-3 text-sm font-semibold text-white hover:bg-[#003740] disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {property?.isComingSoon ? (
@@ -660,7 +676,6 @@ const PropertyPage = () => {
 
               <SectionFaq />
             </div>
-
             {/* Right/Sidebar */}
             <div className="w-full max-lg:hidden">
               <div className="sticky top-8 z-10 rounded-xl border border-[#F2F2F280] bg-white p-6 shadow-md">
@@ -780,37 +795,34 @@ const PropertyPage = () => {
                   }}
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
-                  disabled={
-                    property?.isSoldOut ||
-                    (property?.isComingSoon && isInWaitingList)
-                  }
+                  disabled={property?.isSoldOut || (property?.isComingSoon && isInWaitingList)}
                   className="mb-4 w-full cursor-pointer rounded-lg bg-[#00272C] px-5 py-3 text-sm font-semibold text-white hover:bg-[#003740] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {property?.isComingSoon ? (
-                      <span className="flex items-center justify-center gap-2">
-                        {showWaitlistAnimation ? (
-                          <>
-                            <span className="h-6 w-6">
-                              <Lottie
-                                key={waitlistAnimationKey}
-                                animationData={checkAnimation}
-                                loop={false}
-                              />
-                            </span>
-                          </>
-                        ) : (isInWaitingList ? (
-                          "Joined Waitlist"
-                        ) : (
-                          "Join Waitlist"
-                        ))}
-                      </span>
-                    ) : property?.isSoldOut ? (
-                      "Sold Out"
-                    ) : !state?.user?.verified ? (
-                      "Verify your account"
-                    ) : (
-                      "Purchase"
-                    )}
+                    <span className="flex items-center justify-center gap-2">
+                      {showWaitlistAnimation ? (
+                        <>
+                          <span className="h-6 w-6">
+                            <Lottie
+                              key={waitlistAnimationKey}
+                              animationData={checkAnimation}
+                              loop={false}
+                            />
+                          </span>
+                        </>
+                      ) : isInWaitingList ? (
+                        "Joined Waitlist"
+                      ) : (
+                        "Join Waitlist"
+                      )}
+                    </span>
+                  ) : property?.isSoldOut ? (
+                    "Sold Out"
+                  ) : !state?.user?.verified ? (
+                    "Verify your account"
+                  ) : (
+                    "Purchase"
+                  )}
                 </motion.button>
                 <p className="mb-4 text-center text-xs">
                   Need help buying without crypto? Contact us.
@@ -836,7 +848,6 @@ const PropertyPage = () => {
           setDataNotif={setDataNotif}
           setVisibleModalNotif={setVisibleModalNotif}
           balance={Number(
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             state?.user?.wallets?.find((wallet: any) => wallet.symbol === "USDC")?.balance || 0
           )}
         />
@@ -847,7 +858,6 @@ const PropertyPage = () => {
           setDataBuyToken={setDataBuyToken}
           setVisibleModalProceedPayment={setVisibleModalProceedPayment}
           isInvestor={true}
-          setVisibleModalTermsAndConditions={setVisibleModalTermsAndConditions}
         />
         <ModalProceedPayment
           visible={visibleModalProceedPayment}
@@ -857,20 +867,8 @@ const PropertyPage = () => {
           setDataNotif={setDataNotif}
           setVisibleModalNotif={setVisibleModalNotif}
           balance={Number(
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             state?.user?.wallets?.find((wallet: any) => wallet.symbol === "USDC")?.balance || 0
           )}
-        />
-        <ModalTermsAndConditions
-          title="Terms and Conditions"
-          isOpen={visibleModalTermsAndConditions}
-          onClose={() => setVisibleModalTermsAndConditions(false)}
-          email={state?.user?.email || ""}
-          name={state?.user?.name || ""}
-          userType="Buyer"
-          setIsModalAccountCreatedOpen={setVisibleModalTermsAndConditions}
-          showFooter={false}
-          showProfile={false}
         />
         <Modal
           isOpen={visibleModalWaitlistSuccess}
@@ -879,7 +877,8 @@ const PropertyPage = () => {
         >
           <div className="px-6 py-4">
             <p className="text-sm text-[#222222]">
-              You have successfully joined the waitlist. We&apos;ll inform you if the property becomes available.
+              You have successfully joined the waitlist. We&apos;ll inform you if the property
+              becomes available.
             </p>
             <div className="mt-6 flex justify-end">
               <button
@@ -900,6 +899,19 @@ const PropertyPage = () => {
         />
       </div>
     </>
+  );
+};
+
+const BackButton = () => {
+  const router = useRouter();
+  return (
+    <button
+      onClick={() => router.back()}
+      className="mb-4 flex w-fit cursor-pointer items-center rounded-xl border border-[#D9DFDF] bg-white px-[15px] py-[6.5px] text-sm text-black transition-all duration-300 hover:bg-gray-100"
+    >
+      <FaArrowLeft />
+      <span className="ml-2.25">Back</span>
+    </button>
   );
 };
 

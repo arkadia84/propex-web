@@ -250,7 +250,6 @@ export const UnifiedAuthProvider = ({ children }: { children: React.ReactNode })
       propexAPI.interceptors.response.eject(interceptor);
     };
     // We want to set this up once on mount
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Handle wallet auto login
@@ -258,7 +257,6 @@ export const UnifiedAuthProvider = ({ children }: { children: React.ReactNode })
     if (address && isConnected && !state.token) {
       handleSiweVerification();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [address, isConnected]);
 
   return (

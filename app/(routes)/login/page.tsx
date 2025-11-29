@@ -30,7 +30,6 @@ type OtpForm = z.infer<typeof otpSchema>;
 
 declare global {
   interface Window {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     google?: any;
   }
 }
@@ -115,7 +114,6 @@ export default function AuthPage() {
       setShowOtp(true);
       setTimer(15);
       setCanResend(false);
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
       if (error?.response?.data?.message) {
         setError(error.response.data.message);
@@ -137,7 +135,6 @@ export default function AuthPage() {
       setShowOtp(true);
       setTimer(15);
       setCanResend(false);
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
       if (error?.response?.data?.message) {
         setError(error.response.data.message);
@@ -194,7 +191,6 @@ export default function AuthPage() {
       // Reset form after successful verification
       setOtpValues(["", "", "", "", "", ""]);
       setShowOtp(false);
-      /* eslint-disable  @typescript-eslint/no-explicit-any */
     } catch (error: any) {
       console.error("Error verifying OTP:", error);
       if (error?.message) {
@@ -219,7 +215,6 @@ export default function AuthPage() {
       }
       setTimer(15);
       setCanResend(false);
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
       if (error?.response?.data?.message) {
         setError(error.response.data.message);

@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useEffect, useState } from "react";
 import { Connector, useAccount, useConnect, useDisconnect } from "wagmi";
 
@@ -96,7 +95,6 @@ export function useWalletConnectUri(
         };
       }
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enabled, connector, isConnected]);
 
   return {

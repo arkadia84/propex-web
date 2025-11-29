@@ -567,7 +567,6 @@ export default function EditListingPage() {
         });
       }
       documentStorage.completeCleanup();
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
       console.error("Error submitting property:", error);
       if (error?.response?.data?.message) {
@@ -602,18 +601,18 @@ export default function EditListingPage() {
 
     try {
       // Validate minimum images requirement
-      const validPhotos = form.photos.filter(photo => {
+      const validPhotos = form.photos.filter((photo) => {
         if (!photo) return false;
         if (photo instanceof File) return true;
-        if (typeof photo === 'string') {
-          return (photo as string).trim() !== '';
+        if (typeof photo === "string") {
+          return (photo as string).trim() !== "";
         }
-        if (typeof photo === 'object' && photo !== null && 'url' in photo) {
+        if (typeof photo === "object" && photo !== null && "url" in photo) {
           return !!photo.url;
         }
         return false;
       });
-      
+
       if (validPhotos.length < 3) {
         toast.error("Please upload at least 3 images before saving as draft.");
         setDataNotif({
@@ -741,23 +740,23 @@ export default function EditListingPage() {
       // Add photos (only if they exist)
       if (form.photos && form.photos.length > 0) {
         const photosFileTypes: string[] = [];
-        
+
         form.photos.forEach(
           (photo: { id?: number | string; url?: string } | string | File | null, index: number) => {
             if (!photo) return;
-            
+
             if (photo instanceof File) {
               formData.append(`photos.${index}`, photo);
               // Extract file extension from File object
-              const fileExtension = photo.name.split('.').pop()?.toLowerCase() || 'jpg';
+              const fileExtension = photo.name.split(".").pop()?.toLowerCase() || "jpg";
               photosFileTypes[index] = fileExtension;
             } else if (typeof photo === "string") {
               if (photo.startsWith("data:image")) {
                 // Extract file type from data URL (e.g., "data:image/png;base64,...")
                 const mimeMatch = photo.match(/data:image\/([^;]+)/);
-                const fileType = mimeMatch ? mimeMatch[1] : 'jpg';
+                const fileType = mimeMatch ? mimeMatch[1] : "jpg";
                 photosFileTypes[index] = fileType;
-                
+
                 const base64Data = photo.split(",")[1];
                 if (!base64Data) return;
                 try {
@@ -768,21 +767,23 @@ export default function EditListingPage() {
                   }
                   const byteArray = new Uint8Array(byteArrays);
                   const blob = new Blob([byteArray], { type: `image/${fileType}` });
-                  const file = new File([blob], `photo_${index}.${fileType}`, { type: `image/${fileType}` });
+                  const file = new File([blob], `photo_${index}.${fileType}`, {
+                    type: `image/${fileType}`,
+                  });
                   formData.append(`photos.${index}`, file);
                 } catch (e) {
                   console.error("Invalid base64 photo at index", index, e);
                   return;
                 }
               }
-            } else if (typeof photo === 'object' && photo !== null && 'url' in photo) {
+            } else if (typeof photo === "object" && photo !== null && "url" in photo) {
               // For existing photos with URL, try to extract file type from URL
-              const urlExtension = photo.url?.split('.').pop()?.toLowerCase();
-              photosFileTypes[index] = urlExtension || 'jpg';
+              const urlExtension = photo.url?.split(".").pop()?.toLowerCase();
+              photosFileTypes[index] = urlExtension || "jpg";
             }
           }
         );
-        
+
         // Append photosFileType as array of strings
         if (photosFileTypes.length > 0) {
           formData.append("photosFileType", JSON.stringify(photosFileTypes));
