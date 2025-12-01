@@ -6,19 +6,16 @@ import React, { createContext, useContext, useEffect, useState } from "react";
 import { WalletProps } from "@/app/_libs/wallet-kit";
 import { useConnect, useAccount, useDisconnect, useChainId, useSignMessage } from "wagmi";
 import {
-  authLogin,
   generateNonce,
   requestEmailOtp,
   requestWhatsappOtp,
 } from "@/app/_services/auth";
-import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
 import { DataUserInfo, GoogleAuthResponse } from "@/app/_types/auth";
-import useSWR from "swr";
-import { propexAPI } from "../_libs/axios";
 import { useRouter, useSearchParams } from "next/navigation";
 import { SiweMessage } from "siwe";
 import { toast } from "react-hot-toast";
 import { AxiosError } from "axios";
+import { signIn, signOut, useSession } from "next-auth/react";
 
 interface UnifiedAuthContextType {
   isLoggedIn: boolean;
@@ -44,24 +41,15 @@ export const UnifiedAuthProvider = ({ children }: { children: React.ReactNode })
   const chainId = useChainId();
   const params = useSearchParams();
   const referralCode = params.get("ref");
+  const { data: session, status } = useSession();
 
-  const { state, dispatch } = useGlobalContext();
   const router = useRouter();
 
   const [verificationToken, setVerificationToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
-  const isLoggedIn = !!(state.token || isConnected);
-
-  const { data: userInfo } = useSWR(state.token ? "/auth" : null, async (url) => {
-    const { data } = await propexAPI.get(url);
-    return data.data;
-  });
-
-  useEffect(() => {
-    console.log("UnifiedAuthProvider - Updating user in global state:", userInfo);
-    dispatch({ user: userInfo });
-  }, [userInfo]);
+  const isLoggedIn = status === "authenticated";
+  const userInfo = session?.user;
 
   const loginWallet = async (wallet: WalletProps) => {
     connect({ connector: wallet.connector });
@@ -70,28 +58,28 @@ export const UnifiedAuthProvider = ({ children }: { children: React.ReactNode })
   const loginGoogle = async (credential: GoogleAuthResponse): Promise<void> => {
     setIsLoading(true);
     try {
-      const res = await authLogin({
-        provider: "google",
+      console.log("🔐 UnifiedAuthProvider: Starting Google One Tap login...");
+      const result = await signIn("google-one-tap", {
         credential: credential.credential,
-      });
-      dispatch({
-        token: res.data.token,
-        tokenGoogle: credential.credential,
-        loginMethod: "google",
+        redirect: false,
+        callbackUrl: "/",
       });
 
-      // Handle redirection based on user status
-      if (res.data.newUser) {
-        if (referralCode) {
-          router.push(`/register/profile?ref=${referralCode}`);
-        } else {
-          router.push("/register/profile");
-        }
+      if (result?.error) {
+        console.error("❌ Sign in error:", result.error);
+        throw new Error(result.error);
       }
 
-      console.log(res.data);
+      if (!result?.ok) {
+        console.error("❌ Sign in not successful");
+        throw new Error("Sign in failed");
+      }
+
+      // Redirect based on user status - will be handled by AuthGuard
+      console.log("✅ Google login successful");
     } catch (err) {
-      console.error("Google login failed:", err);
+      console.error("❌ Google login failed:", err);
+      toast.error("Google login failed. Please try again.");
       logout();
     } finally {
       setIsLoading(false);
@@ -101,32 +89,24 @@ export const UnifiedAuthProvider = ({ children }: { children: React.ReactNode })
   const loginEmail = async (otp: string) => {
     setIsLoading(true);
     try {
-      const res = await authLogin({
-        provider: "email",
+      const result = await signIn("email", {
         verificationToken: verificationToken || "",
         otp,
+        redirect: false,
       });
-      setVerificationToken(null);
-      console.log("UnifiedAuthProvider - Email login successful:", res.data);
-      dispatch({ token: res.data.token, loginMethod: "email" });
 
-      // Handle redirection based on user status
-      if (res.data.newUser) {
-        console.log("UnifiedAuthProvider - New user, redirecting to profile");
-        if (referralCode) {
-          router.push(`/register/profile?ref=${referralCode}`);
-        } else {
-          router.push("/register/profile");
-        }
-      } else {
-        console.log("UnifiedAuthProvider - Existing user, letting AuthGuard handle redirection");
-        // For existing users, let AuthGuard handle the redirection
-        // The user data will be fetched by SWR and AuthGuard will redirect accordingly
+      if (result?.error) {
+        throw new Error(result.error);
       }
+
+      setVerificationToken(null);
+      console.log("UnifiedAuthProvider - Email login successful");
     } catch (err) {
       console.error("Email login failed:", err);
       if (err instanceof AxiosError) {
         toast.error(err.response?.data.message);
+      } else {
+        toast.error("Email login failed");
       }
     } finally {
       setIsLoading(false);
@@ -136,26 +116,24 @@ export const UnifiedAuthProvider = ({ children }: { children: React.ReactNode })
   const loginWhatsapp = async (otp: string) => {
     setIsLoading(true);
     try {
-      const res = await authLogin({
-        provider: "whatsapp",
+      const result = await signIn("whatsapp", {
         verificationToken: verificationToken || "",
         otp,
+        redirect: false,
       });
-      setVerificationToken(null);
-      dispatch({ token: res.data.token, loginMethod: "whatsapp" });
 
-      // Handle redirection based on user status
-      if (res.data.newUser) {
-        if (referralCode) {
-          router.push(`/register/profile?ref=${referralCode}`);
-        } else {
-          router.push("/register/profile");
-        }
+      if (result?.error) {
+        throw new Error(result.error);
       }
+
+      setVerificationToken(null);
+      console.log("UnifiedAuthProvider - WhatsApp login successful");
     } catch (err) {
       console.error("WhatsApp login failed:", err);
       if (err instanceof AxiosError) {
         toast.error(err.response?.data.message);
+      } else {
+        toast.error("WhatsApp login failed");
       }
     } finally {
       setIsLoading(false);
@@ -199,23 +177,18 @@ export const UnifiedAuthProvider = ({ children }: { children: React.ReactNode })
 
       const signature = await signMessageAsync({ message: message.prepareMessage() });
 
-      const { data: response } = await authLogin({
-        provider: "wallet",
-        message,
+      const result = await signIn("wallet", {
+        message: JSON.stringify(message),
         signature,
         nonceToken,
+        redirect: false,
       });
 
-      // Register
-      dispatch({ token: response.token, loginMethod: "wallet" });
-
-      if (response.newUser) {
-        if (referralCode) {
-          router.push(`/register/profile?ref=${referralCode}`);
-        } else {
-          router.push("/register/profile");
-        }
+      if (result?.error) {
+        throw new Error(result.error);
       }
+
+      console.log("Wallet login successful");
     } catch (error) {
       console.error("Siwe verification failed:", error);
       logout();
@@ -224,40 +197,32 @@ export const UnifiedAuthProvider = ({ children }: { children: React.ReactNode })
     }
   };
 
-  const logout = () => {
+  const logout = async () => {
     disconnect();
-    dispatch({ token: undefined, user: undefined, tokenGoogle: undefined, loginMethod: "none" });
+    await signOut({ redirect: false });
     if (window.google?.accounts?.id) {
       window.google.accounts.id.disableAutoSelect();
     }
+    router.push("/login");
   };
-
-  // Handle logout if 401
-  useEffect(() => {
-    // Axios interceptor to catch 401 errors and logout
-    const interceptor = propexAPI.interceptors.response.use(
-      (response) => response,
-      (error) => {
-        if (error?.response?.status === 401) {
-          logout();
-          toast.error("Session expired. Please login again.");
-          router.push("/login");
-        }
-        return Promise.reject(error);
-      }
-    );
-    return () => {
-      propexAPI.interceptors.response.eject(interceptor);
-    };
-    // We want to set this up once on mount
-  }, []);
 
   // Handle wallet auto login
   useEffect(() => {
-    if (address && isConnected && !state.token) {
+    if (address && isConnected && !isLoggedIn) {
       handleSiweVerification();
     }
-  }, [address, isConnected]);
+  }, [address, isConnected, isLoggedIn]);
+
+  // Redirect based on user status after login
+  useEffect(() => {
+    if (session?.newUser && userInfo) {
+      if (referralCode) {
+        router.push(`/register/profile?ref=${referralCode}`);
+      } else {
+        router.push("/register/profile");
+      }
+    }
+  }, [session, userInfo, referralCode]);
 
   return (
     <UnifiedAuthContext.Provider

@@ -1,3 +1,4 @@
+"use client";
 import { ReactQueryProvider } from "./_providers/ReactQueryProvider";
 import { GlobalContextProvider } from "./_providers/GlobalContextProvider";
 import { Web3Provider } from "./_providers/Web3Provider";
@@ -7,23 +8,26 @@ import { ChatProvider } from "./_providers/ChatProvider";
 import AuthGuard from "./_providers/AuthGuard";
 import { Suspense } from "react";
 import { LoadingState } from "./_components/LoadingState";
+import { SessionProvider } from "next-auth/react";
 
 export const Providers = ({ children }: { children: React.ReactNode }) => {
   return (
-    <ReactQueryProvider>
-      <JotaiProvider>
-        <GlobalContextProvider>
-          <Web3Provider>
-            <Suspense fallback={<LoadingState isLoading={true} message="Loading..." />}>
-              <UnifiedAuthProvider>
-                <ChatProvider>
-                  <AuthGuard>{children}</AuthGuard>
-                </ChatProvider>
-              </UnifiedAuthProvider>
-            </Suspense>
-          </Web3Provider>
-        </GlobalContextProvider>
-      </JotaiProvider>
-    </ReactQueryProvider>
+    <SessionProvider>
+      <ReactQueryProvider>
+        <JotaiProvider>
+          <GlobalContextProvider>
+            <Web3Provider>
+              <Suspense fallback={<LoadingState isLoading={true} message="Loading..." />}>
+                <UnifiedAuthProvider>
+                  <ChatProvider>
+                    <AuthGuard>{children}</AuthGuard>
+                  </ChatProvider>
+                </UnifiedAuthProvider>
+              </Suspense>
+            </Web3Provider>
+          </GlobalContextProvider>
+        </JotaiProvider>
+      </ReactQueryProvider>
+    </SessionProvider>
   );
 };

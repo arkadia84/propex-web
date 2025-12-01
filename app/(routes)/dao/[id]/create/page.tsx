@@ -19,6 +19,7 @@ import { motion } from "framer-motion";
 import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
 import React, { useCallback, useEffect, useState } from "react";
+import { useSession } from "next-auth/react";
 import { FaArrowLeft } from "react-icons/fa";
 
 export default function CreateDaoProposalPage() {
@@ -26,6 +27,8 @@ export default function CreateDaoProposalPage() {
   const params = useParams();
 
   const { state } = useGlobalContext();
+  const { data: session } = useSession();
+  const user = session?.user;
 
   const [propertyInfo, setPropertyInfo] = useState<DataProperty | null>(null);
   const [loading, setLoading] = useState(true);
@@ -156,7 +159,7 @@ export default function CreateDaoProposalPage() {
       setProposalData({
         image: propertyInfo?.medias?.[0]?.url || "/images/summer-breeze-resort.png",
         title: form.title || "Proposal Title",
-        submitter: state.user?.name || "",
+        submitter: user?.name || "",
         votingPeriod: form.votingPeriod ? `${form?.votingPeriod || 0}` : "-",
         threshold: form.threshold ? `${form?.threshold || 0}` : "-",
       });
@@ -460,7 +463,7 @@ export default function CreateDaoProposalPage() {
         onSubmit={handleConfirmSubmit}
         image={propertyInfo?.medias?.[0]?.url || "/images/summer-breeze-resort.png"}
         title={form.title || "Proposal Title"}
-        submitter={state.user?.name || ""}
+        submitter={user?.name || ""}
         votingPeriod={
           form.votingPeriod
             ? `${formatNumber(parseFormattedNumber(String(form.votingPeriod || 0)))} Days`

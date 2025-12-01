@@ -3,11 +3,11 @@ import { Button } from "@/app/_components/Button";
 import { Input } from "@/app/_components/Input";
 import { Label } from "@/app/_components/Label";
 import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
-import { jwtDecode } from "jwt-decode";
 import { FcGoogle } from "react-icons/fc";
 import { MdOutlineMailOutline } from "react-icons/md";
 import { FaWhatsapp } from "react-icons/fa";
 import { useSearchParams } from "next/navigation";
+import { useSession } from "next-auth/react";
 
 type FormData = {
   firstName: string;
@@ -22,17 +22,9 @@ interface CreateProfileProps {
   onNext: () => void;
 }
 
-interface GoogleTokenPayload {
-  name?: string;
-  given_name?: string;
-  family_name?: string;
-  email?: string;
-  picture?: string;
-  // properti lainnya
-}
-
 export function CreateProfile({ formData, updateFormData, onNext }: CreateProfileProps) {
   const { state } = useGlobalContext();
+  const { data: session } = useSession();
   const params = useSearchParams();
   const referralCode = params.get("ref");
   const [errors, setErrors] = useState({
@@ -62,19 +54,21 @@ export function CreateProfile({ formData, updateFormData, onNext }: CreateProfil
   };
 
   useEffect(() => {
-    if (state.token) {
+    if (session) {
       getUserInfo();
     }
-  }, [state.token]);
+  }, [session]);
 
   const getUserInfo = async () => {
-    if (!state.tokenGoogle) return;
-    const decodedToken: GoogleTokenPayload = jwtDecode(state.tokenGoogle || "");
-    updateFormData({
-      firstName: decodedToken.given_name || localStorage.getItem("firstName") || "",
-      lastName: decodedToken.family_name || localStorage.getItem("lastName") || "",
-      referralCode: referralCode || localStorage.getItem("referralCode") || "",
-    });
+    // For Google login, the user info is already available in session.user
+    if (session?.provider === "google" && session?.user) {
+      const nameParts = session.user.name?.split(" ") || [];
+      updateFormData({
+        firstName: nameParts[0] || localStorage.getItem("firstName") || "",
+        lastName: nameParts.slice(1).join(" ") || localStorage.getItem("lastName") || "",
+        referralCode: referralCode || localStorage.getItem("referralCode") || "",
+      });
+    }
   };
 
   return (
@@ -82,16 +76,16 @@ export function CreateProfile({ formData, updateFormData, onNext }: CreateProfil
       {/* Telegram Connection Info */}
       <div className="mb-8 flex items-center gap-3 rounded-xl bg-[#F7F9FB] px-6 py-2">
         <div className="h-6 w-6">
-          {state.loginMethod === "email" ? (
+          {session?.provider === "email" ? (
             <MdOutlineMailOutline size={24} />
-          ) : state.loginMethod === "google" ? (
+          ) : session?.provider === "google" ? (
             <FcGoogle size={24} />
-          ) : state.loginMethod === "whatsapp" ? (
+          ) : session?.provider === "whatsapp" ? (
             <FaWhatsapp size={24} />
           ) : null}
         </div>
         <div className="flex flex-col">
-          <span className="font-semibold text-[#222222]">Connected with {state.loginMethod}</span>
+          <span className="font-semibold text-[#222222]">Connected with {session?.provider}</span>
           <span className="text-xs text-[#6D6D6D]">{formData.email}</span>
         </div>
       </div>
