@@ -365,7 +365,7 @@ export default function AuthPage() {
                     <IoChevronBack size={24} />
                   </button>
                   <label className="mb-2 block text-sm font-semibold text-[#222]">Enter OTP</label>
-                  <p className="mb-2 text-sm text-gray-500">
+                  <p className="mb-4 text-sm text-gray-500">
                     We&apos;ve sent a verification code to{" "}
                     {loginMethod === "email" ? email : phoneNumber}
                   </p>
@@ -388,15 +388,14 @@ export default function AuthPage() {
                   {otpErrors.otp && (
                     <p className="mt-1 text-sm text-red-600">{otpErrors.otp.message}</p>
                   )}
-                  <div className="mt-2 flex items-center justify-between text-sm">
-                    <span className="text-gray-500">Time remaining: {formatTime(timer)}</span>
+                  <div className="mt-2 flex items-center justify-center text-center text-sm">
                     <button
                       type="button"
                       onClick={handleResendOtp}
                       className={`text-[#00272C] ${!canResend ? "cursor-not-allowed opacity-50" : "cursor-pointer"}`}
                       disabled={!canResend}
                     >
-                      Resend OTP
+                      {`Resend OTP (${timer}s)`}
                     </button>
                   </div>
                 </div>
