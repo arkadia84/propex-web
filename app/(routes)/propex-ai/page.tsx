@@ -4,7 +4,7 @@ import IconThreeStars from "@/app/_assets/svg/IconThreeStars";
 import InputTextAnimation from "@/app/_components/propexAI/InputTextAnimation";
 import { SparklesText } from "@/app/_components/ui/SparklesText";
 import { useChat } from "@/app/_hooks/useChat";
-import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
+import { useSession } from "next-auth/react";
 import React, { useEffect } from "react";
 
 const features = [
@@ -41,15 +41,15 @@ const features = [
 ];
 
 export default function PropexAIPage() {
-  const { state } = useGlobalContext();
+  const { data: session } = useSession();
 
   const {
     initializeSocket,
   } = useChat();
 
   useEffect(() => {
-    if (state?.token) initializeSocket();
-  }, [state?.token]);
+    if (session?.accessToken) initializeSocket();
+  }, [session?.accessToken]);
 
   return (
     <div style={{ height: `calc(100vh - 72px)` }} className="bg-white flex flex-col items-center justify-start py-16 px-4">

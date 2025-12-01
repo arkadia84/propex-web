@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { Button } from "@/app/_components/Button";
 import { Input } from "@/app/_components/Input";
 import { Label } from "@/app/_components/Label";
-import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
 import { FcGoogle } from "react-icons/fc";
 import { MdOutlineMailOutline } from "react-icons/md";
 import { FaWhatsapp } from "react-icons/fa";
@@ -23,7 +22,6 @@ interface CreateProfileProps {
 }
 
 export function CreateProfile({ formData, updateFormData, onNext }: CreateProfileProps) {
-  const { state } = useGlobalContext();
   const { data: session } = useSession();
   const params = useSearchParams();
   const referralCode = params.get("ref");

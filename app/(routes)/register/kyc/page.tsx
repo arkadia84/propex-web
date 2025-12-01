@@ -3,11 +3,9 @@ import RegisterForm from "@/app/_components/register/RegisterForm";
 import { getInfo } from "@/app/_services/auth";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
-import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
 import { useSession } from "next-auth/react";
 
 const KYCPage = () => {
-  const { state, dispatch } = useGlobalContext();
   const { data: session } = useSession();
   const router = useRouter();
   const currentStep = 3;
@@ -36,9 +34,7 @@ const KYCPage = () => {
     if (session?.accessToken) {
       getInfo()
         .then((res) => {
-          dispatch({
-            user: res.data,
-          });
+          console.log(res);
         })
         .catch((err) => {
           console.log(err);

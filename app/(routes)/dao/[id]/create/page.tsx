@@ -6,7 +6,6 @@ import { InputNumber } from "@/app/_components/InputNumber";
 import { Label } from "@/app/_components/Label";
 import { QuillTextEditor } from "@/app/_components/quill/QuillTextEditor";
 import { formatNumber, parseFormattedNumber, toTitleCaseLocation } from "@/app/_helpers";
-import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
 import { getListPortfolio } from "@/app/_services/portfolio";
 import { getDetailProperty } from "@/app/_services/property";
 import { createProposal } from "@/app/_services/proposal";
@@ -26,7 +25,6 @@ export default function CreateDaoProposalPage() {
   const router = useRouter();
   const params = useParams();
 
-  const { state } = useGlobalContext();
   const { data: session } = useSession();
   const user = session?.user;
 

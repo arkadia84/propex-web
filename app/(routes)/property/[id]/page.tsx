@@ -26,8 +26,6 @@ import {
 } from "@/app/_helpers";
 import { useClickOutside } from "@/app/_hooks/useClickOutside";
 import { calculateFinancingDuration } from "@/app/_libs/utils";
-import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
-import { getInfo } from "@/app/_services/auth";
 import { toast } from "react-hot-toast";
 import {
   checkWaitlist,
@@ -76,7 +74,6 @@ const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://dev.propex.app";
 const PropertyPage = () => {
   const router = useRouter();
   const { id } = useParams();
-  const { state } = useGlobalContext();
   const { data: session } = useSession();
   const user = session?.user;
 

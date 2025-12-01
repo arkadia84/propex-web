@@ -6,7 +6,7 @@ import { FiMinus, FiPlus, FiCheck } from "react-icons/fi";
 import Modal from "../Modal";
 import { DataProperty, IDataBuyToken, LeaseType } from "@/app/_types/property";
 import { formatNumber, safePercent } from "@/app/_helpers";
-import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
+import { useSession } from "next-auth/react";
 
 interface IModalBuyTokenProps {
   visible: boolean;
@@ -31,8 +31,7 @@ const ModalBuyToken: FC<IModalBuyTokenProps> = ({
   const [agreedTermsAndConditions, setAgreedTermsAndConditions] = useState(true);
   const [agreedPurchaseAgreement, setAgreedPurchaseAgreement] = useState(true);
 
-  const { state } = useGlobalContext();
-
+  const { data: session } = useSession();
   // Calculate max token available for purchase
   const maxAvailableTokens = property?.tokenTotal - property?.tokenPurchased || 0;
 
@@ -163,7 +162,7 @@ const ModalBuyToken: FC<IModalBuyTokenProps> = ({
           totalPrice={totalPrice}
           ownershipPercentage={ownershipPercentage}
           balance={
-            state?.user?.wallets?.find((wallet: any) => wallet.symbol === "USDC")?.balance || 0
+            session?.user?.wallets?.find((wallet: any) => wallet.symbol === "USDC")?.balance || 0
           }
         />
       </div>

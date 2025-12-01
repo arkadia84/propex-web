@@ -1,7 +1,6 @@
 import { Button } from "@/app/_components/Button";
 import { RadioGroup, RadioGroupItem } from "@/app/_components/RadioGroup";
 import { Label } from "@/app/_components/Label";
-import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
 import { getInfo, postSelectRole, setReferrer, updateProfile } from "@/app/_services/auth";
 import { FcGoogle } from "react-icons/fc";
 import { MdOutlineMailOutline } from "react-icons/md";
@@ -24,7 +23,6 @@ interface SelectRoleProps {
 }
 
 export function SelectRole({ formData, updateFormData, onNext, onPrevious }: SelectRoleProps) {
-  const { state } = useGlobalContext();
   const { data: session } = useSession();
   const router = useRouter();
   const user = session?.user;

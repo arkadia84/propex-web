@@ -39,7 +39,6 @@ import {
   parseFormattedNumber,
   toTitleCaseLocation,
 } from "@/app/_helpers";
-import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
 import { AiOutlinePieChart } from "react-icons/ai";
 import { MdPayment } from "react-icons/md";
 import { LuPen } from "react-icons/lu";
@@ -160,7 +159,6 @@ function InfoMinimumRaised() {
 const PropertyPage = () => {
   const router = useRouter();
   const { id } = useParams();
-  const { state } = useGlobalContext();
   const { data: session } = useSession();
   const user = session?.user;
 

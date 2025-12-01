@@ -9,7 +9,6 @@ import IconMarketplace from "../_assets/svg/IconMarketplace";
 import { PiWalletLight } from "react-icons/pi";
 import { FiMoreVertical, FiMenu } from "react-icons/fi";
 import { motion, AnimatePresence } from "framer-motion";
-import { useGlobalContext } from "../_providers/GlobalContextProvider";
 import { useUnifiedAuth } from "../_providers/UnifiedAuthProvider";
 import { shortenAddress } from "../_libs/utils";
 import { useSession } from "next-auth/react";
@@ -52,7 +51,6 @@ const listMenu = [
 ];
 
 const Header = () => {
-  const { state } = useGlobalContext();
   const { logout } = useUnifiedAuth();
   const { data: session, status } = useSession();
   const router = useRouter();

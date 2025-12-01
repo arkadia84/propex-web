@@ -4,10 +4,9 @@ import { useEffect, useState, useRef } from "react";
 import { Button } from "@/app/_components/Button";
 import Image from "next/image";
 import { getInfo, postVerifiedStatus } from "@/app/_services/auth";
-import { appConfig } from "@/app/_libs/config";
-import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
 import { useRouter } from "next/navigation";
 import { toast } from "react-hot-toast";
+import { useSession } from "next-auth/react";
 
 const clientId = process.env.NEXT_PUBLIC_CLIENT_ID;
 
@@ -38,7 +37,7 @@ export function KYCVerification({ formData, updateFormData, onClose }: KYCVerifi
   const router = useRouter();
   const [blockpassReady, setBlockpassReady] = useState(false);
   const blockpassInstance = useRef<BlockpassKYCConnectInstance | null>(null);
-  const { state, dispatch } = useGlobalContext();
+  const { data: session } = useSession();
 
   useEffect(() => {
     const script = document.createElement("script");
@@ -122,7 +121,7 @@ export function KYCVerification({ formData, updateFormData, onClose }: KYCVerifi
               const userInfo = await getInfo();
 
               // Update global state with new user info
-              dispatch({ user: userInfo.data });
+              console.log(userInfo);
               // Close KYC dialog
               onClose();
             } catch (error: any) {
