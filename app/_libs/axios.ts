@@ -20,12 +20,28 @@ propexAPI.interceptors.request.use(
     
     if (session?.accessToken) {
       config.headers.Authorization = `Bearer ${session.accessToken}`;
+      console.log("🔐 Axios: Token attached to request");
     } else {
-      throw new Error("No session token found");
+      console.warn("⚠️ Axios: No session token found for authenticated request");
+      // Let the request proceed - the backend will return 401 if needed
+      // This prevents the interceptor from breaking the session
     }
     return config;
   },
   (error) => {
+    console.error("❌ Axios interceptor error:", error);
+    return Promise.reject(error);
+  }
+);
+
+// Add response interceptor to handle 401 errors
+propexAPI.interceptors.response.use(
+  (response) => response,
+  async (error) => {
+    if (error.response?.status === 401) {
+      console.error("❌ Axios: 401 Unauthorized - Token may be invalid");
+      // Don't automatically sign out - let the component handle it
+    }
     return Promise.reject(error);
   }
 );

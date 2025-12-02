@@ -176,14 +176,19 @@ export const authOptions: NextAuthOptions = {
       // Fetch user info if we have a token
       if (session.accessToken) {
         try {
+          console.log("👤 Session callback: Fetching user info...");
           const response = await propexPublicAPI.get("/auth", {
             headers: {
               Authorization: `Bearer ${session.accessToken}`,
             },
           });
           session.user = response.data.data;
+          console.log("✅ User info fetched successfully:", session.user?.email);
         } catch (error) {
           console.error("❌ Error fetching user info:", error);
+          // Don't throw - return session with token even if user fetch fails
+          // This prevents logout when backend is temporarily unavailable
+          console.warn("⚠️ Continuing with cached session data");
         }
       }
 
@@ -196,7 +201,7 @@ export const authOptions: NextAuthOptions = {
   },
   session: {
     strategy: "jwt",
-    maxAge: 30, // 30 days in seconds
+    maxAge: 7 * 24 * 60 * 60, // 30 days in seconds (2,592,000 seconds)
   },
   secret: process.env.NEXTAUTH_SECRET,
 };
