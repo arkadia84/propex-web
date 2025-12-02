@@ -32,9 +32,15 @@ export function SelectRole({ formData, updateFormData, onNext, onPrevious }: Sel
     console.log("formData", formData);
     if (formData.role) {
       try {
+        // Safely get values from localStorage
+        const firstName = typeof window !== 'undefined' ? localStorage.getItem("firstName") || "" : "";
+        const lastName = typeof window !== 'undefined' ? localStorage.getItem("lastName") || "" : "";
+        const fullName = `${firstName} ${lastName}`.trim() || "";
+        const referralCode = typeof window !== 'undefined' ? localStorage.getItem("referralCode") || "" : "";
+
         if (user?.role) {
           await updateProfile({
-            name: localStorage.getItem("firstName") + " " + localStorage.getItem("lastName") || "",
+            name: fullName,
             role: formData.role === "property-owner" ? 2 : 1,
           });
         } else {
@@ -45,11 +51,9 @@ export function SelectRole({ formData, updateFormData, onNext, onPrevious }: Sel
         }
 
         await updateProfile({
-          name: localStorage.getItem("firstName") + " " + localStorage.getItem("lastName") || "",
+          name: fullName,
           role: formData.role === "property-owner" ? 2 : 1,
         });
-
-        const referralCode = localStorage.getItem("referralCode");
 
         if (referralCode) {
           if(user?.refererId) return onNext();
@@ -166,12 +170,19 @@ export function SelectRole({ formData, updateFormData, onNext, onPrevious }: Sel
           type="button"
           onClick={async () => {
             try {
-              await updateProfile({ name: localStorage.getItem("firstName") + " " + localStorage.getItem("lastName") || "", role: formData.role === "property-owner" ? 2 : 1 });
+              // Safely get values from localStorage
+              const firstName = typeof window !== 'undefined' ? localStorage.getItem("firstName") || "" : "";
+              const lastName = typeof window !== 'undefined' ? localStorage.getItem("lastName") || "" : "";
+              const fullName = `${firstName} ${lastName}`.trim() || "";
               
-              // Clean up localStorage
-              localStorage.removeItem("firstName");
-              localStorage.removeItem("lastName");
-              localStorage.removeItem("referralCode");
+              await updateProfile({ name: fullName, role: formData.role === "property-owner" ? 2 : 1 });
+              
+              // Clean up localStorage (client-side only)
+              if (typeof window !== 'undefined') {
+                localStorage.removeItem("firstName");
+                localStorage.removeItem("lastName");
+                localStorage.removeItem("referralCode");
+              }
 
               // Session will be automatically refreshed by next-auth
               setTimeout(() => {

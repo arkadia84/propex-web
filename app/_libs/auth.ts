@@ -1,6 +1,5 @@
 import { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
-import GoogleProvider from "next-auth/providers/google";
 import { propexPublicAPI } from "./axios";
 import { SiweMessage } from "siwe";
 
@@ -18,14 +17,12 @@ export const authOptions: NextAuthOptions = {
             return null;
           }
 
-          console.log("🔐 Google One Tap: Sending credential to backend...");
           const response = await propexPublicAPI.post("/auth/login", {
             provider: "google",
             credential: credentials.credential,
           });
 
           if (response.data?.data?.token) {
-            console.log("✅ Google One Tap: Token received from backend");
             return {
               id: response.data.data.token,
               accessToken: response.data.data.token,
@@ -179,14 +176,12 @@ export const authOptions: NextAuthOptions = {
       // Fetch user info if we have a token
       if (session.accessToken) {
         try {
-          console.log("👤 Session callback: Fetching user info...");
           const response = await propexPublicAPI.get("/auth", {
             headers: {
               Authorization: `Bearer ${session.accessToken}`,
             },
           });
           session.user = response.data.data;
-          console.log("✅ User info fetched successfully:", session.user?.email);
         } catch (error) {
           console.error("❌ Error fetching user info:", error);
         }

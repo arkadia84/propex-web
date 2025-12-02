@@ -17,7 +17,6 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
   const user = session?.user;
 
   useEffect(() => {
-    console.log("🛡️ AuthGuard - Status:", { status, pathname, hasUser: !!user, userRole: user?.role });
     
     // Wait for session to load
     if (isLoading) {
@@ -28,7 +27,6 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
     // If user is not logged in
     if (!isAuthenticated) {
       if (pathname !== "/home" && pathname !== "/login") {
-        console.log("❌ AuthGuard - Not authenticated, redirecting to login");
         window.location.href = "/login";
       }
       return;
@@ -36,7 +34,6 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
 
     // If user is logged in but no user data yet, wait for it to load
     if (isAuthenticated && !user) {
-      console.log("⏳ AuthGuard - Authenticated but waiting for user data...");
       return;
     }
 

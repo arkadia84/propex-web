@@ -36,13 +36,29 @@ const RegisterForm:FC<RegisterFormProps> = ({ currentStep, onNext, onPrevious })
   const params = useSearchParams();
   const referralCode = params.get("ref");
   const [formData, setFormData] = useState({
-    firstName: localStorage.getItem("firstName") || "",
-    lastName: localStorage.getItem("lastName") || "",
+    firstName: "",
+    lastName: "",
     email: "",
     role: "",
-    referralCode: referralCode || localStorage.getItem("referralCode") || "",
+    referralCode: referralCode || "",
     isVerified: session?.user?.verified || false
   })
+
+  // Load data from localStorage after component mounts (client-side only)
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const storedFirstName = localStorage.getItem("firstName") || "";
+      const storedLastName = localStorage.getItem("lastName") || "";
+      const storedReferralCode = localStorage.getItem("referralCode") || "";
+      
+      setFormData(prev => ({
+        ...prev,
+        firstName: storedFirstName,
+        lastName: storedLastName,
+        referralCode: referralCode || storedReferralCode,
+      }));
+    }
+  }, [referralCode]);
 
   const updateFormData = (data: Partial<typeof formData>) => {
     setFormData(prev => ({ ...prev, ...data }))

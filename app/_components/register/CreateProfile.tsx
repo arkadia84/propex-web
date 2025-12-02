@@ -42,11 +42,12 @@ export function CreateProfile({ formData, updateFormData, onNext }: CreateProfil
 
   const handleSubmit = () => {
     if (validateForm()) {
-      // Simpan ke localStorage
-      localStorage.setItem("firstName", formData.firstName);
-      localStorage.setItem("lastName", formData.lastName);
-      localStorage.setItem("referralCode", formData.referralCode);
-      console.log("onNext called");
+      // Save to localStorage (client-side only)
+      if (typeof window !== 'undefined') {
+        localStorage.setItem("firstName", formData.firstName);
+        localStorage.setItem("lastName", formData.lastName);
+        localStorage.setItem("referralCode", formData.referralCode);
+      }
       onNext();
     }
   };
@@ -61,10 +62,16 @@ export function CreateProfile({ formData, updateFormData, onNext }: CreateProfil
     // For Google login, the user info is already available in session.user
     if (session?.provider === "google" && session?.user) {
       const nameParts = session.user.name?.split(" ") || [];
+      
+      // Safely access localStorage (client-side only)
+      const storedFirstName = typeof window !== 'undefined' ? localStorage.getItem("firstName") || "" : "";
+      const storedLastName = typeof window !== 'undefined' ? localStorage.getItem("lastName") || "" : "";
+      const storedReferralCode = typeof window !== 'undefined' ? localStorage.getItem("referralCode") || "" : "";
+      
       updateFormData({
-        firstName: nameParts[0] || localStorage.getItem("firstName") || "",
-        lastName: nameParts.slice(1).join(" ") || localStorage.getItem("lastName") || "",
-        referralCode: referralCode || localStorage.getItem("referralCode") || "",
+        firstName: nameParts[0] || storedFirstName,
+        lastName: nameParts.slice(1).join(" ") || storedLastName,
+        referralCode: referralCode || storedReferralCode,
       });
     }
   };
