@@ -11,15 +11,18 @@ import { getPropertyType, toTitleCaseLocation } from '@/app/_helpers';
 import { getTransaction, getWallet, getListNFT, getWalletRefresh } from '@/app/_services/wallet';
 import { ITransaction, IWallet, IResponseGetListNFT } from '@/app/_types/wallet';
 import React, { useEffect, useState, useMemo } from 'react';
-import { useSession } from 'next-auth/react';
+import { useAppSession } from '@/app/_providers/SessionContext';
 
 const Wallet = () => {
   const [activeTab, setActiveTab] = useState<'token' | 'nft' | 'transactions'>('token');
-  const [isLoading, setIsLoading] = useState(true);
+  
+  // Separate loading states for each section
+  const [isWalletLoading, setIsWalletLoading] = useState(true);
+  const [isNftLoading, setIsNftLoading] = useState(true);
+  const [isTransactionLoading, setIsTransactionLoading] = useState(true);
 
-  // Use session directly instead of useUnifiedAuth to avoid extra re-renders
-  const { data: session } = useSession();
-  const userInfo = session?.user;
+  // Use optimized session hook to avoid multiple API calls
+  const { user: userInfo } = useAppSession();
 
   const [wallets, setWallets] = useState<IWallet[] | undefined>()
   const [transactions, setTransactions] = useState<ITransaction[] | undefined>()
@@ -37,35 +40,52 @@ const Wallet = () => {
   // Combine all API calls into a single effect with parallel execution
   useEffect(() => {
     const fetchAllData = async () => {
-      setIsLoading(true);
+      // Set all loading states to true
+      setIsWalletLoading(true);
+      setIsNftLoading(true);
+      setIsTransactionLoading(true);
       
       try {
         // Step 1: Refresh wallet data on backend (must complete first)
         await getWalletRefresh();
         
-        // Step 2: Now fetch all data in parallel (simultaneously!)
-        const [walletsResponse, transactionsResponse, nftsResponse] = await Promise.all([
+        // Step 2: Fetch all data in parallel with individual error handling
+        const [walletsResult, transactionsResult, nftsResult] = await Promise.allSettled([
           getWallet(),
           getTransaction(),
           getListNFT(),
         ]);
 
-        // Update all state at once to minimize re-renders
-        if (walletsResponse.data) {
-          setWallets(walletsResponse.data);
+        // Handle wallet response
+        if (walletsResult.status === 'fulfilled' && walletsResult.value.data) {
+          setWallets(walletsResult.value.data);
+        } else if (walletsResult.status === 'rejected') {
+          console.error("❌ Error fetching wallet:", walletsResult.reason);
         }
+        setIsWalletLoading(false);
 
-        if (transactionsResponse.data) {
-          setTransactions(transactionsResponse.data.data);
+        // Handle transactions response
+        if (transactionsResult.status === 'fulfilled' && transactionsResult.value.data) {
+          setTransactions(transactionsResult.value.data.data);
+        } else if (transactionsResult.status === 'rejected') {
+          console.error("❌ Error fetching transactions:", transactionsResult.reason);
         }
+        setIsTransactionLoading(false);
 
-        if (nftsResponse.data?.data) {
-          setNfts(nftsResponse.data.data);
+        // Handle NFTs response
+        if (nftsResult.status === 'fulfilled' && nftsResult.value.data?.data) {
+          setNfts(nftsResult.value.data.data);
+        } else if (nftsResult.status === 'rejected') {
+          console.error("❌ Error fetching NFTs:", nftsResult.reason);
         }
+        setIsNftLoading(false);
+        
       } catch (error) {
-        console.error("❌ Wallet: Error fetching data:", error);
-      } finally {
-        setIsLoading(false);
+        console.error("❌ Wallet: Error during data fetch:", error);
+        // Ensure all loading states are reset even on error
+        setIsWalletLoading(false);
+        setIsNftLoading(false);
+        setIsTransactionLoading(false);
       }
     };
 
@@ -96,7 +116,7 @@ const Wallet = () => {
                 <div className="mt-6">
                   {activeTab === 'token' && (
                     <div className="space-y-4">
-                      {isLoading ? (
+                      {isWalletLoading ? (
                         <div className="flex justify-center items-center py-16">
                           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#00272C]"></div>
                         </div>
@@ -121,7 +141,7 @@ const Wallet = () => {
                   {activeTab === 'nft' &&
                     <div className="space-y-4">
                       <div className="space-y-4">
-                        {isLoading ? (
+                        {isNftLoading ? (
                           <div className="flex justify-center items-center py-16">
                             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#00272C]"></div>
                           </div>
@@ -157,7 +177,7 @@ const Wallet = () => {
                     </div>}
                   {activeTab === 'transactions' && (
                     <div className="space-y-4">
-                      {isLoading ? (
+                      {isTransactionLoading ? (
                         <div className="flex justify-center items-center py-16">
                           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#00272C]"></div>
                         </div>

@@ -11,7 +11,7 @@ import { FiMoreVertical, FiMenu } from "react-icons/fi";
 import { motion, AnimatePresence } from "framer-motion";
 import { useUnifiedAuth } from "../_providers/UnifiedAuthProvider";
 import { shortenAddress } from "../_libs/utils";
-import { useSession } from "next-auth/react";
+import { useAppSession } from "../_providers/SessionContext";
 
 // Function to get initials from name
 const getInitials = (name: string) => {
@@ -52,7 +52,7 @@ const listMenu = [
 
 const Header = () => {
   const { logout } = useUnifiedAuth();
-  const { data: session, status } = useSession();
+  const { user, status } = useAppSession();
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -175,15 +175,15 @@ const Header = () => {
                 aria-expanded={open}
               >
                 <Image
-                  src={session?.user?.profilePicture || "/images/buyer1.png"}
+                  src={user?.profilePicture || "/images/buyer1.png"}
                   alt="User Avatar"
                   width={20}
                   height={20}
                   className="h-[20px] w-[20px] rounded-full object-cover"
                 />
-                <span className="text-sm font-semibold max-md:hidden">{session?.user?.name}</span>
+                <span className="text-sm font-semibold max-md:hidden">{user?.name}</span>
                 <span className="text-sm font-semibold md:hidden">
-                  {getInitials(session?.user?.name || "")}
+                  {getInitials(user?.name || "")}
                 </span>
                 <FiMoreVertical size={18} className="text-black max-md:hidden" />
               </button>
