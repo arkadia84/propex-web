@@ -3,17 +3,19 @@ import { useEffect } from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { menuInvestor, menuPropertyOwner } from "../_constants/menu";
 import { useAppSession } from "./SessionContext";
+import { useUser } from "./UserProvider";
 
 // redirecting with window.location.href to avoid page cache issue
 export default function AuthGuard({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
-  const { user, status } = useAppSession();
+  const { status } = useAppSession();
+  const { user, isLoading: isUserLoading } = useUser();
   const params = useSearchParams();
   const referralCode = params.get("ref");
 
   const isAuthenticated = status === "authenticated";
-  const isLoading = status === "loading";
+  const isLoading = status === "loading" || isUserLoading;
 
   useEffect(() => {
     

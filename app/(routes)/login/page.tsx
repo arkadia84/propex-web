@@ -11,6 +11,7 @@ import { useUnifiedAuth } from "@/app/_providers/UnifiedAuthProvider";
 import { IoChevronBack } from "react-icons/io5";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
+import { useUser } from "@/app/_providers/UserProvider";
 
 const loginSchema = z.object({
   email: z.string().email("Email tidak valid"),
@@ -53,7 +54,8 @@ export default function AuthPage() {
     loginEmail,
     loginWhatsapp,
   } = useUnifiedAuth();
-  const { data: session, status } = useSession();
+  const { status } = useSession();
+  const { user } = useUser();
   const router = useRouter();
   const params = useSearchParams();
   const referralCode = params.get("ref");
@@ -246,12 +248,12 @@ export default function AuthPage() {
 
   // Check user info and handle redirection
   useEffect(() => {
-    if (status === "authenticated" && session?.user) {
-      if (session.user.role && !session.user.verified) {
+    if (status === "authenticated" && user) {
+      if (user.role && !user.verified) {
         window.location.href = "/register/kyc";
-      } else if (session.user.role === 1) {
+      } else if (user.role === 1) {
         window.location.href = "/home";
-      } else if (session.user.role === 2) {
+      } else if (user.role === 2) {
         window.location.href = "/property-owner/listings";
       } else {
         if (referralCode) {
@@ -261,7 +263,7 @@ export default function AuthPage() {
         }
       }
     }
-  }, [session, status, router]);
+  }, [user, status, router]);
 
   return (
     <>

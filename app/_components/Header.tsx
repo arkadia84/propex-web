@@ -12,6 +12,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useUnifiedAuth } from "../_providers/UnifiedAuthProvider";
 import { shortenAddress } from "../_libs/utils";
 import { useAppSession } from "../_providers/SessionContext";
+import { useUser } from "../_providers/UserProvider";
 
 // Function to get initials from name
 const getInitials = (name: string) => {
@@ -52,7 +53,8 @@ const listMenu = [
 
 const Header = () => {
   const { logout } = useUnifiedAuth();
-  const { user, status } = useAppSession();
+  const { status } = useAppSession();
+  const { user } = useUser();
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -198,7 +200,7 @@ const Header = () => {
                     className="animate-fadeIn absolute right-0 z-50 mt-2 w-48 rounded-xl border border-[#E7E7E7] bg-white p-1 shadow-lg"
                     tabIndex={-1}
                   >
-                    { userInfo?.role === 1 && (
+                    {userInfo?.role === 1 && (
                       <button
                         className="w-full cursor-pointer rounded-xl px-4 py-2 text-left transition hover:bg-[#F7F9FB]"
                         onClick={() => {
