@@ -31,10 +31,10 @@ export const authOptions: NextAuthOptions = {
             };
           }
 
-          console.error("❌ Google One Tap: No token in response");
+          console.error("Google One Tap: No token in response");
           return null;
         } catch (error) {
-          console.error("❌ Google One Tap auth error:", error);
+          console.error("Google One Tap auth error:", error);
           return null;
         }
       },
@@ -54,7 +54,7 @@ export const authOptions: NextAuthOptions = {
           }
 
           const message = JSON.parse(credentials.message) as SiweMessage;
-          
+
           const response = await propexPublicAPI.post("/auth/login", {
             provider: "wallet",
             message,
@@ -167,29 +167,12 @@ export const authOptions: NextAuthOptions = {
     },
     async session({ session, token }) {
       // Send properties to the client
+      // Note: User info is now fetched client-side via UserProvider
+      // This makes session calls fast (no blocking API call)
       if (token) {
         session.accessToken = token.accessToken as string;
         session.provider = token.provider as string;
         session.newUser = token.newUser as boolean;
-      }
-
-      // Fetch user info if we have a token
-      if (session.accessToken) {
-        try {
-          console.log("👤 Session callback: Fetching user info...");
-          const response = await propexPublicAPI.get("/auth", {
-            headers: {
-              Authorization: `Bearer ${session.accessToken}`,
-            },
-          });
-          session.user = response.data.data;
-          console.log("✅ User info fetched successfully:", session.user?.email);
-        } catch (error) {
-          console.error("❌ Error fetching user info:", error);
-          // Don't throw - return session with token even if user fetch fails
-          // This prevents logout when backend is temporarily unavailable
-          console.warn("⚠️ Continuing with cached session data");
-        }
       }
 
       return session;
@@ -205,4 +188,3 @@ export const authOptions: NextAuthOptions = {
   },
   secret: process.env.NEXTAUTH_SECRET,
 };
-

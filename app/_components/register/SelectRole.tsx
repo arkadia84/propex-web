@@ -1,7 +1,7 @@
 import { Button } from "@/app/_components/Button";
 import { RadioGroup, RadioGroupItem } from "@/app/_components/RadioGroup";
 import { Label } from "@/app/_components/Label";
-import { getInfo, postSelectRole, setReferrer, updateProfile } from "@/app/_services/auth";
+import { postSelectRole, setReferrer, updateProfile } from "@/app/_services/auth";
 import { FcGoogle } from "react-icons/fc";
 import { MdOutlineMailOutline } from "react-icons/md";
 import { FaWhatsapp } from "react-icons/fa";
@@ -9,6 +9,7 @@ import { toast } from "react-hot-toast";
 import { AxiosError } from "axios";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
+import { useUser } from "@/app/_providers/UserProvider";
 type FormData = {
   role: string;
   email: string;
@@ -25,7 +26,7 @@ interface SelectRoleProps {
 export function SelectRole({ formData, updateFormData, onNext, onPrevious }: SelectRoleProps) {
   const { data: session } = useSession();
   const router = useRouter();
-  const user = session?.user;
+  const { user, refetchUser } = useUser();
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -33,10 +34,13 @@ export function SelectRole({ formData, updateFormData, onNext, onPrevious }: Sel
     if (formData.role) {
       try {
         // Safely get values from localStorage
-        const firstName = typeof window !== 'undefined' ? localStorage.getItem("firstName") || "" : "";
-        const lastName = typeof window !== 'undefined' ? localStorage.getItem("lastName") || "" : "";
+        const firstName =
+          typeof window !== "undefined" ? localStorage.getItem("firstName") || "" : "";
+        const lastName =
+          typeof window !== "undefined" ? localStorage.getItem("lastName") || "" : "";
         const fullName = `${firstName} ${lastName}`.trim() || "";
-        const referralCode = typeof window !== 'undefined' ? localStorage.getItem("referralCode") || "" : "";
+        const referralCode =
+          typeof window !== "undefined" ? localStorage.getItem("referralCode") || "" : "";
 
         if (user?.role) {
           await updateProfile({
@@ -56,11 +60,14 @@ export function SelectRole({ formData, updateFormData, onNext, onPrevious }: Sel
         });
 
         if (referralCode) {
-          if(user?.refererId) return onNext();
+          if (user?.refererId) return onNext();
           await setReferrer({
             referralCode: referralCode,
           });
         }
+
+        // Refetch user data and WAIT for it to complete before proceeding
+        await refetchUser();
 
         onNext();
       } catch (error) {
@@ -103,8 +110,7 @@ export function SelectRole({ formData, updateFormData, onNext, onPrevious }: Sel
         className="mb-12 grid grid-cols-1 gap-6 md:grid-cols-2"
       >
         <div>
-          <RadioGroupItem value="property-owner" id="property-owner" className="peer sr-only"
-          />
+          <RadioGroupItem value="property-owner" id="property-owner" className="peer sr-only" />
           <Label
             htmlFor="property-owner"
             className="flex h-full cursor-pointer items-center gap-4 rounded-xl border border-[#E7E7E7] bg-white px-4 py-3 transition-all peer-data-[state=checked]:border-1 peer-data-[state=checked]:border-[#222222] hover:bg-[#F7F9FB]"
@@ -113,7 +119,9 @@ export function SelectRole({ formData, updateFormData, onNext, onPrevious }: Sel
               <div
                 className={`h-5 w-5 rounded-full border ${formData.role === "property-owner" ? "border-[#00272C] bg-[#00272C]" : "border-[#999999]"} flex items-center justify-center`}
               >
-                {formData.role === "property-owner" && <div className="h-2 w-2 rounded-full bg-white" />}
+                {formData.role === "property-owner" && (
+                  <div className="h-2 w-2 rounded-full bg-white" />
+                )}
               </div>
             </div>
             <div>
@@ -171,34 +179,40 @@ export function SelectRole({ formData, updateFormData, onNext, onPrevious }: Sel
           onClick={async () => {
             try {
               // Safely get values from localStorage
-              const firstName = typeof window !== 'undefined' ? localStorage.getItem("firstName") || "" : "";
-              const lastName = typeof window !== 'undefined' ? localStorage.getItem("lastName") || "" : "";
+              const firstName =
+                typeof window !== "undefined" ? localStorage.getItem("firstName") || "" : "";
+              const lastName =
+                typeof window !== "undefined" ? localStorage.getItem("lastName") || "" : "";
               const fullName = `${firstName} ${lastName}`.trim() || "";
-              
-              await updateProfile({ name: fullName, role: formData.role === "property-owner" ? 2 : 1 });
-              
+
+              await updateProfile({
+                name: fullName,
+                role: formData.role === "property-owner" ? 2 : 1,
+              });
+
               // Clean up localStorage (client-side only)
-              if (typeof window !== 'undefined') {
+              if (typeof window !== "undefined") {
                 localStorage.removeItem("firstName");
                 localStorage.removeItem("lastName");
                 localStorage.removeItem("referralCode");
               }
 
-              // Session will be automatically refreshed by next-auth
-              setTimeout(() => {
-                if (formData.role === "property-owner") {
-                  router.push("/property-owner/listings");
-                } else {
-                  router.push("/home");
-                }
-              }, 1000);
+              // Refetch user data and WAIT for it to complete before navigating
+              await refetchUser();
+
+              // Navigate after refetch is complete
+              if (formData.role === "property-owner") {
+                window.location.href = "/property-owner/listings";
+              } else {
+                window.location.href = "/home";
+              }
             } catch (error: any) {
               if (error?.response?.data?.message) {
                 toast.error(error.response.data.message);
               }
             }
           }}
-          className="md:w-[200px] text-white"
+          className="text-white md:w-[200px]"
           disabled={!formData.role}
         >
           Finish Registration

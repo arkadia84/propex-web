@@ -8,7 +8,7 @@ import { IDataBuyToken } from "@/app/_types/property";
 import { formatNumber, updateValuePrice } from "@/app/_helpers";
 import { createInvestorPayment } from "@/app/_services/property";
 import { useHideHeaderModal } from "@/app/_helpers/hooksHideHeader";
-import { useSession } from "next-auth/react";
+import { useUser } from "@/app/_providers/UserProvider";
 interface ModalNotifProps {
   isOpen: boolean;
   onClose: (visible: boolean) => void;
@@ -30,8 +30,7 @@ const ModalNotif: React.FC<ModalNotifProps> = ({
   setDataNotif,
   balance = 0,
 }) => {
-  const { data: session } = useSession();
-  const user = session?.user;
+  const { user } = useUser();
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
 

@@ -1,34 +1,18 @@
 "use client";
-import React, { useState, useEffect } from "react";
+import React from "react";
 import Image from "next/image";
 import { FiUsers } from "react-icons/fi";
 import { useRouter } from "next/navigation";
-import { getListPortfolio, getPortfolioStats } from "@/app/_services/portfolio";
-import { PortfolioItem, IResponsePortfolioStats, PortfolioProperty } from "@/app/_types/portfolio";
+import { PortfolioProperty } from "@/app/_types/portfolio";
 import { formatNumber, toTitleCaseLocation } from "@/app/_helpers";
 import { motion } from "framer-motion";
+import { usePortfolio } from "@/app/_providers/PortfolioProvider";
 
 const MyPortfolio = () => {
   const router = useRouter();
-  const [portfolio, setPortfolio] = useState<PortfolioItem[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [portfolioStats, setPortfolioStats] = useState<IResponsePortfolioStats | null>(null);
+  const { portfolio, portfolioStats, isPortfolioLoading, isPortfolioStatsLoading } = usePortfolio();
 
-  useEffect(() => {
-    const fetchPortfolio = async () => {
-      try {
-        const [res, stats] = await Promise.all([getListPortfolio(), getPortfolioStats()]);
-        setPortfolio(res.data.data);
-        setPortfolioStats(stats.data);
-      } catch {
-        setPortfolio([]);
-        setPortfolioStats(null);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    fetchPortfolio();
-  }, []);
+  const isLoading = isPortfolioLoading || isPortfolioStatsLoading;
 
   const tabCounts = [
     {

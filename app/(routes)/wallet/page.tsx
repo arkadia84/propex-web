@@ -11,7 +11,7 @@ import { getPropertyType, toTitleCaseLocation } from '@/app/_helpers';
 import { getTransaction, getWallet, getListNFT, getWalletRefresh } from '@/app/_services/wallet';
 import { ITransaction, IWallet, IResponseGetListNFT } from '@/app/_types/wallet';
 import React, { useEffect, useState, useMemo } from 'react';
-import { useAppSession } from '@/app/_providers/SessionContext';
+import { useUser } from '@/app/_providers/UserProvider';
 
 const Wallet = () => {
   const [activeTab, setActiveTab] = useState<'token' | 'nft' | 'transactions'>('token');
@@ -21,8 +21,8 @@ const Wallet = () => {
   const [isNftLoading, setIsNftLoading] = useState(true);
   const [isTransactionLoading, setIsTransactionLoading] = useState(true);
 
-  // Use optimized session hook to avoid multiple API calls
-  const { user: userInfo } = useAppSession();
+  // Use optimized user hook to avoid multiple API calls
+  const { user: userInfo } = useUser();
 
   const [wallets, setWallets] = useState<IWallet[] | undefined>()
   const [transactions, setTransactions] = useState<ITransaction[] | undefined>()
