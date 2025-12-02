@@ -32,8 +32,11 @@ export const ChatProvider = ({ children }: { children: React.ReactNode }) => {
   }, [pathname]);
 
   useEffect(() => {
-    const socketInstance = getSocket();
-    if (socketInstance) setSocket(socketInstance);
+    const initSocket = async () => {
+      const socketInstance = await getSocket();
+      if (socketInstance) setSocket(socketInstance);
+    };
+    initSocket();
   }, []);
 
   const getThreadIdFromURL = () => {

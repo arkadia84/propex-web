@@ -7,6 +7,9 @@ import { calculateFinancingDuration, cn } from "@/app/_libs/utils";
 import { motion, AnimatePresence } from "framer-motion";
 import { formatNumber, toTitleCaseLocation } from "@/app/_helpers";
 import { Pil } from "../Pil";
+import { Button } from "../ui/button";
+import { useMediaQuery } from "@/app/_hooks/useMediaQuery";
+import { usePropertyWaitlist } from "@/app/_hooks/usePropertyWaitlist";
 interface PropertyStatus {
   title: string;
   icon?: React.ReactNode;
@@ -51,6 +54,13 @@ const PropertyCard = ({ property }: { property: Property }) => {
   // Minimum swipe distance (in px)
   const minSwipeDistance = 50;
 
+  const isMobile = useMediaQuery("(max-width: 768px)");
+
+  // Button State
+  const { isInWaitingList, toggleWaitlist, loading } = usePropertyWaitlist(
+    property.id,
+    property.isComingSoon
+  );
   const onTouchStart = (e: React.TouchEvent) => {
     setTouchEnd(null);
     setTouchStart(e.targetTouches[0].clientX);
@@ -104,9 +114,58 @@ const PropertyCard = ({ property }: { property: Property }) => {
     }
   };
 
+  const buyButton = () => {
+    // 1. SOLD OUT
+    if (property.isSoldOut) {
+      return (
+        <button
+          disabled
+          className="relative z-40 w-full cursor-not-allowed rounded-lg bg-[#7F9395] py-3 text-sm font-semibold text-white hover:bg-[#7F9395] disabled:cursor-not-allowed"
+        >
+          Sold Out
+        </button>
+      );
+    }
+
+    // 2. COMING SOON (Waitlist)
+    if (property.isComingSoon) {
+      return (
+        <button
+          disabled={isInWaitingList}
+          className="relative z-40 w-full cursor-pointer rounded-lg bg-[#0F172A] py-3 text-sm font-semibold text-white hover:bg-[#1E293B] disabled:cursor-not-allowed disabled:bg-[#7F9395]"
+          onClick={(e) => {
+            e.stopPropagation();
+            toggleWaitlist();
+          }}
+        >
+          {loading ? "Loading..." : isInWaitingList ? "Joined" : "Join Waitlist"}
+        </button>
+      );
+    }
+
+    // 3. NORMAL BUY
+    return (
+      <Button
+        type="button"
+        className="relative z-40 w-full cursor-pointer rounded-lg bg-[#0F172A] text-white hover:bg-[#1E293B]"
+        onClick={(e) => {
+          e.stopPropagation();
+          handleNavigate();
+        }}
+      >
+        Buy Now
+      </Button>
+    );
+  };
+
   return (
     <div
-      onClick={handleNavigate}
+      onClick={(e) => {
+        e.stopPropagation();
+        handleNavigate();
+      }}
+      onPointerEnter={() => setHovered(true)}
+      onPointerLeave={() => setHovered(false)}
       className="relative z-0 flex h-full w-[240px] cursor-pointer flex-col rounded-xl border border-[#F2F2F280] bg-white p-2 max-sm:w-full"
     >
       <div className="relative flex flex-1 flex-col">
@@ -121,8 +180,6 @@ const PropertyCard = ({ property }: { property: Property }) => {
         <div
           ref={imageContainerRef}
           className="group relative overflow-hidden rounded-xl"
-          onMouseEnter={() => setHovered(true)}
-          onMouseLeave={() => setHovered(false)}
           onTouchStart={onTouchStart}
           onTouchMove={onTouchMove}
           onTouchEnd={onTouchEnd}
@@ -224,7 +281,7 @@ const PropertyCard = ({ property }: { property: Property }) => {
             </div>
           </div>
           {/* Financing Duration */}
-          <div className="flex items-center justify-between gap-1 mb-1 whitespace-nowrap">
+          <div className="mb-1 flex items-center justify-between gap-1 whitespace-nowrap">
             <Pil
               variant={
                 property.isComingSoon
@@ -246,8 +303,10 @@ const PropertyCard = ({ property }: { property: Property }) => {
                 : property.isSoldOut
                   ? "Sold Out"
                   : property.publishedAt
-                    ? calculateFinancingDuration(property.publishedAt, property.financingDuration) <=
-                      1
+                    ? calculateFinancingDuration(
+                        property.publishedAt,
+                        property.financingDuration
+                      ) <= 1
                       ? "1 Day Left"
                       : `${calculateFinancingDuration(property.publishedAt, property.financingDuration)} Days Left`
                     : `${property.financingDuration} Days Left`}
@@ -271,7 +330,7 @@ const PropertyCard = ({ property }: { property: Property }) => {
           </div>
         </div>
 
-        <div className="mt-3 px-1">
+        <div className="group relative mt-3 overflow-hidden px-1">
           <div className="flex items-center justify-between gap-2">
             <div
               className={`flex ${property.value > 0 ? "flex-col" : "justify-between !py-[13px]"} w-full gap-1 rounded-lg bg-[#F7F9FB] px-2 py-1`}
@@ -286,7 +345,11 @@ const PropertyCard = ({ property }: { property: Property }) => {
                 />
                 <p className="text-xs text-[#222222]">
                   <span className="font-openSans font-semibold">
-                    {property.status.title === "TBD" ? "TBD" : property.pricePerToken ? formatNumber(property.pricePerToken) : "0"}
+                    {property.status.title === "TBD"
+                      ? "TBD"
+                      : property.pricePerToken
+                        ? formatNumber(property.pricePerToken)
+                        : "0"}
                   </span>
                 </p>
               </div>
@@ -321,6 +384,25 @@ const PropertyCard = ({ property }: { property: Property }) => {
           {property.soldPercentage ? `${property.soldPercentage}%` : "0%"}
         </p>
       </div>
+      {/* BUY NOW BUTTON */}
+      {isMobile ? (
+        /* --- MOBILE VERSION  --- */
+        <div className="mt-4">{buyButton()}</div>
+      ) : (
+        /* --- DESKTOP VERSION --- */
+        <motion.div
+          initial={{ y: 60, opacity: 0 }}
+          animate={hovered ? { y: 0, opacity: 1 } : { y: 15, opacity: 0 }}
+          transition={{ duration: 0.25, ease: "easeOut" }}
+          className="absolute right-0 bottom-0 left-0 z-30 px-2 pb-2"
+        >
+          {/* Gradient background (desktop only) */}
+          <div className="pointer-events-none absolute right-0 bottom-[46px] left-0 h-[36px] bg-gradient-to-b from-white/0 to-white" />
+
+          {/* Button */}
+          {buyButton()}
+        </motion.div>
+      )}
     </div>
   );
 };

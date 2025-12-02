@@ -2,41 +2,20 @@
 import { createContext, Dispatch, FC, PropsWithChildren, useContext, useEffect } from "react";
 import { JSONSchemaType, Schema } from "ajv";
 import { MinimizedStatePersistentConfig, useMinimizedState } from "../_helpers";
-import { DataUserInfo } from "../_types/auth";
 import { PropertyOwnerListingForm } from "../_types/property-owner-listing";
-
-export type LoginMethod = "wallet" | "google" | "email" | "none" | "whatsapp";
 
 export const persistentStateConfig: MinimizedStatePersistentConfig<GlobalState> = {
   persistentName: "global-state",
   schema: {
     type: "object",
     properties: {
-      user: { type: "object", nullable: true },
-      token: { type: "string", nullable: true },
-      tokenGoogle: { type: "string", nullable: true },
-      loginMethod: { type: "string", nullable: true },
+      listingForm: { type: "object", nullable: true },
     },
   },
 };
 
 export const schema: Schema | JSONSchemaType<GlobalState> = {
   properties: {
-    user: {
-      type: "object",
-      default: {},
-      nullable: false,
-    },
-    token: {
-      type: "string",
-      default: null,
-      nullable: true,
-    },
-    tokenGoogle: {
-      type: "string",
-      default: null,
-      nullable: true,
-    },
     listingForm: {
       type: "object",
       default: {},
@@ -44,26 +23,19 @@ export const schema: Schema | JSONSchemaType<GlobalState> = {
     },
   },
 };
+
 export interface GlobalState {
-  user: DataUserInfo | null;
   innerWidth?: number;
   innerHeight?: number;
   isModalOpen: boolean;
-  token: string | null;
-  tokenGoogle: string | null;
   listingForm: PropertyOwnerListingForm;
-  loginMethod: LoginMethod;
 }
 
 export const DEFAULT_LAT = -8.7333;
 export const DEFAULT_LNG = 115.1667;
 
 export const initialGlobalState: GlobalState = {
-  user: null,
   isModalOpen: false,
-  token: null,
-  tokenGoogle: null,
-  loginMethod: "none",
   listingForm: {
     propertyType: 0,
     leaseType: "",
@@ -136,6 +108,7 @@ export const initialListingForm: PropertyOwnerListingForm = {
       id: "",
       title: "",
       url: "",
+      file: undefined,
     },
   ],
   perks: [

@@ -9,8 +9,8 @@ import { z } from "zod";
 import { GoogleWalletItem } from "@/app/_libs/wallet-kit/components/WalletItem";
 import { useUnifiedAuth } from "@/app/_providers/UnifiedAuthProvider";
 import { IoChevronBack } from "react-icons/io5";
-import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useSession } from "next-auth/react";
 
 const loginSchema = z.object({
   email: z.string().email("Email tidak valid"),
@@ -53,7 +53,7 @@ export default function AuthPage() {
     loginEmail,
     loginWhatsapp,
   } = useUnifiedAuth();
-  const { state } = useGlobalContext();
+  const { data: session, status } = useSession();
   const router = useRouter();
   const params = useSearchParams();
   const referralCode = params.get("ref");
@@ -246,12 +246,12 @@ export default function AuthPage() {
 
   // Check user info and handle redirection
   useEffect(() => {
-    if (state.user && state.token) {
-      if (state.user.role && !state.user.verified) {
+    if (status === "authenticated" && session?.user) {
+      if (session.user.role && !session.user.verified) {
         window.location.href = "/register/kyc";
-      } else if (state.user.role === 1) {
+      } else if (session.user.role === 1) {
         window.location.href = "/home";
-      } else if (state.user.role === 2) {
+      } else if (session.user.role === 2) {
         window.location.href = "/property-owner/listings";
       } else {
         if (referralCode) {
@@ -261,7 +261,7 @@ export default function AuthPage() {
         }
       }
     }
-  }, [state.user, state.token, router]);
+  }, [session, status, router]);
 
   return (
     <>
@@ -365,7 +365,7 @@ export default function AuthPage() {
                     <IoChevronBack size={24} />
                   </button>
                   <label className="mb-2 block text-sm font-semibold text-[#222]">Enter OTP</label>
-                  <p className="mb-2 text-sm text-gray-500">
+                  <p className="mb-4 text-sm text-gray-500">
                     We&apos;ve sent a verification code to{" "}
                     {loginMethod === "email" ? email : phoneNumber}
                   </p>
@@ -388,15 +388,14 @@ export default function AuthPage() {
                   {otpErrors.otp && (
                     <p className="mt-1 text-sm text-red-600">{otpErrors.otp.message}</p>
                   )}
-                  <div className="mt-2 flex items-center justify-between text-sm">
-                    <span className="text-gray-500">Time remaining: {formatTime(timer)}</span>
+                  <div className="mt-2 flex items-center justify-center text-center text-sm">
                     <button
                       type="button"
                       onClick={handleResendOtp}
                       className={`text-[#00272C] ${!canResend ? "cursor-not-allowed opacity-50" : "cursor-pointer"}`}
                       disabled={!canResend}
                     >
-                      Resend OTP
+                      {`Resend OTP (${timer}s)`}
                     </button>
                   </div>
                 </div>

@@ -1,5 +1,6 @@
 "use client";
 import React, { useEffect, useState, useRef } from "react";
+import { useSession } from "next-auth/react";
 import ImageGallery from "@/app/_components/property/ImageGallery";
 import { FaBed, FaBath, FaGlobe } from "react-icons/fa";
 import { PiRuler } from "react-icons/pi";
@@ -38,7 +39,6 @@ import {
   parseFormattedNumber,
   toTitleCaseLocation,
 } from "@/app/_helpers";
-import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
 import { AiOutlinePieChart } from "react-icons/ai";
 import { MdPayment } from "react-icons/md";
 import { LuPen } from "react-icons/lu";
@@ -159,7 +159,8 @@ function InfoMinimumRaised() {
 const PropertyPage = () => {
   const router = useRouter();
   const { id } = useParams();
-  const { state } = useGlobalContext();
+  const { data: session } = useSession();
+  const user = session?.user;
 
   const [visibleModalBuyToken, setVisibleModalBuyToken] = useState(false);
   const [visibleModalProceedPayment, setVisibleModalProceedPayment] = useState(false);
@@ -320,7 +321,7 @@ const PropertyPage = () => {
     }
   };
 
-  if (!state.user) return null;
+  if (!user) return null;
 
   if (!isMounted) return null;
 

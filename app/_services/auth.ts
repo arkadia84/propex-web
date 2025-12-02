@@ -50,7 +50,7 @@ export const postVerifiedStatus = async (data: { verified: boolean }) =>
 // User Info
 
 export const postSelectRole = async (data: IRequestRole) =>
-  await propexPublicAPI
+  await propexAPI
     .post<IRequestAuth, AxiosResponse<IResponseData<string>>>("/auth/role", data)
     .then((res) => res.data);
 
