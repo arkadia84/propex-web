@@ -8,75 +8,92 @@ import TabNavigation from '@/app/_components/wallet/TabNavigation';
 import TokenCard from '@/app/_components/wallet/TokenCard';
 import { RegularTransactionCard } from '@/app/_components/wallet/TransactionCard';
 import { getPropertyType, toTitleCaseLocation } from '@/app/_helpers';
-import { useUnifiedAuth } from '@/app/_providers/UnifiedAuthProvider';
 import { getTransaction, getWallet, getListNFT, getWalletRefresh } from '@/app/_services/wallet';
 import { ITransaction, IWallet, IResponseGetListNFT } from '@/app/_types/wallet';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
+import { useAppSession } from '@/app/_providers/SessionContext';
 
 const Wallet = () => {
   const [activeTab, setActiveTab] = useState<'token' | 'nft' | 'transactions'>('token');
-  const [isLoading, setIsLoading] = useState(true);
+  
+  // Separate loading states for each section
+  const [isWalletLoading, setIsWalletLoading] = useState(true);
+  const [isNftLoading, setIsNftLoading] = useState(true);
+  const [isTransactionLoading, setIsTransactionLoading] = useState(true);
 
-  const { userInfo } = useUnifiedAuth();
+  // Use optimized session hook to avoid multiple API calls
+  const { user: userInfo } = useAppSession();
+
   const [wallets, setWallets] = useState<IWallet[] | undefined>()
   const [transactions, setTransactions] = useState<ITransaction[] | undefined>()
-  const [balance, setBalance] = useState<number | undefined>();
   const [nfts, setNfts] = useState<IResponseGetListNFT[] | undefined>();
 
   const [showSendDialog, setShowSendDialog] = useState(false);
   const [showReceiveDialog, setShowReceiveDialog] = useState(false);
 
+  // Memoize balance calculation to avoid re-computing
+  const balance = useMemo(() => {
+    const usdcWallet = wallets?.find(wallet => wallet.symbol === "USDC");
+    return Number(usdcWallet?.balance || 0);
+  }, [wallets]);
+
+  // Combine all API calls into a single effect with parallel execution
   useEffect(() => {
-    const fetchWallets = async () => {
+    const fetchAllData = async () => {
+      // Set all loading states to true
+      setIsWalletLoading(true);
+      setIsNftLoading(true);
+      setIsTransactionLoading(true);
+      
       try {
+        // Step 1: Refresh wallet data on backend (must complete first)
         await getWalletRefresh();
-        const response = await getWallet();
-        if (response.data) {
-          setWallets(response.data);
+        
+        // Step 2: Fetch all data in parallel with individual error handling
+        const [walletsResult, transactionsResult, nftsResult] = await Promise.allSettled([
+          getWallet(),
+          getTransaction(),
+          getListNFT(),
+        ]);
 
-          const usdcWallet = response.data.find(wallet => wallet.symbol === "USDC");
-          setBalance(Number(usdcWallet?.balance || 0));
+        // Handle wallet response
+        if (walletsResult.status === 'fulfilled' && walletsResult.value.data) {
+          setWallets(walletsResult.value.data);
+        } else if (walletsResult.status === 'rejected') {
+          console.error("❌ Error fetching wallet:", walletsResult.reason);
         }
+        setIsWalletLoading(false);
+
+        // Handle transactions response
+        if (transactionsResult.status === 'fulfilled' && transactionsResult.value.data) {
+          setTransactions(transactionsResult.value.data.data);
+        } else if (transactionsResult.status === 'rejected') {
+          console.error("❌ Error fetching transactions:", transactionsResult.reason);
+        }
+        setIsTransactionLoading(false);
+
+        // Handle NFTs response
+        if (nftsResult.status === 'fulfilled' && nftsResult.value.data?.data) {
+          setNfts(nftsResult.value.data.data);
+        } else if (nftsResult.status === 'rejected') {
+          console.error("❌ Error fetching NFTs:", nftsResult.reason);
+        }
+        setIsNftLoading(false);
+        
       } catch (error) {
-        console.error("Error fetching wallet:", error);
-      } finally {
-        setIsLoading(false);
+        console.error("❌ Wallet: Error during data fetch:", error);
+        // Ensure all loading states are reset even on error
+        setIsWalletLoading(false);
+        setIsNftLoading(false);
+        setIsTransactionLoading(false);
       }
     };
 
-    fetchWallets();
-  }, [])
-
-  useEffect(() => {
-    const fetchTransactions = async () => {
-      try {
-        const response = await getTransaction();
-        if (response.data) {
-          setTransactions(response.data.data);
-        }
-      } catch (error) {
-        console.error("Error fetching transactions:", error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchTransactions();
-  }, [])
-
-  useEffect(() => {
-    const fetchNFTs = async () => {
-      try {
-        const response = await getListNFT();
-        if (response.data && response.data.data) {
-          setNfts(response.data.data);
-        }
-      } catch (error) {
-        console.error("Error fetching NFTs:", error);
-      }
-    };
-    fetchNFTs();
-  }, []);
+    // Only fetch if we have user info (prevents unnecessary calls)
+    if (userInfo) {
+      fetchAllData();
+    }
+  }, [userInfo?.id]); // Only re-fetch if user changes
 
   return (
     <div className="bg-[#F8F8F7] min-h-screen">
@@ -99,7 +116,7 @@ const Wallet = () => {
                 <div className="mt-6">
                   {activeTab === 'token' && (
                     <div className="space-y-4">
-                      {isLoading ? (
+                      {isWalletLoading ? (
                         <div className="flex justify-center items-center py-16">
                           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#00272C]"></div>
                         </div>
@@ -124,7 +141,7 @@ const Wallet = () => {
                   {activeTab === 'nft' &&
                     <div className="space-y-4">
                       <div className="space-y-4">
-                        {isLoading ? (
+                        {isNftLoading ? (
                           <div className="flex justify-center items-center py-16">
                             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#00272C]"></div>
                           </div>
@@ -160,7 +177,7 @@ const Wallet = () => {
                     </div>}
                   {activeTab === 'transactions' && (
                     <div className="space-y-4">
-                      {isLoading ? (
+                      {isTransactionLoading ? (
                         <div className="flex justify-center items-center py-16">
                           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#00272C]"></div>
                         </div>
