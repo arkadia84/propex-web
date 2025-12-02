@@ -3,7 +3,7 @@
 import ProfileCard from "@/app/_components/wallet/ProfileCard";
 import PropertyCard from "@/app/_components/wallet/PropertyCard";
 import ReceiveTokenDialog from "@/app/_components/wallet/ReceiveTokenDialog";
-import SendTokenDialog from "@/app/_components/wallet/SendTokenDialog";
+import PendingSendTokenDialog from "@/app/_components/wallet/PendingSendTokenDialog";
 import TabNavigation from "@/app/_components/wallet/TabNavigation";
 import TokenCard from "@/app/_components/wallet/TokenCard";
 import TransactionCard from "@/app/_components/wallet/TransactionCard";
@@ -210,7 +210,7 @@ const Wallet = () => {
           </div>
         </div>
       </div>
-       <SendTokenDialog
+       <PendingSendTokenDialog
         open={showSendDialog}
         onOpenChange={setShowSendDialog}
         token={wallets || []}
