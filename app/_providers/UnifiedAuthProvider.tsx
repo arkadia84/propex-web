@@ -14,6 +14,7 @@ import { AxiosError } from "axios";
 import { signIn, signOut, useSession } from "next-auth/react";
 import { useGlobalContext } from "./GlobalContextProvider";
 import { useAppSession } from "./SessionContext";
+import { useUser } from "./UserProvider";
 
 interface UnifiedAuthContextType {
   isLoggedIn: boolean;
@@ -39,7 +40,8 @@ export const UnifiedAuthProvider = ({ children }: { children: React.ReactNode })
   const chainId = useChainId();
   const params = useSearchParams();
   const referralCode = params.get("ref");
-  const { session, status, user } = useAppSession();
+  const { session, status } = useAppSession();
+  const { user } = useUser();
 
   const router = useRouter();
   const { clearUser } = useGlobalContext();
@@ -48,7 +50,7 @@ export const UnifiedAuthProvider = ({ children }: { children: React.ReactNode })
   const [isLoading, setIsLoading] = useState(false);
 
   const isLoggedIn = status === "authenticated";
-  const userInfo = user;
+  const userInfo = user ?? undefined;
 
   const loginWallet = async (wallet: WalletProps) => {
     connect({ connector: wallet.connector });
