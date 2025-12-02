@@ -160,7 +160,7 @@ const PropertyCard = ({
         className="relative z-40 w-full cursor-pointer rounded-lg bg-[#00272c] text-white hover:bg-[#1E293B]"
         onClick={(e) => {
           e.stopPropagation();
-          onShowBuy(); // 🔥 always notify parent
+          onShowBuy();
         }}
       >
         Buy Now
