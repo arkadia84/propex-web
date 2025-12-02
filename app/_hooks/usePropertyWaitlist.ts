@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { checkWaitlist, joinWaitlist, leaveWaitlist } from "@/app/_services/property";
+import { checkWaitlist, joinWaitlist } from "@/app/_services/property";
 import { toast } from "react-hot-toast";
 
 export function usePropertyWaitlist(propertyId?: number, isComingSoon?: boolean) {
