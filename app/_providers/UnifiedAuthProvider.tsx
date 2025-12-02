@@ -58,7 +58,6 @@ export const UnifiedAuthProvider = ({ children }: { children: React.ReactNode })
   const loginGoogle = async (credential: GoogleAuthResponse): Promise<void> => {
     setIsLoading(true);
     try {
-      console.log("🔐 UnifiedAuthProvider: Starting Google One Tap login...");
       const result = await signIn("google-one-tap", {
         credential: credential.credential,
         redirect: false,
@@ -76,7 +75,6 @@ export const UnifiedAuthProvider = ({ children }: { children: React.ReactNode })
       }
 
       // Redirect based on user status - will be handled by AuthGuard
-      console.log("✅ Google login successful");
     } catch (err) {
       console.error("❌ Google login failed:", err);
       toast.error("Google login failed. Please try again.");
@@ -100,7 +98,6 @@ export const UnifiedAuthProvider = ({ children }: { children: React.ReactNode })
       }
 
       setVerificationToken(null);
-      console.log("UnifiedAuthProvider - Email login successful");
     } catch (err) {
       console.error("Email login failed:", err);
       if (err instanceof AxiosError) {
@@ -127,7 +124,6 @@ export const UnifiedAuthProvider = ({ children }: { children: React.ReactNode })
       }
 
       setVerificationToken(null);
-      console.log("UnifiedAuthProvider - WhatsApp login successful");
     } catch (err) {
       console.error("WhatsApp login failed:", err);
       if (err instanceof AxiosError) {
@@ -187,8 +183,6 @@ export const UnifiedAuthProvider = ({ children }: { children: React.ReactNode })
       if (result?.error) {
         throw new Error(result.error);
       }
-
-      console.log("Wallet login successful");
     } catch (error) {
       console.error("Siwe verification failed:", error);
       logout();
@@ -203,7 +197,12 @@ export const UnifiedAuthProvider = ({ children }: { children: React.ReactNode })
     if (window.google?.accounts?.id) {
       window.google.accounts.id.disableAutoSelect();
     }
-    router.push("/login");
+    
+    // Small delay to ensure session is fully cleared
+    await new Promise(resolve => setTimeout(resolve, 100));
+    
+    // Use window.location for hard redirect to clear all state
+    window.location.href = "/login";
   };
 
   // Handle wallet auto login

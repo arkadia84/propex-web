@@ -20,7 +20,6 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
     
     // Wait for session to load
     if (isLoading) {
-      console.log("⏳ AuthGuard - Loading session...");
       return;
     }
 
@@ -45,8 +44,6 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
       pathname !== "/register/role" &&
       pathname !== "/register/kyc"
     ) {
-      console.log("👤 AuthGuard - User has no role, redirecting to registration");
-      console.log("referralCode", referralCode);
       if (referralCode) {
         window.location.href = `/register/profile?ref=${referralCode}`;
       } else {
@@ -61,14 +58,12 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
 
       // If role is property owner (2) and trying to access investor menu, redirect
       if (role === 2 && menuInvestor.some((path) => pathname.startsWith(path))) {
-        console.log("AuthGuard - Redirecting property owner away from investor menu");
         window.location.href = "/property-owner/listings";
         return;
       }
 
       // If role is investor (1) and trying to access property owner menu, redirect
       if (role === 1 && menuPropertyOwner.some((path) => pathname.startsWith(path))) {
-        console.log("AuthGuard - Redirecting investor away from property owner menu");
         window.location.href = "/home";
         return;
       }
@@ -77,7 +72,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
     // If user is logged in and has a role, redirect from login page
     if (isAuthenticated && user?.role && pathname === "/login") {
       const role = user.role;
-      console.log("✅ AuthGuard - User already logged in, redirecting from /login to:", role === 1 ? "/home" : "/property-owner/listings");
+      
       if (role === 1) {
         window.location.href = "/home";
       } else if (role === 2) {
@@ -85,8 +80,6 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
       }
       return;
     }
-    
-    console.log("✅ AuthGuard - All checks passed");
   }, [router, pathname, isAuthenticated, user, isLoading]);
 
   return <>{children}</>;

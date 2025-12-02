@@ -20,7 +20,6 @@ propexAPI.interceptors.request.use(
     
     if (session?.accessToken) {
       config.headers.Authorization = `Bearer ${session.accessToken}`;
-      console.log("🔐 Axios: Token attached to request");
     } else {
       console.warn("⚠️ Axios: No session token found for authenticated request");
       // Let the request proceed - the backend will return 401 if needed

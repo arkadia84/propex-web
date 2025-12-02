@@ -211,10 +211,10 @@ const Header = () => {
                     )}
                     <button
                       className="w-full cursor-pointer rounded-xl px-4 py-2 text-left text-red-600 transition hover:bg-[#F7F9FB]"
-                      onClick={() => {
+                      onClick={async () => {
                         setOpen(false);
-                        logout();
-                        router.push("/login");
+                        await logout(); // Wait for logout to complete
+                        // UnifiedAuthProvider's logout already handles the redirect
                       }}
                     >
                       Sign Out
