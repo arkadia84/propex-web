@@ -38,7 +38,17 @@ interface Property {
   totalInvestors: number;
 }
 
-const PropertyCard = ({ property }: { property: Property }) => {
+const PropertyCard = ({
+  property,
+  onShowKYC,
+  onShowBuy,
+  onWaitlistSuccess,
+}: {
+  property: Property;
+  onShowKYC: () => void;
+  onShowBuy: () => void;
+  onWaitlistSuccess?: () => void;
+}) => {
   const router = useRouter();
 
   const [selectedImage, setSelectedImage] = useState(
@@ -150,7 +160,7 @@ const PropertyCard = ({ property }: { property: Property }) => {
         className="relative z-40 w-full cursor-pointer rounded-lg bg-[#0F172A] text-white hover:bg-[#1E293B]"
         onClick={(e) => {
           e.stopPropagation();
-          handleNavigate();
+          onShowBuy(); // 🔥 always notify parent
         }}
       >
         Buy Now
