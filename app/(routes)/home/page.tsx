@@ -29,7 +29,7 @@ import { postVerifiedStatus } from "@/app/_services/auth";
 import { getInfo } from "@/app/_services/auth";
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
-import { useAppSession } from "@/app/_providers/SessionContext";
+import { useUser } from "@/app/_providers/UserProvider";
 
 const PropertyMap = dynamic(() => import("@/app/_components/home/PropertyMap"), { ssr: false });
 
@@ -95,9 +95,7 @@ export default function HomePage() {
   const { state, dispatch } = useGlobalContext();
   const [showWaitlistAnimation, setShowWaitlistAnimation] = useState(false);
   const [kycFormData, setKycFormData] = useState({ isVerified: false });
-  // Use optimized session hook to avoid multiple API calls
-  const { user: userInfo } = useAppSession();
-  // eslint-disable-next-line react-hooks/rules-of-hooks
+  const { user: userInfo } = useUser();
   const [params, setParams] = useState<PropertyParams>({
     filterKeys: "",
     filterOperators: "",
@@ -265,9 +263,6 @@ export default function HomePage() {
                       property={property}
                       onShowKYC={() => setVisibleKYCDialog(true)}
                       onShowBuy={async () => {
-                        console.log("user : ", userInfo);
-                        console.log("user verified: ", userInfo?.verified);
-
                         if (!userInfo) {
                           window.location.href = "/login";
                         } else {
@@ -338,9 +333,6 @@ export default function HomePage() {
                   property={property}
                   onShowKYC={() => setVisibleKYCDialog(true)}
                   onShowBuy={async () => {
-                    console.log("user : ", userInfo);
-                    console.log("user verified: ", userInfo?.verified);
-
                     if (!userInfo) {
                       window.location.href = "/login";
                     } else {

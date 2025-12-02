@@ -42,7 +42,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
     },
     enabled: status === "authenticated" && !!accessToken,
     retry: 2,
-    refetchInterval: 10 * 60 * 1000,
+    refetchInterval: 30 * 1000, // 30 seconds
     refetchOnWindowFocus: false,
     refetchOnMount: false,
   });
