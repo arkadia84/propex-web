@@ -1,7 +1,6 @@
 import Image from "next/image";
 import React, { useState } from "react";
 import Modal from "../Modal";
-import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
 import { DataProperty, LeaseType } from "@/app/_types/property";
 import { IModalNotif } from "@/app/_types/modalNotif";
 import { useRouter } from "next/navigation";
@@ -9,6 +8,7 @@ import { IDataBuyToken } from "@/app/_types/property";
 import { formatNumber, updateValuePrice } from "@/app/_helpers";
 import { createInvestorPayment } from "@/app/_services/property";
 import { useHideHeaderModal } from "@/app/_helpers/hooksHideHeader";
+import { useSession } from "next-auth/react";
 interface ModalNotifProps {
   isOpen: boolean;
   onClose: (visible: boolean) => void;
@@ -30,7 +30,8 @@ const ModalNotif: React.FC<ModalNotifProps> = ({
   setDataNotif,
   balance = 0,
 }) => {
-  const { state } = useGlobalContext();
+  const { data: session } = useSession();
+  const user = session?.user;
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
 
@@ -168,10 +169,10 @@ const ModalNotif: React.FC<ModalNotifProps> = ({
                   <div className="flex items-center gap-2">
                     <Image
                       src={
-                        state.user?.profilePicture &&
-                        typeof state.user?.profilePicture === "string" &&
-                        state.user?.profilePicture.startsWith("http")
-                          ? state.user?.profilePicture
+                        user?.profilePicture &&
+                        typeof user?.profilePicture === "string" &&
+                        user?.profilePicture.startsWith("http")
+                          ? user?.profilePicture
                           : "/images/buyer1.png"
                       }
                       alt="usdc"
@@ -179,7 +180,7 @@ const ModalNotif: React.FC<ModalNotifProps> = ({
                       height={16}
                       className="rounded-full"
                     />
-                    <span className="text-[#6D6D6D]">{state.user?.name}</span>
+                    <span className="text-[#6D6D6D]">{user?.name}</span>
                   </div>
                   <div className="h-[19px] w-[1px] bg-[#D9DFDF]"></div>
                   <span className="text-sm font-semibold text-[#222222]">

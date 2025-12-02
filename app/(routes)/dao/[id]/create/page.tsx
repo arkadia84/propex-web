@@ -6,7 +6,6 @@ import { InputNumber } from "@/app/_components/InputNumber";
 import { Label } from "@/app/_components/Label";
 import { QuillTextEditor } from "@/app/_components/quill/QuillTextEditor";
 import { formatNumber, parseFormattedNumber, toTitleCaseLocation } from "@/app/_helpers";
-import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
 import { getListPortfolio } from "@/app/_services/portfolio";
 import { getDetailProperty } from "@/app/_services/property";
 import { createProposal } from "@/app/_services/proposal";
@@ -19,13 +18,15 @@ import { motion } from "framer-motion";
 import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
 import React, { useCallback, useEffect, useState } from "react";
+import { useSession } from "next-auth/react";
 import { FaArrowLeft } from "react-icons/fa";
 
 export default function CreateDaoProposalPage() {
   const router = useRouter();
   const params = useParams();
 
-  const { state } = useGlobalContext();
+  const { data: session } = useSession();
+  const user = session?.user;
 
   const [propertyInfo, setPropertyInfo] = useState<DataProperty | null>(null);
   const [loading, setLoading] = useState(true);
@@ -156,7 +157,7 @@ export default function CreateDaoProposalPage() {
       setProposalData({
         image: propertyInfo?.medias?.[0]?.url || "/images/summer-breeze-resort.png",
         title: form.title || "Proposal Title",
-        submitter: state.user?.name || "",
+        submitter: user?.name || "",
         votingPeriod: form.votingPeriod ? `${form?.votingPeriod || 0}` : "-",
         threshold: form.threshold ? `${form?.threshold || 0}` : "-",
       });
@@ -460,7 +461,7 @@ export default function CreateDaoProposalPage() {
         onSubmit={handleConfirmSubmit}
         image={propertyInfo?.medias?.[0]?.url || "/images/summer-breeze-resort.png"}
         title={form.title || "Proposal Title"}
-        submitter={state.user?.name || ""}
+        submitter={user?.name || ""}
         votingPeriod={
           form.votingPeriod
             ? `${formatNumber(parseFormattedNumber(String(form.votingPeriod || 0)))} Days`

@@ -8,7 +8,7 @@ import ModalTermsAndConditions from "./ModalTermsAndConditions"
 import ModalAccountCreated from "./ModalAccountCreated"
 import { RegisterStep, getStepStatus } from "@/app/_constants/register"
 import { usePathname, useSearchParams } from "next/navigation"
-import { useGlobalContext } from "@/app/_providers/GlobalContextProvider"
+import { useSession } from "next-auth/react";
 
 interface RegisterFormProps {
   currentStep: number
@@ -18,13 +18,13 @@ interface RegisterFormProps {
 
 const RegisterForm:FC<RegisterFormProps> = ({ currentStep, onNext, onPrevious }) => {
   const pathname = usePathname();
+  const { data: session } = useSession();
   const [steps, setSteps] = useState<RegisterStep[]>([]);
   const [isMounted, setIsMounted] = useState(false);
   useEffect(() => {
     setIsMounted(true);
   }, [])
 
-  const { state } = useGlobalContext();
 
   useEffect(() => {
     // Update steps status based on current path
@@ -36,13 +36,29 @@ const RegisterForm:FC<RegisterFormProps> = ({ currentStep, onNext, onPrevious })
   const params = useSearchParams();
   const referralCode = params.get("ref");
   const [formData, setFormData] = useState({
-    firstName: localStorage.getItem("firstName") || "",
-    lastName: localStorage.getItem("lastName") || "",
+    firstName: "",
+    lastName: "",
     email: "",
     role: "",
-    referralCode: referralCode || localStorage.getItem("referralCode") || "",
-    isVerified: state?.user?.verified || false
+    referralCode: referralCode || "",
+    isVerified: session?.user?.verified || false
   })
+
+  // Load data from localStorage after component mounts (client-side only)
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const storedFirstName = localStorage.getItem("firstName") || "";
+      const storedLastName = localStorage.getItem("lastName") || "";
+      const storedReferralCode = localStorage.getItem("referralCode") || "";
+      
+      setFormData(prev => ({
+        ...prev,
+        firstName: storedFirstName,
+        lastName: storedLastName,
+        referralCode: referralCode || storedReferralCode,
+      }));
+    }
+  }, [referralCode]);
 
   const updateFormData = (data: Partial<typeof formData>) => {
     setFormData(prev => ({ ...prev, ...data }))
@@ -102,9 +118,9 @@ const RegisterForm:FC<RegisterFormProps> = ({ currentStep, onNext, onPrevious })
       <ModalTermsAndConditions
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        name={state?.user?.name || ""}
-        email={state?.user?.email || ""}
-        userType={Number(state?.user?.role) === 2 ? "Property Owner" : "Investor"}
+        name={session?.user?.name || ""}
+        email={session?.user?.email || ""}
+        userType={Number(session?.user?.role) === 2 ? "Property Owner" : "Investor"}
         setIsModalAccountCreatedOpen={setIsModalAccountCreatedOpen}
         title="Create your Profile"
         showFooter={true}

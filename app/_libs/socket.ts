@@ -1,26 +1,28 @@
 import { io, Socket } from "socket.io-client";
 import { appConfig } from "./config";
-import { isJsonString } from "../_helpers";
-import CryptoJsHelper from "../_helpers/crypto-js-helper";
+import { getSession } from "next-auth/react";
 
 let socket: Socket | null = null;
 
-export const getSocket = (): Socket | null => {
+export const getSocket = async (): Promise<Socket | null> => {
   if (typeof window === "undefined") {
-    localStorage.debug = "*";
     return null;
   }
 
-  if (socket) return socket;
+  if (socket?.connected) return socket;
 
-  const cryptoJsHelper = new CryptoJsHelper();
-  const ls = localStorage.getItem("global-state");
-  const decrypLs = cryptoJsHelper.decrypt(ls || "");
-  let token = null;
+  // Get token from next-auth session
+  const session = await getSession();
+  const token = session?.accessToken || null;
 
-  if (isJsonString(decrypLs)) {
-    const parsed = JSON.parse(decrypLs);
-    token = parsed.token;
+  if (!token) {
+    console.warn("No authentication token found for socket connection");
+    return null;
+  }
+
+  // Disconnect old socket if exists
+  if (socket) {
+    socket.disconnect();
   }
 
   socket = io(appConfig.socketUrl, {
@@ -32,4 +34,13 @@ export const getSocket = (): Socket | null => {
   });
 
   return socket;
+};
+
+// Helper function to reinitialize socket with fresh token
+export const reconnectSocket = async (): Promise<Socket | null> => {
+  if (socket) {
+    socket.disconnect();
+    socket = null;
+  }
+  return getSocket();
 };

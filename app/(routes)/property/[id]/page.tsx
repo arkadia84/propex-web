@@ -26,8 +26,6 @@ import {
 } from "@/app/_helpers";
 import { useClickOutside } from "@/app/_hooks/useClickOutside";
 import { calculateFinancingDuration } from "@/app/_libs/utils";
-import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
-import { getInfo } from "@/app/_services/auth";
 import { toast } from "react-hot-toast";
 import {
   checkWaitlist,
@@ -45,6 +43,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import React, { useEffect, useRef, useState } from "react";
+import { useSession } from "next-auth/react";
 import { AiOutlineTag } from "react-icons/ai";
 import { FaBath, FaBed, FaGlobe } from "react-icons/fa";
 import { FaArrowLeft } from "react-icons/fa6";
@@ -75,7 +74,8 @@ const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://dev.propex.app";
 const PropertyPage = () => {
   const router = useRouter();
   const { id } = useParams();
-  const { state, dispatch } = useGlobalContext();
+  const { data: session } = useSession();
+  const user = session?.user;
 
   const [visibleModalBuyToken, setVisibleModalBuyToken] = useState(false);
   const [visibleModalProceedPayment, setVisibleModalProceedPayment] = useState(false);
@@ -246,7 +246,7 @@ const PropertyPage = () => {
   useEffect(() => {
     // set waitlist status for first time
     const setWaitinglistStatus = async () => {
-      if (state.user) {
+      if (user) {
         const data: IRequestWaitlist = {
           id: property?.id as number,
         };
@@ -258,7 +258,7 @@ const PropertyPage = () => {
     if (property?.isComingSoon) {
       setWaitinglistStatus();
     }
-  }, [property?.id, property?.isComingSoon, state.user]);
+  }, [property?.id, property?.isComingSoon, user]);
 
   // Handler for KYC form data updates
   const handleKYCFormDataUpdate = async (data: Partial<{ isVerified: boolean }>) => {
@@ -270,18 +270,13 @@ const PropertyPage = () => {
         // Update verification status in backend
         await postVerifiedStatus({ verified: true });
 
-        // Refresh user info to get updated verification status
-        const userInfo = await getInfo();
-
-        // Update global state with new user info
-        dispatch({ user: userInfo.data });
-
         // Close KYC dialog
         setVisibleKYCDialog(false);
 
         // Show success message
         toast.success("Account verified successfully! You can now purchase tokens.");
 
+        // Refresh the page to update session
         router.refresh();
       } catch (error: any) {
         console.error("Error updating verification status:", error);
@@ -290,7 +285,7 @@ const PropertyPage = () => {
     }
   };
 
-  if (!state.user) return null;
+  if (!user) return null;
 
   if (!isMounted) return null;
 
@@ -555,8 +550,8 @@ const PropertyPage = () => {
                     onClick={() => {
                       if (property?.isComingSoon && !isInWaitingList) {
                         handleWaitlist();
-                      } else if (!state?.user?.verified) {
-                        // Show KYC dialog to force verification
+                    } else if (!user?.verified) {
+                      // Show KYC dialog to force verification
                         setVisibleKYCDialog(true);
                       } else {
                         setVisibleModalBuyToken(true);
@@ -588,7 +583,7 @@ const PropertyPage = () => {
                       </span>
                     ) : property?.isSoldOut ? (
                       "Sold Out"
-                    ) : !state?.user?.verified ? (
+                    ) : !user?.verified ? (
                       "Verify your account"
                     ) : (
                       "Purchase"
@@ -786,7 +781,7 @@ const PropertyPage = () => {
                   onClick={() => {
                     if (property?.isComingSoon && !isInWaitingList) {
                       handleWaitlist();
-                    } else if (!state?.user?.verified) {
+                    } else if (!user?.verified) {
                       // Show KYC dialog to force verification
                       setVisibleKYCDialog(true);
                     } else {
@@ -818,7 +813,7 @@ const PropertyPage = () => {
                     </span>
                   ) : property?.isSoldOut ? (
                     "Sold Out"
-                  ) : !state?.user?.verified ? (
+                  ) : !user?.verified ? (
                     "Verify your account"
                   ) : (
                     "Purchase"
@@ -848,7 +843,7 @@ const PropertyPage = () => {
           setDataNotif={setDataNotif}
           setVisibleModalNotif={setVisibleModalNotif}
           balance={Number(
-            state?.user?.wallets?.find((wallet: any) => wallet.symbol === "USDC")?.balance || 0
+            user?.wallets?.find((wallet: any) => wallet.symbol === "USDC")?.balance || 0
           )}
         />
         <ModalBuyToken
@@ -867,7 +862,7 @@ const PropertyPage = () => {
           setDataNotif={setDataNotif}
           setVisibleModalNotif={setVisibleModalNotif}
           balance={Number(
-            state?.user?.wallets?.find((wallet: any) => wallet.symbol === "USDC")?.balance || 0
+            user?.wallets?.find((wallet: any) => wallet.symbol === "USDC")?.balance || 0
           )}
         />
         <Modal

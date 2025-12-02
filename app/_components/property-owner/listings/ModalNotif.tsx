@@ -1,7 +1,6 @@
 import Modal from "@/app/_components/Modal";
 import { formatNumber, getPropertyType, updateValuePrice } from "@/app/_helpers";
 import { useHideHeaderModal } from "@/app/_helpers/hooksHideHeader";
-import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
 import { IModalNotif } from "@/app/_types/modalNotif";
 import { PropertyOwnerListingForm } from "@/app/_types/property-owner-listing";
 import { photoStorage } from '@/app/_utils/photoStorage';
@@ -23,7 +22,6 @@ const ModalNotif: React.FC<ModalNotifProps> = ({
   data
 }) => {
   const router = useRouter();
-  const { dispatch } = useGlobalContext();
   const hideHeader = useHideHeaderModal();
 
   const cleanup = () => {
@@ -33,8 +31,6 @@ const ModalNotif: React.FC<ModalNotifProps> = ({
     }
     // Clear photos using the new utility
     photoStorage.completeCleanup();
-    // Clear form data from context
-    dispatch({ listingForm: undefined });
   };
 
   useEffect(() => {
