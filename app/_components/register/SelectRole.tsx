@@ -66,8 +66,8 @@ export function SelectRole({ formData, updateFormData, onNext, onPrevious }: Sel
           });
         }
 
-        // Refetch user data to update the cache with new role
-        refetchUser();
+        // Refetch user data and WAIT for it to complete before proceeding
+        await refetchUser();
 
         onNext();
       } catch (error) {
@@ -197,17 +197,15 @@ export function SelectRole({ formData, updateFormData, onNext, onPrevious }: Sel
                 localStorage.removeItem("referralCode");
               }
 
-              // Refetch user data to update the cache with new role
-              refetchUser();
+              // Refetch user data and WAIT for it to complete before navigating
+              await refetchUser();
 
-              // Navigate after a short delay to allow cache to update
-              setTimeout(() => {
-                if (formData.role === "property-owner") {
-                  window.location.href = "/property-owner/listings";
-                } else {
-                  window.location.href = "/home";
-                }
-              }, 500);
+              // Navigate after refetch is complete
+              if (formData.role === "property-owner") {
+                window.location.href = "/property-owner/listings";
+              } else {
+                window.location.href = "/home";
+              }
             } catch (error: any) {
               if (error?.response?.data?.message) {
                 toast.error(error.response.data.message);

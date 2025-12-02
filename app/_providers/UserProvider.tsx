@@ -10,7 +10,7 @@ interface UserContextType {
   user: DataUserInfo | null;
   isLoading: boolean;
   error: Error | null;
-  refetchUser: () => void;
+  refetchUser: () => Promise<void>;
 }
 
 const UserContext = createContext<UserContextType | undefined>(undefined);
@@ -47,9 +47,9 @@ export function UserProvider({ children }: { children: ReactNode }) {
     refetchOnMount: false,
   });
 
-  const refetchUser = () => {
+  const refetchUser = async () => {
     queryClient.invalidateQueries({ queryKey: USER_QUERY_KEY });
-    refetch();
+    await refetch();
   };
 
   const value: UserContextType = {

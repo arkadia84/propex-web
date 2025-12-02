@@ -215,15 +215,16 @@ export const UnifiedAuthProvider = ({ children }: { children: React.ReactNode })
   }, [address, isConnected, isLoggedIn]);
 
   // Redirect based on user status after login
+  // Only redirect to register if user is new AND doesn't have a role yet
   useEffect(() => {
-    if (session?.newUser && userInfo) {
+    if (session?.newUser && userInfo && !userInfo.role) {
       if (referralCode) {
         router.push(`/register/profile?ref=${referralCode}`);
       } else {
         router.push("/register/profile");
       }
     }
-  }, [session, userInfo, referralCode]);
+  }, [session, userInfo, referralCode, router]);
 
   return (
     <UnifiedAuthContext.Provider

@@ -117,8 +117,8 @@ export function KYCVerification({ formData, updateFormData, onClose }: KYCVerifi
             try {
               await postVerifiedStatus({ verified: true });
 
-              // Refresh cached user data with updated verification status
-              refetchUser();
+              // Refresh cached user data and WAIT for it to complete
+              await refetchUser();
 
               onClose();
             } catch (error: any) {
