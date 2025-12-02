@@ -8,75 +8,72 @@ import TabNavigation from '@/app/_components/wallet/TabNavigation';
 import TokenCard from '@/app/_components/wallet/TokenCard';
 import { RegularTransactionCard } from '@/app/_components/wallet/TransactionCard';
 import { getPropertyType, toTitleCaseLocation } from '@/app/_helpers';
-import { useUnifiedAuth } from '@/app/_providers/UnifiedAuthProvider';
 import { getTransaction, getWallet, getListNFT, getWalletRefresh } from '@/app/_services/wallet';
 import { ITransaction, IWallet, IResponseGetListNFT } from '@/app/_types/wallet';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
+import { useSession } from 'next-auth/react';
 
 const Wallet = () => {
   const [activeTab, setActiveTab] = useState<'token' | 'nft' | 'transactions'>('token');
   const [isLoading, setIsLoading] = useState(true);
 
-  const { userInfo } = useUnifiedAuth();
+  // Use session directly instead of useUnifiedAuth to avoid extra re-renders
+  const { data: session } = useSession();
+  const userInfo = session?.user;
+
   const [wallets, setWallets] = useState<IWallet[] | undefined>()
   const [transactions, setTransactions] = useState<ITransaction[] | undefined>()
-  const [balance, setBalance] = useState<number | undefined>();
   const [nfts, setNfts] = useState<IResponseGetListNFT[] | undefined>();
 
   const [showSendDialog, setShowSendDialog] = useState(false);
   const [showReceiveDialog, setShowReceiveDialog] = useState(false);
 
+  // Memoize balance calculation to avoid re-computing
+  const balance = useMemo(() => {
+    const usdcWallet = wallets?.find(wallet => wallet.symbol === "USDC");
+    return Number(usdcWallet?.balance || 0);
+  }, [wallets]);
+
+  // Combine all API calls into a single effect with parallel execution
   useEffect(() => {
-    const fetchWallets = async () => {
+    const fetchAllData = async () => {
+      setIsLoading(true);
+      
       try {
+        // Step 1: Refresh wallet data on backend (must complete first)
         await getWalletRefresh();
-        const response = await getWallet();
-        if (response.data) {
-          setWallets(response.data);
+        
+        // Step 2: Now fetch all data in parallel (simultaneously!)
+        const [walletsResponse, transactionsResponse, nftsResponse] = await Promise.all([
+          getWallet(),
+          getTransaction(),
+          getListNFT(),
+        ]);
 
-          const usdcWallet = response.data.find(wallet => wallet.symbol === "USDC");
-          setBalance(Number(usdcWallet?.balance || 0));
+        // Update all state at once to minimize re-renders
+        if (walletsResponse.data) {
+          setWallets(walletsResponse.data);
+        }
+
+        if (transactionsResponse.data) {
+          setTransactions(transactionsResponse.data.data);
+        }
+
+        if (nftsResponse.data?.data) {
+          setNfts(nftsResponse.data.data);
         }
       } catch (error) {
-        console.error("Error fetching wallet:", error);
+        console.error("❌ Wallet: Error fetching data:", error);
       } finally {
         setIsLoading(false);
       }
     };
 
-    fetchWallets();
-  }, [])
-
-  useEffect(() => {
-    const fetchTransactions = async () => {
-      try {
-        const response = await getTransaction();
-        if (response.data) {
-          setTransactions(response.data.data);
-        }
-      } catch (error) {
-        console.error("Error fetching transactions:", error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchTransactions();
-  }, [])
-
-  useEffect(() => {
-    const fetchNFTs = async () => {
-      try {
-        const response = await getListNFT();
-        if (response.data && response.data.data) {
-          setNfts(response.data.data);
-        }
-      } catch (error) {
-        console.error("Error fetching NFTs:", error);
-      }
-    };
-    fetchNFTs();
-  }, []);
+    // Only fetch if we have user info (prevents unnecessary calls)
+    if (userInfo) {
+      fetchAllData();
+    }
+  }, [userInfo?.id]); // Only re-fetch if user changes
 
   return (
     <div className="bg-[#F8F8F7] min-h-screen">
