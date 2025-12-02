@@ -5,17 +5,14 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { WalletProps } from "@/app/_libs/wallet-kit";
 import { useConnect, useAccount, useDisconnect, useChainId, useSignMessage } from "wagmi";
-import {
-  generateNonce,
-  requestEmailOtp,
-  requestWhatsappOtp,
-} from "@/app/_services/auth";
+import { generateNonce, requestEmailOtp, requestWhatsappOtp } from "@/app/_services/auth";
 import { DataUserInfo, GoogleAuthResponse } from "@/app/_types/auth";
 import { useRouter, useSearchParams } from "next/navigation";
 import { SiweMessage } from "siwe";
 import { toast } from "react-hot-toast";
 import { AxiosError } from "axios";
 import { signIn, signOut, useSession } from "next-auth/react";
+import { useGlobalContext } from "./GlobalContextProvider";
 
 interface UnifiedAuthContextType {
   isLoggedIn: boolean;
@@ -44,6 +41,7 @@ export const UnifiedAuthProvider = ({ children }: { children: React.ReactNode })
   const { data: session, status } = useSession();
 
   const router = useRouter();
+  const { clearUser } = useGlobalContext();
 
   const [verificationToken, setVerificationToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -192,15 +190,16 @@ export const UnifiedAuthProvider = ({ children }: { children: React.ReactNode })
   };
 
   const logout = async () => {
+    clearUser();
     disconnect();
     await signOut({ redirect: false });
     if (window.google?.accounts?.id) {
       window.google.accounts.id.disableAutoSelect();
     }
-    
+
     // Small delay to ensure session is fully cleared
-    await new Promise(resolve => setTimeout(resolve, 100));
-    
+    await new Promise((resolve) => setTimeout(resolve, 100));
+
     // Use window.location for hard redirect to clear all state
     window.location.href = "/login";
   };

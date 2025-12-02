@@ -3,6 +3,7 @@ import { createContext, Dispatch, FC, PropsWithChildren, useContext, useEffect }
 import { JSONSchemaType, Schema } from "ajv";
 import { MinimizedStatePersistentConfig, useMinimizedState } from "../_helpers";
 import { PropertyOwnerListingForm } from "../_types/property-owner-listing";
+import { DataUserInfo } from "../_types/auth";
 
 export const persistentStateConfig: MinimizedStatePersistentConfig<GlobalState> = {
   persistentName: "global-state",
@@ -29,6 +30,7 @@ export interface GlobalState {
   innerHeight?: number;
   isModalOpen: boolean;
   listingForm: PropertyOwnerListingForm;
+  user: Partial<DataUserInfo>;
 }
 
 export const DEFAULT_LAT = -8.7333;
@@ -87,6 +89,24 @@ export const initialGlobalState: GlobalState = {
       expensesAnnual: 0,
     },
   },
+  user: {
+    id: 0,
+    username: "",
+    name: "",
+    email: "",
+    profilePicture: "",
+    authProvider: "",
+    role: 0,
+    baseAddress: "",
+    verificationToken: null,
+    smartAccountId: "",
+    aaEthereumId: "",
+    verified: false,
+
+    wallets: [],
+    refererId: null,
+    referralCode: "",
+  },
 };
 
 export const initialListingForm: PropertyOwnerListingForm = {
@@ -144,11 +164,13 @@ export const initialListingForm: PropertyOwnerListingForm = {
 export interface InitialContext {
   state: GlobalState;
   dispatch: Dispatch<Partial<GlobalState>>;
+  clearUser: () => void;
 }
 
 export const GlobalContext = createContext<InitialContext>({
   state: initialGlobalState,
   dispatch: () => {},
+  clearUser: () => {},
 });
 
 export const useGlobalContext = () => useContext(GlobalContext);
@@ -158,6 +180,11 @@ export const GlobalContextProvider: FC<PropsWithChildren> = (props) => {
     initialGlobalState,
     persistentStateConfig
   );
+  const clearUser = () => {
+    dispatch({
+      user: undefined,
+    });
+  };
 
   useEffect(() => {
     dispatch({
@@ -167,6 +194,8 @@ export const GlobalContextProvider: FC<PropsWithChildren> = (props) => {
   }, []);
 
   return (
-    <GlobalContext.Provider value={{ state, dispatch }}>{props.children}</GlobalContext.Provider>
+    <GlobalContext.Provider value={{ state, dispatch, clearUser }}>
+      {props.children}
+    </GlobalContext.Provider>
   );
 };
