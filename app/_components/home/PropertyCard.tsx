@@ -9,6 +9,7 @@ import { formatNumber, toTitleCaseLocation } from "@/app/_helpers";
 import { Pil } from "../Pil";
 import { Button } from "../ui/button";
 import { useMediaQuery } from "@/app/_hooks/useMediaQuery";
+import { usePropertyWaitlist } from "@/app/_hooks/usePropertyWaitlist";
 interface PropertyStatus {
   title: string;
   icon?: React.ReactNode;
@@ -55,6 +56,11 @@ const PropertyCard = ({ property }: { property: Property }) => {
 
   const isMobile = useMediaQuery("(max-width: 768px)");
 
+  // Button State
+  const { isInWaitingList, toggleWaitlist, loading } = usePropertyWaitlist(
+    property.id,
+    property.isComingSoon
+  );
   const onTouchStart = (e: React.TouchEvent) => {
     setTouchEnd(null);
     setTouchStart(e.targetTouches[0].clientX);
@@ -108,8 +114,56 @@ const PropertyCard = ({ property }: { property: Property }) => {
     }
   };
 
+  const buyButton = () => {
+    // 1. SOLD OUT
+    if (property.isSoldOut) {
+      return (
+        <button
+          disabled
+          className="relative z-40 w-full cursor-not-allowed rounded-lg bg-[#7F9395] py-3 text-sm font-semibold text-white hover:bg-[#7F9395] disabled:cursor-not-allowed"
+        >
+          Sold Out
+        </button>
+      );
+    }
+
+    // 2. COMING SOON (Waitlist)
+    if (property.isComingSoon) {
+      return (
+        <button
+          disabled={isInWaitingList}
+          className="relative z-40 w-full cursor-pointer rounded-lg bg-[#0F172A] py-3 text-sm font-semibold text-white hover:bg-[#1E293B] disabled:cursor-not-allowed disabled:bg-[#7F9395]"
+          onClick={(e) => {
+            e.stopPropagation();
+            toggleWaitlist();
+          }}
+        >
+          {loading ? "Loading..." : isInWaitingList ? "Joined" : "Join Waitlist"}
+        </button>
+      );
+    }
+
+    // 3. NORMAL BUY
+    return (
+      <Button
+        type="button"
+        className="relative z-40 w-full cursor-pointer rounded-lg bg-[#0F172A] text-white hover:bg-[#1E293B]"
+        onClick={(e) => {
+          e.stopPropagation();
+          handleNavigate();
+        }}
+      >
+        Buy Now
+      </Button>
+    );
+  };
+
   return (
     <div
+      onClick={(e) => {
+        e.stopPropagation();
+        handleNavigate();
+      }}
       onPointerEnter={() => setHovered(true)}
       onPointerLeave={() => setHovered(false)}
       className="relative z-0 flex h-full w-[240px] cursor-pointer flex-col rounded-xl border border-[#F2F2F280] bg-white p-2 max-sm:w-full"
@@ -333,23 +387,12 @@ const PropertyCard = ({ property }: { property: Property }) => {
       {/* BUY NOW BUTTON */}
       {isMobile ? (
         /* --- MOBILE VERSION  --- */
-        <div className="mt-4">
-          <Button
-            type="button"
-            className="relative z-40 w-full rounded-lg bg-[#0F172A] text-white hover:bg-[#1E293B]"
-            onClick={(e) => {
-              e.stopPropagation();
-              handleNavigate();
-            }}
-          >
-            Buy Now
-          </Button>
-        </div>
+        <div className="mt-4">{buyButton()}</div>
       ) : (
         /* --- DESKTOP VERSION --- */
         <motion.div
           initial={{ y: 60, opacity: 0 }}
-          animate={hovered ? { y: 0, opacity: 1 } : { y: 60, opacity: 0 }}
+          animate={hovered ? { y: 0, opacity: 1 } : { y: 15, opacity: 0 }}
           transition={{ duration: 0.25, ease: "easeOut" }}
           className="absolute right-0 bottom-0 left-0 z-30 px-2 pb-2"
         >
@@ -357,16 +400,7 @@ const PropertyCard = ({ property }: { property: Property }) => {
           <div className="pointer-events-none absolute right-0 bottom-[46px] left-0 h-[36px] bg-gradient-to-b from-white/0 to-white" />
 
           {/* Button */}
-          <Button
-            type="button"
-            className="relative z-40 w-full rounded-lg bg-[#0F172A] px-2 py-2 text-white hover:bg-[#1E293B]"
-            onClick={(e) => {
-              e.stopPropagation();
-              handleNavigate();
-            }}
-          >
-            Buy Now
-          </Button>
+          {buyButton()}
         </motion.div>
       )}
     </div>
