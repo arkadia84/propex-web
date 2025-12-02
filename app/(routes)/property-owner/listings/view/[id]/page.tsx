@@ -1,6 +1,6 @@
 "use client";
 import React, { useEffect, useState, useRef } from "react";
-import { useSession } from "next-auth/react";
+import { useUser } from "@/app/_providers/UserProvider";
 import ImageGallery from "@/app/_components/property/ImageGallery";
 import { FaBed, FaBath, FaGlobe } from "react-icons/fa";
 import { PiRuler } from "react-icons/pi";
@@ -159,8 +159,7 @@ function InfoMinimumRaised() {
 const PropertyPage = () => {
   const router = useRouter();
   const { id } = useParams();
-  const { data: session } = useSession();
-  const user = session?.user;
+  const { user } = useUser();
 
   const [visibleModalBuyToken, setVisibleModalBuyToken] = useState(false);
   const [visibleModalProceedPayment, setVisibleModalProceedPayment] = useState(false);

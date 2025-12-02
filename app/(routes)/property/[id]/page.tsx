@@ -43,7 +43,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import React, { useEffect, useRef, useState } from "react";
-import { useSession } from "next-auth/react";
+import { useUser } from "@/app/_providers/UserProvider";
 import { AiOutlineTag } from "react-icons/ai";
 import { FaBath, FaBed, FaGlobe } from "react-icons/fa";
 import { FaArrowLeft } from "react-icons/fa6";
@@ -74,8 +74,7 @@ const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://dev.propex.app";
 const PropertyPage = () => {
   const router = useRouter();
   const { id } = useParams();
-  const { data: session } = useSession();
-  const user = session?.user;
+  const { user } = useUser();
 
   const [visibleModalBuyToken, setVisibleModalBuyToken] = useState(false);
   const [visibleModalProceedPayment, setVisibleModalProceedPayment] = useState(false);
@@ -550,8 +549,8 @@ const PropertyPage = () => {
                     onClick={() => {
                       if (property?.isComingSoon && !isInWaitingList) {
                         handleWaitlist();
-                    } else if (!user?.verified) {
-                      // Show KYC dialog to force verification
+                      } else if (!user?.verified) {
+                        // Show KYC dialog to force verification
                         setVisibleKYCDialog(true);
                       } else {
                         setVisibleModalBuyToken(true);

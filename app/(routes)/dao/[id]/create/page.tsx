@@ -18,15 +18,13 @@ import { motion } from "framer-motion";
 import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
 import React, { useCallback, useEffect, useState } from "react";
-import { useSession } from "next-auth/react";
 import { FaArrowLeft } from "react-icons/fa";
+import { useUser } from "@/app/_providers/UserProvider";
 
 export default function CreateDaoProposalPage() {
   const router = useRouter();
   const params = useParams();
-
-  const { data: session } = useSession();
-  const user = session?.user;
+  const { user } = useUser();
 
   const [propertyInfo, setPropertyInfo] = useState<DataProperty | null>(null);
   const [loading, setLoading] = useState(true);
