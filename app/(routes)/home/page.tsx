@@ -263,20 +263,25 @@ export default function HomePage() {
                       property={property}
                       onShowKYC={() => setVisibleKYCDialog(true)}
                       onShowBuy={async () => {
+                        console.log("user : ", state?.user);
                         console.log("user verified: ", state?.user?.verified);
-                        if (!state?.user?.verified) {
-                          setVisibleKYCDialog(true);
-                          return;
-                        }
 
-                        getDetailProperty(property.id.toString())
-                          .then((res) => {
-                            setProperty(res.data);
-                          })
-                          .catch((err) => {
-                            console.log(err);
-                          });
-                        setVisibleModalBuyToken(true);
+                        if (!state?.user) {
+                          window.location.href = "/login";
+                        } else {
+                          if (!state?.user?.verified) {
+                            setVisibleKYCDialog(true);
+                            return;
+                          }
+                          getDetailProperty(property.id.toString())
+                            .then((res) => {
+                              setProperty(res.data);
+                            })
+                            .catch((err) => {
+                              console.log(err);
+                            });
+                          setVisibleModalBuyToken(true);
+                        }
                       }}
                       onWaitlistSuccess={() => setVisibleModalWaitlistSuccess(true)}
                     />
@@ -331,20 +336,25 @@ export default function HomePage() {
                   property={property}
                   onShowKYC={() => setVisibleKYCDialog(true)}
                   onShowBuy={async () => {
+                    console.log("user : ", state?.user);
                     console.log("user verified: ", state?.user?.verified);
-                    if (!state?.user?.verified) {
-                      setVisibleKYCDialog(true);
-                      return;
-                    }
 
-                    getDetailProperty(property.id.toString())
-                      .then((res) => {
-                        setProperty(res.data);
-                      })
-                      .catch((err) => {
-                        console.log(err);
-                      });
-                    setVisibleModalBuyToken(true);
+                    if (!state?.user) {
+                      window.location.href = "/login";
+                    } else {
+                      if (!state?.user?.verified) {
+                        setVisibleKYCDialog(true);
+                        return;
+                      }
+                      getDetailProperty(property.id.toString())
+                        .then((res) => {
+                          setProperty(res.data);
+                        })
+                        .catch((err) => {
+                          console.log(err);
+                        });
+                      setVisibleModalBuyToken(true);
+                    }
                   }}
                   onWaitlistSuccess={() => setVisibleModalWaitlistSuccess(true)}
                 />
