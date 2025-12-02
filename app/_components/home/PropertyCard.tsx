@@ -142,7 +142,7 @@ const PropertyCard = ({
       return (
         <button
           disabled={isInWaitingList}
-          className="relative z-40 w-full cursor-pointer rounded-lg bg-[#0F172A] py-3 text-sm font-semibold text-white hover:bg-[#1E293B] disabled:cursor-not-allowed disabled:bg-[#7F9395]"
+          className="relative z-40 w-full cursor-pointer rounded-lg bg-[#00272c] py-3 text-sm font-semibold text-white hover:bg-[#1E293B] disabled:cursor-not-allowed disabled:bg-[#7F9395]"
           onClick={(e) => {
             e.stopPropagation();
             toggleWaitlist();
@@ -157,7 +157,7 @@ const PropertyCard = ({
     return (
       <Button
         type="button"
-        className="relative z-40 w-full cursor-pointer rounded-lg bg-[#0F172A] text-white hover:bg-[#1E293B]"
+        className="relative z-40 w-full cursor-pointer rounded-lg bg-[#00272c] text-white hover:bg-[#1E293B]"
         onClick={(e) => {
           e.stopPropagation();
           onShowBuy(); // 🔥 always notify parent
