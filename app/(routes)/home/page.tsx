@@ -104,46 +104,6 @@ export default function HomePage() {
     page: 1,
     limit: 25,
   });
-  useEffect(() => {
-    getData(params);
-  }, [params]);
-
-  // Handler for KYC form data updates
-  const handleKYCFormDataUpdate = async (data: Partial<{ isVerified: boolean }>) => {
-    setKycFormData((prev) => ({ ...prev, ...data }));
-
-    // If verification is complete, update backend and proceed with purchase
-    if (data.isVerified) {
-      try {
-        // Update verification status in backend
-        await postVerifiedStatus({ verified: true });
-
-        // Refresh user info to get updated verification status
-        const userInfo = await getInfo();
-
-        // Update global state with new user info
-        dispatch({ user: userInfo.data });
-
-        // Close KYC dialog
-        setVisibleKYCDialog(false);
-
-        // Show success message
-        toast.success("Account verified successfully! You can now purchase tokens.");
-
-        router.refresh();
-      } catch (error: any) {
-        console.error("Error updating verification status:", error);
-        toast.error(error?.response?.data?.message || "Failed to update verification status");
-      }
-    }
-  };
-
-  if (!state.user) return null;
-  const handleCloseWaitlistModal = () => {
-    setVisibleModalWaitlistSuccess(false);
-    setShowWaitlistAnimation(false);
-  };
-
   const getData = async (currentParams: PropertyParams) => {
     try {
       setIsLoading(true);
@@ -198,6 +158,44 @@ export default function HomePage() {
     } finally {
       setIsLoading(false);
     }
+  };
+  useEffect(() => {
+    getData(params);
+  }, [params]);
+
+  // Handler for KYC form data updates
+  const handleKYCFormDataUpdate = async (data: Partial<{ isVerified: boolean }>) => {
+    setKycFormData((prev) => ({ ...prev, ...data }));
+
+    // If verification is complete, update backend and proceed with purchase
+    if (data.isVerified) {
+      try {
+        // Update verification status in backend
+        await postVerifiedStatus({ verified: true });
+
+        // Refresh user info to get updated verification status
+        const userInfo = await getInfo();
+
+        // Update global state with new user info
+        dispatch({ user: userInfo.data });
+
+        // Close KYC dialog
+        setVisibleKYCDialog(false);
+
+        // Show success message
+        toast.success("Account verified successfully! You can now purchase tokens.");
+
+        router.refresh();
+      } catch (error: any) {
+        console.error("Error updating verification status:", error);
+        toast.error(error?.response?.data?.message || "Failed to update verification status");
+      }
+    }
+  };
+
+  const handleCloseWaitlistModal = () => {
+    setVisibleModalWaitlistSuccess(false);
+    setShowWaitlistAnimation(false);
   };
 
   const handleFilterChange = (newParams: PropertyParams) => {
