@@ -13,6 +13,7 @@ import { toast } from "react-hot-toast";
 import { AxiosError } from "axios";
 import { signIn, signOut, useSession } from "next-auth/react";
 import { useGlobalContext } from "./GlobalContextProvider";
+import { useAppSession } from "./SessionContext";
 
 interface UnifiedAuthContextType {
   isLoggedIn: boolean;
@@ -38,7 +39,7 @@ export const UnifiedAuthProvider = ({ children }: { children: React.ReactNode })
   const chainId = useChainId();
   const params = useSearchParams();
   const referralCode = params.get("ref");
-  const { data: session, status } = useSession();
+  const { session, status, user } = useAppSession();
 
   const router = useRouter();
   const { clearUser } = useGlobalContext();
@@ -47,7 +48,7 @@ export const UnifiedAuthProvider = ({ children }: { children: React.ReactNode })
   const [isLoading, setIsLoading] = useState(false);
 
   const isLoggedIn = status === "authenticated";
-  const userInfo = session?.user;
+  const userInfo = user;
 
   const loginWallet = async (wallet: WalletProps) => {
     connect({ connector: wallet.connector });

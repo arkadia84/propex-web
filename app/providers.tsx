@@ -5,6 +5,7 @@ import { Web3Provider } from "./_providers/Web3Provider";
 import { UnifiedAuthProvider } from "./_providers/UnifiedAuthProvider";
 import { JotaiProvider } from "./_providers/JotaiProvider";
 import { ChatProvider } from "./_providers/ChatProvider";
+import { SessionContextProvider } from "./_providers/SessionContext";
 import AuthGuard from "./_providers/AuthGuard";
 import { Suspense } from "react";
 import { LoadingState } from "./_components/LoadingState";
@@ -16,21 +17,24 @@ export const Providers = ({ children }: { children: React.ReactNode }) => {
       refetchInterval={0}
       refetchOnWindowFocus={false}
     >
-      <ReactQueryProvider>
-        <JotaiProvider>
-          <GlobalContextProvider>
-            <Web3Provider>
-              <Suspense fallback={<LoadingState isLoading={true} message="Loading..." />}>
-                <UnifiedAuthProvider>
-                  <ChatProvider>
-                    <AuthGuard>{children}</AuthGuard>
-                  </ChatProvider>
-                </UnifiedAuthProvider>
-              </Suspense>
-            </Web3Provider>
-          </GlobalContextProvider>
-        </JotaiProvider>
-      </ReactQueryProvider>
+      {/* Centralized session context to prevent multiple API calls */}
+      <SessionContextProvider>
+        <ReactQueryProvider>
+          <JotaiProvider>
+            <GlobalContextProvider>
+              <Web3Provider>
+                <Suspense fallback={<LoadingState isLoading={true} message="Loading..." />}>
+                  <UnifiedAuthProvider>
+                    <ChatProvider>
+                      <AuthGuard>{children}</AuthGuard>
+                    </ChatProvider>
+                  </UnifiedAuthProvider>
+                </Suspense>
+              </Web3Provider>
+            </GlobalContextProvider>
+          </JotaiProvider>
+        </ReactQueryProvider>
+      </SessionContextProvider>
     </SessionProvider>
   );
 };
