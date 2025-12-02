@@ -45,8 +45,8 @@ const PropertyCard = ({
   onWaitlistSuccess,
 }: {
   property: Property;
-  onShowKYC: () => void;
-  onShowBuy: () => void;
+  onShowKYC?: () => void;
+  onShowBuy?: () => void;
   onWaitlistSuccess?: () => void;
 }) => {
   const router = useRouter();
@@ -160,7 +160,7 @@ const PropertyCard = ({
         className="relative z-40 w-full cursor-pointer rounded-lg bg-[#00272c] text-white hover:bg-[#1E293B]"
         onClick={(e) => {
           e.stopPropagation();
-          onShowBuy();
+          if (onShowBuy) onShowBuy();
         }}
       >
         Buy Now
