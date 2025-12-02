@@ -85,7 +85,14 @@ export default function HomePage() {
         soldPercentage: Math.round((property.tokenPurchased / property.tokenTotal) * 100),
         minToken: property.minPurchase,
         status: {
-          title: property.status === PropertyStatusType.PAID && property.isComingSoon ? "TBD" : property.isHotDeal ? "Hot Deal" : property.isSellingFast ? "Selling Fast" : "",
+          title:
+            property.status === PropertyStatusType.PAID && property.isComingSoon
+              ? "TBD"
+              : property.isHotDeal
+                ? "Hot Deal"
+                : property.isSellingFast
+                  ? "Selling Fast"
+                  : "",
           icon: property.isHotDeal ? (
             "🔥"
           ) : property.isSellingFast ? (
@@ -164,9 +171,7 @@ export default function HomePage() {
               )}
             </button>
 
-            <div
-              className={`overflow-hidden rounded-t-[32px] h-full`}
-            >
+            <div className={`h-full overflow-hidden rounded-t-[32px]`}>
               {/* Content */}
               <div className="h-full flex-1 overflow-y-auto px-4">
                 <div className="mt-4 mb-4">
