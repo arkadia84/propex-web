@@ -2,7 +2,7 @@ import Image from "next/image";
 import React from "react";
 import Modal from "../Modal";
 import { useRouter } from "next/navigation";
-import { useSession } from "next-auth/react";
+import { useUser } from "@/app/_providers/UserProvider";
 interface ModalAccountCreatedProps {
   isOpen: boolean;
   onClose: () => void;
@@ -10,8 +10,7 @@ interface ModalAccountCreatedProps {
 
 const ModalAccountCreated: React.FC<ModalAccountCreatedProps> = ({ isOpen, onClose }) => {
   const router = useRouter();
-  const { data: session } = useSession();
-  const user = session?.user;
+  const { user } = useUser();
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="">
       <div className="flex flex-col px-5 pt-5 pb-0">
@@ -42,7 +41,9 @@ const ModalAccountCreated: React.FC<ModalAccountCreatedProps> = ({ isOpen, onClo
             <div>
               <span className="text-[10px] text-[#6D6D6D]">{user?.email}</span>
               <span className="mx-2 text-sm text-[#D9DFDF]">|</span>
-              <span className="text-[10px] text-[#6D6D6D]">{Number(user?.role) === 2 ? "Property Owner" : "Investor"}</span>
+              <span className="text-[10px] text-[#6D6D6D]">
+                {Number(user?.role) === 2 ? "Property Owner" : "Investor"}
+              </span>
             </div>
           </div>
         </div>
@@ -57,7 +58,7 @@ const ModalAccountCreated: React.FC<ModalAccountCreatedProps> = ({ isOpen, onClo
                   router.push("/home");
                 }
               }}
-              className={`rounded-lg bg-[#00272C] px-6 py-2 font-semibold text-white hover:bg-[#001a1e] cursor-pointer`}
+              className={`cursor-pointer rounded-lg bg-[#00272C] px-6 py-2 font-semibold text-white hover:bg-[#001a1e]`}
             >
               Start
             </button>

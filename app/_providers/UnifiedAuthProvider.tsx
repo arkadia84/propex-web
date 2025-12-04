@@ -5,18 +5,16 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { WalletProps } from "@/app/_libs/wallet-kit";
 import { useConnect, useAccount, useDisconnect, useChainId, useSignMessage } from "wagmi";
-import {
-  generateNonce,
-  requestEmailOtp,
-  requestWhatsappOtp,
-} from "@/app/_services/auth";
+import { generateNonce, requestEmailOtp, requestWhatsappOtp } from "@/app/_services/auth";
 import { DataUserInfo, GoogleAuthResponse } from "@/app/_types/auth";
 import { useRouter, useSearchParams } from "next/navigation";
 import { SiweMessage } from "siwe";
 import { toast } from "react-hot-toast";
 import { AxiosError } from "axios";
-import { signIn, signOut } from "next-auth/react";
+import { signIn, signOut, useSession } from "next-auth/react";
+import { useGlobalContext } from "./GlobalContextProvider";
 import { useAppSession } from "./SessionContext";
+import { useUser } from "./UserProvider";
 
 interface UnifiedAuthContextType {
   isLoggedIn: boolean;
@@ -42,15 +40,17 @@ export const UnifiedAuthProvider = ({ children }: { children: React.ReactNode })
   const chainId = useChainId();
   const params = useSearchParams();
   const referralCode = params.get("ref");
-  const { session, status, user } = useAppSession();
+  const { session, status } = useAppSession();
+  const { user } = useUser();
 
   const router = useRouter();
+  const { clearUser } = useGlobalContext();
 
   const [verificationToken, setVerificationToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
   const isLoggedIn = status === "authenticated";
-  const userInfo = user;
+  const userInfo = user ?? undefined;
 
   const loginWallet = async (wallet: WalletProps) => {
     connect({ connector: wallet.connector });
@@ -193,15 +193,16 @@ export const UnifiedAuthProvider = ({ children }: { children: React.ReactNode })
   };
 
   const logout = async () => {
+    clearUser();
     disconnect();
     await signOut({ redirect: false });
     if (window.google?.accounts?.id) {
       window.google.accounts.id.disableAutoSelect();
     }
-    
+
     // Small delay to ensure session is fully cleared
-    await new Promise(resolve => setTimeout(resolve, 100));
-    
+    await new Promise((resolve) => setTimeout(resolve, 100));
+
     // Use window.location for hard redirect to clear all state
     window.location.href = "/login";
   };
@@ -214,15 +215,16 @@ export const UnifiedAuthProvider = ({ children }: { children: React.ReactNode })
   }, [address, isConnected, isLoggedIn]);
 
   // Redirect based on user status after login
+  // Only redirect to register if user is new AND doesn't have a role yet
   useEffect(() => {
-    if (session?.newUser && userInfo) {
+    if (session?.newUser && userInfo && !userInfo.role) {
       if (referralCode) {
         router.push(`/register/profile?ref=${referralCode}`);
       } else {
         router.push("/register/profile");
       }
     }
-  }, [session, userInfo, referralCode]);
+  }, [session, userInfo, referralCode, router]);
 
   return (
     <UnifiedAuthContext.Provider

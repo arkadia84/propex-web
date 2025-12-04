@@ -6,7 +6,8 @@ import { FcGoogle } from "react-icons/fc";
 import { MdOutlineMailOutline } from "react-icons/md";
 import { FaWhatsapp } from "react-icons/fa";
 import { useSearchParams } from "next/navigation";
-import { useSession } from "next-auth/react";
+import { useAppSession } from "@/app/_providers/SessionContext";
+import { useUser } from "@/app/_providers/UserProvider";
 
 type FormData = {
   firstName: string;
@@ -22,7 +23,8 @@ interface CreateProfileProps {
 }
 
 export function CreateProfile({ formData, updateFormData, onNext }: CreateProfileProps) {
-  const { data: session } = useSession();
+  const { session } = useAppSession();
+  const { user } = useUser();
   const params = useSearchParams();
   const referralCode = params.get("ref");
   const [errors, setErrors] = useState({
@@ -43,7 +45,7 @@ export function CreateProfile({ formData, updateFormData, onNext }: CreateProfil
   const handleSubmit = () => {
     if (validateForm()) {
       // Save to localStorage (client-side only)
-      if (typeof window !== 'undefined') {
+      if (typeof window !== "undefined") {
         localStorage.setItem("firstName", formData.firstName);
         localStorage.setItem("lastName", formData.lastName);
         localStorage.setItem("referralCode", formData.referralCode);
@@ -53,21 +55,24 @@ export function CreateProfile({ formData, updateFormData, onNext }: CreateProfil
   };
 
   useEffect(() => {
-    if (session) {
+    if (user) {
       getUserInfo();
     }
-  }, [session]);
+  }, [user]);
 
   const getUserInfo = async () => {
-    // For Google login, the user info is already available in session.user
-    if (session?.provider === "google" && session?.user) {
-      const nameParts = session.user.name?.split(" ") || [];
-      
+    // For Google login, the user info is available via useUser
+    if (session?.provider === "google" && user?.name) {
+      const nameParts = user.name?.split(" ") || [];
+
       // Safely access localStorage (client-side only)
-      const storedFirstName = typeof window !== 'undefined' ? localStorage.getItem("firstName") || "" : "";
-      const storedLastName = typeof window !== 'undefined' ? localStorage.getItem("lastName") || "" : "";
-      const storedReferralCode = typeof window !== 'undefined' ? localStorage.getItem("referralCode") || "" : "";
-      
+      const storedFirstName =
+        typeof window !== "undefined" ? localStorage.getItem("firstName") || "" : "";
+      const storedLastName =
+        typeof window !== "undefined" ? localStorage.getItem("lastName") || "" : "";
+      const storedReferralCode =
+        typeof window !== "undefined" ? localStorage.getItem("referralCode") || "" : "";
+
       updateFormData({
         firstName: nameParts[0] || storedFirstName,
         lastName: nameParts.slice(1).join(" ") || storedLastName,
@@ -137,9 +142,7 @@ export function CreateProfile({ formData, updateFormData, onNext }: CreateProfil
         </div>
       </div>
       <div className="space-y-2">
-        <div
-          className={`rounded-lg border px-4 py-2 border-[#D9DFDF]`}
-        >
+        <div className={`rounded-lg border border-[#D9DFDF] px-4 py-2`}>
           <Label htmlFor="lastName" className="text-xs text-[#6D6D6D]">
             Referral Code
           </Label>
