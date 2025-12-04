@@ -25,13 +25,6 @@ import SectionLocation from "@/app/_components/property-owner/listings/SectionLo
 import { Steps, Step } from "@/app/_components/property-owner/listings/Steps";
 import ModalSubmitListing from "@/app/_components/property-owner/listings/ModalSubmitListing";
 import { IModalNotif } from "@/app/_types/modalNotif";
-import {
-  getListCountries,
-  getListProvinces,
-  getListCities,
-  getListSubDistrict,
-} from "@/app/_services/locations";
-import { DataCity, DataCountry, DataProvice, DataSubDistrict } from "@/app/_types/locations";
 import { createPropertyOwnerListing } from "@/app/_services/property";
 import ModalNotif from "@/app/_components/property-owner/listings/ModalNotif";
 import { FaArrowLeft } from "react-icons/fa";
@@ -228,30 +221,10 @@ export default function CreateListingPage() {
     dispatch({ listingForm: form });
     try {
       setIsLoading(true);
-      const responseCountry = await getListCountries();
-      const countryId = responseCountry.data.find(
-        (country: DataCountry) => country.name.toLowerCase() === form.country.toLowerCase()
-      )?.id;
-
-      const responseProvince = await getListProvinces(countryId as unknown as number);
-      const provinceId = responseProvince.data.find(
-        (province: DataProvice) => province.name.toLowerCase() === form.region.toLowerCase()
-      )?.id;
-
-      const responseCity = await getListCities(provinceId as unknown as number);
-      let cityId = responseCity.data.find(
-        (city: DataCity) => city.name.toLowerCase() === form.city.toLowerCase()
-      )?.id;
-      if (!cityId) {
-        cityId = responseCity.data.find((city: DataCity) =>
-          city.name.toLowerCase().includes(form.city.toLowerCase())
-        )?.id;
-      }
-      const responseSubdistrict = await getListSubDistrict(cityId as unknown as number);
-      const subdistrictId = responseSubdistrict.data.find(
-        (subdistrict: DataSubDistrict) =>
-          subdistrict.name.toLowerCase() === form.subdistrict.toLowerCase()
-      )?.id;
+      
+      // Use pre-set IDs from SectionAboutProperty's CITIES_MAP
+      const countryId = form.countryId;
+      const subdistrictId = form.subdistrictId;
 
       const formData = new FormData();
 
