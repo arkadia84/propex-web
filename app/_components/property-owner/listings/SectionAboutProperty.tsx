@@ -23,8 +23,18 @@ const Select = dynamic(() => import("@/app/_components/Select"), { ssr: false })
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
 
+export const COUNTRIES_MAP: Record<
+  string,
+  {
+    id: number;
+    name: string;
+  }
+> = {
+  "1": { id: 102, name: "Indonesia" },
+  "2": { id: 215, name: "Thailand" },
+};
 
-export const CITIES_MAP: Record<
+export const INDONESIA_CITIES_MAP: Record<
   string,
   {
     countryId: number;
@@ -36,7 +46,7 @@ export const CITIES_MAP: Record<
     label: string;
   }
 > = {
-  "1": {
+  "5171": {
     countryId: 102,
     provinceId: 51,
     cityId: 5171,
@@ -45,7 +55,21 @@ export const CITIES_MAP: Record<
     lng: 115.1667,
     label: "Bali, Indonesia",
   },
-  "2": {
+};
+
+export const THAILAND_CITIES_MAP: Record<
+  string,
+  {
+    countryId: number;
+    provinceId: number;
+    cityId: number;
+    subdistrictId: number;
+    lat: number;
+    lng: number;
+    label: string;
+  }
+> = {
+  "9701": {
     countryId: 215,
     provinceId: 97,
     cityId: 9701,
@@ -54,7 +78,7 @@ export const CITIES_MAP: Record<
     lng: 100.5018,
     label: "Bangkok, Thailand",
   },
-  "3": {
+  "9801": {
     countryId: 215,
     provinceId: 98,
     cityId: 9801,
@@ -63,7 +87,7 @@ export const CITIES_MAP: Record<
     lng: 100.8825,
     label: "Pattaya, Thailand",
   },
-  "4": {
+  "9901": {
     countryId: 215,
     provinceId: 99,
     cityId: 9901,
@@ -71,6 +95,33 @@ export const CITIES_MAP: Record<
     lat: 7.8804,
     lng: 98.3923,
     label: "Phuket, Thailand",
+  },
+  "10001": {
+    countryId: 215,
+    provinceId: 100,
+    cityId: 10001,
+    subdistrictId: 1000101,
+    lat: 12.6814,
+    lng: 101.2816,
+    label: "Rayong, Thailand",
+  },
+  "10101": {
+    countryId: 215,
+    provinceId: 101,
+    cityId: 10101,
+    subdistrictId: 1010101,
+    lat: 12.5684,
+    lng: 99.9577,
+    label: "Hua Hin, Thailand",
+  },
+  "10201": {
+    countryId: 215,
+    provinceId: 102,
+    cityId: 10201,
+    subdistrictId: 1020101,
+    lat: 18.7944,
+    lng: 98.9687,
+    label: "Chiang Mai, Thailand",
   },
 };
 
@@ -401,28 +452,74 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
         {errors.propertyType && <p className="mt-1 text-sm text-red-500">{errors.propertyType}</p>}
       </div>
 
-      <div className="flex flex-col gap-4">
+      <div className="grid grid-cols-2 gap-4">
         <div>
           <div>
             <div
-              className={`rounded-lg border px-4 py-2 ${errors.city ? "border-red-500" : "border-[#D9DFDF]"} relative flex w-full items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
+              className={`rounded-lg border px-4 py-2 ${errors.countryId ? "border-red-500" : "border-[#D9DFDF]"} relative flex w-full items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
             >
               <div className="w-full flex-1">
-                <Label className="text-xs text-[#6D6D6D]" htmlFor="city">
+                <Label className="text-xs text-[#6D6D6D]" htmlFor="countryId">
+                  Country <span className="text-red-500">*</span>
+                </Label>
+                <Select
+                  value={form.countryId ? String(form.countryId) : undefined}
+                  onChange={
+                    disabledProps
+                      ? () => {}
+                      : (value: string | number) => {
+                          const newCountryId = Number(value);
+                          // Reset city-related fields when country changes
+                          setForm({
+                            ...form,
+                            countryId: newCountryId,
+                            cityId: undefined,
+                            provinceId: undefined,
+                            subdistrictId: undefined,
+                            city: "",
+                          });
+                          setErrors((prev) => ({ ...prev, countryId: "" }));
+                        }
+                  }
+                  options={[
+                    { value: "102", label: "Indonesia" },
+                    { value: "215", label: "Thailand" },
+                  ]}
+                  placeholder="Select Country"
+                  classNameSelect="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
+                  className="w-full"
+                  disabled={disabledProps}
+                />
+              </div>
+            </div>
+            {errors.countryId && <p className="mt-1 text-sm text-red-500">{errors.countryId}</p>}
+          </div>
+        </div>
+
+        <div>
+          <div>
+            <div
+              className={`rounded-lg border px-4 py-2 ${errors.cityId ? "border-red-500" : "border-[#D9DFDF]"} relative flex w-full items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
+            >
+              <div className="w-full flex-1">
+                <Label className="text-xs text-[#6D6D6D]" htmlFor="cityId">
                   City <span className="text-red-500">*</span>
                 </Label>
                 <Select
-                  value={form.city}
+                  value={form.cityId ? String(form.cityId) : undefined}
                   onChange={
                     disabledProps
                       ? () => {}
                       : (value: string | number) => {
                           const cityKey = String(value);
-                          const cityData = CITIES_MAP[cityKey];
+                          // Get city data from the appropriate map based on selected country
+                          const citiesMap =
+                            form.countryId === 102 ? INDONESIA_CITIES_MAP : THAILAND_CITIES_MAP;
+                          const cityData = citiesMap[cityKey];
                           if (cityData) {
                             setForm({
                               ...form,
-                              city: cityKey,
+                              city: cityData.label,
                               countryId: cityData.countryId,
                               provinceId: cityData.provinceId,
                               cityId: cityData.cityId,
@@ -432,26 +529,31 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
                                 lng: cityData.lng,
                               },
                             });
-                          } else {
-                            setForm({ ...form, city: cityKey });
                           }
-                          setErrors((prev) => ({ ...prev, city: "" }));
+                          setErrors((prev) => ({ ...prev, cityId: "" }));
                         }
                   }
-                  options={[
-                    { value: "1", label: "Bali, Indonesia" },
-                    { value: "2", label: "Bangkok, Thailand" },
-                    { value: "3", label: "Pattaya, Thailand" },
-                    { value: "4", label: "Phuket, Thailand" },
-                  ]}
-                  placeholder="Select City"
+                  options={
+                    form.countryId === 102
+                      ? Object.entries(INDONESIA_CITIES_MAP).map(([key, city]) => ({
+                          value: key,
+                          label: city.label.replace(", Indonesia", ""),
+                        }))
+                      : form.countryId === 215
+                        ? Object.entries(THAILAND_CITIES_MAP).map(([key, city]) => ({
+                            value: key,
+                            label: city.label.replace(", Thailand", ""),
+                          }))
+                        : []
+                  }
+                  placeholder={form.countryId ? "Select City" : "Select Country First"}
                   classNameSelect="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
                   className="w-full"
-                  disabled={disabledProps}
+                  disabled={disabledProps || !form.countryId}
                 />
               </div>
             </div>
-            {errors.leaseType && <p className="mt-1 text-sm text-red-500">{errors.leaseType}</p>}
+            {errors.cityId && <p className="mt-1 text-sm text-red-500">{errors.cityId}</p>}
           </div>
         </div>
       </div>
@@ -732,3 +834,4 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
 };
 
 export default SectionAboutProperty;
+

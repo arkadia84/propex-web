@@ -1,6 +1,9 @@
 "use client";
 import React, { useEffect, useState, useRef } from "react";
-import SectionAboutProperty from "@/app/_components/property-owner/listings/SectionAboutProperty";
+import SectionAboutProperty, {
+  INDONESIA_CITIES_MAP,
+  THAILAND_CITIES_MAP,
+} from "@/app/_components/property-owner/listings/SectionAboutProperty";
 import {
   ImperativeRef,
   PerkProperty,
@@ -170,18 +173,19 @@ export default function EditListingPage() {
         if (response && response.data) {
           const d = response.data;
 
-          // Determine the city key based on cityId from backend
-          const getCityKeyFromIds = (cityId: number): string => {
-            // Match cityId to CITIES_MAP keys
-            // 5171 = Bali (key "1"), 9701 = Bangkok (key "2"), 9801 = Pattaya (key "3"), 9901 = Phuket (key "4")
-            if (cityId === 5171) return "1"; // Bali
-            if (cityId === 9701) return "2"; // Bangkok
-            if (cityId === 9801) return "3"; // Pattaya
-            if (cityId === 9901) return "4"; // Phuket
+          // Get city label from the appropriate map
+          const getCityLabel = (countryId: number, cityId: number): string => {
+            if (countryId === 102) {
+              // Indonesia
+              const cityData = Object.values(INDONESIA_CITIES_MAP).find(c => c.cityId === cityId);
+              return cityData?.label ?? "";
+            } else if (countryId === 215) {
+              // Thailand
+              const cityData = Object.values(THAILAND_CITIES_MAP).find(c => c.cityId === cityId);
+              return cityData?.label ?? "";
+            }
             return "";
           };
-
-          const cityKey = getCityKeyFromIds(d.cityId);
 
           const transformedData: PropertyOwnerListingForm = {
             airbnbLink: d.airbnbListingLink,
@@ -193,7 +197,7 @@ export default function EditListingPage() {
             address: d.address,
             country: d.country?.name ?? "",
             region: d.province?.name ?? "",
-            city: cityKey, // Use city key that maps to CITIES_MAP
+            city: getCityLabel(d.countryId, d.cityId), // Store the city label
             subdistrict: d.subdistrict?.name ?? "",
             countryId: d.countryId,
             provinceId: d.provinceId,
