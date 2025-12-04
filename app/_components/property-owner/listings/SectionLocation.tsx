@@ -6,7 +6,6 @@ import { Input } from "../../Input";
 import dynamic from "next/dynamic";
 import { SubmitButton } from "@/app/_components/property-owner/listings/SubmitButton";
 import { SectionLocationProps } from "@/app/_types/property-owner-listing";
-import { CITIES_MAP } from "@/app/_components/property-owner/listings/SectionAboutProperty";
 
 const MapBoxLocation = dynamic(
   () => import("@/app/_components/property-owner/listings/MapBoxLocation"),
@@ -53,13 +52,10 @@ const SectionLocation: React.FC<SectionLocationProps> = ({
   const debounceRef = useRef<NodeJS.Timeout | null>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
 
-  // Get country code based on selected city (ID for Indonesia/Bali, TH for Thailand)
+  // Get country code based on selected countryId (ID for Indonesia, TH for Thailand)
   const getCountryCode = () => {
-    if (!form.city) return "ID"; // Default to Indonesia
-    const cityData = CITIES_MAP[form.city];
-    if (!cityData) return "ID";
     // CountryId 102 = Indonesia, CountryId 215 = Thailand
-    return cityData.countryId === 102 ? "ID" : "TH";
+    return form.countryId === 102 ? "ID" : "TH";
   };
 
   // Update lat/lng when user clicks on map or searches
@@ -121,7 +117,7 @@ const SectionLocation: React.FC<SectionLocationProps> = ({
     return () => {
       if (debounceRef.current) clearTimeout(debounceRef.current);
     };
-  }, [searchLocation, disabledProps, form.city]);
+  }, [searchLocation, disabledProps, form.countryId]);
 
   useEffect(() => {
     setIsMounted(true);
