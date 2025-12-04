@@ -25,13 +25,6 @@ import SectionLocation from "@/app/_components/property-owner/listings/SectionLo
 import { Steps, Step } from "@/app/_components/property-owner/listings/Steps";
 import ModalSubmitListing from "@/app/_components/property-owner/listings/ModalSubmitListing";
 import { IModalNotif } from "@/app/_types/modalNotif";
-import {
-  getListCountries,
-  getListProvinces,
-  getListCities,
-  getListSubDistrict,
-} from "@/app/_services/locations";
-import { DataCity, DataCountry, DataProvice, DataSubDistrict } from "@/app/_types/locations";
 // import { getPropertyOwnerListingById, updatePropertyOwnerListing } from '@/app/_services/property';
 import ModalNotif from "@/app/_components/property-owner/listings/ModalNotif";
 import { getPropertyOwnerById, updatePropertyOwnerListing } from "@/app/_services/property";
@@ -177,6 +170,19 @@ export default function EditListingPage() {
         if (response && response.data) {
           const d = response.data;
 
+          // Determine the city key based on cityId from backend
+          const getCityKeyFromIds = (cityId: number): string => {
+            // Match cityId to CITIES_MAP keys
+            // 5171 = Bali (key "1"), 9701 = Bangkok (key "2"), 9801 = Pattaya (key "3"), 9901 = Phuket (key "4")
+            if (cityId === 5171) return "1"; // Bali
+            if (cityId === 9701) return "2"; // Bangkok
+            if (cityId === 9801) return "3"; // Pattaya
+            if (cityId === 9901) return "4"; // Phuket
+            return "";
+          };
+
+          const cityKey = getCityKeyFromIds(d.cityId);
+
           const transformedData: PropertyOwnerListingForm = {
             airbnbLink: d.airbnbListingLink,
             propertyName: d.name,
@@ -185,10 +191,14 @@ export default function EditListingPage() {
             leaseType: d.leaseType === 2 ? "leasehold" : "freehold",
             leaseDuration: String(d.leaseDuration ?? ""),
             address: d.address,
-            country: d.countryId ? String(d.countryId) : "",
-            region: d.provinceId ? String(d.provinceId) : "",
-            city: d.cityId ? String(d.cityId) : "",
-            subdistrict: d.subdistrictId ? String(d.subdistrictId) : "",
+            country: d.country?.name ?? "",
+            region: d.province?.name ?? "",
+            city: cityKey, // Use city key that maps to CITIES_MAP
+            subdistrict: d.subdistrict?.name ?? "",
+            countryId: d.countryId,
+            provinceId: d.provinceId,
+            cityId: d.cityId,
+            subdistrictId: d.subdistrictId,
             location: {
               lat: d.latitude ?? 0,
               lng: d.longitude ?? 0,
@@ -394,31 +404,10 @@ export default function EditListingPage() {
 
     try {
       setIsLoadingSubmit(true);
-      const responseCountry = await getListCountries();
-      const countryId = responseCountry.data.find(
-        (country: DataCountry) => country.name.toLowerCase() === updatedForm.country.toLowerCase()
-      )?.id;
-
-      const responseProvince = await getListProvinces(countryId as unknown as number);
-      const provinceId = responseProvince.data.find(
-        (province: DataProvice) => province.name.toLowerCase() === updatedForm.region.toLowerCase()
-      )?.id;
-
-      const responseCity = await getListCities(provinceId as unknown as number);
-      let cityId = responseCity.data.find(
-        (city: DataCity) => city.name.toLowerCase() === updatedForm.city.toLowerCase()
-      )?.id;
-      if (!cityId) {
-        cityId = responseCity.data.find((city: DataCity) =>
-          city.name.toLowerCase().includes(updatedForm.city.toLowerCase())
-        )?.id;
-      }
-
-      const responseSubdistrict = await getListSubDistrict(cityId as unknown as number);
-      const subdistrictId = responseSubdistrict.data.find(
-        (subdistrict: DataSubDistrict) =>
-          subdistrict.name.toLowerCase() === updatedForm.subdistrict.toLowerCase()
-      )?.id;
+      
+      // Use pre-set IDs from SectionAboutProperty's CITIES_MAP
+      const countryId = updatedForm.countryId;
+      const subdistrictId = updatedForm.subdistrictId;
 
       const formData = new FormData();
 
