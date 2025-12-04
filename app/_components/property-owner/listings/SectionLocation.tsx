@@ -6,6 +6,7 @@ import { Input } from "../../Input";
 import dynamic from "next/dynamic";
 import { SubmitButton } from "@/app/_components/property-owner/listings/SubmitButton";
 import { SectionLocationProps } from "@/app/_types/property-owner-listing";
+
 const MapBoxLocation = dynamic(
   () => import("@/app/_components/property-owner/listings/MapBoxLocation"),
   { ssr: false }
@@ -51,6 +52,12 @@ const SectionLocation: React.FC<SectionLocationProps> = ({
   const debounceRef = useRef<NodeJS.Timeout | null>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
 
+  // Get country code based on selected countryId (ID for Indonesia, TH for Thailand)
+  const getCountryCode = () => {
+    // CountryId 102 = Indonesia, CountryId 215 = Thailand
+    return form.countryId === 102 ? "ID" : "TH";
+  };
+
   // Update lat/lng when user clicks on map or searches
   const handleMapChange = ({ lat, lng }: { lat: number; lng: number }) => {
     if (disabledProps) return;
@@ -95,8 +102,9 @@ const SectionLocation: React.FC<SectionLocationProps> = ({
     if (debounceRef.current) clearTimeout(debounceRef.current);
     debounceRef.current = setTimeout(async () => {
       try {
+        const countryCode = getCountryCode();
         const res = await fetch(
-          `https://api.mapbox.com/search/searchbox/v1/suggest?q=${encodeURIComponent(searchLocation)}&access_token=${process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN}&session_token=${process.env.NEXT_PUBLIC_MAPBOX_SESSION_TOKEN}&proximity=${form.location.lng},${form.location.lat}&country=ID`
+          `https://api.mapbox.com/search/searchbox/v1/suggest?q=${encodeURIComponent(searchLocation)}&access_token=${process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN}&session_token=${process.env.NEXT_PUBLIC_MAPBOX_SESSION_TOKEN}&proximity=${form.location.lng},${form.location.lat}&country=${countryCode}`
         );
         const data = await res.json();
         setSuggestions(data.suggestions || []);
@@ -109,7 +117,7 @@ const SectionLocation: React.FC<SectionLocationProps> = ({
     return () => {
       if (debounceRef.current) clearTimeout(debounceRef.current);
     };
-  }, [searchLocation, disabledProps]);
+  }, [searchLocation, disabledProps, form.countryId]);
 
   useEffect(() => {
     setIsMounted(true);
@@ -162,13 +170,15 @@ const SectionLocation: React.FC<SectionLocationProps> = ({
   const getLocationDetails = async () => {
     if (disabledProps) return;
     try {
+      const countryCode = getCountryCode();
+      const language = countryCode === "ID" ? "id" : "th";
       const response = await fetch(
-        `https://api.mapbox.com/geocoding/v5/mapbox.places/${form.location.lng},${form.location.lat}.json?access_token=${process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN}&language=id`
+        `https://api.mapbox.com/geocoding/v5/mapbox.places/${form.location.lng},${form.location.lat}.json?access_token=${process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN}&language=${language}`
       );
       const data: MapboxResponse = await response.json();
       if (data.features && data.features.length > 0) {
         const mainFeature = data.features[0];
-        const city =
+        const cityName =
           data.features.find((f: MapboxFeature) => f.place_type.includes("place"))?.text || "";
         const country =
           data.features.find((f: MapboxFeature) => f.place_type.includes("country"))?.text || "";
@@ -176,14 +186,17 @@ const SectionLocation: React.FC<SectionLocationProps> = ({
         const region = data.features.find(
           (f) => f.place_type.includes("region") || f.place_type.includes("state")
         )?.text;
-        const addressParts = [mainFeature.text, subdistrict, city, region, country].filter(Boolean);
+        const addressParts = [mainFeature.text, subdistrict, cityName, region, country].filter(Boolean);
         const address = addressParts.join(", ");
+        
+        // Preserve the city ID and location IDs from the form (set in SectionAboutProperty)
+        // Only update the address details from Mapbox reverse geocoding
         const updatedForm = {
           address: address,
-          city: city,
           country: country,
           region: region || "",
           subdistrict: subdistrict || "",
+          // Keep the existing city, countryId, provinceId, cityId, subdistrictId from form
         };
         setForm(prev => ({ ...prev, ...updatedForm }));
         onNext();
