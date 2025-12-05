@@ -23,6 +23,9 @@ export async function generateMetadata(
     openGraph: {
       images: [data.data.medias?.[0]?.url || "/images/propex-og.png", ...previousImages],
     },
+    twitter: {
+      images: [data.data.medias?.[0]?.url || "/images/propex-og.png", ...previousImages],
+    },
   };
 }
 
