@@ -9,9 +9,10 @@ import IconMarketplace from "../_assets/svg/IconMarketplace";
 import { PiWalletLight } from "react-icons/pi";
 import { FiMoreVertical, FiMenu } from "react-icons/fi";
 import { motion, AnimatePresence } from "framer-motion";
-import { useGlobalContext } from "../_providers/GlobalContextProvider";
 import { useUnifiedAuth } from "../_providers/UnifiedAuthProvider";
 import { shortenAddress } from "../_libs/utils";
+import { useAppSession } from "../_providers/SessionContext";
+import { useUser } from "../_providers/UserProvider";
 
 // Function to get initials from name
 const getInitials = (name: string) => {
@@ -51,8 +52,9 @@ const listMenu = [
 ];
 
 const Header = () => {
-  const { state } = useGlobalContext();
   const { logout } = useUnifiedAuth();
+  const { status } = useAppSession();
+  const { user } = useUser();
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -68,6 +70,7 @@ const Header = () => {
 
   // Auth state
   const { userInfo } = useUnifiedAuth();
+  const isAuthenticated = status === "authenticated";
 
   useEffect(() => {
     setIsMounted(true);
@@ -165,7 +168,7 @@ const Header = () => {
           )}
 
           {/* User Profile or Login Button */}
-          {state?.token ? (
+          {isAuthenticated ? (
             <div className="relative" ref={dropdownRef}>
               <button
                 className="flex cursor-pointer items-center gap-2 rounded-xl border border-[#D9DFDF] bg-white px-2 py-2 text-sm text-[#222] transition hover:bg-[#F7F9FB]"
@@ -174,15 +177,15 @@ const Header = () => {
                 aria-expanded={open}
               >
                 <Image
-                  src={state.user?.profilePicture || "/images/buyer1.png"}
+                  src={user?.profilePicture || "/images/buyer1.png"}
                   alt="User Avatar"
                   width={20}
                   height={20}
                   className="h-[20px] w-[20px] rounded-full object-cover"
                 />
-                <span className="text-sm font-semibold max-md:hidden">{state.user?.name}</span>
+                <span className="text-sm font-semibold max-md:hidden">{user?.name}</span>
                 <span className="text-sm font-semibold md:hidden">
-                  {getInitials(state.user?.name || "")}
+                  {getInitials(user?.name || "")}
                 </span>
                 <FiMoreVertical size={18} className="text-black max-md:hidden" />
               </button>
@@ -197,7 +200,7 @@ const Header = () => {
                     className="animate-fadeIn absolute right-0 z-50 mt-2 w-48 rounded-xl border border-[#E7E7E7] bg-white p-1 shadow-lg"
                     tabIndex={-1}
                   >
-                    { userInfo?.role === 1 && (
+                    {userInfo?.role === 1 && (
                       <button
                         className="w-full cursor-pointer rounded-xl px-4 py-2 text-left transition hover:bg-[#F7F9FB]"
                         onClick={() => {
@@ -210,10 +213,10 @@ const Header = () => {
                     )}
                     <button
                       className="w-full cursor-pointer rounded-xl px-4 py-2 text-left text-red-600 transition hover:bg-[#F7F9FB]"
-                      onClick={() => {
+                      onClick={async () => {
                         setOpen(false);
-                        logout();
-                        router.push("/login");
+                        await logout(); // Wait for logout to complete
+                        // UnifiedAuthProvider's logout already handles the redirect
                       }}
                     >
                       Sign Out
@@ -237,7 +240,7 @@ const Header = () => {
 
       {/* Hamburger Menu for Mobile */}
       <div
-        className={`flex items-center gap-1 md:justify-between ${!state.token ? "gap-1" : "md:gap-10"}`}
+        className={`flex items-center gap-1 md:justify-between ${!isAuthenticated ? "gap-1" : "md:gap-10"}`}
       >
         <button
           className="cursor-pointer p-2 sm:hidden"

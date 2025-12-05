@@ -5,14 +5,13 @@ import { Input } from "./Input";
 import { useMutation } from "@tanstack/react-query";
 import { propexPublicAPI } from "@/app/_libs/axios";
 import { IoCloseOutline } from "react-icons/io5";
-import { useGlobalContext } from "../_providers/GlobalContextProvider";
+import { useUser } from "../_providers/UserProvider";
 
 export function EmailPopup() {
   const [isOpen, setIsOpen] = useState(false);
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
-  const { state } = useGlobalContext()
-
+  const { user } = useUser();
   const { mutate: sendEmail, isPending } = useMutation({
     mutationFn: (email: string) => propexPublicAPI.post("/subscribe", { email }),
     onSuccess: () => {
@@ -40,7 +39,7 @@ export function EmailPopup() {
 
   useEffect(() => {
     const emailSubmitted = localStorage.getItem("emailSubmitted");
-    if (!emailSubmitted && !state?.user) {
+    if (!emailSubmitted && !user) {
       setIsOpen(true);
     }
   }, []);

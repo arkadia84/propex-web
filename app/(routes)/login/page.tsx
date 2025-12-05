@@ -9,8 +9,9 @@ import { z } from "zod";
 import { GoogleWalletItem } from "@/app/_libs/wallet-kit/components/WalletItem";
 import { useUnifiedAuth } from "@/app/_providers/UnifiedAuthProvider";
 import { IoChevronBack } from "react-icons/io5";
-import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useSession } from "next-auth/react";
+import { useUser } from "@/app/_providers/UserProvider";
 
 const loginSchema = z.object({
   email: z.string().email("Email tidak valid"),
@@ -30,7 +31,6 @@ type OtpForm = z.infer<typeof otpSchema>;
 
 declare global {
   interface Window {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     google?: any;
   }
 }
@@ -54,7 +54,8 @@ export default function AuthPage() {
     loginEmail,
     loginWhatsapp,
   } = useUnifiedAuth();
-  const { state } = useGlobalContext();
+  const { status } = useSession();
+  const { user } = useUser();
   const router = useRouter();
   const params = useSearchParams();
   const referralCode = params.get("ref");
@@ -115,7 +116,6 @@ export default function AuthPage() {
       setShowOtp(true);
       setTimer(15);
       setCanResend(false);
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
       if (error?.response?.data?.message) {
         setError(error.response.data.message);
@@ -137,7 +137,6 @@ export default function AuthPage() {
       setShowOtp(true);
       setTimer(15);
       setCanResend(false);
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
       if (error?.response?.data?.message) {
         setError(error.response.data.message);
@@ -194,7 +193,6 @@ export default function AuthPage() {
       // Reset form after successful verification
       setOtpValues(["", "", "", "", "", ""]);
       setShowOtp(false);
-      /* eslint-disable  @typescript-eslint/no-explicit-any */
     } catch (error: any) {
       console.error("Error verifying OTP:", error);
       if (error?.message) {
@@ -219,7 +217,6 @@ export default function AuthPage() {
       }
       setTimer(15);
       setCanResend(false);
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
       if (error?.response?.data?.message) {
         setError(error.response.data.message);
@@ -251,12 +248,12 @@ export default function AuthPage() {
 
   // Check user info and handle redirection
   useEffect(() => {
-    if (state.user && state.token) {
-      if (state.user.role && !state.user.verified) {
+    if (status === "authenticated" && user) {
+      if (user.role && !user.verified) {
         window.location.href = "/register/kyc";
-      } else if (state.user.role === 1) {
+      } else if (user.role === 1) {
         window.location.href = "/home";
-      } else if (state.user.role === 2) {
+      } else if (user.role === 2) {
         window.location.href = "/property-owner/listings";
       } else {
         if (referralCode) {
@@ -266,7 +263,7 @@ export default function AuthPage() {
         }
       }
     }
-  }, [state.user, state.token, router]);
+  }, [user, status, router]);
 
   return (
     <>
@@ -370,7 +367,7 @@ export default function AuthPage() {
                     <IoChevronBack size={24} />
                   </button>
                   <label className="mb-2 block text-sm font-semibold text-[#222]">Enter OTP</label>
-                  <p className="mb-2 text-sm text-gray-500">
+                  <p className="mb-4 text-sm text-gray-500">
                     We&apos;ve sent a verification code to{" "}
                     {loginMethod === "email" ? email : phoneNumber}
                   </p>
@@ -393,15 +390,14 @@ export default function AuthPage() {
                   {otpErrors.otp && (
                     <p className="mt-1 text-sm text-red-600">{otpErrors.otp.message}</p>
                   )}
-                  <div className="mt-2 flex items-center justify-between text-sm">
-                    <span className="text-gray-500">Time remaining: {formatTime(timer)}</span>
+                  <div className="mt-2 flex items-center justify-center text-center text-sm">
                     <button
                       type="button"
                       onClick={handleResendOtp}
                       className={`text-[#00272C] ${!canResend ? "cursor-not-allowed opacity-50" : "cursor-pointer"}`}
                       disabled={!canResend}
                     >
-                      Resend OTP
+                      {`Resend OTP (${timer}s)`}
                     </button>
                   </div>
                 </div>

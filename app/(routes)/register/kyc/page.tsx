@@ -3,10 +3,10 @@ import RegisterForm from "@/app/_components/register/RegisterForm";
 import { getInfo } from "@/app/_services/auth";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
-import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
+import { useSession } from "next-auth/react";
 
 const KYCPage = () => {
-  const { state, dispatch } = useGlobalContext();
+  const { data: session } = useSession();
   const router = useRouter();
   const currentStep = 3;
   const params = useSearchParams();
@@ -31,16 +31,16 @@ const KYCPage = () => {
   };
 
   useEffect(() => {
-    getInfo()
-      .then((res) => {
-        dispatch({
-          user: res.data,
+    if (session?.accessToken) {
+      getInfo()
+        .then((res) => {
+          console.log(res);
+        })
+        .catch((err) => {
+          console.log(err);
         });
-      })
-      .catch((err) => {
-        console.log(err);
-      });
-  }, [state.token]);
+    }
+  }, [session]);
 
   return (
     <div className="relative container mx-auto min-h-screen pt-6">

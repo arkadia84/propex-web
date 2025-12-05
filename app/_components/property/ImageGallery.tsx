@@ -1,97 +1,135 @@
+"use client";
 import { cn } from "@/app/_libs/utils";
 import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { LuLayoutGrid } from "react-icons/lu";
 import { MdClose, MdKeyboardArrowLeft, MdKeyboardArrowRight } from "react-icons/md";
 
 interface ImageGalleryProps {
   classNameContainerMainImage?: string;
   photos?: (File | string | { id: string | number; url: string } | null)[];
+  useMobileHero?: boolean;
+  onIndexChange?: (index: number) => void;
+  BackButtonSlot?: React.ReactNode;
 }
 
 const ImageGallery = ({
   classNameContainerMainImage = "w-full h-[372px] md:w-[556px] md:h-[408px]",
   photos = [],
+  useMobileHero = false,
+  onIndexChange,
+  BackButtonSlot,
 }: ImageGalleryProps) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [modalImageError, setModalImageError] = useState(false);
-  const [touchStart, setTouchStart] = useState<number | null>(null);
-  const [touchEnd, setTouchEnd] = useState<number | null>(null);
+
+  const touchStartX = useRef<number | null>(null);
+  const dragOffset = useRef(0);
+  const [dragX, setDragX] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const [slideWidth, setSlideWidth] = useState(0);
+
+  const modalTouchStartX = useRef<number | null>(null);
+  const modalDragOffset = useRef(0);
 
   const getPhotoUrl = (
     photo: File | string | { id: string | number; url: string } | null
   ): string | null => {
     if (!photo) return null;
-    if (typeof photo === "string") {
-      // Check if it's a base64 string from localStorage
-      if (photo.startsWith("data:")) return photo;
-      return photo; // It's a URL
-    }
-    if (photo instanceof File) {
-      return URL.createObjectURL(photo);
-    }
-    if (typeof photo === "object" && "url" in photo) {
-      return photo.url;
-    }
+    if (typeof photo === "string") return photo;
+    if (photo instanceof File) return URL.createObjectURL(photo);
+    if ("url" in photo) return photo.url;
     return null;
   };
 
-  // Filter out null values and get only the first 5 photos
-  const validPhotos = photos
-    .map((photo) => getPhotoUrl(photo))
-    .filter((url): url is string => url !== null)
-    .slice(0, 5);
-
-  // For modal, show all valid photos
   const allValidPhotos = photos
     .map((photo) => getPhotoUrl(photo))
     .filter((url): url is string => url !== null);
 
+  const validPhotos = allValidPhotos.slice(0, 5);
+
+  useEffect(() => {
+    onIndexChange?.(activeIndex);
+  }, [activeIndex]);
+
+  // FIX: measure slide width on mount AND on index change
+  useEffect(() => {
+    if (!containerRef.current) return;
+    setSlideWidth(containerRef.current.offsetWidth);
+  }, [useMobileHero, activeIndex]);
+
+  // === MOBILE SWIPE LOGIC ===
+  const onTouchStart = (e: React.TouchEvent) => {
+    if (!useMobileHero) return;
+    touchStartX.current = e.touches[0].clientX;
+    dragOffset.current = 0;
+    setDragX(0);
+    setIsDragging(true);
+  };
+
+  const onTouchMove = (e: React.TouchEvent) => {
+    if (!useMobileHero) return;
+    if (touchStartX.current === null) return;
+
+    const delta = e.touches[0].clientX - touchStartX.current;
+    dragOffset.current = delta;
+    setDragX(delta);
+  };
+
+  const onTouchEnd = () => {
+    if (!useMobileHero) return;
+
+    const delta = dragOffset.current;
+    const threshold = slideWidth * 0.15;
+
+    if (delta < -threshold) {
+      setActiveIndex((prev) => (prev + 1) % allValidPhotos.length);
+    } else if (delta > threshold) {
+      setActiveIndex((prev) => (prev === 0 ? allValidPhotos.length - 1 : prev - 1));
+    }
+
+    setDragX(0);
+    setIsDragging(false);
+    touchStartX.current = null;
+    dragOffset.current = 0;
+  };
+
+  // === MODAL SWIPE LOGIC ===
+  const onModalTouchStart = (e: React.TouchEvent) => {
+    modalTouchStartX.current = e.touches[0].clientX;
+  };
+
+  const onModalTouchMove = (e: React.TouchEvent) => {
+    if (modalTouchStartX.current === null) return;
+    modalDragOffset.current = e.touches[0].clientX - modalTouchStartX.current;
+  };
+
+  const onModalTouchEnd = () => {
+    const delta = modalDragOffset.current;
+    const threshold = 50;
+
+    if (delta < -threshold) nextImage();
+    else if (delta > threshold) prevImage();
+
+    modalTouchStartX.current = null;
+    modalDragOffset.current = 0;
+  };
+
   const openModal = (index: number) => {
     setActiveIndex(index);
-    setModalImageError(false);
     setIsModalOpen(true);
   };
 
   const closeModal = () => setIsModalOpen(false);
 
-  // Minimum swipe distance (in px)
-  const minSwipeDistance = 50;
-
-  const onTouchStart = (e: React.TouchEvent) => {
-    setTouchEnd(null);
-    setTouchStart(e.targetTouches[0].clientX);
+  const prevImage = () => {
+    setActiveIndex((prev) => (prev === 0 ? allValidPhotos.length - 1 : prev - 1));
   };
 
-  const onTouchMove = (e: React.TouchEvent) => {
-    setTouchEnd(e.targetTouches[0].clientX);
-  };
-
-  const onTouchEnd = () => {
-    if (!touchStart || !touchEnd) return;
-
-    const distance = touchStart - touchEnd;
-    const isLeftSwipe = distance > minSwipeDistance;
-    const isRightSwipe = distance < -minSwipeDistance;
-
-    if (isLeftSwipe) {
-      nextImage({ stopPropagation: () => {} } as React.MouseEvent);
-    }
-    if (isRightSwipe) {
-      prevImage({ stopPropagation: () => {} } as React.MouseEvent);
-    }
-  };
-
-  const prevImage = (e?: React.MouseEvent) => {
-    if (e) e.stopPropagation();
-    setModalImageError(false);
-    setActiveIndex((prev) => (prev - 1 + allValidPhotos.length) % allValidPhotos.length);
-  };
-  const nextImage = (e?: React.MouseEvent) => {
-    if (e) e.stopPropagation();
-    setModalImageError(false);
+  const nextImage = () => {
     setActiveIndex((prev) => (prev + 1) % allValidPhotos.length);
   };
 
@@ -103,41 +141,54 @@ const ImageGallery = ({
     );
   }
 
-  function handleImage(url: string) {
-    if (url && typeof url === "string" && url.startsWith("http")) {
-      return url;
-    }
-    if (url && typeof url === "string" && url.startsWith("blob:")) {
-      console.log(url, "url");
-      return url;
-    }
+  const handleImage = (url: string) => {
+    if (url.startsWith("http") || url.startsWith("blob:")) return url;
     return "/images/no-image.png";
-  }
+  };
 
   return (
     <>
-      {/* Mobile View: Horizontal scrollable slider including main image */}
-      <div className="-mx-6 flex gap-4 overflow-x-auto px-6 pb-2 md:hidden">
-        {allValidPhotos.map((url, index) => (
+      {/* === MOBILE CAROUSEL === */}
+      {useMobileHero && (
+        <div ref={containerRef} className="relative w-full overflow-hidden md:hidden">
           <div
-            key={index}
-            className="relative h-[196px] min-w-[273px] flex-shrink-0 cursor-pointer"
-            onClick={() => openModal(index)}
+            className="flex"
+            style={{
+              transform: `translateX(${-(activeIndex * slideWidth) + dragX}px)`,
+              transition: isDragging ? "none" : "transform 0.25s ease-out",
+            }}
+            onTouchStart={onTouchStart}
+            onTouchMove={onTouchMove}
+            onTouchEnd={onTouchEnd}
           >
-            <Image
-              src={handleImage(url)}
-              alt={`Property Photo ${index + 1}`}
-              fill
-              className="rounded-lg object-cover"
-              sizes="100vw"
-            />
+            {allValidPhotos.map((url, idx) => (
+              <div
+                key={idx}
+                className="w-screen max-w-screen flex-shrink-0"
+                onClick={() => openModal(idx)}
+              >
+                <Image
+                  src={handleImage(url)}
+                  alt={`Photo ${idx + 1}`}
+                  width={1200}
+                  height={800}
+                  className="w-full object-cover"
+                  style={{ height: "calc(100vh / 3)" }}
+                />
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
 
-      {/* Desktop View: Grid with main + additional photos */}
+          {BackButtonSlot && (
+            <div className="pointer-events-none absolute top-0 left-0 z-20 flex w-full px-6 pt-6">
+              <div className="pointer-events-auto">{BackButtonSlot}</div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* === DESKTOP === */}
       <div className="mx-auto hidden gap-4 md:grid md:grid-cols-[406px_1fr] lg:grid-cols-[556px_1fr]">
-        {/* Main image */}
         <div
           className={`relative ${validPhotos.length === 1 ? "col-span-full" : ""} ${classNameContainerMainImage}`}
           onClick={() => openModal(0)}
@@ -148,125 +199,108 @@ const ImageGallery = ({
             alt="Main Property Photo"
             fill
             className="rounded-lg object-cover"
-            sizes="(max-width: 1024px) 100vw, (max-width: 1200px) 50vw, 556px"
             priority
           />
         </div>
 
-        {/* Additional images */}
         <div className={`${validPhotos.length <= 3 ? "flex flex-col" : "grid grid-cols-2"} gap-4`}>
-          {validPhotos.slice(1).map((url, index) => (
+          {validPhotos.slice(1).map((url, idx) => (
             <div
-              key={index}
-              className="relative h-[196px] w-full cursor-pointer"
-              onClick={() => openModal(index + 1)}
+              key={idx}
+              className="relative h-[196px] cursor-pointer"
+              onClick={() => openModal(idx + 1)}
             >
-              <Image
-                src={handleImage(url)}
-                alt={`Property Photo ${index + 2}`}
-                fill
-                className="rounded-lg object-cover"
-                sizes="33vw"
-              />
+              <Image src={handleImage(url)} alt="" fill className="rounded-lg object-cover" />
             </div>
           ))}
         </div>
       </div>
 
-      {/* Modal Gallery */}
+      {/* === MODAL === */}
       <AnimatePresence>
         {isModalOpen && (
           <motion.div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.3 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm"
             onClick={closeModal}
           >
+            {/* Close */}
             <button
-              className="absolute top-6 right-6 z-50 cursor-pointer rounded-full bg-black/40 p-1 text-3xl text-white hover:bg-black/70 lg:p-2"
+              className="absolute top-6 right-6 z-50 rounded-full bg-black/40 p-1 text-3xl text-white hover:bg-black/70"
               onClick={(e) => {
                 e.stopPropagation();
                 closeModal();
               }}
-              aria-label="Close"
             >
-              <MdClose className="max-lg:size-5" />
+              <MdClose />
             </button>
+
+            {/* Prev */}
             <button
-              className="absolute left-4 z-50 cursor-pointer rounded-full bg-black/40 p-2 text-4xl text-white hover:bg-black/70 max-lg:hidden md:left-12"
-              onClick={prevImage}
-              aria-label="Previous"
+              className="absolute left-4 z-50 hidden rounded-full bg-black/40 p-2 text-4xl text-white hover:bg-black/70 md:block"
+              onClick={(e) => {
+                e.stopPropagation();
+                prevImage();
+              }}
             >
               <MdKeyboardArrowLeft />
             </button>
-            <div
-              className="relative flex h-[60v] max-h-[80vh] w-[90vw] max-w-[1200px] flex-col items-center justify-center gap-4"
-              onTouchStart={onTouchStart}
-              onTouchMove={onTouchMove}
-              onTouchEnd={onTouchEnd}
-            >
-              {modalImageError ? (
-                <div className="flex h-full w-full flex-col items-center justify-center rounded-lg bg-gray-200">
-                  <LuLayoutGrid size={48} className="mb-2 text-gray-400" />
-                  <span className="font-semibold text-gray-500">Image not available</span>
-                </div>
-              ) : (
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={allValidPhotos[activeIndex]}
-                    initial={{
-                      opacity: 0,
-                      scale: 0.95,
-                    }}
-                    animate={{
-                      opacity: 1,
-                      scale: 1,
-                    }}
-                    exit={{
-                      opacity: 0,
-                      scale: 1.05,
-                    }}
-                    transition={{
-                      duration: 0.3,
-                      ease: "easeInOut",
-                    }}
-                    className="relative h-[560px] lg:h-[800px] w-full"
-                  >
-                    <Image
-                      src={allValidPhotos[activeIndex]}
-                      alt={`Enlarged Property Photo ${activeIndex + 1}`}
-                      fill
-                      className="rounded-lg object-contain"
-                      sizes="(max-width: 1280px) 100vw, (max-width: 1440px) 50vw, 1200px"
-                      onError={() => setModalImageError(true)}
-                    />
-                  </motion.div>
-                </AnimatePresence>
-              )}
 
-              <div className="z-10 flex items-center gap-1">
-                {allValidPhotos.map((image: string, idx: number) => (
-                  <motion.button
-                    key={idx}
-                    onClick={() => setActiveIndex(idx)}
-                    whileHover={{ scale: 1.3 }}
-                    whileTap={{ scale: 0.8 }}
-                    transition={{ type: "spring", stiffness: 400, damping: 17 }}
-                    className={cn(
-                      image === allValidPhotos[activeIndex] ? "bg-white" : "bg-white/60",
-                      "min-h-1.5 min-w-1.5",
-                      "cursor-pointer rounded-full"
-                    )}
-                  />
-                ))}
-              </div>
+            {/* Main Image */}
+            <div
+              className="relative flex max-h-[80vh] w-[90vw] max-w-[1200px] items-center justify-center"
+              onTouchStart={(e) => {
+                e.stopPropagation();
+                onModalTouchStart(e);
+              }}
+              onTouchMove={(e) => {
+                e.stopPropagation();
+                onModalTouchMove(e);
+              }}
+              onTouchEnd={(e) => {
+                e.stopPropagation();
+                onModalTouchEnd();
+              }}
+            >
+              <motion.div
+                key={allValidPhotos[activeIndex]}
+                className="relative h-[560px] w-full lg:h-[800px]"
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 1.05 }}
+                transition={{ duration: 0.3 }}
+              >
+                <Image
+                  src={allValidPhotos[activeIndex]}
+                  alt=""
+                  fill
+                  className="rounded-lg object-contain"
+                />
+              </motion.div>
             </div>
+
+            {/* Dots */}
+            <div className="absolute bottom-8 z-50 flex items-center gap-1">
+              {allValidPhotos.map((_, idx) => (
+                <div
+                  key={idx}
+                  className={cn(
+                    idx === activeIndex ? "bg-white" : "bg-white/60",
+                    "h-2 w-2 rounded-full"
+                  )}
+                />
+              ))}
+            </div>
+
+            {/* Next */}
             <button
-              className="absolute right-4 z-50 cursor-pointer rounded-full bg-black/40 p-2 text-4xl text-white hover:bg-black/70 max-lg:hidden md:right-12"
-              onClick={nextImage}
-              aria-label="Next"
+              className="absolute right-4 z-50 hidden rounded-full bg-black/40 p-2 text-4xl text-white hover:bg-black/70 md:block"
+              onClick={(e) => {
+                e.stopPropagation();
+                nextImage();
+              }}
             >
               <MdKeyboardArrowRight />
             </button>

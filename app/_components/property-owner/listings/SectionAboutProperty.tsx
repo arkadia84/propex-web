@@ -23,6 +23,108 @@ const Select = dynamic(() => import("@/app/_components/Select"), { ssr: false })
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
 
+export const COUNTRIES_MAP: Record<
+  string,
+  {
+    id: number;
+    name: string;
+  }
+> = {
+  "1": { id: 102, name: "Indonesia" },
+  "2": { id: 215, name: "Thailand" },
+};
+
+export const INDONESIA_CITIES_MAP: Record<
+  string,
+  {
+    countryId: number;
+    provinceId: number;
+    cityId: number;
+    subdistrictId: number;
+    lat: number;
+    lng: number;
+    label: string;
+  }
+> = {
+  "5171": {
+    countryId: 102,
+    provinceId: 51,
+    cityId: 5171,
+    subdistrictId: 517101,
+    lat: -8.7333,
+    lng: 115.1667,
+    label: "Bali, Indonesia",
+  },
+};
+
+export const THAILAND_CITIES_MAP: Record<
+  string,
+  {
+    countryId: number;
+    provinceId: number;
+    cityId: number;
+    subdistrictId: number;
+    lat: number;
+    lng: number;
+    label: string;
+  }
+> = {
+  "9701": {
+    countryId: 215,
+    provinceId: 97,
+    cityId: 9701,
+    subdistrictId: 970101,
+    lat: 13.7563,
+    lng: 100.5018,
+    label: "Bangkok, Thailand",
+  },
+  "9801": {
+    countryId: 215,
+    provinceId: 98,
+    cityId: 9801,
+    subdistrictId: 980101,
+    lat: 12.9236,
+    lng: 100.8825,
+    label: "Pattaya, Thailand",
+  },
+  "9901": {
+    countryId: 215,
+    provinceId: 99,
+    cityId: 9901,
+    subdistrictId: 990101,
+    lat: 7.8804,
+    lng: 98.3923,
+    label: "Phuket, Thailand",
+  },
+  "10001": {
+    countryId: 215,
+    provinceId: 100,
+    cityId: 10001,
+    subdistrictId: 1000101,
+    lat: 12.6814,
+    lng: 101.2816,
+    label: "Rayong, Thailand",
+  },
+  "10101": {
+    countryId: 215,
+    provinceId: 101,
+    cityId: 10101,
+    subdistrictId: 1010101,
+    lat: 12.5684,
+    lng: 99.9577,
+    label: "Hua Hin, Thailand",
+  },
+  "10201": {
+    countryId: 215,
+    provinceId: 102,
+    cityId: 10201,
+    subdistrictId: 1020101,
+    lat: 18.7944,
+    lng: 98.9687,
+    label: "Chiang Mai, Thailand",
+  },
+};
+
 const PhotoDropzone = ({
   idx,
   photo,
@@ -349,6 +451,113 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
         </div>
         {errors.propertyType && <p className="mt-1 text-sm text-red-500">{errors.propertyType}</p>}
       </div>
+
+      <div className="grid grid-cols-2 gap-4">
+        <div>
+          <div>
+            <div
+              className={`rounded-lg border px-4 py-2 ${errors.countryId ? "border-red-500" : "border-[#D9DFDF]"} relative flex w-full items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
+            >
+              <div className="w-full flex-1">
+                <Label className="text-xs text-[#6D6D6D]" htmlFor="countryId">
+                  Country <span className="text-red-500">*</span>
+                </Label>
+                <Select
+                  value={form.countryId ? String(form.countryId) : undefined}
+                  onChange={
+                    disabledProps
+                      ? () => {}
+                      : (value: string | number) => {
+                          const newCountryId = Number(value);
+                          // Reset city-related fields when country changes
+                          setForm({
+                            ...form,
+                            countryId: newCountryId,
+                            cityId: undefined,
+                            provinceId: undefined,
+                            subdistrictId: undefined,
+                            city: "",
+                          });
+                          setErrors((prev) => ({ ...prev, countryId: "" }));
+                        }
+                  }
+                  options={[
+                    { value: "102", label: "Indonesia" },
+                    { value: "215", label: "Thailand" },
+                  ]}
+                  placeholder="Select Country"
+                  classNameSelect="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
+                  className="w-full"
+                  disabled={disabledProps}
+                />
+              </div>
+            </div>
+            {errors.countryId && <p className="mt-1 text-sm text-red-500">{errors.countryId}</p>}
+          </div>
+        </div>
+
+        <div>
+          <div>
+            <div
+              className={`rounded-lg border px-4 py-2 ${errors.cityId ? "border-red-500" : "border-[#D9DFDF]"} relative flex w-full items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
+            >
+              <div className="w-full flex-1">
+                <Label className="text-xs text-[#6D6D6D]" htmlFor="cityId">
+                  City <span className="text-red-500">*</span>
+                </Label>
+                <Select
+                  value={form.cityId ? String(form.cityId) : undefined}
+                  onChange={
+                    disabledProps
+                      ? () => {}
+                      : (value: string | number) => {
+                          const cityKey = String(value);
+                          // Get city data from the appropriate map based on selected country
+                          const citiesMap =
+                            form.countryId === 102 ? INDONESIA_CITIES_MAP : THAILAND_CITIES_MAP;
+                          const cityData = citiesMap[cityKey];
+                          if (cityData) {
+                            setForm({
+                              ...form,
+                              city: cityData.label,
+                              countryId: cityData.countryId,
+                              provinceId: cityData.provinceId,
+                              cityId: cityData.cityId,
+                              subdistrictId: cityData.subdistrictId,
+                              location: {
+                                lat: cityData.lat,
+                                lng: cityData.lng,
+                              },
+                            });
+                          }
+                          setErrors((prev) => ({ ...prev, cityId: "" }));
+                        }
+                  }
+                  options={
+                    form.countryId === 102
+                      ? Object.entries(INDONESIA_CITIES_MAP).map(([key, city]) => ({
+                          value: key,
+                          label: city.label.replace(", Indonesia", ""),
+                        }))
+                      : form.countryId === 215
+                        ? Object.entries(THAILAND_CITIES_MAP).map(([key, city]) => ({
+                            value: key,
+                            label: city.label.replace(", Thailand", ""),
+                          }))
+                        : []
+                  }
+                  placeholder={form.countryId ? "Select City" : "Select Country First"}
+                  classNameSelect="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
+                  className="w-full"
+                  disabled={disabledProps || !form.countryId}
+                />
+              </div>
+            </div>
+            {errors.cityId && <p className="mt-1 text-sm text-red-500">{errors.cityId}</p>}
+          </div>
+        </div>
+      </div>
+
       <div className="grid grid-cols-2 gap-4">
         <div>
           <div
@@ -456,7 +665,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
         </div>
       </div>
       <div className="grid w-full grid-cols-2 gap-4 md:grid-cols-3">
-        <div className="grid w-full col-span-3 md:col-span-2 grid-cols-2 gap-4">
+        <div className="col-span-3 grid w-full grid-cols-2 gap-4 md:col-span-2">
           <div className="w-full">
             <div
               className={`w-full rounded-lg border px-4 py-2 ${errors.bedroom ? "border-red-500" : "border-[#D9DFDF]"} flex items-center gap-4 bg-white max-lg:gap-1 ${disabledProps ? "opacity-60" : ""}`}
@@ -625,3 +834,4 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
 };
 
 export default SectionAboutProperty;
+

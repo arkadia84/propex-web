@@ -5,7 +5,6 @@ import ModalFractionalizeProperty from "@/app/_components/property-owner/payment
 import ModalNotif from "@/app/_components/property-owner/payment/ModalNotif";
 import { calculateValueSold, calculateValueSoldPercentage, formatNumber } from "@/app/_helpers";
 import { cn } from "@/app/_libs/utils";
-import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
 import {
   createFractionalizeExecute,
   createFractionalizeInquiry,
@@ -34,7 +33,6 @@ const tabs = [
 
 const MyListings = () => {
   const router = useRouter();
-  const { dispatch } = useGlobalContext();
   const [listings, setListings] = useState<DataPropertyOwner[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingFractionalize, setIsLoadingFractionalize] = useState(false);
@@ -199,7 +197,6 @@ const MyListings = () => {
     }
 
     photoStorage.completeCleanup();
-    dispatch({ listingForm: undefined });
   };
 
   const handleListYourProperty = () => {

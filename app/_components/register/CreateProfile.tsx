@@ -2,12 +2,12 @@ import { useEffect, useState } from "react";
 import { Button } from "@/app/_components/Button";
 import { Input } from "@/app/_components/Input";
 import { Label } from "@/app/_components/Label";
-import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
-import { jwtDecode } from "jwt-decode";
 import { FcGoogle } from "react-icons/fc";
 import { MdOutlineMailOutline } from "react-icons/md";
 import { FaWhatsapp } from "react-icons/fa";
 import { useSearchParams } from "next/navigation";
+import { useAppSession } from "@/app/_providers/SessionContext";
+import { useUser } from "@/app/_providers/UserProvider";
 
 type FormData = {
   firstName: string;
@@ -22,17 +22,9 @@ interface CreateProfileProps {
   onNext: () => void;
 }
 
-interface GoogleTokenPayload {
-  name?: string;
-  given_name?: string;
-  family_name?: string;
-  email?: string;
-  picture?: string;
-  // properti lainnya
-}
-
 export function CreateProfile({ formData, updateFormData, onNext }: CreateProfileProps) {
-  const { state } = useGlobalContext();
+  const { session } = useAppSession();
+  const { user } = useUser();
   const params = useSearchParams();
   const referralCode = params.get("ref");
   const [errors, setErrors] = useState({
@@ -52,29 +44,41 @@ export function CreateProfile({ formData, updateFormData, onNext }: CreateProfil
 
   const handleSubmit = () => {
     if (validateForm()) {
-      // Simpan ke localStorage
-      localStorage.setItem("firstName", formData.firstName);
-      localStorage.setItem("lastName", formData.lastName);
-      localStorage.setItem("referralCode", formData.referralCode);
-      console.log("onNext called");
+      // Save to localStorage (client-side only)
+      if (typeof window !== "undefined") {
+        localStorage.setItem("firstName", formData.firstName);
+        localStorage.setItem("lastName", formData.lastName);
+        localStorage.setItem("referralCode", formData.referralCode);
+      }
       onNext();
     }
   };
 
   useEffect(() => {
-    if (state.token) {
+    if (user) {
       getUserInfo();
     }
-  }, [state.token]);
+  }, [user]);
 
   const getUserInfo = async () => {
-    if (!state.tokenGoogle) return;
-    const decodedToken: GoogleTokenPayload = jwtDecode(state.tokenGoogle || "");
-    updateFormData({
-      firstName: decodedToken.given_name || localStorage.getItem("firstName") || "",
-      lastName: decodedToken.family_name || localStorage.getItem("lastName") || "",
-      referralCode: referralCode || localStorage.getItem("referralCode") || "",
-    });
+    // For Google login, the user info is available via useUser
+    if (session?.provider === "google" && user?.name) {
+      const nameParts = user.name?.split(" ") || [];
+
+      // Safely access localStorage (client-side only)
+      const storedFirstName =
+        typeof window !== "undefined" ? localStorage.getItem("firstName") || "" : "";
+      const storedLastName =
+        typeof window !== "undefined" ? localStorage.getItem("lastName") || "" : "";
+      const storedReferralCode =
+        typeof window !== "undefined" ? localStorage.getItem("referralCode") || "" : "";
+
+      updateFormData({
+        firstName: nameParts[0] || storedFirstName,
+        lastName: nameParts.slice(1).join(" ") || storedLastName,
+        referralCode: referralCode || storedReferralCode,
+      });
+    }
   };
 
   return (
@@ -82,16 +86,16 @@ export function CreateProfile({ formData, updateFormData, onNext }: CreateProfil
       {/* Telegram Connection Info */}
       <div className="mb-8 flex items-center gap-3 rounded-xl bg-[#F7F9FB] px-6 py-2">
         <div className="h-6 w-6">
-          {state.loginMethod === "email" ? (
+          {session?.provider === "email" ? (
             <MdOutlineMailOutline size={24} />
-          ) : state.loginMethod === "google" ? (
+          ) : session?.provider === "google" ? (
             <FcGoogle size={24} />
-          ) : state.loginMethod === "whatsapp" ? (
+          ) : session?.provider === "whatsapp" ? (
             <FaWhatsapp size={24} />
           ) : null}
         </div>
         <div className="flex flex-col">
-          <span className="font-semibold text-[#222222]">Connected with {state.loginMethod}</span>
+          <span className="font-semibold text-[#222222]">Connected with {session?.provider}</span>
           <span className="text-xs text-[#6D6D6D]">{formData.email}</span>
         </div>
       </div>
@@ -138,9 +142,7 @@ export function CreateProfile({ formData, updateFormData, onNext }: CreateProfil
         </div>
       </div>
       <div className="space-y-2">
-        <div
-          className={`rounded-lg border px-4 py-2 border-[#D9DFDF]`}
-        >
+        <div className={`rounded-lg border border-[#D9DFDF] px-4 py-2`}>
           <Label htmlFor="lastName" className="text-xs text-[#6D6D6D]">
             Referral Code
           </Label>

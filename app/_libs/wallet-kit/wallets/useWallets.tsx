@@ -34,7 +34,6 @@ export const useWallets = (): WalletProps[] => {
     const c: WalletProps = {
       id: connector.id,
       name: connector.name ?? connector.id ?? connector.type,
-      // eslint-disable-next-line @next/next/no-img-element
       icon: <img src={connector.icon} alt={connector.name} width={"100%"} height={"100%"} />,
       connector,
       isInstalled:
@@ -46,7 +45,6 @@ export const useWallets = (): WalletProps[] => {
       return {
         ...c,
         iconConnector: connector.icon ? (
-          // eslint-disable-next-line @next/next/no-img-element
           <img src={connector.icon} alt={connector.name} width={"100%"} height={"100%"} />
         ) : undefined,
         ...wallet,

@@ -1,43 +1,65 @@
 "use client";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { menuInvestor, menuPropertyOwner } from "../_constants/menu";
-import { useGlobalContext } from "./GlobalContextProvider";
+import { useAppSession } from "./SessionContext";
+import { useUser } from "./UserProvider";
 
 // redirecting with window.location.href to avoid page cache issue
 export default function AuthGuard({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
-  const { state } = useGlobalContext();
+  const { status } = useAppSession();
+  const { user, isLoading: isUserLoading } = useUser();
   const params = useSearchParams();
   const referralCode = params.get("ref");
 
+  // Track if we've already redirected to prevent multiple redirects
+  const hasRedirected = useRef(false);
+
+  const isAuthenticated = status === "authenticated";
+  // Also wait if authenticated but user data hasn't loaded yet
+  const isLoading = status === "loading" || isUserLoading || (isAuthenticated && !user);
+
   useEffect(() => {
-    // If user is not logged in (no token)
-    if (!state.token) {
+    // Reset redirect flag when pathname changes
+    hasRedirected.current = false;
+  }, [pathname]);
+
+  useEffect(() => {
+    // Prevent multiple redirects
+    if (hasRedirected.current) {
+      return;
+    }
+
+    // Wait for session and user data to load
+    if (isLoading) {
+      return;
+    }
+
+    // If user is not logged in
+    if (!isAuthenticated) {
       if (pathname !== "/home" && pathname !== "/login") {
-        console.log("AuthGuard - Redirecting to login (no token)");
+        hasRedirected.current = true;
         window.location.href = "/login";
       }
       return;
     }
 
-    // If user is logged in but no user data yet, wait for it to load
-    if (state.token && !state.user) {
-      console.log("AuthGuard - Waiting for user data to load");
+    // User must exist and have loaded at this point (due to isLoading check above)
+    if (!user) {
       return;
     }
 
-    // If user exists but role is null/undefined
+    // If user exists but role is null/undefined (not 0, which would be falsy but valid)
+    // Use explicit null/undefined check instead of !user.role
     if (
-      state.user &&
-      (!state.user?.role || state.user.role === null) &&
+      (user.role === null || user.role === undefined) &&
       pathname !== "/register/profile" &&
       pathname !== "/register/role" &&
       pathname !== "/register/kyc"
     ) {
-      console.log("AuthGuard - Redirecting to profile (no role)");
-      console.log("referralCode", referralCode);
+      hasRedirected.current = true;
       if (referralCode) {
         window.location.href = `/register/profile?ref=${referralCode}`;
       } else {
@@ -46,29 +68,30 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
       return;
     }
 
-    // Role-based route protection
-    if (state.user?.role) {
-      const role = state.user.role;
+    // Role-based route protection (only if user has a role)
+    if (user.role) {
+      const role = user.role;
 
       // If role is property owner (2) and trying to access investor menu, redirect
       if (role === 2 && menuInvestor.some((path) => pathname.startsWith(path))) {
-        console.log("AuthGuard - Redirecting property owner away from investor menu");
+        hasRedirected.current = true;
         window.location.href = "/property-owner/listings";
         return;
       }
 
       // If role is investor (1) and trying to access property owner menu, redirect
       if (role === 1 && menuPropertyOwner.some((path) => pathname.startsWith(path))) {
-        console.log("AuthGuard - Redirecting investor away from property owner menu");
+        hasRedirected.current = true;
         window.location.href = "/home";
         return;
       }
     }
 
     // If user is logged in and has a role, redirect from login page
-    if (state.token && state.user?.role && pathname === "/login") {
-      const role = state.user.role;
-      console.log("AuthGuard - Redirecting from login page based on role:", role);
+    if (user.role && pathname === "/login") {
+      hasRedirected.current = true;
+      const role = user.role;
+
       if (role === 1) {
         window.location.href = "/home";
       } else if (role === 2) {
@@ -76,7 +99,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
       }
       return;
     }
-  }, [router, pathname, state.token, state.user]);
+  }, [router, pathname, isAuthenticated, user, isLoading, referralCode]);
 
   return <>{children}</>;
 }

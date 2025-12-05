@@ -7,7 +7,6 @@ import { FiSend } from "react-icons/fi";
 import { useRouter } from "next/navigation";
 import { useChat } from "@/app/_hooks/useChat";
 
-
 export default function InputTextAnimation() {
   const placeholders = [
     "“Find me 3-bed homes in Canggu under $500K near the beach”",
@@ -18,17 +17,10 @@ export default function InputTextAnimation() {
   const [value, setValue] = useState("");
   const [animating, setAnimating] = useState(false);
   const inputRef = useRef(null);
-  /* eslint-disable  @typescript-eslint/no-explicit-any */
   const intervalRef = useRef<any>(null);
   const router = useRouter();
 
-  const {
-    isConnected,
-    threadId,
-    socket,
-    sendMessage,
-    initializeSocket
-  } = useChat();
+  const { isConnected, threadId, socket, sendMessage, initializeSocket } = useChat();
 
   // Animasi hanya untuk placeholder
   useEffect(() => {
@@ -78,7 +70,7 @@ export default function InputTextAnimation() {
   }, [socket]);
 
   return (
-    <div className="w-full max-w-xl mx-auto mb-16">
+    <div className="mx-auto mb-16 w-full max-w-xl">
       <div className="relative">
         <input
           ref={inputRef}
@@ -86,9 +78,9 @@ export default function InputTextAnimation() {
           value={value}
           onChange={(e) => setValue(e.target.value)}
           className={cn(
-            "w-full text-white/70 p-4 rounded-xl",
-            "focus:outline-none focus:ring-2 focus:ring-emerald-400/50",
-            "transition-all duration-300 ease-out border border-[#D9E1EC] text-black",
+            "w-full rounded-xl p-4 text-white/70",
+            "focus:ring-2 focus:ring-emerald-400/50 focus:outline-none",
+            "border border-[#D9E1EC] text-black transition-all duration-300 ease-out",
             animating && "text-transparent"
           )}
           onKeyDown={handleKeyDown}
@@ -104,9 +96,9 @@ export default function InputTextAnimation() {
               exit={{ opacity: 0, y: -10 }}
               transition={{
                 duration: 0.5,
-                ease: [0.4, 0, 0.2, 1]
+                ease: [0.4, 0, 0.2, 1],
               }}
-              className="absolute left-4 top-1/2 -translate-y-1/2 text-[#999999] max-md:text-xs max-md:top-1/2 max-md:-translate-y-[35%] pointer-events-none"
+              className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-[#999999] max-md:top-1/2 max-md:-translate-y-[35%] max-md:text-xs"
             >
               {placeholders[currentPlaceholder]}
             </motion.p>
@@ -117,11 +109,11 @@ export default function InputTextAnimation() {
         <button
           disabled={!value || animating}
           className={cn(
-            "absolute right-2 top-1/2 -translate-y-1/2",
+            "absolute top-1/2 right-2 -translate-y-1/2",
             "h-10 w-10 rounded-lg bg-[#00272C]",
             "flex items-center justify-center",
-            "disabled:opacity-50 disabled:cursor-not-allowed",
-            "transition-all duration-300 ease-out cursor-pointer"
+            "disabled:cursor-not-allowed disabled:opacity-50",
+            "cursor-pointer transition-all duration-300 ease-out"
           )}
           onClick={() => handleSubmit()}
         >

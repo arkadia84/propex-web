@@ -1,6 +1,9 @@
 "use client";
 import React, { useEffect, useState, useRef } from "react";
-import SectionAboutProperty from "@/app/_components/property-owner/listings/SectionAboutProperty";
+import SectionAboutProperty, {
+  INDONESIA_CITIES_MAP,
+  THAILAND_CITIES_MAP,
+} from "@/app/_components/property-owner/listings/SectionAboutProperty";
 import {
   ImperativeRef,
   PerkProperty,
@@ -25,13 +28,6 @@ import SectionLocation from "@/app/_components/property-owner/listings/SectionLo
 import { Steps, Step } from "@/app/_components/property-owner/listings/Steps";
 import ModalSubmitListing from "@/app/_components/property-owner/listings/ModalSubmitListing";
 import { IModalNotif } from "@/app/_types/modalNotif";
-import {
-  getListCountries,
-  getListProvinces,
-  getListCities,
-  getListSubDistrict,
-} from "@/app/_services/locations";
-import { DataCity, DataCountry, DataProvice, DataSubDistrict } from "@/app/_types/locations";
 // import { getPropertyOwnerListingById, updatePropertyOwnerListing } from '@/app/_services/property';
 import ModalNotif from "@/app/_components/property-owner/listings/ModalNotif";
 import { getPropertyOwnerById, updatePropertyOwnerListing } from "@/app/_services/property";
@@ -177,6 +173,20 @@ export default function EditListingPage() {
         if (response && response.data) {
           const d = response.data;
 
+          // Get city label from the appropriate map
+          const getCityLabel = (countryId: number, cityId: number): string => {
+            if (countryId === 102) {
+              // Indonesia
+              const cityData = Object.values(INDONESIA_CITIES_MAP).find(c => c.cityId === cityId);
+              return cityData?.label ?? "";
+            } else if (countryId === 215) {
+              // Thailand
+              const cityData = Object.values(THAILAND_CITIES_MAP).find(c => c.cityId === cityId);
+              return cityData?.label ?? "";
+            }
+            return "";
+          };
+
           const transformedData: PropertyOwnerListingForm = {
             airbnbLink: d.airbnbListingLink,
             propertyName: d.name,
@@ -185,10 +195,14 @@ export default function EditListingPage() {
             leaseType: d.leaseType === 2 ? "leasehold" : "freehold",
             leaseDuration: String(d.leaseDuration ?? ""),
             address: d.address,
-            country: d.countryId ? String(d.countryId) : "",
-            region: d.provinceId ? String(d.provinceId) : "",
-            city: d.cityId ? String(d.cityId) : "",
-            subdistrict: d.subdistrictId ? String(d.subdistrictId) : "",
+            country: d.country?.name ?? "",
+            region: d.province?.name ?? "",
+            city: getCityLabel(d.countryId, d.cityId), // Store the city label
+            subdistrict: d.subdistrict?.name ?? "",
+            countryId: d.countryId,
+            provinceId: d.provinceId,
+            cityId: d.cityId,
+            subdistrictId: d.subdistrictId,
             location: {
               lat: d.latitude ?? 0,
               lng: d.longitude ?? 0,
@@ -394,31 +408,10 @@ export default function EditListingPage() {
 
     try {
       setIsLoadingSubmit(true);
-      const responseCountry = await getListCountries();
-      const countryId = responseCountry.data.find(
-        (country: DataCountry) => country.name.toLowerCase() === updatedForm.country.toLowerCase()
-      )?.id;
-
-      const responseProvince = await getListProvinces(countryId as unknown as number);
-      const provinceId = responseProvince.data.find(
-        (province: DataProvice) => province.name.toLowerCase() === updatedForm.region.toLowerCase()
-      )?.id;
-
-      const responseCity = await getListCities(provinceId as unknown as number);
-      let cityId = responseCity.data.find(
-        (city: DataCity) => city.name.toLowerCase() === updatedForm.city.toLowerCase()
-      )?.id;
-      if (!cityId) {
-        cityId = responseCity.data.find((city: DataCity) =>
-          city.name.toLowerCase().includes(updatedForm.city.toLowerCase())
-        )?.id;
-      }
-
-      const responseSubdistrict = await getListSubDistrict(cityId as unknown as number);
-      const subdistrictId = responseSubdistrict.data.find(
-        (subdistrict: DataSubDistrict) =>
-          subdistrict.name.toLowerCase() === updatedForm.subdistrict.toLowerCase()
-      )?.id;
+      
+      // Use pre-set IDs from SectionAboutProperty's CITIES_MAP
+      const countryId = updatedForm.countryId;
+      const subdistrictId = updatedForm.subdistrictId;
 
       const formData = new FormData();
 
@@ -567,7 +560,6 @@ export default function EditListingPage() {
         });
       }
       documentStorage.completeCleanup();
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
       console.error("Error submitting property:", error);
       if (error?.response?.data?.message) {
@@ -602,18 +594,18 @@ export default function EditListingPage() {
 
     try {
       // Validate minimum images requirement
-      const validPhotos = form.photos.filter(photo => {
+      const validPhotos = form.photos.filter((photo) => {
         if (!photo) return false;
         if (photo instanceof File) return true;
-        if (typeof photo === 'string') {
-          return (photo as string).trim() !== '';
+        if (typeof photo === "string") {
+          return (photo as string).trim() !== "";
         }
-        if (typeof photo === 'object' && photo !== null && 'url' in photo) {
+        if (typeof photo === "object" && photo !== null && "url" in photo) {
           return !!photo.url;
         }
         return false;
       });
-      
+
       if (validPhotos.length < 3) {
         toast.error("Please upload at least 3 images before saving as draft.");
         setDataNotif({
@@ -741,23 +733,23 @@ export default function EditListingPage() {
       // Add photos (only if they exist)
       if (form.photos && form.photos.length > 0) {
         const photosFileTypes: string[] = [];
-        
+
         form.photos.forEach(
           (photo: { id?: number | string; url?: string } | string | File | null, index: number) => {
             if (!photo) return;
-            
+
             if (photo instanceof File) {
               formData.append(`photos.${index}`, photo);
               // Extract file extension from File object
-              const fileExtension = photo.name.split('.').pop()?.toLowerCase() || 'jpg';
+              const fileExtension = photo.name.split(".").pop()?.toLowerCase() || "jpg";
               photosFileTypes[index] = fileExtension;
             } else if (typeof photo === "string") {
               if (photo.startsWith("data:image")) {
                 // Extract file type from data URL (e.g., "data:image/png;base64,...")
                 const mimeMatch = photo.match(/data:image\/([^;]+)/);
-                const fileType = mimeMatch ? mimeMatch[1] : 'jpg';
+                const fileType = mimeMatch ? mimeMatch[1] : "jpg";
                 photosFileTypes[index] = fileType;
-                
+
                 const base64Data = photo.split(",")[1];
                 if (!base64Data) return;
                 try {
@@ -768,21 +760,23 @@ export default function EditListingPage() {
                   }
                   const byteArray = new Uint8Array(byteArrays);
                   const blob = new Blob([byteArray], { type: `image/${fileType}` });
-                  const file = new File([blob], `photo_${index}.${fileType}`, { type: `image/${fileType}` });
+                  const file = new File([blob], `photo_${index}.${fileType}`, {
+                    type: `image/${fileType}`,
+                  });
                   formData.append(`photos.${index}`, file);
                 } catch (e) {
                   console.error("Invalid base64 photo at index", index, e);
                   return;
                 }
               }
-            } else if (typeof photo === 'object' && photo !== null && 'url' in photo) {
+            } else if (typeof photo === "object" && photo !== null && "url" in photo) {
               // For existing photos with URL, try to extract file type from URL
-              const urlExtension = photo.url?.split('.').pop()?.toLowerCase();
-              photosFileTypes[index] = urlExtension || 'jpg';
+              const urlExtension = photo.url?.split(".").pop()?.toLowerCase();
+              photosFileTypes[index] = urlExtension || "jpg";
             }
           }
         );
-        
+
         // Append photosFileType as array of strings
         if (photosFileTypes.length > 0) {
           formData.append("photosFileType", JSON.stringify(photosFileTypes));

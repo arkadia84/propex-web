@@ -111,7 +111,6 @@ export const perksSchema = z.object({
   ),
 });
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const validateAboutProperty = (form: any) => {
   try {
     aboutPropertySchema.parse(form);
@@ -134,7 +133,6 @@ export const validateAboutProperty = (form: any) => {
   }
 };
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const validateContacts = (form: any) => {
   try {
     contactsSchema.parse(form);
@@ -157,7 +155,6 @@ export const validateContacts = (form: any) => {
   }
 };
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const validateDocuments = (form: any) => {
   try {
     documentsSchema.parse(form);
@@ -180,7 +177,7 @@ export const validateDocuments = (form: any) => {
   }
 };
 // for now not mandatory
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+
 export const validatePerks = (form: any) => {
   try {
     perksSchema.parse(form);
@@ -247,7 +244,6 @@ export const propertyListingSchema = z.object({
 
 export type PropertyListingFormData = z.infer<typeof propertyListingSchema>;
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const validatePropertyListing = (form: any) => {
   try {
     propertyListingSchema.parse(form);

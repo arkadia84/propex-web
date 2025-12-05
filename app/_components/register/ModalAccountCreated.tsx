@@ -1,8 +1,8 @@
 import Image from "next/image";
 import React from "react";
 import Modal from "../Modal";
-import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
 import { useRouter } from "next/navigation";
+import { useUser } from "@/app/_providers/UserProvider";
 interface ModalAccountCreatedProps {
   isOpen: boolean;
   onClose: () => void;
@@ -10,7 +10,7 @@ interface ModalAccountCreatedProps {
 
 const ModalAccountCreated: React.FC<ModalAccountCreatedProps> = ({ isOpen, onClose }) => {
   const router = useRouter();
-  const { state } = useGlobalContext();
+  const { user } = useUser();
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="">
       <div className="flex flex-col px-5 pt-5 pb-0">
@@ -37,11 +37,13 @@ const ModalAccountCreated: React.FC<ModalAccountCreatedProps> = ({ isOpen, onClo
         {/* User Card */}
         <div className="mb-4 w-full">
           <div className="flex flex-col rounded-xl border border-[#ECECEC] bg-white px-4 py-3 shadow-md">
-            <span className="text-sm font-bold text-[#222222]">{state.user?.name}</span>
+            <span className="text-sm font-bold text-[#222222]">{user?.name}</span>
             <div>
-              <span className="text-[10px] text-[#6D6D6D]">{state.user?.email}</span>
+              <span className="text-[10px] text-[#6D6D6D]">{user?.email}</span>
               <span className="mx-2 text-sm text-[#D9DFDF]">|</span>
-              <span className="text-[10px] text-[#6D6D6D]">{Number(state.user?.role) === 2 ? "Property Owner" : "Investor"}</span>
+              <span className="text-[10px] text-[#6D6D6D]">
+                {Number(user?.role) === 2 ? "Property Owner" : "Investor"}
+              </span>
             </div>
           </div>
         </div>
@@ -50,13 +52,13 @@ const ModalAccountCreated: React.FC<ModalAccountCreatedProps> = ({ isOpen, onClo
           <div className="flex w-full justify-end gap-4">
             <button
               onClick={() => {
-                if (state.user?.role === 2) {
+                if (user?.role === 2) {
                   router.push("/owner/property");
                 } else {
                   router.push("/home");
                 }
               }}
-              className={`rounded-lg bg-[#00272C] px-6 py-2 font-semibold text-white hover:bg-[#001a1e] cursor-pointer`}
+              className={`cursor-pointer rounded-lg bg-[#00272C] px-6 py-2 font-semibold text-white hover:bg-[#001a1e]`}
             >
               Start
             </button>

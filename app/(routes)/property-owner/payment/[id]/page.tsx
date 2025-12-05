@@ -183,7 +183,6 @@ export default function PaymentPage() {
         setTotal(response.data.total);
       }
       setIsModalOpen(true);
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
       if (error?.response?.data?.message) {
         toast.error(error.response.data.message);
@@ -380,7 +379,7 @@ export default function PaymentPage() {
                     setPromoInfo(null);
                     setPromoValue(0);
                   }}
-                  className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                  className="h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
                 />
               </div>
               {promoStatus === "valid" && (

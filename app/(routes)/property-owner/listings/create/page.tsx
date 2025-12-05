@@ -25,13 +25,6 @@ import SectionLocation from "@/app/_components/property-owner/listings/SectionLo
 import { Steps, Step } from "@/app/_components/property-owner/listings/Steps";
 import ModalSubmitListing from "@/app/_components/property-owner/listings/ModalSubmitListing";
 import { IModalNotif } from "@/app/_types/modalNotif";
-import {
-  getListCountries,
-  getListProvinces,
-  getListCities,
-  getListSubDistrict,
-} from "@/app/_services/locations";
-import { DataCity, DataCountry, DataProvice, DataSubDistrict } from "@/app/_types/locations";
 import { createPropertyOwnerListing } from "@/app/_services/property";
 import ModalNotif from "@/app/_components/property-owner/listings/ModalNotif";
 import { FaArrowLeft } from "react-icons/fa";
@@ -228,30 +221,10 @@ export default function CreateListingPage() {
     dispatch({ listingForm: form });
     try {
       setIsLoading(true);
-      const responseCountry = await getListCountries();
-      const countryId = responseCountry.data.find(
-        (country: DataCountry) => country.name.toLowerCase() === form.country.toLowerCase()
-      )?.id;
-
-      const responseProvince = await getListProvinces(countryId as unknown as number);
-      const provinceId = responseProvince.data.find(
-        (province: DataProvice) => province.name.toLowerCase() === form.region.toLowerCase()
-      )?.id;
-
-      const responseCity = await getListCities(provinceId as unknown as number);
-      let cityId = responseCity.data.find(
-        (city: DataCity) => city.name.toLowerCase() === form.city.toLowerCase()
-      )?.id;
-      if (!cityId) {
-        cityId = responseCity.data.find((city: DataCity) =>
-          city.name.toLowerCase().includes(form.city.toLowerCase())
-        )?.id;
-      }
-      const responseSubdistrict = await getListSubDistrict(cityId as unknown as number);
-      const subdistrictId = responseSubdistrict.data.find(
-        (subdistrict: DataSubDistrict) =>
-          subdistrict.name.toLowerCase() === form.subdistrict.toLowerCase()
-      )?.id;
+      
+      // Use pre-set IDs from SectionAboutProperty's CITIES_MAP
+      const countryId = form.countryId;
+      const subdistrictId = form.subdistrictId;
 
       const formData = new FormData();
 
@@ -367,7 +340,6 @@ export default function CreateListingPage() {
         });
       }
       documentStorage.completeCleanup();
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
       console.error("Error submitting property:", error);
       if (error?.response?.data?.message) {
@@ -454,18 +426,18 @@ export default function CreateListingPage() {
 
     try {
       // Validate minimum images requirement
-      const validPhotos = form.photos.filter(photo => {
+      const validPhotos = form.photos.filter((photo) => {
         if (!photo) return false;
         if (photo instanceof File) return true;
-        if (typeof photo === 'string') {
-          return (photo as string).trim() !== '';
+        if (typeof photo === "string") {
+          return (photo as string).trim() !== "";
         }
-        if (typeof photo === 'object' && photo !== null && 'url' in photo) {
+        if (typeof photo === "object" && photo !== null && "url" in photo) {
           return !!photo.url;
         }
         return false;
       });
-      
+
       if (validPhotos.length < 3) {
         toast.error("Please upload at least 3 images before saving as draft.");
         setDataNotif({
@@ -624,12 +596,12 @@ export default function CreateListingPage() {
           : null;
 
       if (errorMessage) {
-        if(errorMessage.toLowerCase().includes("required property")) {
+        if (errorMessage.toLowerCase().includes("required property")) {
           setDataNotif({
             type: "error",
             title: "Failed to save draft",
             description: "Please fill in Property Name to save draft",
-          })
+          });
         } else {
           toast.error(errorMessage);
           setDataNotif({
@@ -665,7 +637,7 @@ export default function CreateListingPage() {
         <div className="col-span-3 max-md:hidden">
           <Steps steps={steps} onStepClick={handleStepClick} />
         </div>
-        <div className="col-start-4 col-span-9 max-lg:col-start-5 max-md:col-start-1 max-md:col-span-12 max-md:px-0">
+        <div className="col-span-9 col-start-4 max-lg:col-start-5 max-md:col-span-12 max-md:col-start-1 max-md:px-0">
           <div style={{ display: activeStep === 0 ? "block" : "none" }}>
             <SectionAboutProperty
               form={form}

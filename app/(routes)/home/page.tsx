@@ -12,12 +12,24 @@ import FilterTabs from "../../_components/home/FilterTabs";
 import IconSellingFast from "@/app/_assets/svg/IconSellingFast";
 import FilterModal from "@/app/_components/home/FilterModal";
 import dynamic from "next/dynamic";
-import { getProperty } from "../../_services/property";
-import { DataProperty, PropertyParams } from "../../_types/property";
+import { getDetailProperty, getProperty } from "../../_services/property";
+import { DataProperty, IDataBuyToken, PropertyParams } from "../../_types/property";
 import PropertyCardSkeleton from "../../_components/home/PropertyCardSkeleton";
 import { formatNumber, getPropertyType } from "@/app/_helpers";
 import { motion } from "framer-motion";
 import { PropertyStatus as PropertyStatusType } from "@/app/_types/property";
+import Modal from "@/app/_components/Modal";
+import ModalBuyToken from "@/app/_components/property/ModalBuyToken";
+import ModalProceedPayment from "@/app/_components/property/ModalProceedPayment";
+import KYCDialog from "@/app/_components/register/KYCDialog";
+import { IModalNotif } from "@/app/_types/modalNotif";
+import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
+import ModalNotif from "@/app/_components/property/ModalNotif";
+import { postVerifiedStatus } from "@/app/_services/auth";
+import { getInfo } from "@/app/_services/auth";
+import toast from "react-hot-toast";
+import { useRouter } from "next/navigation";
+import { useUser } from "@/app/_providers/UserProvider";
 
 const PropertyMap = dynamic(() => import("@/app/_components/home/PropertyMap"), { ssr: false });
 
@@ -52,6 +64,8 @@ interface Property {
 }
 
 export default function HomePage() {
+  const router = useRouter();
+
   const [isMinimized, setIsMinimized] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedPropertyId, setSelectedPropertyId] = useState<number | undefined>(undefined);
@@ -60,6 +74,28 @@ export default function HomePage() {
   const [isMobileExpanded, setIsMobileExpanded] = useState(false);
   const [isHidePropList, setIsHidePropList] = useState(false);
 
+  // Modal State
+  const [visibleModalBuyToken, setVisibleModalBuyToken] = useState(false);
+  const [visibleKYCDialog, setVisibleKYCDialog] = useState(false);
+  const [visibleModalProceedPayment, setVisibleModalProceedPayment] = useState(false);
+  const [visibleModalNotif, setVisibleModalNotif] = useState(false);
+  const [visibleModalWaitlistSuccess, setVisibleModalWaitlistSuccess] = useState(false);
+  const [dataNotif, setDataNotif] = useState<IModalNotif>({
+    type: "success",
+    title: "Success",
+    description: "You have successfully bought the token",
+  });
+
+  const [property, setProperty] = useState<DataProperty | undefined>();
+  const [dataBuyToken, setDataBuyToken] = useState<IDataBuyToken | undefined>({
+    tokenCount: 0,
+    price: 0,
+    shares: 0,
+  });
+  const { state, dispatch } = useGlobalContext();
+  const [showWaitlistAnimation, setShowWaitlistAnimation] = useState(false);
+  const [kycFormData, setKycFormData] = useState({ isVerified: false });
+  const { user: userInfo } = useUser();
   const [params, setParams] = useState<PropertyParams>({
     filterKeys: "",
     filterOperators: "",
@@ -68,7 +104,6 @@ export default function HomePage() {
     page: 1,
     limit: 25,
   });
-
   const getData = async (currentParams: PropertyParams) => {
     try {
       setIsLoading(true);
@@ -85,7 +120,14 @@ export default function HomePage() {
         soldPercentage: Math.round((property.tokenPurchased / property.tokenTotal) * 100),
         minToken: property.minPurchase,
         status: {
-          title: property.status === PropertyStatusType.PAID && property.isComingSoon ? "TBD" : property.isHotDeal ? "Hot Deal" : property.isSellingFast ? "Selling Fast" : "",
+          title:
+            property.status === PropertyStatusType.PAID && property.isComingSoon
+              ? "TBD"
+              : property.isHotDeal
+                ? "Hot Deal"
+                : property.isSellingFast
+                  ? "Selling Fast"
+                  : "",
           icon: property.isHotDeal ? (
             "🔥"
           ) : property.isSellingFast ? (
@@ -117,10 +159,44 @@ export default function HomePage() {
       setIsLoading(false);
     }
   };
-
   useEffect(() => {
     getData(params);
   }, [params]);
+
+  // Handler for KYC form data updates
+  const handleKYCFormDataUpdate = async (data: Partial<{ isVerified: boolean }>) => {
+    setKycFormData((prev) => ({ ...prev, ...data }));
+
+    // If verification is complete, update backend and proceed with purchase
+    if (data.isVerified) {
+      try {
+        // Update verification status in backend
+        await postVerifiedStatus({ verified: true });
+
+        // Refresh user info to get updated verification status
+        const userInfo = await getInfo();
+
+        // Update global state with new user info
+        dispatch({ user: userInfo.data });
+
+        // Close KYC dialog
+        setVisibleKYCDialog(false);
+
+        // Show success message
+        toast.success("Account verified successfully! You can now purchase tokens.");
+
+        router.refresh();
+      } catch (error: any) {
+        console.error("Error updating verification status:", error);
+        toast.error(error?.response?.data?.message || "Failed to update verification status");
+      }
+    }
+  };
+
+  const handleCloseWaitlistModal = () => {
+    setVisibleModalWaitlistSuccess(false);
+    setShowWaitlistAnimation(false);
+  };
 
   const handleFilterChange = (newParams: PropertyParams) => {
     setParams(newParams);
@@ -164,9 +240,7 @@ export default function HomePage() {
               )}
             </button>
 
-            <div
-              className={`overflow-hidden rounded-t-[32px] h-full`}
-            >
+            <div className={`h-full overflow-hidden rounded-t-[32px]`}>
               {/* Content */}
               <div className="h-full flex-1 overflow-y-auto px-4">
                 <div className="mt-4 mb-4">
@@ -184,7 +258,30 @@ export default function HomePage() {
 
                 <div className="mt-4 space-y-4">
                   {properties.map((property) => (
-                    <PropertyCard key={property.id} property={property} />
+                    <PropertyCard
+                      key={property.id}
+                      property={property}
+                      onShowKYC={() => setVisibleKYCDialog(true)}
+                      onShowBuy={async () => {
+                        if (!userInfo) {
+                          window.location.href = "/login";
+                        } else {
+                          if (!userInfo.verified) {
+                            setVisibleKYCDialog(true);
+                            return;
+                          }
+                          getDetailProperty(property.id.toString())
+                            .then((res) => {
+                              setProperty(res.data);
+                            })
+                            .catch((err) => {
+                              console.log(err);
+                            });
+                          setVisibleModalBuyToken(true);
+                        }
+                      }}
+                      onWaitlistSuccess={() => setVisibleModalWaitlistSuccess(true)}
+                    />
                   ))}
                 </div>
               </div>
@@ -230,7 +327,32 @@ export default function HomePage() {
             {isLoading ? (
               Array.from({ length: 3 }).map((_, idx) => <PropertyCardSkeleton key={idx} />)
             ) : properties.length !== 0 ? (
-              properties.map((property) => <PropertyCard key={property.id} property={property} />)
+              properties.map((property) => (
+                <PropertyCard
+                  key={property.id}
+                  property={property}
+                  onShowKYC={() => setVisibleKYCDialog(true)}
+                  onShowBuy={async () => {
+                    if (!userInfo) {
+                      window.location.href = "/login";
+                    } else {
+                      if (!userInfo.verified) {
+                        setVisibleKYCDialog(true);
+                        return;
+                      }
+                      getDetailProperty(property.id.toString())
+                        .then((res) => {
+                          setProperty(res.data);
+                        })
+                        .catch((err) => {
+                          console.log(err);
+                        });
+                      setVisibleModalBuyToken(true);
+                    }
+                  }}
+                  onWaitlistSuccess={() => setVisibleModalWaitlistSuccess(true)}
+                />
+              ))
             ) : (
               <div className="col-span-full mx-auto flex h-full w-full flex-col items-center justify-center py-16">
                 <div className="mb-6">
@@ -264,6 +386,65 @@ export default function HomePage() {
         onClose={() => setIsModalOpen(false)}
         onFilterChange={handleFilterChange}
         currentParams={params}
+      />
+
+      <ModalNotif
+        isOpen={visibleModalNotif}
+        onClose={setVisibleModalNotif}
+        property={property as DataProperty}
+        data={dataNotif}
+        dataBuyToken={dataBuyToken}
+        setDataNotif={setDataNotif}
+        setVisibleModalNotif={setVisibleModalNotif}
+        balance={Number(
+          state?.user?.wallets?.find((wallet: any) => wallet.symbol === "USDC")?.balance || 0
+        )}
+      />
+      <ModalBuyToken
+        visible={visibleModalBuyToken}
+        setVisible={setVisibleModalBuyToken}
+        property={property as DataProperty}
+        setDataBuyToken={setDataBuyToken}
+        setVisibleModalProceedPayment={setVisibleModalProceedPayment}
+        isInvestor={true}
+      />
+      <ModalProceedPayment
+        visible={visibleModalProceedPayment}
+        setVisible={setVisibleModalProceedPayment}
+        property={property as DataProperty}
+        dataBuyToken={dataBuyToken}
+        setDataNotif={setDataNotif}
+        setVisibleModalNotif={setVisibleModalNotif}
+        balance={Number(
+          state?.user?.wallets?.find((wallet: any) => wallet.symbol === "USDC")?.balance || 0
+        )}
+      />
+      <Modal
+        isOpen={visibleModalWaitlistSuccess}
+        onClose={handleCloseWaitlistModal}
+        title="Waitlist Joined"
+      >
+        <div className="px-6 py-4">
+          <p className="text-sm text-[#222222]">
+            You have successfully joined the waitlist. We&apos;ll inform you if the property becomes
+            available.
+          </p>
+          <div className="mt-6 flex justify-end">
+            <button
+              type="button"
+              onClick={handleCloseWaitlistModal}
+              className="rounded-md bg-[#00272C] px-4 py-2 text-sm font-semibold text-white hover:bg-[#00272C]/90"
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      </Modal>
+      <KYCDialog
+        isOpen={visibleKYCDialog}
+        onClose={() => setVisibleKYCDialog(false)}
+        formData={kycFormData}
+        updateFormData={handleKYCFormDataUpdate}
       />
     </div>
   );
