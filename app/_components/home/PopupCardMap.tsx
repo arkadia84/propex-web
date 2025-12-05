@@ -1,8 +1,9 @@
-import React from 'react';
-import Image from 'next/image';
+import React from "react";
+import Image from "next/image";
 import { FiUsers } from "react-icons/fi";
-import { IoMdPricetags } from 'react-icons/io';
-
+import { IoMdPricetags } from "react-icons/io";
+import { useRouter } from "next/navigation";
+import { FaX } from "react-icons/fa6";
 interface PropertyStatus {
   title: string;
   icon?: React.ReactNode;
@@ -25,108 +26,132 @@ interface Property {
   coordinates?: number[]; // [longitude, latitude]
   soldAmount: number;
   totalTokens: number;
-  type: "resort" | "house" | "apartment"
+  type: "Villa" | "Apartment" | "Hotel" | "Yacht" | "Land";
+  customUrl?: string;
 }
 
-const PopupCardMap = ({ property }: { property: Property }) => {
+const PopupCardMap = ({ property, onClose }: { property: Property, onClose?: () => void }) => {
+  const router = useRouter();
   return (
-    <div className="relative bg-white rounded-xl w-[580px] max-w-full">
+    <div className="relative w-[580px] max-w-full rounded-xl bg-white p-2">
       {property.status.title && (
-        <div className="absolute -top-4 left-3 bg-white text-black text-sm font-medium px-3 py-1 rounded-full shadow-md flex items-center gap-1.5">
-          <div className="w-4 h-4">
-            {property.status.icon}
-          </div>
+        <div className="absolute -top-4 left-3 z-20 flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-sm font-medium text-black shadow-md">
+          <div className="h-4 w-4">{property.status.icon}</div>
           <span>{property.status.title}</span>
         </div>
       )}
-      <div className="flex flex-row">
+      <div className="flex flex-row max-lg:flex-col">
         {/* Left side - Property Image */}
-        <div>
+        <div className="relative">
           <Image
             src={property.image[0]}
             alt={property.title}
-            width={251}
+            width={250.8}
             height={193}
-            className="h-full object-cover rounded-xl"
+            className="h-[193px] w-full rounded-xl object-cover max-lg:mb-4 lg:w-[250.8px]"
           />
+          <button onClick={onClose} className="lg:hidden absolute right-2 top-2 flex size-7 cursor-pointer items-center justify-center rounded-full bg-white text-[#00272C]">
+            <FaX size={12} />
+          </button>
         </div>
 
         {/* Right side - Property Details */}
-        <div className="flex-1 pl-4">
+        <div className="flex-1 lg:pl-4">
           {/* Nama Properti */}
-          <h2 className="text-sm text-[#222222] !font-openSans font-semibold">{property.title || 'Property Name'}</h2>
-          <div className=''>
+          <h2 className="!font-openSans text-sm font-semibold text-[#222222]">
+            {property.title || "Property Name"}
+          </h2>
+          <div className="mt-1 mb-4">
             {/* Lokasi Properti */}
-            <p className="text-[10px] text-[#6D6D6D]">{property.location || 'Location'} | {property.ownership || 'Ownership Type'}</p>
+            <p className="text-[10px] text-[#6D6D6D]">
+              {property.location || "Location"} | {property.ownership || "Ownership Type"}
+            </p>
           </div>
-          
-          <div className='mb-4'>
-            <div className="flex items-center justify-between mt-3 gap-2">
-              <div className={`w-full flex ${property.value > 0 ? "flex-col" : "justify-between !py-[13px]"} bg-[#F7F9FB] w-full rounded-lg px-2 py-1 gap-1`}>
-                <div className='flex gap-1 items-center'>
+
+          <div className="mb-4">
+            <div className="mt-3 flex items-center justify-between gap-2">
+              <div
+                className={`flex w-full ${property.value > 0 ? "flex-col" : "justify-between !py-[13px]"} w-full gap-1 rounded-lg bg-[#F7F9FB] px-2 py-1`}
+              >
+                <div className="flex items-center gap-1">
                   <Image
                     src="https://assets.coingecko.com/coins/images/6319/standard/usdc.png?1696506694"
-                    alt='USD Coin'
+                    alt="USD Coin"
                     width={12}
                     height={12}
-                    className='w-3 h-3'
+                    className="h-3 w-3"
                   />
                   <p className="text-xs text-[#222222]">
-                    <span className='!font-openSans font-semibold'>{property.pricePerToken ? property.pricePerToken : '0'}</span> / Token
+                    <span className="!font-openSans font-semibold">
+                      {property.pricePerToken ? property.pricePerToken : "0"}
+                    </span>{" "}
+                    / Token
                   </p>
                 </div>
                 {/* <p className="text-[10px] text-[#6D6D6D]">Min. {property.minToken || 3} Token</p> */}
                 <p className="text-[10px] text-[#6D6D6D]">Per Token</p>
               </div>
               {!!property.value && (
-                <div className='w-full flex gap-2 border border-[#D9DFDF] rounded-lg py-[5px] px-[6px] pr-4 items-center w-full'>
-                  <div className='flex flex-col'>
-                    <div className='flex gap-1 items-center'>
-                      <IoMdPricetags color='#6D6D6D' size={10} />
-                      <span className='text-[#6D6D6D] text-[10px]'>Value</span>
+                <div className="flex w-full items-center gap-2 rounded-lg border border-[#D9DFDF] px-[6px] py-[5px] pr-4">
+                  <div className="flex flex-col">
+                    <div className="flex items-center gap-1">
+                      <IoMdPricetags color="#6D6D6D" size={10} />
+                      <span className="text-[10px] text-[#6D6D6D]">Value</span>
                     </div>
-                    <span className='text-xs !font-openSans font-semibold'>${property.value.toLocaleString() || '0.00'}</span>
+                    <span className="!font-openSans text-xs font-semibold">
+                      ${property.value.toLocaleString() || "0.00"}
+                    </span>
                   </div>
                 </div>
               )}
             </div>
           </div>
-          
+
           {/* Progress Bar */}
           <div className="mb-4">
-            <div className="flex justify-between mb-1">
-              <span className="text-sm">{property.soldPercentage}%</span>
-              <span className="text-sm text-gray-500">{property.soldAmount}/{property.totalTokens} Token</span>
+            <div className="mb-1 flex justify-between">
+              <span className="text-xs text-gray-500">{property?.soldPercentage || 0}%</span>
+              <span className="text-xs text-gray-500">
+                {property?.soldAmount || 0}/{property?.totalTokens || 0} Token
+              </span>
             </div>
-            <div className="w-full bg-gray-200 h-1.5 rounded-full">
+            <div className="h-2 w-full rounded-full bg-gray-200">
               <div
-                className="bg-[#00272C] h-1.5 rounded-full"
+                className="h-2 rounded-full bg-[#00272C]"
                 style={{ width: `${property.soldPercentage}%` }}
               ></div>
             </div>
           </div>
-          
+
           {/* Avatars and CTA */}
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <div className="flex items-center -space-x-[10px]">
-              {(property.avatars).map((avatar: string, index: number) => (
+              {property.avatars.slice(0, 3).map((avatar: string, index: number) => (
                 <Image
                   key={index}
                   src={avatar}
                   alt={`Buyer ${index + 1}`}
                   width={30}
                   height={30}
-                  className="w-[30px] h-[30px] rounded-full border border-white"
+                  className="h-[30px] w-[30px] rounded-full border border-white"
                 />
               ))}
-              <div className="text-xs bg-[#F6FFDC] py-1 px-2 flex gap-1 border border-white rounded-full text-[#222222] !font-openSans font-semibold">
+              <div className="!font-openSans flex gap-1 rounded-full border border-white bg-[#F6FFDC] px-2 py-1 text-xs font-semibold text-[#222222]">
                 <FiUsers />
-                {property.extraBuyers || 250}
+                {property.extraBuyers}
               </div>
             </div>
-            
-            <button className="bg-[#00272C] text-white font-medium py-2 px-6 rounded-lg text-sm cursor-pointer">
-              Buy Now
+
+            <button
+              className={`cursor-pointer rounded-lg bg-[#00272C] px-6 py-2 text-sm font-medium whitespace-nowrap text-white disabled:bg-gray-300 disabled:cursor-not-allowed`}
+              disabled={property.soldAmount === property.totalTokens}
+              onClick={() => {
+                if (property.soldAmount !== property.totalTokens) {
+                  router.push(`/property/${property.customUrl || property.id}`);
+                }
+              }}
+            >
+              {property.soldAmount === property.totalTokens ? "Sold Out" : "Buy Now"}
             </button>
           </div>
         </div>

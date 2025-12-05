@@ -3,21 +3,27 @@ import React, { useState } from 'react';
 import Modal from '../Modal';
 
 interface ModalTermsAndConditionsProps {
+  title: string;
   isOpen: boolean;
   onClose: () => void;
   email: string;
   name: string;
   userType?: string;
   setIsModalAccountCreatedOpen: (isModalOpen: boolean) => void;
+  showFooter?: boolean;
+  showProfile?: boolean;
 }
 
 const ModalTermsAndConditions: React.FC<ModalTermsAndConditionsProps> = ({ 
+  title = "Create your Profile",
   isOpen, 
   onClose, 
   email, 
   name,
   userType = "Buyer",
-  setIsModalAccountCreatedOpen
+  setIsModalAccountCreatedOpen,
+  showFooter = true,
+  showProfile = true
 }) => {
   const [agreed, setAgreed] = useState(false);
 
@@ -35,23 +41,25 @@ const ModalTermsAndConditions: React.FC<ModalTermsAndConditionsProps> = ({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="Create your Profile"
+      title={title}
     >
       {/* User Info Card */}
-      <div className="mx-6 my-4">
-        <div className="bg-[#F8F8F7] rounded-xl p-4">
-          <h3 className="font-semibold text-[#222] text-sm">{name}</h3>
+      {showProfile && (
+        <div className="mx-6 my-4">
+          <div className="bg-[#F8F8F7] rounded-xl p-4">
+            <h3 className="font-semibold text-[#222] text-sm">{name}</h3>
           <div className="flex items-center text-[10px] text-[#6D6D6D]">
             <span>{email}</span>
             <span className="mx-2 text-[#D9DFDF]">|</span>
             <span>{userType}</span>
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* Terms & Conditions */}
       <div className="mx-6">
-        <h4 className="font-semibold text-[#222] mb-2">Terms & Conditions</h4>
+        <h4 className={`font-semibold text-[#222] mb-2 ${!showProfile ? 'my-4 mb-6' : ''}`}>Terms & Conditions</h4>
         <div className="max-h-[320px] overflow-y-auto bg-[#F8F8F7] rounded-xl p-4 text-sm text-[#222]">
           <p className="mb-4">
             Welcome to PROPEX, a digital platform for fractional real estate ownership and
@@ -124,43 +132,54 @@ const ModalTermsAndConditions: React.FC<ModalTermsAndConditionsProps> = ({
       </div>
 
       {/* Agreement and Buttons */}
-      <div className="flex flex-col sm:flex-row items-center justify-between p-4 border-t border-[#D9DFDF] mt-4">
-        <label className="flex items-center cursor-pointer mb-4 sm:mb-0">
-          <div className="relative inline-block w-5 h-5 mr-2">
-            <input
-              type="checkbox"
-              checked={agreed}
-              onChange={() => setAgreed(!agreed)}
-              className="absolute opacity-0 w-0 h-0"
-            />
-            <div className={`w-5 h-5 flex items-center justify-center rounded-sm border ${agreed ? 'bg-[#00272C] border-[#00272C]' : 'border-[#D9DFDF] bg-white'}`}>
-              {agreed && (
-                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M11.6666 3.5L5.24992 9.91667L2.33325 7" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
-              )}
+      {showFooter ? (
+        <div className="flex flex-col sm:flex-row items-center justify-between p-4 border-t border-[#D9DFDF] mt-4">
+          <label className="flex items-center cursor-pointer mb-4 sm:mb-0">
+            <div className="relative inline-block w-5 h-5 mr-2">
+              <input
+                type="checkbox"
+                checked={agreed}
+                onChange={() => setAgreed(!agreed)}
+                className="absolute opacity-0 w-0 h-0"
+              />
+              <div className={`w-5 h-5 flex items-center justify-center rounded-sm border ${agreed ? 'bg-[#00272C] border-[#00272C]' : 'border-[#D9DFDF] bg-white'}`}>
+                {agreed && (
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M11.6666 3.5L5.24992 9.91667L2.33325 7" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                  </svg>
+                )}
+              </div>
             </div>
+            <span className="text-sm">I agree to <span className="text-[#00272C]">Terms & Conditions</span></span>
+          </label>
+          <div className="flex gap-4">
+            <button
+              onClick={onClose}
+              className="px-6 py-2 border border-[#00272C] text-[#00272C] rounded-lg hover:bg-gray-50 font-semibold cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              onClick={handleCreateProfile}
+              disabled={!agreed}
+              className={`px-6 py-2 rounded-lg text-white font-semibold cursor-pointer ${
+                agreed ? 'bg-[#00272C] hover:bg-[#001a1e]' : 'bg-gray-400 cursor-not-allowed'
+              }`}
+            >
+              Create Profile
+            </button>
           </div>
-          <span className="text-sm">I agree to <span className="text-[#00272C]">Terms & Conditions</span></span>
-        </label>
-        <div className="flex gap-4">
+        </div>
+      ) : (
+        <div className="flex flex-col sm:flex-row items-center justify-end p-4 border-t border-[#D9DFDF] mt-4">
           <button
             onClick={onClose}
-            className="px-6 py-2 border border-[#00272C] text-[#00272C] rounded-lg hover:bg-gray-50 font-semibold"
+            className="px-6 py-2 border border-[#00272C] text-[#00272C] rounded-lg hover:bg-gray-50 font-semibold cursor-pointer"
           >
-            Cancel
-          </button>
-          <button
-            onClick={handleCreateProfile}
-            disabled={!agreed}
-            className={`px-6 py-2 rounded-lg text-white font-semibold ${
-              agreed ? 'bg-[#00272C] hover:bg-[#001a1e]' : 'bg-gray-400 cursor-not-allowed'
-            }`}
-          >
-            Create Profile
+            Close
           </button>
         </div>
-      </div>
+      )}
     </Modal>
   );
 };

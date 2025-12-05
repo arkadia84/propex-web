@@ -1,6 +1,6 @@
 import { SiweMessage } from "siwe";
 
-export type LoginProvider = "wallet" | "google" | "email";
+export type LoginProvider = "wallet" | "google" | "email" | "whatsapp";
 
 export interface WalletLoginPayload {
   message: SiweMessage;
@@ -17,6 +17,11 @@ export interface EmailLoginPayload {
   otp: string;
 }
 
+export interface WhatsappLoginPayload {
+  verificationToken: string;
+  otp: string;
+}
+
 export type IRequestAuth =
   | ({
       provider: "wallet";
@@ -26,31 +31,22 @@ export type IRequestAuth =
     } & GoogleLoginPayload)
   | ({
       provider: "email";
-    } & EmailLoginPayload);
+    } & EmailLoginPayload)
+  | ({
+      provider: "whatsapp";
+    } & WhatsappLoginPayload);
 
 export interface IRequestEmail {
   email: string;
 }
 
+export interface IRequestWhatsapp {
+  phoneNumber: string;
+}
+
 export interface IRequestRole {
   accessToken: string;
   role: 1 | 2; // 1 = investor, 2 = owner
-}
-
-export interface DataUserInfo {
-  id: number;
-  username: string | null;
-  name: string | null;
-  email: string | null;
-  profilePicture: string | null;
-  authProvider: string | null;
-  role: null | 1 | 2;
-  evmAddress: string | null;
-  verified: boolean | null;
-  premium: boolean | null;
-  createdAt: Date;
-  updatedAt: Date;
-  wallets: Wallet[] | null;
 }
 
 export interface Wallet {
@@ -81,3 +77,35 @@ export interface IResponseNonce {
   nonce: string;
   nonceToken: string;
 }
+
+export interface IRequestProfile {
+  name: string;
+  profilePicture?: string;
+  role: number;
+}
+
+export interface IRequestSetReferrer {
+  referralCode: string;
+}
+
+export interface DataUserInfo {
+  id: number;
+  username: string;
+  name: string;
+  email: string;
+  profilePicture: string;
+  authProvider: string;
+  role: number;
+  baseAddress: string;
+  verificationToken: null;
+  smartAccountId: string;
+  aaEthereumId: string;
+  verified: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+  wallets: Wallet[];
+  refererId: null;
+  referralCode: string;
+}
+
+export type LoginMethod = "google" | "email" | "whatsapp" | "wallet";

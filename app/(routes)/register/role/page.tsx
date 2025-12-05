@@ -1,17 +1,27 @@
 "use client";
 import RegisterForm from '@/app/_components/register/RegisterForm';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 
 const RolePage = () => {
   const router = useRouter();
   const currentStep = 2;
+  const params = useSearchParams();
+  const referralCode = params.get("ref");
 
   const handleNext = () => {
-    router.push('/register/kyc');
+    if (referralCode) {
+      router.push(`/register/kyc?ref=${referralCode}`);
+    } else {
+      router.push('/register/kyc');
+    }
   };
 
   const handlePrevious = () => {
-    router.push('/register/profile');
+    if (referralCode) {
+      router.push(`/register/profile?ref=${referralCode}`);
+    } else {
+      router.push('/register/profile');
+    }
   };
 
   return (

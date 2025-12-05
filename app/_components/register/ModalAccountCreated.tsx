@@ -41,7 +41,7 @@ const ModalAccountCreated: React.FC<ModalAccountCreatedProps> = ({ isOpen, onClo
             <div>
               <span className="text-[10px] text-[#6D6D6D]">{state.user?.email}</span>
               <span className="mx-2 text-sm text-[#D9DFDF]">|</span>
-              <span className="text-[10px] text-[#6D6D6D]">{state.user?.role}</span>
+              <span className="text-[10px] text-[#6D6D6D]">{Number(state.user?.role) === 2 ? "Property Owner" : "Investor"}</span>
             </div>
           </div>
         </div>
@@ -56,7 +56,7 @@ const ModalAccountCreated: React.FC<ModalAccountCreatedProps> = ({ isOpen, onClo
                   router.push("/home");
                 }
               }}
-              className={`rounded-lg bg-[#00272C] px-6 py-2 font-semibold text-white hover:bg-[#001a1e]`}
+              className={`rounded-lg bg-[#00272C] px-6 py-2 font-semibold text-white hover:bg-[#001a1e] cursor-pointer`}
             >
               Start
             </button>

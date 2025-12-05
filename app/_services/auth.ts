@@ -7,8 +7,12 @@ import {
   IRequestRole,
   IResponseAuth,
   IResponseNonce,
+  IRequestProfile,
+  IRequestWhatsapp,
+  IRequestSetReferrer,
 } from "../_types/auth";
 import { IResponseData } from "../_types/global";
+import { ReferralResponse } from "../_types/referral";
 
 // Google OAuth Configuration
 const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
@@ -31,12 +35,39 @@ export const requestEmailOtp = async (data: IRequestEmail) =>
     .post<IRequestEmail, AxiosResponse<IResponseData<string>>>("/auth/request-otp", data)
     .then((res) => res.data);
 
+export const requestWhatsappOtp = async (data: IRequestWhatsapp) =>
+  await propexPublicAPI
+    .post<
+      IRequestWhatsapp,
+      AxiosResponse<IResponseData<string>>
+    >("/auth/request-whatsapp-otp", data)
+    .then((res) => res.data);
+
+export const postVerifiedStatus = async (data: { verified: boolean }) =>
+  await propexAPI
+    .post<{ verified: boolean }, AxiosResponse<IResponseData<string>>>("/auth/verified", data)
+    .then((res) => res.data);
 // User Info
 
 export const postSelectRole = async (data: IRequestRole) =>
   await propexPublicAPI
     .post<IRequestAuth, AxiosResponse<IResponseData<string>>>("/auth/role", data)
     .then((res) => res.data);
+
+export const updateProfile = async (data: IRequestProfile) =>
+  await propexAPI
+    .put<IRequestProfile, AxiosResponse<IResponseData<string>>>("/auth/profile", data)
+    .then((res) => res.data);
+
+export const setReferrer = async (data: IRequestSetReferrer) =>
+  await propexAPI
+    .post<IRequestSetReferrer, AxiosResponse<IResponseData<string>>>("/auth/referer", data)
+    .then((res) => res.data);
+
+export const getReferral = async (params: { page: number; limit: number }) =>
+  await propexAPI
+    .get<IResponseData<ReferralResponse>>("/auth/referrals", { params })
+    .then((res) => res.data.data);
 
 export const getInfo = async () =>
   await propexAPI.get<IResponseData<DataUserInfo>>("/auth").then((res) => res.data);

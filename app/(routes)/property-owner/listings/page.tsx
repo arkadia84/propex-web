@@ -1,198 +1,494 @@
-"use client"
-import React, { useEffect, useState } from 'react';
-import Image from 'next/image';
-import { AiOutlinePieChart } from 'react-icons/ai';
-import { LuPen } from 'react-icons/lu';
-import { getListPropertyOwner } from '@/app/_services/property';
-import { DataPropertyOwner } from '@/app/_types/property';
-import { useRouter } from 'next/navigation';
-
+"use client";
+import WalletIcon from "@/app/_assets/svg/wallet-icon.svg";
+import { LoadingState } from "@/app/_components/LoadingState";
+import ModalFractionalizeProperty from "@/app/_components/property-owner/payment/ModalFractionalizeProperty";
+import ModalNotif from "@/app/_components/property-owner/payment/ModalNotif";
+import { calculateValueSold, calculateValueSoldPercentage, formatNumber } from "@/app/_helpers";
+import { cn } from "@/app/_libs/utils";
+import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
+import {
+  createFractionalizeExecute,
+  createFractionalizeInquiry,
+  getListPropertyOwner,
+} from "@/app/_services/property";
+import { IModalNotif } from "@/app/_types/modalNotif";
+import {
+  DataPropertyOwner,
+  FractionalizeType,
+  IRequestCreateFractionalizeInquiry,
+  PropertyStatus,
+} from "@/app/_types/property";
+import { photoStorage } from "@/app/_utils/photoStorage";
+import Image from "next/image";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { AiOutlinePieChart } from "react-icons/ai";
+import { LuPen } from "react-icons/lu";
+import { MdPayment } from "react-icons/md";
 // Data untuk tab
 const tabs = [
-  { id: 'active', label: 'Active Listings', count: 0 },
-  { id: 'pending', label: 'Pending Listings', count: 0 },
-  { id: 'rejected', label: 'Rejected Listings', count: 0 },
+  { id: "active", label: "Active Listings", count: 0 },
+  { id: "pending", label: "Pending Listings", count: 0 },
+  { id: "rejected", label: "Rejected Listings", count: 0 },
 ];
 
 const MyListings = () => {
+  const router = useRouter();
+  const { dispatch } = useGlobalContext();
   const [listings, setListings] = useState<DataPropertyOwner[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isLoadingFractionalize, setIsLoadingFractionalize] = useState(false);
   const [tabCounts, setTabCounts] = useState(tabs);
-  const router = useRouter();
-  useEffect(() => {
-    const fetchListings = async () => {
-      try {
-        const response = await getListPropertyOwner();
-        if (response.data) {
-          setListings(response.data.data);
-          
-          // Update tab counts based on status
-          const activeCount = response.data.data.filter(item => item.status === 1).length;
-          const pendingCount = response.data.data.filter(item => item.status === 2).length;
-          const rejectedCount = response.data.data.filter(item => item.status === 3).length;
-          
-          setTabCounts([
-            { ...tabs[0], count: activeCount },
-            { ...tabs[1], count: pendingCount },
-            { ...tabs[2], count: rejectedCount }
-          ]);
-        }
-      } catch (error) {
-        console.error('Error fetching listings:', error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
+  const [isModalNotifOpen, setIsModalNotifOpen] = useState(false);
+  const [isModalFractionalizeOpen, setIsModalFractionalizeOpen] = useState(false);
+  const [modalNotifData, setModalNotifData] = useState<IModalNotif>({
+    type: "success",
+    title: "Your payment has been received",
+    description:
+      "An ERC-721 Token of your property has been successfully minted to your wallet. You need to fractionalized the token to ERC-1155 token to start listing your property in Propex.",
+  });
+  const [property, setProperty] = useState<DataPropertyOwner>({} as DataPropertyOwner);
 
+  const fetchListings = async () => {
+    try {
+      const response = await getListPropertyOwner();
+      if (response.data) {
+        setListings(response.data.data);
+
+        // Update tab counts based on status
+        const activeCount = response.data.data.filter(
+          (item) => item.status === PropertyStatus.PUBLISHED
+        ).length;
+        const pendingCount = response.data.data.filter(
+          (item) => item.status === PropertyStatus.PENDING
+        ).length;
+        const rejectedCount = response.data.data.filter(
+          (item) => item.status === PropertyStatus.REJECTED
+        ).length;
+
+        setTabCounts([
+          { ...tabs[0], count: activeCount },
+          { ...tabs[1], count: pendingCount },
+          { ...tabs[2], count: rejectedCount },
+        ]);
+      }
+    } catch (error) {
+      console.error("Error fetching listings:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
     fetchListings();
   }, []);
 
   const getStatusBadge = (status: number) => {
     switch (status) {
-      case 1:
+      case PropertyStatus.PENDING:
         return (
-          <div className="text-xs rounded-full font-semibold bg-green-100 text-green-800 px-3 py-1 rounded inline-block">
-            ACTIVE
-          </div>
-        );
-      case 2:
-        return (
-          <div className="text-xs rounded-full font-semibold bg-yellow-100 text-yellow-800 px-3 py-1 rounded inline-block">
+          <div className="inline-block rounded-full bg-yellow-100 px-3 py-1 text-xs font-semibold text-yellow-800">
             PENDING
           </div>
         );
-      case 3:
+      case PropertyStatus.APPROVED:
         return (
-          <div className="text-xs rounded-full font-semibold bg-red-100 text-red-800 px-3 py-1 rounded inline-block">
+          <div className="inline-block rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold text-blue-800">
+            APPROVED
+          </div>
+        );
+      case PropertyStatus.REJECTED:
+        return (
+          <div className="inline-block rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-800">
             REJECTED
           </div>
         );
+      case PropertyStatus.PAID:
+        return (
+          <div className="inline-block rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">
+            ACTIVE UNLISTED
+          </div>
+        );
+      case PropertyStatus.PUBLISHED:
+        return (
+          <div className="inline-block rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">
+            ACTIVE LISTED
+          </div>
+        );
+      case PropertyStatus.REFUNDED:
+        return (
+          <div className="inline-block rounded-full bg-purple-100 px-3 py-1 text-xs font-semibold text-purple-800">
+            REFUNDED
+          </div>
+        );
       default:
-        return null;
+        return (
+          <div className="inline-block rounded-full bg-[#F7F9FB] px-3 py-1 text-xs font-semibold text-[#454D10]">
+            DRAFT
+          </div>
+        );
     }
   };
 
   const formatCurrency = (value: number) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD",
       minimumFractionDigits: 0,
-      maximumFractionDigits: 0
+      maximumFractionDigits: 0,
     }).format(value);
   };
 
+  const handleOpenFractionalize = async (listing: DataPropertyOwner) => {
+    setIsModalFractionalizeOpen(true);
+    setProperty(listing);
+  };
+
+  const handleFractionalize = async (type: number) => {
+    setIsLoadingFractionalize(true);
+    try {
+      const data: IRequestCreateFractionalizeInquiry = {
+        id: property?.id as number,
+        fraction:
+          type === 1
+            ? FractionalizeType.FRACTIONALIZE_1
+            : type === 10
+              ? FractionalizeType.FRACTIONALIZE_10
+              : type === 100
+                ? FractionalizeType.FRACTIONALIZE_100
+                : FractionalizeType.FRACTIONALIZE_1000,
+      };
+      const response = await createFractionalizeInquiry(data);
+
+      await createFractionalizeExecute(data);
+
+      setModalNotifData({
+        type: "success",
+        title: "Fractionalize Success",
+        description: `Your property has been successfully fractionalized ${response.data.tokenAmount} ERC-1155 tokens`,
+      });
+      setIsModalNotifOpen(true);
+      await fetchListings();
+    } catch (error) {
+      let message = "Fractionalize failed";
+      if (
+        typeof error === "object" &&
+        error &&
+        "response" in error &&
+        (error as { response?: { data?: { message?: string } } }).response?.data?.message
+      ) {
+        message = (error as { response?: { data?: { message?: string } } }).response?.data
+          ?.message as string;
+      }
+      setModalNotifData({
+        type: "error",
+        title: "Fractionalize Failed",
+        description: message,
+      });
+      setIsModalNotifOpen(true);
+    } finally {
+      setIsModalFractionalizeOpen(false);
+      setIsLoadingFractionalize(false);
+    }
+  };
+
+  const cleanUp = () => {
+    // remove photo from local storage
+    for (let i = 0; i < 7; i++) {
+      localStorage.removeItem(`property_photo_${i}`);
+    }
+
+    photoStorage.completeCleanup();
+    dispatch({ listingForm: undefined });
+  };
+
+  const handleListYourProperty = () => {
+    cleanUp();
+    router.push("/property-owner/listings/create");
+  };
+
   return (
-    <div className="min-h-screen bg-white p-6">
-      <div className="max-w-[1120px] mx-auto">
+    <div className="bg-white min-h-screen p-6">
+      <div className="mx-auto max-w-[1120px]">
         {/* Header with button */}
-        <div className="mb-8 flex justify-between items-center">
+        <div className="mb-8 flex items-center justify-between">
           <h1 className="text-2xl font-bold">My Listings</h1>
         </div>
-        
+
         {/* Listings Info */}
-        <div className="flex items-end justify-between mb-5">
-          <div className="flex gap-6 py-3 px-6 bg-[#F7F9FB] rounded-xl">
+        <div className="mb-5 flex items-end justify-between gap-4 max-lg:w-full max-md:flex-col max-md:items-start">
+          <div className="flex lg:gap-6 gap-2 rounded-xl bg-[#F7F9FB] px-2 py-3 max-lg:w-full max-lg:justify-center lg:px-6">
             {tabCounts.map((tab, idx) => (
               <div
                 key={tab.id}
-                className={`pb-2 flex flex-col items-center gap-1 ${idx === tabCounts.length - 1 ? '' : 'border-r border-[#D9DFDF] pr-6'}`}
+                className={
+                  cn("flex flex-col gap-1", idx === tabCounts.length - 1 ? "" : "border-r border-[#D9DFDF] lg:pr-6 pr-2")
+                }
               >
-                <span className={`text-sm text-[#6D6D6D]`}>
-                  {tab.label}
-                </span>
-                <span className="text-black font-semibold">
+                <span className="text-sm text-[#6D6D6D] max-lg:text-[10px]">{tab.label}</span>
+                <span className="font-semibold text-black max-lg:text-xs whitespace-nowrap">
                   {tab.count} Listings
                 </span>
               </div>
             ))}
+            <div className={`flex flex-col gap-1 border-l border-[#D9DFDF] lg:pl-6 pl-2`}>
+              <span className={`text-sm text-[#6D6D6D] max-lg:text-[10px]`}>Total Earnings</span>
+              <span className="font-semibold text-black max-lg:text-xs">
+                $
+                {/* {formatNumber(
+                  listings.reduce(
+                    (acc, curr) =>
+                      acc + ((curr.value * curr.tokenPurchased) / curr.tokenTotal || 0),
+                    0
+                  )
+                )} */}
+                {formatNumber(listings.reduce((acc, curr) => acc + (curr.earnings ?? 0), 0))}
+              </span>
+            </div>
           </div>
-          {
-            listings.length > 0 && (
-              <button
-                className="bg-[#00272C] text-white px-6 py-2 rounded-xl h-[48px] font-semibold cursor-pointer"
-                onClick={() => router.push('/property-owner/listings/create')}
-              >
-                List your Properties
-              </button>
-            )
-          }
+          {listings.length > 0 && (
+            <button
+              className="cursor-pointer rounded-xl bg-[#00272C] px-6 py-[13px] text-base font-semibold whitespace-nowrap text-white transition-all duration-300 hover:bg-[#00272C]/80 max-md:mt-5"
+              onClick={handleListYourProperty}
+            >
+              List your Properties
+            </button>
+          )}
         </div>
 
         {/* Listings Content */}
         {isLoading ? (
-          <div className="flex justify-center items-center py-16">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#00272C]"></div>
-          </div>
+          <LoadingState isLoading={isLoading} message="Loading your listings..." />
         ) : listings.length > 0 ? (
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-4 pb-8">
             {listings.map((listing) => (
               <div
                 key={listing.id}
-                className="flex rounded-xl box-shadow-card-modal-buy-token p-2 gap-3 w-full h-full"
+                className="box-shadow-card-modal-buy-token relative flex h-full w-full cursor-pointer gap-3 rounded-xl p-2 max-lg:flex-col"
+                onClick={() => router.push(`/property-owner/listings/view/${listing.id}`)}
               >
                 {/* Property Image */}
-                <div className="max-md:w-[288px] w-[320px] h-[149px]">
-                  <Image
-                    src={listing.medias[0]?.url || "/images/placeholder-property.jpg"}
-                    alt={listing.name}
-                    width={320}
-                    height={149}
-                    className="rounded-xl object-cover w-[320px] h-[149px]"
-                  />
+                <div className="h-[149px] w-full lg:w-[320px]">
+                  {listing.medias.length > 0 ? (
+                    <Image
+                      src={
+                        listing.medias[0]?.url && typeof listing.medias[0]?.url === "string" && listing.medias[0]?.url.startsWith("http")
+                          ? listing.medias[0].url
+                          : "/images/no-image.png"
+                      }
+                      alt={listing.name}
+                      width={320}
+                      height={149}
+                      onError={(e) => {
+                        e.currentTarget.src = "/images/no-image.png";
+                      }}
+                      className="h-[149px] w-full rounded-xl object-cover lg:w-[320px]"
+                    />
+                  ) : (
+                    <Image
+                      src="/images/no-image.png"
+                      alt={listing.name}
+                      width={320}
+                      height={149}
+                      className="h-[149px] w-full rounded-xl object-cover lg:w-[320px]"
+                    />
+                  )}
                 </div>
 
                 {/* Property Details */}
-                <div className="flex flex-col w-full">
-                  <div className='mb-4'>
-                    <div className='flex gap-3 items-center mb-3'>
-                      {getStatusBadge(listing.status)}
-                      <div className="text-xs font-semibold text-[#6D6D6D]">
-                        {listing.status === 1 ? `LISTED (${new Date(listing.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })})` : ''}
-                      </div>
+                <div className="flex w-full flex-col">
+                  <div className="mb-4">
+                    <div className="mb-3 flex items-center gap-3">
+                      {getStatusBadge(listing.isDraft ? 7 : listing.status)}
                     </div>
 
-                    <h2 className="font-semibold mb-1">{listing.name}</h2>
-                    <p className="text-xs text-[#6D6D6D]">
-                      {listing.address} | {listing.leaseType === 1 ? 'Freehold' : `Leasehold (${listing.leaseDuration} Years)`}
-                    </p>
+                    <h2 className="mb-1 font-semibold">{listing.name}</h2>
+                    {listing.address && (
+                      <p className="text-xs text-[#6D6D6D]">
+                        {listing.address} |{" "}
+                        {listing.leaseType === 1
+                          ? "Freehold"
+                          : `Leasehold ${listing.leaseDuration ? `(${listing.leaseDuration} Years)` : ""}`}
+                      </p>
+                    )}
                   </div>
 
-                  <div className="flex justify-between items-end">
-                    <div className={`flex gap-3 bg-[#F7F9FB] py-2 px-3 rounded-lg`}>
+                  <div className="z-10 flex items-end justify-between max-md:flex-col max-md:items-start">
+                    <div
+                      className={`flex gap-3 rounded-lg bg-[#F7F9FB] px-3 py-2 max-lg:justify-center`}
+                    >
                       {/* Value */}
-                      <div className='border-r border-[#D9DFDF] pr-3'>
-                        <p className="text-xs text-[#6D6D6D]">Value</p>
-                        <p className="font-semibold text-sm text-[#222222]">{formatCurrency(listing.value)}</p>
+                      <div className="border-r border-[#D9DFDF] pr-3">
+                        <p className="text-[8px] text-[#6D6D6D] lg:text-xs">Value</p>
+                        <p className="text-xs font-semibold text-[#222222] lg:text-sm whitespace-nowrap">
+                          {formatCurrency(listing.value)}
+                        </p>
                       </div>
 
                       {/* Tokenization if active */}
-                      {listing.status === 1 && (
-                        <div className='border-r border-[#D9DFDF] pr-3'>
-                          <p className="text-xs text-[#6D6D6D]">Tokenization</p>
-                          <p className="font-semibold text-sm text-[#222222]">{listing.tokenTotal} Tokens</p>
+                      {listing.status === PropertyStatus.PUBLISHED && (
+                        <div className="border-r border-[#D9DFDF] pr-3">
+                          <p className="text-[8px] text-[#6D6D6D] lg:text-xs">Tokenization</p>
+                          <p className="text-xs font-semibold text-[#222222] lg:text-sm whitespace-nowrap">
+                            {formatNumber(listing.tokenTotal)} Tokens
+                          </p>
                         </div>
                       )}
 
-                      {/* Fundraising Duration */}
-                      <div>
-                        <p className="text-xs text-[#6D6D6D]">Fundraising Duration</p>
-                        <p className="font-semibold text-sm text-[#222222]">{listing.financingDuration} Days</p>
-                      </div>
+                      {listing.status === PropertyStatus.PUBLISHED ? (
+                        <div>
+                          <p className="text-[8px] text-[#6D6D6D] lg:text-xs">End Date</p>
+                          <p className="text-xs font-semibold text-[#222222] lg:text-sm whitespace-nowrap">
+                            {listing.publishedAt
+                              ? new Date(
+                                  new Date(listing.publishedAt).getTime() +
+                                    listing.financingDuration * 24 * 60 * 60 * 1000
+                                ).toLocaleDateString("en-GB", {
+                                  month: "long",
+                                  day: "numeric",
+                                  year: "numeric",
+                                })
+                              : "N/A"}
+                          </p>
+                        </div>
+                      ) : (
+                        <div>
+                          <p className="text-[8px] text-[#6D6D6D] lg:text-xs">
+                            Fundraising Duration
+                          </p>
+                          <p className="text-xs font-semibold text-[#222222] lg:text-sm whitespace-nowrap">
+                            {formatNumber(listing.financingDuration)} Days
+                          </p>
+                        </div>
+                      )}
+
+                      {/* Value sold */}
+                      {listing.status === PropertyStatus.PUBLISHED && (
+                        <div className="border-x border-[#D9DFDF] px-3">
+                          <p className="text-[8px] text-[#6D6D6D] lg:text-xs">Value Sold</p>
+                          <p className="text-xs font-semibold text-[#222222] lg:text-sm whitespace-nowrap">
+                            $
+                            {calculateValueSold(
+                              listing.value,
+                              listing.tokenTotal,
+                              listing.tokenPurchased
+                            )}{" "}
+                            <span className="text-xs text-[#6D6D6D] lg:text-xs">
+                              (
+                              {calculateValueSoldPercentage(
+                                listing.tokenTotal,
+                                listing.tokenPurchased
+                              )}
+                              %)
+                            </span>
+                          </p>
+                        </div>
+                      )}
+
+                      {/* Earnings */}
+                      {listing.status === PropertyStatus.PUBLISHED && (
+                        <div>
+                          <p className="text-[8px] text-[#6D6D6D] lg:text-xs">Earnings</p>
+                          <p className="text-xs font-semibold text-[#222222] lg:text-sm whitespace-nowrap">
+                            {formatCurrency(listing?.earnings || 0)}
+                          </p>
+                        </div>
+                      )}
                     </div>
-                    <div>
+                    <div className="z-20 max-md:mt-2">
                       {/* Action Buttons */}
-                      {listing.status === 2 && (
+                      {listing.status === PropertyStatus.PENDING && (
                         <div className="flex space-x-2">
-                          <button className="border border-[#00272C] text-black px-4 py-[9.5px] rounded-[10px] flex items-center gap-2 text-sm font-semibold">
+                          <button
+                            className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-black transition-all duration-300 hover:bg-gray-200/80"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              cleanUp();
+                              router.push(`/property-owner/listings/edit/${listing.id}`);
+                            }}
+                          >
                             <LuPen size={16} /> Edit
-                          </button>
-                          <button className="border border-[#00272C] text-black px-4 py-[9.5px] rounded-[10px] flex items-center gap-2 text-sm font-semibold">
-                            <AiOutlinePieChart size={16} /> Fractionalize
                           </button>
                         </div>
                       )}
-                      {listing.status === 3 && (
-                        <button className="border border-[#00272C] text-black px-4 py-[9.5px] rounded-[10px] flex items-center gap-2 text-sm font-semibold">
+                      {listing.status === PropertyStatus.APPROVED && (
+                        <div className="flex space-x-2">
+                          <button
+                            className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-black transition-all duration-300 hover:bg-gray-200/80"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              cleanUp();
+                              router.push(`/property-owner/listings/edit/${listing.id}`);
+                            }}
+                          >
+                            <LuPen size={16} /> Edit
+                          </button>
+                          <button
+                            className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-black transition-all duration-300 hover:bg-gray-200/80"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              router.push(`/property-owner/payment/${listing.id}`);
+                            }}
+                          >
+                            <MdPayment size={16} /> Payment
+                          </button>
+                        </div>
+                      )}
+                      {listing.status === PropertyStatus.PAID && (
+                        <div className="flex space-x-2">
+                          <button
+                            className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-black transition-all duration-300 hover:bg-gray-200/80"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              cleanUp();
+                              router.push(`/property-owner/listings/edit/${listing.id}`);
+                            }}
+                          >
+                            <LuPen size={16} /> Edit
+                          </button>
+                          <button
+                            className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-black transition-all duration-300 hover:bg-gray-200/80"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleOpenFractionalize(listing);
+                            }}
+                          >
+                            <AiOutlinePieChart size={16} /> Put on sale
+                          </button>
+                        </div>
+                      )}
+                      {listing.status === PropertyStatus.PUBLISHED && (
+                        <div className="flex space-x-2">
+                          <button
+                            className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-black transition-all duration-300 hover:bg-gray-200/80"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              cleanUp();
+                              router.push(`/property-owner/listings/edit/${listing.id}`);
+                            }}
+                          >
+                            <LuPen size={16} /> Edit
+                          </button>
+                          <button
+                            className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-black transition-all duration-300 hover:bg-gray-200/80"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              router.push(`/property-owner/listings/multisig-wallet/${listing.id}`);
+                            }}
+                          >
+                            <Image src={WalletIcon} alt="wallet-icon" className="h-4 w-4" />{" "}
+                            Property Wallet
+                          </button>
+                        </div>
+                      )}
+                      {listing.status === PropertyStatus.REJECTED && (
+                        <button
+                          className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-black transition-all duration-300 hover:bg-gray-200/80"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            router.push(`/property-owner/listings/edit/${listing.id}`);
+                          }}
+                        >
                           <LuPen /> Revise
                         </button>
                       )}
@@ -204,27 +500,43 @@ const MyListings = () => {
           </div>
         ) : (
           // Empty State
-          <div className="flex flex-col items-center justify-center py-16 bg-gray-50 rounded-lg min-h-[70vh]">
+          <div className="flex min-h-[45vh] flex-col items-center justify-center rounded-lg bg-gray-50 py-4">
             <div className="mb-6">
               <Image
-                src="/images/icon-empty.png" 
-                alt="No listings" 
-                width={189} 
+                src="/images/icon-empty.png"
+                alt="No listings"
+                width={189}
                 height={221}
-                className='w-[189px] h-[221px] pointer-events-none'
+                className="pointer-events-none h-[221px] w-[189px]"
               />
             </div>
-            <h3 className="text-lg font-medium mb-1">You don{"'"}t have any listing</h3>
-            <p className="text-sm text-gray-500 mb-6">List your property now</p>
+            <h3 className="mb-1 text-lg font-medium">You don{"'"}t have any listing</h3>
+            <p className="mb-6 text-sm text-gray-500">List your property now</p>
             <button
-              className="bg-[#00272C] text-white px-6 py-2 rounded-xl h-[48px] font-semibold cursor-pointer"
-              onClick={() => router.push('/property-owner/listings/create')}
+              className="cursor-pointer rounded-xl bg-[#00272C] px-6 py-2 text-base font-semibold text-white transition-all duration-300 hover:bg-[#00272C]/80"
+              onClick={handleListYourProperty}
             >
               List your Properties
             </button>
           </div>
         )}
       </div>
+      <ModalNotif
+        isOpen={isModalNotifOpen}
+        onClose={setIsModalNotifOpen}
+        data={modalNotifData}
+        onFractionalize={() => setIsModalNotifOpen(false)}
+        isFractionalize={true}
+      />
+      <ModalFractionalizeProperty
+        isOpen={isModalFractionalizeOpen}
+        onClose={() => setIsModalFractionalizeOpen(false)}
+        onFractionalize={handleFractionalize}
+        price={property.value}
+        address={property?.safeAddress || ""}
+        propertyName={property.name}
+        isLoading={isLoadingFractionalize}
+      />
     </div>
   );
 };

@@ -1,6 +1,8 @@
-import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import React from 'react';
+import { formatDate } from '@/app/_helpers';
+import IconCross from '@/app/_assets/svg/IconCross';
+import IconChecked from '@/app/_assets/svg/IconChecked';
 
 interface Proposal {
   id: number;
@@ -10,6 +12,14 @@ interface Proposal {
   endDate: string;
   votesFor: number;
   votesAgainst: number;
+  votesAbstain: number;
+  supportLabel: string;
+  rejectLabel: string;
+  abstainLabel: string;
+  user: {
+    name: string;
+    username: string;
+  }
 }
 
 const ProposalCard = ({ proposal }: { proposal: Proposal }) => {
@@ -27,47 +37,55 @@ const ProposalCard = ({ proposal }: { proposal: Proposal }) => {
     }
   };
 
-  const totalVotes = proposal.votesFor + proposal.votesAgainst;
-  const forPercentage = (proposal.votesFor / totalVotes) * 100;
-  const againstPercentage = (proposal.votesAgainst / totalVotes) * 100;
+  const totalVotes = proposal.votesFor + proposal.votesAgainst + proposal.votesAbstain;
+  const forPercentage = totalVotes > 0 ? (proposal.votesFor / totalVotes) * 100 : 0;
+  const againstPercentage = totalVotes > 0 ? (proposal.votesAgainst / totalVotes) * 100 : 0;
+  const abstainPercentage = totalVotes > 0 ? (proposal.votesAbstain / totalVotes) * 100 : 0;
 
   return (
     <div
-      onClick={() => router.push("/proposal/1")}
+      onClick={() => router.push(`/proposal/${proposal.id}`)}
       className="bg-white px-4 py-3 shadow-md rounded-xl mb-4 border border-[#D9DFDF] cursor-pointer"
     >
       {/* Header */}
-      <div className="flex justify-between items-center">
-        <div>
-          <p className="text-xs text-[#6D6D6D] mb-1">Proposal by {proposal.author}</p>
-          {/* Title */}
-          <h3 className="font-openSans font-semibold text-sm text-[#222222]">{proposal.title}</h3>
+      <div className="w-full flex justify-between items-center max-md:flex-col max-md:items-start">
+        <div className='flex flex-row gap-2 max-md:mb-4 max-md:w-full max-md:justify-between'>
+          <div>
+            <p className="text-xs text-[#6D6D6D] mb-1">Proposal by {proposal.user.name}</p>
+            {/* Title */}
+            <h3 className="font-openSans font-semibold text-sm text-[#222222]">{proposal.title}</h3>
+          </div>
+          {/* End Date */}
+          <div className='text-right max-md:text-left md:hidden'>
+            <p className="text-xs text-[#6D6D6D] text-right">
+              {proposal.status === 'Rejected' ? 'Ended' : 'Ending'} {formatDate(proposal.endDate)}
+            </p>
+            <span className={`text-sm font-openSans font-semibold text-right ${getStatusColor(proposal.status)}`}>
+              {proposal.status}
+            </span>
+          </div>
         </div>
 
-        <div className='flex items-center gap-12'>
+        <div className='flex items-center gap-12 max-md:flex-col max-md:gap-4 max-md:items-start max-md:w-full'>
           {/* End Date */}
-          <div className='text-right'>
+          <div className='text-right max-md:text-left max-md:hidden'>
             <p className="text-xs text-[#6D6D6D] text-right">
-              {proposal.status === 'Rejected' ? 'Ended' : 'Ending'} {proposal.endDate}
+              {proposal.status === 'Rejected' ? 'Ended' : 'Ending'} {formatDate(proposal.endDate)}
             </p>
             <span className={`text-sm font-openSans font-semibold text-right ${getStatusColor(proposal.status)}`}>
               {proposal.status}
             </span>
           </div>
 
-          <div>
+          <div className='max-md:w-full'>
             <div className="flex justify-between items-center">
               {/* Vote Bar */}
-              <div className="flex items-center gap-[10px] w-[184px]">
+              <div className={`flex items-center justify-between w-[260px] max-md:w-full`}>
                 {/* Votes For */}
                 <span className="text-xs text-[#222222] font-openSans font-semibold flex gap-1">
-                  <Image
-                    src="/images/mingcute_coin.png"
-                    width={16}
-                    height={16}
-                    alt='not found'
-                    className='w-4 h-4'
-                  />
+                  <div className='w-4 h-4'>
+                    <IconChecked />
+                  </div>
                   {proposal.votesFor} For
                 </span>
 
@@ -76,15 +94,24 @@ const ProposalCard = ({ proposal }: { proposal: Proposal }) => {
 
                 {/* Votes Against */}
                 <span className="text-xs text-[#222222] font-openSans font-semibold flex gap-1">
-                  <Image
-                    src="/images/mingcute_coin.png"
-                    width={16}
-                    height={16}
-                    alt='not found'
-                    className='w-4 h-4'
-                  />
+                  <div className='w-4 h-4'>
+                    <IconCross />
+                  </div>
                   {proposal.votesAgainst} Against
                 </span>
+
+                {/* Separator */}
+                {proposal.abstainLabel && (
+                  <span className="text-xs text-[#222222]">—</span>
+                )}
+
+                {/* Votes Abstain */}
+                {proposal.abstainLabel && (
+                  <span className="text-xs font-openSans font-semibold flex gap-1 text-[#737373]">
+                    <div className='w-4 h-4 rounded-full bg-[#737373]' />
+                    {proposal.votesAbstain} Abstain
+                  </span>
+                )}
               </div>
             </div>
 
@@ -105,6 +132,15 @@ const ProposalCard = ({ proposal }: { proposal: Proposal }) => {
                     width: `${againstPercentage}%`,
                   }}
                 ></div>
+                {/* Votes Abstain */}
+                {proposal.abstainLabel && (
+                <div
+                  className="bg-[#737373]"
+                  style={{
+                    width: `${abstainPercentage}%`,
+                  }}
+                  ></div>
+                )}
               </div>
             </div>
           </div>

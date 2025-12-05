@@ -1,0 +1,733 @@
+"use client";
+import React, { useEffect, useState, useRef } from "react";
+import ImageGallery from "@/app/_components/property/ImageGallery";
+import { FaBed, FaBath, FaGlobe } from "react-icons/fa";
+import { PiRuler } from "react-icons/pi";
+import { FaArrowLeft } from "react-icons/fa6";
+import { FiExternalLink } from "react-icons/fi";
+import { useParams, useRouter } from "next/navigation";
+import { IoIosArrowDown } from "react-icons/io";
+import Image from "next/image";
+import dynamic from "next/dynamic";
+import SectionPerks from "@/app/_components/property/SectionPerks";
+import SectionContacts from "@/app/_components/property/SectionContacts";
+import SectionDocuments from "@/app/_components/property/SectionDocuments";
+import PropertyExtraContent from "@/app/_components/property/SectionLinks";
+import SectionFaq from "@/app/_components/property/SectionFaq";
+import ModalBuyToken from "@/app/_components/property/ModalBuyToken";
+import {
+  createFractionalizeExecute,
+  createFractionalizeInquiry,
+  getPropertyOwnerById,
+} from "@/app/_services/property";
+import {
+  DataProperty,
+  FractionalizeType,
+  IDataBuyToken,
+  IRequestCreateFractionalizeInquiry,
+  LeaseType,
+  PropertyStatus,
+} from "@/app/_types/property";
+import ModalProceedPayment from "@/app/_components/property/ModalProceedPayment";
+import ModalNotif from "@/app/_components/property/ModalNotif";
+import { IModalNotif } from "@/app/_types/modalNotif";
+import Link from "next/link";
+import {
+  formatNumber,
+  getPropertyType,
+  parseFormattedNumber,
+  toTitleCaseLocation,
+} from "@/app/_helpers";
+import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
+import { AiOutlinePieChart } from "react-icons/ai";
+import { MdPayment } from "react-icons/md";
+import { LuPen } from "react-icons/lu";
+import WalletIcon from "@/app/_assets/svg/wallet-icon.svg";
+import ModalFractionalizeProperty from "@/app/_components/property-owner/payment/ModalFractionalizeProperty";
+import ModalNotifFractionalize from "@/app/_components/property-owner/payment/ModalNotif";
+import ModalTermsAndConditions from "@/app/_components/register/ModalTermsAndConditions";
+import { QuillReadOnlyRenderer } from "@/app/_components/quill/QuillReadOnlyRenderer";
+import { quillContentToText } from "@/app/_utils/quillDeltaParser";
+import SectionPropertyPerformance from "@/app/_components/property/SectionPropertyPerformance";
+import { useClickOutside } from "@/app/_hooks/useClickOutside";
+import { IconInfo } from "@/app/_assets/svg/IconInfo";
+import { AnimatePresence, motion } from "framer-motion";
+
+const MapBoxLocation = dynamic(() => import("@/app/_components/property/MapboxLocation"), {
+  ssr: false,
+});
+
+const TAB_LIST = [
+  { key: "about", label: "About" },
+  { key: "location", label: "Location" },
+  { key: "contacts", label: "Contacts" },
+  { key: "documents", label: "Documents" },
+  { key: "links", label: "Links" },
+  { key: "perks", label: "Perks" },
+  { key: "performance", label: "Performance" },
+];
+
+const getStatusBadge = (status: number) => {
+  switch (status) {
+    case PropertyStatus.PENDING:
+      return (
+        <div className="rounded- inline-block rounded bg-yellow-100 px-3 py-1 text-xs font-semibold text-yellow-800">
+          PENDING
+        </div>
+      );
+    case PropertyStatus.APPROVED:
+      return (
+        <div className="inline-block rounded rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold text-blue-800">
+          APPROVED
+        </div>
+      );
+    case PropertyStatus.REJECTED:
+      return (
+        <div className="inline-block rounded rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-800">
+          REJECTED
+        </div>
+      );
+    case PropertyStatus.PAID:
+      return (
+        <div className="inline-block rounded rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">
+          ACTIVE UNLISTED
+        </div>
+      );
+    case PropertyStatus.PUBLISHED:
+      return (
+        <div className="inline-block rounded rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">
+          ACTIVE LISTED
+        </div>
+      );
+    case PropertyStatus.REFUNDED:
+      return (
+        <div className="inline-block rounded rounded-full bg-purple-100 px-3 py-1 text-xs font-semibold text-purple-800">
+          REFUNDED
+        </div>
+      );
+    default:
+      return null;
+  }
+};
+
+function InfoMinimumRaised() {
+  const [isOpen, setIsOpen] = useState(false);
+  const infoRef = useRef<HTMLDivElement>(null);
+  useClickOutside(infoRef, () => setIsOpen(false));
+  return (
+    <div className="relative flex items-center justify-center">
+      <button className="cursor-pointer text-[#222222]" onClick={() => setIsOpen(!isOpen)}>
+        <IconInfo />
+      </button>
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: -10, scale: 0.8 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -10, scale: 0.8 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            ref={infoRef}
+            className="absolute top-full mt-2 w-[247px] max-w-[247px] rounded-lg border border-[#E4E4E4] bg-[#F5F5F4] px-3 py-2"
+          >
+            <svg
+              width="12"
+              height="10"
+              viewBox="0 0 12 10"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              className="absolute bottom-full left-1/2 -mb-px -translate-x-1/2 rotate-180"
+            >
+              <path
+                d="M6.43262 9.25C6.24013 9.5831 5.75987 9.5831 5.56738 9.25L1.23731 1.75C1.04486 1.41667 1.28502 0.999999 1.66992 0.999999L10.3301 1C10.715 1 10.9551 1.41667 10.7627 1.75L6.43262 9.25Z"
+                fill="#F5F5F4"
+                stroke="#E4E4E4"
+              />
+            </svg>
+            <div className="absolute bottom-full left-1/2 z-10 -mb-px w-[8.5px] -translate-x-1/2 rotate-180 border-b-2 border-[#f5f5f4]" />
+
+            <p className="font-openSans font-regular text-center text-[10px] leading-[135%] text-[#222222]">
+              Minimum Target: is the minimum amount of funds required for the sale to be valid. If
+              this amount isn&apos;t met before the deadline, all contributors will be refunded
+            </p>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+const PropertyPage = () => {
+  const router = useRouter();
+  const { id } = useParams();
+  const { state } = useGlobalContext();
+
+  const [visibleModalBuyToken, setVisibleModalBuyToken] = useState(false);
+  const [visibleModalProceedPayment, setVisibleModalProceedPayment] = useState(false);
+  const [visibleModalNotif, setVisibleModalNotif] = useState(false);
+  const [property, setProperty] = useState<DataProperty | undefined>();
+  const [dataBuyToken, setDataBuyToken] = useState<IDataBuyToken | undefined>({
+    tokenCount: 0,
+    price: 0,
+    shares: 0,
+  });
+  const [dataNotif, setDataNotif] = useState<IModalNotif>({
+    type: "success",
+    title: "Success",
+    description: "You have successfully bought the token",
+  });
+  const [isMounted, setIsMounted] = useState(false);
+  const [activeTab, setActiveTab] = useState("about");
+  const [showFullDescription, setShowFullDescription] = useState(false);
+  const [visibleModalTermsAndConditions, setVisibleModalTermsAndConditions] = useState(false);
+
+  // Section refs
+  const aboutRef = useRef<HTMLDivElement | null>(null);
+  const locationRef = useRef<HTMLDivElement | null>(null);
+  const contactsRef = useRef<HTMLDivElement | null>(null);
+  const documentsRef = useRef<HTMLDivElement | null>(null);
+  const linksRef = useRef<HTMLDivElement | null>(null);
+  const perksRef = useRef<HTMLDivElement | null>(null);
+  const performanceRef = useRef<HTMLDivElement | null>(null);
+
+  // Map tab key to ref
+  const sectionRefs: Record<string, React.RefObject<HTMLDivElement | null>> = {
+    about: aboutRef,
+    location: locationRef,
+    contacts: contactsRef,
+    documents: documentsRef,
+    links: linksRef,
+    perks: perksRef,
+  };
+
+  // Get plain text from Quill content for length checking
+  const descriptionText = React.useMemo(() => {
+    if (!property?.description) return "";
+    return quillContentToText(property.description);
+  }, [property?.description]);
+
+  // Check if description needs "View more" button
+  const needsViewMore = React.useMemo(() => {
+    return descriptionText.length > 150; // Show "View more" if text is longer than 150 characters
+  }, [descriptionText]);
+
+  // Scroll to section on tab click
+  const handleTabClick = (key: string) => {
+    setActiveTab(key);
+    const ref = sectionRefs[key];
+    if (ref && ref.current) {
+      ref.current.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
+
+  // Update active tab on scroll
+  useEffect(() => {
+    const handleScroll = () => {
+      const offsets = TAB_LIST.map(({ key }) => {
+        const ref = sectionRefs[key];
+        if (ref && ref.current) {
+          const rect = ref.current.getBoundingClientRect();
+          return { key, top: rect.top };
+        }
+        return { key, top: Infinity };
+      });
+      // Find the last section whose top is less than 120px from the top (header height + margin)
+      const visible = offsets.filter((o) => o.top < 120);
+      if (visible.length > 0) {
+        setActiveTab(visible[visible.length - 1].key);
+      } else {
+        setActiveTab(TAB_LIST[0].key);
+      }
+    };
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  useEffect(() => {
+    getPropertyOwnerById(id as string)
+      .then((res) => {
+        setProperty(res.data as unknown as DataProperty);
+      })
+      .catch((err) => {
+        console.log(err);
+      });
+  }, [id]);
+
+  useEffect(() => {
+    if (!property) return;
+  }, [dataBuyToken]);
+
+  const [isModalFractionalizeOpen, setIsModalFractionalizeOpen] = useState(false);
+  const [isLoadingFractionalize, setIsLoadingFractionalize] = useState(false);
+  const [modalNotifData, setModalNotifData] = useState<IModalNotif>({
+    type: "success",
+    title: "Success",
+    description: "You have successfully bought the token",
+  });
+  const [isModalNotifOpen, setIsModalNotifOpen] = useState(false);
+
+  const handleOpenFractionalize = async () => {
+    setIsModalFractionalizeOpen(true);
+  };
+
+  const handleFractionalize = async (type: number) => {
+    setIsLoadingFractionalize(true);
+    try {
+      // setIsModalFractionalizeOpen(false);
+      const data: IRequestCreateFractionalizeInquiry = {
+        id: property?.id as number,
+        fraction:
+          type === 1
+            ? FractionalizeType.FRACTIONALIZE_1
+            : type === 10
+              ? FractionalizeType.FRACTIONALIZE_10
+              : type === 100
+                ? FractionalizeType.FRACTIONALIZE_100
+                : FractionalizeType.FRACTIONALIZE_1000,
+      };
+      const response = await createFractionalizeInquiry(data);
+
+      await createFractionalizeExecute(data);
+
+      setModalNotifData({
+        type: "success",
+        title: "Fractionalize Success",
+        description: `Your property has been successfully fractionalized ${response.data.tokenAmount} ERC-1155 tokens`,
+      });
+      setIsModalNotifOpen(true);
+    } catch (error) {
+      let message = "Fractionalize failed";
+      if (
+        typeof error === "object" &&
+        error &&
+        "response" in error &&
+        (error as { response?: { data?: { message?: string } } }).response?.data?.message
+      ) {
+        message = (error as { response?: { data?: { message?: string } } }).response?.data
+          ?.message as string;
+      }
+      setModalNotifData({
+        type: "error",
+        title: "Fractionalize Failed",
+        description: message,
+      });
+      setIsModalNotifOpen(true);
+    } finally {
+      setIsModalFractionalizeOpen(false);
+      setIsLoadingFractionalize(false);
+    }
+  };
+
+  if (!state.user) return null;
+
+  if (!isMounted) return null;
+
+  return (
+    <div className="min-h-screen bg-white">
+      <div className="mx-auto max-w-[1120px] rounded-lg p-6 pb-[110px] max-md:pb-[141px]">
+        {/* Header */}
+        <button
+          onClick={() => router.replace("/property-owner/listings")}
+          className="mb-4 flex cursor-pointer items-center rounded-xl border border-[#D9DFDF] px-[15px] py-[6.5px] text-sm text-black"
+        >
+          <FaArrowLeft />
+          <span className="ml-2.25">Back</span>
+        </button>
+
+        {/* Image Gallery */}
+        <ImageGallery photos={(property?.medias ?? []).map((media) => media.url)} />
+
+        <div className="relative mx-auto mt-6 flex max-w-6xl flex-col gap-8 md:flex-row">
+          {/* Left/Main Content */}
+          <div className="max-w-[614px] flex-1">
+            {/* Title & Info */}
+            <h1 className="mb-1 text-2xl font-bold">{property?.name}</h1>
+            <div className="mb-3 text-sm text-[#6D6D6D]">
+              {getPropertyType(property?.type || 0)} in{" "}
+              {toTitleCaseLocation(property?.city?.name || "")},{" "}
+              {toTitleCaseLocation(property?.country?.name || "")} |{" "}
+              {property?.leaseType === LeaseType.FREEHOLD ? "Freehold" : "Leasehold"}
+            </div>
+            {/* Property Info Badges */}
+            <div className="mb-6 flex flex-wrap items-end justify-between gap-2">
+              <div className="flex gap-2">
+                <span className="flex h-8 items-center gap-2 rounded-lg bg-[#F5F5F4] px-3 py-1 text-xs">
+                  <FaBed className="text-[#00272C]" />{" "}
+                  {formatNumber(parseFormattedNumber(String(property?.bedroomCount || 0)))} Bedroom
+                </span>
+                <span className="flex h-8 items-center gap-2 rounded-lg bg-[#F5F5F4] px-3 py-1 text-xs">
+                  <FaBath className="text-[#00272C]" />{" "}
+                  {formatNumber(parseFormattedNumber(String(property?.bathroomCount || 0)))}{" "}
+                  Bathroom
+                </span>
+                <span className="flex h-8 items-center gap-2 rounded-lg bg-[#F5F5F4] px-3 py-1 text-xs">
+                  <PiRuler className="text-[#00272C]" />{" "}
+                  {formatNumber(parseFormattedNumber(String(property?.landArea || 0)))} m²
+                </span>
+              </div>
+              <div className="flex gap-2">
+                {property?.airbnbListingLink ? (
+                  <>
+                    <Link
+                      href={property?.airbnbListingLink || ""}
+                      target="_blank"
+                      className="font-openSans flex items-center gap-2 rounded-xl border border-[#D9DFDF] px-4 py-[9px] text-sm font-semibold"
+                    >
+                      <FaGlobe /> Website Link <FiExternalLink />
+                    </Link>
+                  </>
+                ) : null}
+              </div>
+            </div>
+            {/* Tabs */}
+            <div className="mb-6 flex w-full max-w-full gap-6 overflow-x-auto border-b border-[#E7E7E7] text-sm font-semibold">
+              {TAB_LIST.map((tab) => (
+                <button
+                  key={tab.key}
+                  className={
+                    activeTab === tab.key
+                      ? "cursor-pointer border-b-2 border-[#00272C] pb-2 text-[#00272C]"
+                      : "cursor-pointer pb-2 text-[#6D6D6D]"
+                  }
+                  onClick={() => handleTabClick(tab.key)}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+            {/* About Section */}
+            <div ref={aboutRef} className="mb-6 scroll-mt-32 border-b border-[#D9DFDF] pb-6">
+              <h2 className="mb-4 text-lg font-semibold">About the property</h2>
+              <div
+                className={`${!showFullDescription && needsViewMore ? "max-h-[60px] overflow-hidden" : ""}`}
+              >
+                <QuillReadOnlyRenderer
+                  value={property?.description || ""}
+                  className="mb-4 text-sm text-[#222]"
+                />
+              </div>
+              {needsViewMore && (
+                <button
+                  className="mt-4 flex cursor-pointer items-center gap-2 text-sm font-semibold text-[#00272C]"
+                  onClick={() => setShowFullDescription((prev) => !prev)}
+                >
+                  {showFullDescription ? "View less" : "View more"}
+                  <IoIosArrowDown
+                    style={{
+                      transform: showFullDescription ? "rotate(180deg)" : "none",
+                      transition: "transform 0.2s",
+                    }}
+                  />
+                </button>
+              )}
+            </div>
+            {/* Purchase card mobile */}
+            <div className="mb-6 w-full flex-shrink-0 border-b border-[#D9DFDF] pb-6 lg:hidden">
+              {property?.status === PropertyStatus.PUBLISHED && (
+                <div className="relative rounded-xl border border-[#F2F2F280] bg-white p-6 shadow-md">
+                  <div className="mb-2 text-sm text-[#6D6D6D]">Ownership Token Price</div>
+                  <div className="mb-4 flex items-center gap-2">
+                    <Image
+                      src="https://assets.coingecko.com/coins/images/6319/standard/usdc.png?1696506694"
+                      alt="USDC"
+                      width={24}
+                      height={24}
+                      className="object-contain"
+                    />
+                    <span className="text-2xl font-bold">
+                      {formatNumber(property?.tokenPrice || 0)} USDC
+                    </span>
+                  </div>
+                  <div className="flex flex-col gap-3 rounded-lg bg-[#F7F9FB] p-3">
+                    <div className="flex justify-between text-xs">
+                      <div className="flex items-center gap-2 text-[#222222]">
+                        Minimum Raised <InfoMinimumRaised />
+                      </div>
+                      <span className="font-semibold text-[#222]">
+                        ${formatNumber(parseFormattedNumber(String(property?.minimumRaise || 0)))}
+                      </span>
+                    </div>
+                    <div className="flex justify-between text-xs">
+                      <span className="text-[#222222]">End Date</span>
+                      <span className="font-semibold text-[#222]">
+                        {property?.publishedAt && property?.financingDuration
+                          ? new Date(
+                              new Date(property?.publishedAt).getTime() +
+                                property?.financingDuration * 24 * 60 * 60 * 1000
+                            ).toLocaleDateString("en-GB", {
+                              month: "long",
+                              day: "numeric",
+                              year: "numeric",
+                            })
+                          : "N/A"}
+                      </span>
+                    </div>
+                    <div className="flex justify-between text-xs">
+                      <span className="text-[#222222]">Value</span>
+                      <span className="font-semibold text-[#222]">
+                        $ {formatNumber(property?.value || 0)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between text-xs">
+                      <span className="text-[#222222]">Fundraising Duration</span>
+                      <span className="font-semibold text-[#222]">
+                        {formatNumber(parseFormattedNumber(String(property?.leaseDuration || 0)))}{" "}
+                        Days
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+            {/* Location Section */}
+            <div ref={locationRef} className="mb-4 scroll-mt-32">
+              <h2 className="mb-4 text-lg font-semibold">Location</h2>
+              <div className="mb-4 h-[240px] w-full overflow-hidden rounded-xl border border-[#E7E7E7]">
+                <MapBoxLocation lng={115.1731} lat={-8.8182} />
+              </div>
+              <div className="text-sm text-[#6D6D6D]">{property?.address}</div>
+            </div>
+
+            <hr className="my-6 border-[#E7E7E7]" />
+
+            <div ref={perksRef} className="scroll-mt-32">
+              <SectionPerks perks={property?.perks || []} />
+            </div>
+
+            <hr className="my-6 border-[#E7E7E7]" />
+
+            <div ref={performanceRef} className="scroll-mt-32">
+              <SectionPropertyPerformance
+                propertyPerformance={{
+                  averageDailyRate: property?.averageDailyRate || 0,
+                  occupanceRate: property?.occupanceRate || 0,
+                  pastAPY: property?.pastAPY || 0,
+                  grossRentalIncome: property?.grossRentalIncome || 0,
+                  netOperatingIncome: property?.netOperatingIncome || 0,
+                  expensesAnnual: property?.expensesAnnual || 0,
+                }}
+              />
+            </div>
+
+            <hr className="my-6 border-[#E7E7E7]" />
+
+            <div ref={contactsRef} className="scroll-mt-32">
+              <SectionContacts
+                realtorContact={property?.realtorContact || ""}
+                notaryContact={property?.notaryContact || ""}
+                propertyManagerContact={property?.propertyManagerContact || ""}
+              />
+            </div>
+
+            <hr className="my-6 border-[#E7E7E7]" />
+
+            <div ref={documentsRef} className="scroll-mt-32">
+              <SectionDocuments documents={property?.documents || []} />
+            </div>
+
+            <hr className="my-6 border-[#E7E7E7]" />
+
+            <div ref={linksRef} className="scroll-mt-32">
+              <PropertyExtraContent
+                links={property?.links?.filter((link) => link.url) || []}
+                marketDatas={property?.marketDatas || []}
+              />
+            </div>
+
+            <hr className="my-6 border-[#E7E7E7]" />
+
+            <SectionFaq />
+          </div>
+          {/* Right/Sidebar */}
+          <div className="w-full flex-shrink-0 max-lg:hidden md:w-[340px]">
+            {property?.status === PropertyStatus.PUBLISHED && (
+              <div className="relative sticky top-8 z-10 rounded-xl border border-[#F2F2F280] bg-white px-3 py-4 shadow-md">
+                <div className="mb-2 text-sm text-[#6D6D6D]">Ownership Token Price</div>
+                <div className="mb-4 flex items-center gap-2">
+                  <Image
+                    src="https://assets.coingecko.com/coins/images/6319/standard/usdc.png?1696506694"
+                    alt="USDC"
+                    width={24}
+                    height={24}
+                    className="object-contain"
+                  />
+                  <span className="text-2xl font-bold">
+                    {formatNumber(property?.tokenPrice || 0)} USDC
+                  </span>
+                </div>
+                <div className="flex flex-col gap-3 rounded-lg bg-[#F7F9FB] p-3">
+                  <div className="flex justify-between text-xs">
+                    <div className="flex items-center gap-2 text-[#222222]">
+                      Minimum Raised <InfoMinimumRaised />
+                    </div>
+                    <span className="font-semibold text-[#222]">
+                      ${formatNumber(parseFormattedNumber(String(property?.minimumRaise || 0)))}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-xs">
+                    <span className="text-[#222222]">End Date</span>
+                    <span className="font-semibold text-[#222]">
+                      {property?.publishedAt && property?.financingDuration
+                        ? new Date(
+                            new Date(property?.publishedAt).getTime() +
+                              property?.financingDuration * 24 * 60 * 60 * 1000
+                          ).toLocaleDateString("en-GB", {
+                            month: "long",
+                            day: "numeric",
+                            year: "numeric",
+                          })
+                        : "N/A"}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-xs">
+                    <span className="text-[#222222]">Value</span>
+                    <span className="font-semibold text-[#222]">
+                      $ {formatNumber(property?.value || 0)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-xs">
+                    <span className="text-[#222222]">Fundraising Duration</span>
+                    <span className="font-semibold text-[#222]">
+                      {formatNumber(parseFormattedNumber(String(property?.leaseDuration || 0)))}{" "}
+                      Days
+                    </span>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+      <div className="fixed bottom-0 z-20 mx-auto flex w-full justify-between gap-4 border-t border-[#E7E7E7] bg-white px-6 py-4 text-center text-sm text-[#6D6D6D]">
+        <div className="flex w-full justify-between">
+          <div className="flex flex-col gap-2 text-left">
+            <span>
+              You&apos;re viewing a preview for{" "}
+              <span className="font-semibold">{property?.name}</span>
+            </span>
+            <div className="flex items-start">{getStatusBadge(property?.status || 0)}</div>
+          </div>
+
+          <div className="z-20 max-md:mt-2">
+            {/* Action Buttons */}
+            {property?.status === PropertyStatus.PENDING && (
+              <div className="flex space-x-2">
+                <button
+                  className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-black transition-all duration-300 hover:bg-gray-200/80"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    router.push(`/property-owner/listings/edit/${property.id}`);
+                  }}
+                >
+                  <LuPen size={16} /> Edit
+                </button>
+              </div>
+            )}
+            {property?.status === PropertyStatus.APPROVED && (
+              <button
+                className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-black transition-all duration-300 hover:bg-gray-200/80"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  router.push(`/property-owner/payment/${property.id}`);
+                }}
+              >
+                <MdPayment size={16} /> Payment
+              </button>
+            )}
+            {property?.status === PropertyStatus.PAID && (
+              <button
+                className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-black transition-all duration-300 hover:bg-gray-200/80"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleOpenFractionalize();
+                }}
+              >
+                <AiOutlinePieChart size={16} /> Put on sale
+              </button>
+            )}
+            {property?.status === PropertyStatus.PUBLISHED && (
+              <button
+                className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-black transition-all duration-300 hover:bg-gray-200/80"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  router.push(`/property-owner/listings/multisig-wallet/${property.id}`);
+                }}
+              >
+                <Image src={WalletIcon} alt="wallet-icon" className="h-4 w-4" /> Property Wallet
+              </button>
+            )}
+            {property?.status === PropertyStatus.REJECTED && (
+              <button
+                className="flex cursor-pointer items-center gap-[10px] rounded-[10px] border border-[#00272C] px-6 py-[10px] font-semibold text-black transition-all duration-300 hover:bg-gray-200/80"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  router.push(`/property-owner/listings/edit/${property.id}`);
+                }}
+              >
+                <LuPen /> Revise
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+      <ModalNotif
+        isOpen={visibleModalNotif}
+        onClose={setVisibleModalNotif}
+        property={property as DataProperty}
+        data={dataNotif}
+        dataBuyToken={dataBuyToken}
+      />
+      <ModalBuyToken
+        visible={visibleModalBuyToken}
+        setVisible={setVisibleModalBuyToken}
+        property={property as DataProperty}
+        setDataBuyToken={setDataBuyToken}
+        setVisibleModalProceedPayment={setVisibleModalProceedPayment}
+        setVisibleModalTermsAndConditions={setVisibleModalTermsAndConditions}
+      />
+      <ModalProceedPayment
+        visible={visibleModalProceedPayment}
+        setVisible={setVisibleModalProceedPayment}
+        property={property as DataProperty}
+        dataBuyToken={dataBuyToken}
+        setDataNotif={setDataNotif}
+        setVisibleModalNotif={setVisibleModalNotif}
+      />
+
+      <ModalFractionalizeProperty
+        isOpen={isModalFractionalizeOpen}
+        onClose={() => setIsModalFractionalizeOpen(false)}
+        onFractionalize={handleFractionalize}
+        price={property?.value || 0}
+        address={property?.safeAddress || ""}
+        propertyName={property?.name || ""}
+        isLoading={isLoadingFractionalize}
+      />
+
+      <ModalNotifFractionalize
+        isOpen={isModalNotifOpen}
+        onClose={() => setIsModalNotifOpen(false)}
+        data={modalNotifData}
+        onFractionalize={() => setIsModalNotifOpen(false)}
+        isFractionalize={true}
+      />
+
+      <ModalTermsAndConditions
+        title="Terms and Conditions"
+        isOpen={visibleModalTermsAndConditions}
+        onClose={() => setVisibleModalTermsAndConditions(false)}
+        email={state?.user?.email || ""}
+        name={state?.user?.name || ""}
+        userType="Buyer"
+        setIsModalAccountCreatedOpen={setVisibleModalTermsAndConditions}
+        showFooter={false}
+        showProfile={false}
+      />
+    </div>
+  );
+};
+
+export default PropertyPage;

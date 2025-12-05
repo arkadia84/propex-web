@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/app/_libs/utils";
 import { FiSend } from "react-icons/fi";
+import { useChat } from "@/app/_hooks/useChat";
 
 export default function InputTextNoAnimation() {
   const placeholders = [
@@ -31,14 +32,45 @@ export default function InputTextNoAnimation() {
     };
   }, [placeholders.length]);
 
+  const {
+    isConnected,
+    threadId,
+    sendMessage,
+    initializeSocket,
+  } = useChat();
+
+  useEffect(() => {
+    if (threadId && !isConnected) {
+      initializeSocket();
+    }
+  }, [threadId]);
+
   // Handle submit
-  const handleSubmit = () => {
-    if (value && !animating) {
-      setAnimating(true);
-      setTimeout(() => {
-        setValue("");
-        setAnimating(false);
-      }, 800);
+  const handleSubmit = async () => {
+    if (!value) return;
+    if (!threadId) {
+      return;
+    }
+
+    if (!isConnected) {
+      await initializeSocket();
+      if (!isConnected) {
+        return;
+      }
+    }
+
+    sendMessage(value);
+    setAnimating(true);
+    setValue("");
+
+    setTimeout(() => {
+      setAnimating(false);
+    }, 800);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      handleSubmit();
     }
   };
 
@@ -56,8 +88,9 @@ export default function InputTextNoAnimation() {
             "border border-[#D9E1EC] text-black",
             animating && "text-transparent"
           )}
+          onKeyDown={handleKeyDown}
         />
-        
+
         {/* Placeholder Animation */}
         <AnimatePresence mode="wait">
           {!value && (
@@ -72,7 +105,7 @@ export default function InputTextNoAnimation() {
 
         {/* Submit Button */}
         <motion.button
-          // disabled={!value || animating}
+          disabled={!threadId || !isConnected}
           transition={{ duration: 0.2 }}
           className={cn(
             "absolute right-2 top-1/2 -translate-y-1/2",

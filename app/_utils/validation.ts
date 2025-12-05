@@ -1,250 +1,349 @@
-import { PropertyOwnerListingForm } from "../_types/property-owner-listing";
+import { z } from "zod";
 
-interface ValidationError {
-  field: string;
-  message: string;
-}
+export const aboutPropertySchema = z.object({
+  propertyType: z.number().min(1, "Property Type is required"),
+  leaseType: z.string().min(1, "Lease Type is required"),
+  // leaseDuration: z.string().refine((val) => {
+  //   if (val === 'leasehold') return val.length > 0;
+  //   return true;
+  // }, 'Lease Duration is required for leasehold properties'),
+  propertyName: z.string().min(1, "Property Name is required"),
+  description: z.string().refine((val) => {
+    // Handle both plain text and Quill JSON content
+    if (!val || val.trim() === "") return false;
 
-const validateAboutProperty = (form: PropertyOwnerListingForm): ValidationError[] => {
-  const errors: ValidationError[] = [];
+    // If it's Quill JSON content, check if it has actual content
+    try {
+      const parsed = JSON.parse(val);
+      if (parsed.ops && Array.isArray(parsed.ops)) {
+        // Check if any operation has actual text content
+        return parsed.ops.some((op: { insert?: string }) => {
+          if (op.insert && typeof op.insert === "string") {
+            return op.insert.trim() !== "" && op.insert !== "\n";
+          }
+          return false;
+        });
+      }
+    } catch {
+      // If not valid JSON, treat as plain text
+      return val.trim() !== "";
+    }
 
-  // Property Type
-  if (!form.propertyType) {
-    errors.push({
-      field: 'propertyType',
-      message: 'Property type is required'
-    });
+    return val.trim() !== "";
+  }, "Description is required"),
+  // bedroom: z.number().min(1, 'Bedrooms is required'),
+  // bathroom: z.number().min(1, 'Bathrooms is required'),
+  area: z.number().min(1, "Property Area is required"),
+  photos: z.array(z.any()).refine((photos) => {
+    return photos.slice(0, 3).every((photo) => photo !== null && photo !== "");
+  }, "Main Photo, Photo 2 and Photo 3 are required"),
+});
+
+export const contactsSchema = z.object({
+  propertyManager: z.string().min(1, "Property Manager is required"),
+  notary: z.string().min(1, "Notary is required"),
+  realtor: z.string().min(1, "Property Owner is required"),
+});
+
+export const documentsSchema = z.object({
+  documents: z
+    .array(
+      z
+        .object({
+          title: z.string().min(1, "Document title is required"),
+          url: z.string().optional(),
+          file: z.any().optional(),
+          id: z.union([z.string(), z.number()]).optional(),
+        })
+        .superRefine((doc, ctx) => {
+          // Document must have either a file (new upload) or URL (existing document)
+          if (!doc.file && (!doc.url || doc.url.trim() === "")) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              message: "Document file is required",
+              path: ["file"],
+            });
+          }
+        })
+    )
+    .min(1, "At least one document is required"),
+});
+
+export const perksSchema = z.object({
+  perks: z.array(
+    z
+      .object({
+        minToken: z.union([z.string(), z.number()]).refine(
+          (val) => {
+            if (typeof val === "string") {
+              return val.trim() !== "";
+            }
+            if (typeof val === "number") {
+              return !isNaN(val);
+            }
+            return false;
+          },
+          { message: "Minimum token is required" }
+        ),
+        maxToken: z.union([z.string(), z.number()]).refine(
+          (val) => {
+            if (typeof val === "string") {
+              return val.trim() !== "";
+            }
+            if (typeof val === "number") {
+              return !isNaN(val);
+            }
+            return false;
+          },
+          { message: "Maximum token is required" }
+        ),
+        description: z.string().min(1, "Description is required"),
+      })
+      .superRefine((perk, ctx) => {
+        if (Number(perk.maxToken) < Number(perk.minToken)) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: "Maximum token must be greater than minimum token",
+            path: ["maxToken"],
+          });
+        }
+      })
+  ),
+});
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const validateAboutProperty = (form: any) => {
+  try {
+    aboutPropertySchema.parse(form);
+    return { success: true, errors: {} };
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      const errors: Record<string, string> = {};
+      error.errors.forEach((err) => {
+        if (err.path) {
+          if (err.message === "Required") {
+            errors[err.path[0]] = `${err.path[0]} is required`;
+          } else {
+            errors[err.path[0]] = err.message;
+          }
+        }
+      });
+      return { success: false, errors };
+    }
+    return { success: false, errors: {} };
   }
-
-  // Lease Type
-  if (!form.leaseType) {
-    errors.push({
-      field: 'leaseType',
-      message: 'Lease type is required'
-    });
-  }
-
-  // Lease Duration
-  if (form.leaseType === 'leasehold' && !form.leaseDuration) {
-    errors.push({
-      field: 'leaseDuration',
-      message: 'Lease duration is required for leasehold properties'
-    });
-  }
-
-  // Property Name
-  if (!form.propertyName || !form.propertyName.trim()) {
-    errors.push({
-      field: 'propertyName',
-      message: 'Property name is required'
-    });
-  }
-
-  // Description
-  if (!form.description || !form.description.trim()) {
-    errors.push({
-      field: 'description',
-      message: 'Property description is required'
-    });
-  }
-
-  // Bedrooms and Bathrooms
-  if (!form.bedroom || form.bedroom < 1) {
-    errors.push({
-      field: 'bedroom',
-      message: 'Number of bedrooms is required and must be at least 1'
-    });
-  }
-
-  if (!form.bathroom || form.bathroom < 1) {
-    errors.push({
-      field: 'bathroom',
-      message: 'Number of bathrooms is required and must be at least 1'
-    });
-  }
-
-  // Land Area
-  if (!form.area || form.area < 1) {
-    errors.push({
-      field: 'area',
-      message: 'Property area is required and must be greater than 0'
-    });
-  }
-
-  // Photos Validation (min 3 required)
-  if (!form.photos || form.photos.filter(photo => photo !== null && photo !== "").length < 3) {
-    errors.push({
-      field: 'photos',
-      message: 'At least 3 photos are required (Main Photo, Photo 2, and Photo 3)'
-    });
-  }
-
-  return errors;
 };
 
-const validateLocation = (form: PropertyOwnerListingForm): ValidationError[] => {
-  const errors: ValidationError[] = [];
-
-  // Location
-  if (!form.location || !form.location.lat || !form.location.lng) {
-    errors.push({
-      field: 'location',
-      message: 'Property location (map pin) is required'
-    });
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const validateContacts = (form: any) => {
+  try {
+    contactsSchema.parse(form);
+    return { success: true, errors: {} };
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      const errors: Record<string, string> = {};
+      error.errors.forEach((err) => {
+        if (err.path) {
+          if (err.message === "Required") {
+            errors[err.path[0]] = `${err.path[0]} is required`;
+          } else {
+            errors[err.path[0]] = err.message;
+          }
+        }
+      });
+      return { success: false, errors };
+    }
+    return { success: false, errors: {} };
   }
-
-  // Address
-  if (!form.address || !form.address.trim()) {
-    errors.push({
-      field: 'address',
-      message: 'Property address is required'
-    });
-  }
-
-  // Country
-  if (!form.country || !form.country.trim()) {
-    errors.push({
-      field: 'country',
-      message: 'Country is required'
-    });
-  }
-
-  // Region
-  if (!form.region || !form.region.trim()) {
-    errors.push({
-      field: 'region',
-      message: 'Region/Province is required'
-    });
-  }
-
-  // City
-  if (!form.city || !form.city.trim()) {
-    errors.push({
-      field: 'city',
-      message: 'City is required'
-    });
-  }
-
-  // Subdistrict
-  if (!form.subdistrict || !form.subdistrict.trim()) {
-    errors.push({
-      field: 'subdistrict',
-      message: 'Subdistrict is required'
-    });
-  }
-
-  return errors;
 };
 
-const validateContacts = (form: PropertyOwnerListingForm): ValidationError[] => {
-  const errors: ValidationError[] = [];
-
-  // Property Manager
-  if (!form.propertyManager || !form.propertyManager.trim()) {
-    errors.push({
-      field: 'propertyManager',
-      message: 'Property manager contact is required'
-    });
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const validateDocuments = (form: any) => {
+  try {
+    documentsSchema.parse(form);
+    return { success: true, errors: {} };
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      const errors: Record<string, string> = {};
+      error.errors.forEach((err) => {
+        if (err.path) {
+          if (err.message === "Required") {
+            errors[err.path[0]] = `${err.path[0]} is required`;
+          } else {
+            errors[err.path[0]] = err.message;
+          }
+        }
+      });
+      return { success: false, errors };
+    }
+    return { success: false, errors: {} };
   }
-
-  // Notary
-  if (!form.notary || !form.notary.trim()) {
-    errors.push({
-      field: 'notary',
-      message: 'Notary contact is required'
-    });
+};
+// for now not mandatory
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const validatePerks = (form: any) => {
+  try {
+    perksSchema.parse(form);
+    return { success: true, errors: {} };
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      const errors: Record<number, Record<string, string>> = {};
+      error.errors.forEach((err) => {
+        if (err.path && err.path[0] === "perks" && typeof err.path[1] === "number") {
+          const idx = err.path[1] as number;
+          if (!errors[idx]) errors[idx] = {};
+          errors[idx][err.path[2] as string] = err.message;
+        }
+      });
+      return { success: false, errors };
+    }
+    return { success: false, errors: {} };
   }
-
-  // // Realtor
-  if (!form.realtor || !form.realtor.trim()) {
-    errors.push({
-      field: 'realtor',
-      message: 'Realtor contact is required'
-    });
-  }
-
-  return errors;
 };
 
-const validateDocuments = (form: PropertyOwnerListingForm): ValidationError[] => {
-  const errors: ValidationError[] = [];
+export const propertyListingSchema = z.object({
+  propertyType: z.number().min(1, "Property Type is required"),
+  leaseType: z.string().min(1, "Lease Type is required"),
+  // leaseDuration: z.string().refine((val) => {
+  //   if (val === 'leasehold') {
+  //     return val.length > 0;
+  //   }
+  //   return true;
+  // }, 'Lease Duration is required for leasehold properties'),
+  propertyName: z.string().min(1, "Property Name is required"),
+  description: z.string().min(1, "Description is required"),
+  // bedroom: z.number().min(1, 'Bedrooms is required'),
+  // bathroom: z.number().min(1, 'Bathrooms is required'),
+  area: z.number().min(1, "Property Area is required"),
+  propertyManager: z.string().min(1, "Property Manager is required"),
+  notary: z.string().min(1, "Notary is required"),
+  realtor: z.string().min(1, "Property Owner is required"),
+  photos: z.array(z.any()).refine((photos) => {
+    return photos.slice(0, 3).every((photo) => photo !== null && photo !== "");
+  }, "Main Photo, Photo 2 and Photo 3 are required"),
+  documents: z
+    .array(
+      z
+        .object({
+          title: z.string().min(1, "Document title is required"),
+          url: z.string().optional(),
+          file: z.any().optional(),
+          id: z.union([z.string(), z.number()]).optional(),
+        })
+        .superRefine((doc, ctx) => {
+          // Document must have either a file (new upload) or URL (existing document)
+          if (!doc.file && (!doc.url || doc.url.trim() === "")) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              message: "Document file is required",
+              path: ["file"],
+            });
+          }
+        })
+    )
+    .min(1, "At least one document is required"),
+  // Add other fields as needed
+});
 
-  // Documents
-  if (!form.documents || !form.documents.length || form.documents.every(doc => !doc || !doc.trim())) {
-    errors.push({
-      field: 'documents',
-      message: 'At least one document is required'
-    });
+export type PropertyListingFormData = z.infer<typeof propertyListingSchema>;
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const validatePropertyListing = (form: any) => {
+  try {
+    propertyListingSchema.parse(form);
+    return { success: true, errors: {} };
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      console.log(error, "error");
+      const errors: Record<string, string> = {};
+      error.errors.forEach((err) => {
+        if (err.path) {
+          if (err.message === "Required") {
+            errors[err.path[0]] = `${err.path[0]} is required`;
+          } else {
+            errors[err.path[0]] = err.message;
+          }
+        }
+      });
+      return { success: false, errors };
+    }
+    return { success: false, errors: {} };
   }
-
-  return errors;
 };
 
-const validatePerks = (form: PropertyOwnerListingForm): ValidationError[] => {
-  const errors: ValidationError[] = [];
+export const listingInfoSchema = z
+  .object({
+    totalAmountNeeded: z
+      .number()
+      .min(1, "Total amount needed is required and must be greater than 0"),
+    minimumRaise: z.number().min(1, "Minimum raised is required and must be greater than 0"),
+    financingDuration: z
+      .number()
+      .min(1, "Financing duration is required and must be at least 1 day"),
+  })
+  .superRefine((data, ctx) => {
+    if (data.minimumRaise >= data.totalAmountNeeded) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Minimum raise cannot be greater than total amount needed",
+        path: ["minimumRaise"],
+      });
+    }
+  });
 
-  // Perks
-  if (!form.perks || !form.perks.length || form.perks.every(perk => !perk || !perk.description || !perk.description.trim())) {
-    errors.push({
-      field: 'perks',
-      message: 'At least one perk is required'
-    });
+export const validateListingInfo = (form: unknown) => {
+  try {
+    listingInfoSchema.parse(form);
+    return { success: true, errors: {} };
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      const errors: Record<string, string> = {};
+      error.errors.forEach((err) => {
+        if (err.path) {
+          if (err.message === "Required") {
+            errors[err.path[0]] = `${err.path[0]} is required`;
+          } else {
+            errors[err.path[0]] = err.message;
+          }
+        }
+      });
+      return { success: false, errors };
+    }
+    return { success: false, errors: {} };
   }
-
-  return errors;
 };
 
-const validateListingInfo = (form: PropertyOwnerListingForm): ValidationError[] => {
-  const errors: ValidationError[] = [];
+export const performanceSchema = z.object({
+  averageDailyRate: z.number().min(1, "Average daily rate is required and must be greater than 0"),
+  occupanceRate: z.number().min(1, "Occupance rate is required and must be greater than 0"),
+  pastAPY: z.number().min(1, "Past APY is required and must be greater than 0"),
+  grossRentalIncome: z
+    .number()
+    .min(1, "Gross rental income is required and must be greater than 0"),
+  netOperatingIncome: z
+    .number()
+    .min(1, "Net operating income is required and must be greater than 0"),
+  expensesAnnual: z.number().min(1, "Expenses annual is required and must be greater than 0"),
+});
 
-  // Fundraising Details
-  if (!form.totalAmountNeeded || form.totalAmountNeeded <= 0) {
-    errors.push({
-      field: 'totalAmountNeeded',
-      message: 'Total amount needed is required and must be greater than 0'
-    });
+export const validatePerformance = (form: { performance: unknown }) => {
+  try {
+    performanceSchema.parse(form.performance);
+    return { success: true, errors: {} };
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      const errors: Record<string, string> = {};
+      error.errors.forEach((err) => {
+        if (err.path) {
+          if (err.message === "Required") {
+            errors[err.path[0]] = `${err.path[0]} is required`;
+          } else {
+            errors[err.path[0]] = err.message;
+          }
+        }
+      });
+      return { success: false, errors };
+    }
+    return { success: false, errors: {} };
   }
-
-  if (!form.financingDuration || form.financingDuration < 1) {
-    errors.push({
-      field: 'financingDuration',
-      message: 'Fundraising duration is required and must be at least 1 day'
-    });
-  }
-
-  if (!form.minPurchase || form.minPurchase <= 0) {
-    errors.push({
-      field: 'minPurchase',
-      message: 'Minimum purchase amount is required and must be greater than 0'
-    });
-  }
-
-  return errors;
 };
-
-export const validatePropertyListing = (form: PropertyOwnerListingForm, step?: number): ValidationError[] => {
-  switch (step) {
-    case 0:
-      return validateAboutProperty(form);
-    case 1:
-      return validateLocation(form);
-    case 2:
-      return validateContacts(form);
-    case 3:
-      return validateDocuments(form);
-    case 4:
-      return validatePerks(form);
-    case 5:
-      return validateListingInfo(form);
-    default:
-      // For final submission, validate all sections
-      return [
-        ...validateAboutProperty(form),
-        ...validateLocation(form),
-        ...validateContacts(form),
-        ...validateDocuments(form),
-        ...validatePerks(form),
-        ...validateListingInfo(form)
-      ];
-  }
-}; 

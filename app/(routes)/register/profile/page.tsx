@@ -1,17 +1,27 @@
 "use client";
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import RegisterForm from '@/app/_components/register/RegisterForm';
 
 const ProfilePage = () => {
   const router = useRouter();
   const currentStep = 1;
+  const params = useSearchParams();
+  const referralCode = params.get("ref");
 
   const handleNext = () => {
-    router.push('/register/role');
+    if (referralCode) {
+      router.push(`/register/role?ref=${referralCode}`);
+    } else {
+      router.push('/register/role');
+    }
   };
 
   const handlePrevious = () => {
-    router.push('/register/profile');
+    if (referralCode) {
+      router.push(`/register/profile?ref=${referralCode}`);
+    } else {
+      router.push('/register/profile');
+    }
   };
 
   return (

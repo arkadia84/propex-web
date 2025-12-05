@@ -4,12 +4,24 @@ import React, { useEffect, useRef, useState } from "react";
 import IconHome from "../_assets/svg/IconHome";
 import IconPortfolio from "../_assets/svg/IconPortfolio";
 import IconPropexAI from "../_assets/svg/IconPropexAI";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import IconMarketplace from "../_assets/svg/IconMarketplace";
 import { PiWalletLight } from "react-icons/pi";
-import { FiMoreVertical, FiMenu, FiX } from "react-icons/fi";
+import { FiMoreVertical, FiMenu } from "react-icons/fi";
 import { motion, AnimatePresence } from "framer-motion";
 import { useGlobalContext } from "../_providers/GlobalContextProvider";
+import { useUnifiedAuth } from "../_providers/UnifiedAuthProvider";
+import { shortenAddress } from "../_libs/utils";
+
+// Function to get initials from name
+const getInitials = (name: string) => {
+  if (!name) return "";
+  return name
+    .split(" ")
+    .map((word) => word[0])
+    .join("")
+    .toUpperCase();
+};
 
 const listMenu = [
   {
@@ -39,10 +51,12 @@ const listMenu = [
 ];
 
 const Header = () => {
+  const { state } = useGlobalContext();
+  const { logout } = useUnifiedAuth();
   const router = useRouter();
   const pathname = usePathname();
-  const { state, dispatch } = useGlobalContext();
-
+  const params = useSearchParams();
+  const referralCode = params.get("ref");
   // Drawer state
   const drawerRef = useRef<HTMLDivElement>(null);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -52,8 +66,8 @@ const Header = () => {
   const [open, setOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  // Auth state (temporary - should be replaced with actual auth state)
-  const [isWalletConnected, setIsWalletConnected] = useState(false);
+  // Auth state
+  const { userInfo } = useUnifiedAuth();
 
   useEffect(() => {
     setIsMounted(true);
@@ -84,67 +98,69 @@ const Header = () => {
   if (!isMounted) return <></>;
 
   return (
-    <header className="flex items-center justify-between border-b border-[#E7E7E7] bg-white p-4">
-      {/* Logo */}
-      <div className="flex items-center">
-        <Image
-          width={100}
-          height={24}
-          src="/images/LogoPropex.png"
-          alt="Propex Logo"
-          className="h-6 w-auto"
-        />
-      </div>
-
-      {/* Hamburger Menu for Mobile */}
-      <div
-        className={`flex items-center gap-1 md:justify-between ${!state.token ? "gap-1" : "md:gap-10"}`}
-      >
-        <button
-          className="p-2 sm:hidden"
-          onClick={() => setIsDrawerOpen(true)}
-          aria-label="Open menu"
+    <header className="relative z-20 flex max-h-[72px] items-center justify-between border-b border-[#E7E7E7] bg-white p-4 sm:p-2 md:p-4">
+      {/* Three-column layout for desktop */}
+      <div className="flex w-full items-center justify-between">
+        {/* Left: Logo */}
+        <div
+          className="flex min-w-[120px] cursor-pointer items-center gap-1 sm:min-w-[180px] md:gap-3"
+          onClick={() => {
+            if (userInfo?.role === 2) {
+              router.push("/property-owner/listings");
+            } else if (userInfo?.role === 1) {
+              router.push("/home");
+            } else {
+              if (referralCode) {
+                router.push(`/register/profile?ref=${referralCode}`);
+              } else {
+                router.push("/register/profile");
+              }
+            }
+          }}
         >
-          <FiMenu size={24} className="text-[#00272C]" />
-        </button>
+          <Image
+            width={120}
+            height={32}
+            src="/images/LogoPropex.png"
+            alt="Propex Logo"
+            className="h-6 w-auto"
+          />
+          {userInfo?.role === 2 && (
+            <>
+              <div className="h-[20px] w-[1px] bg-[#D9DFDF] max-lg:hidden"></div>
+              <div className="text-xs text-black max-lg:hidden sm:text-sm">Property Owner</div>
+            </>
+          )}
+        </div>
 
-        {/* Desktop Navigation */}
-        <nav className="hidden items-center sm:flex">
-          {listMenu.map((menu) => (
-            <button
-              onClick={() => {
-                if (!menu.isDisabled) router.push(menu.href);
-              }}
-              className={`flex cursor-pointer items-center rounded-lg px-4 py-[10px] text-sm text-gray-700 hover:text-gray-900 ${pathname === menu.href ? "font-openSans bg-[#F7F9FB] font-semibold text-[#00272C]" : ""} ${menu.isDisabled ? "!cursor-not-allowed text-[#999999] opacity-50" : ""}`}
-              key={menu.title}
-            >
-              <div className="mr-3 h-5 w-5">{menu.icon}</div>
-              {menu.title}
-            </button>
-          ))}
-        </nav>
+        {/* Center: Desktop Navigation only show when user role is not property owner */}
+        {userInfo?.role !== 2 && (
+          <nav className="hidden flex-1 items-center justify-center sm:flex">
+            {listMenu.map((menu) => (
+              <button
+                onClick={() => {
+                  if (!menu.isDisabled) router.push(menu.href);
+                }}
+                className={`flex cursor-pointer items-center rounded-lg px-4 py-[10px] text-sm text-gray-700 hover:bg-[#F7F9FB] hover:text-gray-900 ${pathname === menu.href ? "font-openSans bg-[#F7F9FB] font-semibold text-[#00272C]" : ""} ${menu.isDisabled ? "!hover:text-[#999999] !cursor-not-allowed !text-[#999999] opacity-50 hover:bg-transparent" : ""}`}
+                key={menu.title}
+              >
+                <div className="mr-3 h-5 w-5">{menu.icon}</div>
+                {menu.title}
+              </button>
+            ))}
+          </nav>
+        )}
 
-        {/* User Profile & Wallet (Desktop) */}
-        <div className="flex items-center gap-2">
+        {/* Right: User Profile & Wallet (Desktop) */}
+        <div className="flex min-w-[120px] items-center justify-end gap-2 sm:min-w-[180px]">
           {/* Wallet Address or Connect Wallet Button */}
-          {isWalletConnected ? (
+          {userInfo && (
             <button
-              className="flex items-center gap-2 rounded-lg border border-[#D9DFDF] bg-white px-3 py-2 text-sm font-medium text-[#222] transition hover:bg-[#F7F9FB] max-md:hidden"
+              className="hidden cursor-pointer items-center gap-2 rounded-lg border border-[#D9DFDF] bg-white px-2 py-2 text-sm text-[#222] transition hover:bg-[#F7F9FB] sm:flex"
               onClick={() => router.push("/wallet")}
             >
-              <PiWalletLight size={18} className="text-[#00272C] max-md:hidden" />
-              <span className="text-sm">0x123...213</span>
-            </button>
-          ) : (
-            <button
-              className="flex items-center gap-2 rounded-lg border border-[#D9DFDF] bg-white px-3 py-2 text-sm font-medium text-[#222] transition hover:bg-[#F7F9FB] max-md:hidden"
-              onClick={() => {
-                // Connect wallet logic here
-                setIsWalletConnected(true);
-              }}
-            >
-              <PiWalletLight size={18} className="text-[#00272C] max-md:hidden" />
-              <span className="text-sm">Connect Wallet</span>
+              <PiWalletLight size={18} className="text-[#00272C]" />
+              <span className="text-sm">{shortenAddress(userInfo?.baseAddress || "")}</span>
             </button>
           )}
 
@@ -152,7 +168,7 @@ const Header = () => {
           {state?.token ? (
             <div className="relative" ref={dropdownRef}>
               <button
-                className="flex items-center gap-2 rounded-xl border border-[#D9DFDF] bg-white px-3 py-2 text-sm font-medium text-[#222] transition hover:bg-[#F7F9FB]"
+                className="flex cursor-pointer items-center gap-2 rounded-xl border border-[#D9DFDF] bg-white px-2 py-2 text-sm text-[#222] transition hover:bg-[#F7F9FB]"
                 onClick={() => setOpen((v) => !v)}
                 aria-haspopup="true"
                 aria-expanded={open}
@@ -164,49 +180,51 @@ const Header = () => {
                   height={20}
                   className="h-[20px] w-[20px] rounded-full object-cover"
                 />
-                <span className="text-sm font-semibold">{state.user?.name}</span>
+                <span className="text-sm font-semibold max-md:hidden">{state.user?.name}</span>
+                <span className="text-sm font-semibold md:hidden">
+                  {getInitials(state.user?.name || "")}
+                </span>
                 <FiMoreVertical size={18} className="text-black max-md:hidden" />
               </button>
               {/* Dropdown */}
-              {open && (
-                <div
-                  className="animate-fadeIn absolute right-0 z-50 mt-2 w-48 rounded-xl border border-[#E7E7E7] bg-white shadow-lg"
-                  tabIndex={-1}
-                >
-                  <button
-                    className="w-full rounded-t-xl px-4 py-3 text-left text-[#222] transition hover:bg-[#F7F9FB]"
-                    onClick={() => {
-                      setOpen(false);
-                      // View Profile logic here
-                    }}
+              <AnimatePresence>
+                {open && (
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.9, y: -5 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.9, y: -5 }}
+                    transition={{ ease: "easeInOut", duration: 0.2 }}
+                    className="animate-fadeIn absolute right-0 z-50 mt-2 w-48 rounded-xl border border-[#E7E7E7] bg-white p-1 shadow-lg"
+                    tabIndex={-1}
                   >
-                    View Profile
-                  </button>
-                  <button
-                    className="w-full px-4 py-3 text-left text-[#222] transition hover:bg-[#F7F9FB]"
-                    onClick={() => {
-                      setOpen(false);
-                      // Change Password logic here
-                    }}
-                  >
-                    Change Password
-                  </button>
-                  <button
-                    className="w-full rounded-b-xl px-4 py-3 text-left text-red-600 transition hover:bg-[#F7F9FB] cursor-pointer"
-                    onClick={() => {
-                      setOpen(false);
-                      dispatch({ token: null, user: null });
-                      router.push("/login");
-                    }}
-                  >
-                    Sign Out
-                  </button>
-                </div>
-              )}
+                    { userInfo?.role === 1 && (
+                      <button
+                        className="w-full cursor-pointer rounded-xl px-4 py-2 text-left transition hover:bg-[#F7F9FB]"
+                        onClick={() => {
+                          setOpen(false);
+                          router.push("/referral");
+                        }}
+                      >
+                        Referral
+                      </button>
+                    )}
+                    <button
+                      className="w-full cursor-pointer rounded-xl px-4 py-2 text-left text-red-600 transition hover:bg-[#F7F9FB]"
+                      onClick={() => {
+                        setOpen(false);
+                        logout();
+                        router.push("/login");
+                      }}
+                    >
+                      Sign Out
+                    </button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           ) : (
             <button
-              className="flex items-center gap-2 rounded-xl border border-[#D9DFDF] bg-white px-3 py-2 text-sm font-medium text-[#222] transition hover:bg-[#F7F9FB] cursor-pointer"
+              className="flex cursor-pointer items-center gap-2 rounded-xl border border-[#D9DFDF] bg-white px-2 py-2 text-sm font-medium text-[#222] transition hover:bg-[#F7F9FB]"
               onClick={() => {
                 router.push("/login");
               }}
@@ -215,7 +233,19 @@ const Header = () => {
             </button>
           )}
         </div>
+      </div>
 
+      {/* Hamburger Menu for Mobile */}
+      <div
+        className={`flex items-center gap-1 md:justify-between ${!state.token ? "gap-1" : "md:gap-10"}`}
+      >
+        <button
+          className="cursor-pointer p-2 sm:hidden"
+          onClick={() => setIsDrawerOpen(true)}
+          aria-label="Open menu"
+        >
+          <FiMenu size={24} className="text-[#00272C]" />
+        </button>
         {/* Mobile Drawer Menu */}
         <AnimatePresence>
           {isDrawerOpen && (
@@ -246,50 +276,54 @@ const Header = () => {
                     alt="Propex Logo"
                     className="h-8 w-auto"
                   />
-                  <button onClick={() => setIsDrawerOpen(false)} className="p-2">
-                    <FiX size={24} />
-                  </button>
                 </div>
                 <div className="flex h-full flex-col justify-between">
                   {/* Mobile Navigation */}
                   <nav className="flex flex-col gap-2">
-                    {listMenu.map((menu) => (
+                    {userInfo?.role !== 2 ? (
+                      listMenu.map((menu) => (
+                        <button
+                          key={menu.title}
+                          onClick={() => {
+                            if (!menu.isDisabled) {
+                              router.push(menu.href);
+                              setIsDrawerOpen(false);
+                            }
+                          }}
+                          className={`flex items-center rounded-lg p-3 ${
+                            pathname === menu.href
+                              ? "bg-[#F7F9FB] font-semibold text-[#00272C]"
+                              : "text-gray-700 hover:bg-gray-100"
+                          } ${menu.isDisabled ? "cursor-not-allowed opacity-50" : ""}`}
+                        >
+                          <div className="mr-3 !h-5 !w-5">{menu.icon}</div>
+                          <div className="line-clamp-1">{menu.title}</div>
+                        </button>
+                      ))
+                    ) : (
                       <button
-                        key={menu.title}
                         onClick={() => {
-                          if (!menu.isDisabled) {
-                            router.push(menu.href);
-                            setIsDrawerOpen(false);
-                          }
+                          router.push("/property-owner/listings");
+                          setIsDrawerOpen(false);
                         }}
-                        className={`flex items-center rounded-lg p-3 ${
-                          pathname === menu.href
-                            ? "bg-[#F7F9FB] font-semibold text-[#00272C]"
-                            : "text-gray-700 hover:bg-gray-100"
-                        } ${menu.isDisabled ? "cursor-not-allowed opacity-50" : ""}`}
+                        className="flex items-center rounded-lg p-3 text-gray-700 hover:bg-gray-100"
                       >
-                        <div className="mr-3 !h-5 !w-5">{menu.icon}</div>
-                        <div className="line-clamp-1">{menu.title}</div>
+                        <div className="mr-3 !h-5 !w-5">
+                          <IconHome />
+                        </div>
+                        <div className="line-clamp-1">Listings Property</div>
                       </button>
-                    ))}
+                    )}
                   </nav>
 
                   {/* Mobile Wallet/Login Buttons */}
-                  {isWalletConnected ? (
-                    <button className="flex items-center gap-2 rounded-lg border border-[#D9DFDF] bg-white px-3 py-2 text-sm font-medium text-[#222] transition hover:bg-[#F7F9FB]">
-                      <PiWalletLight size={18} className="text-[#00272C]" />
-                      <span className="text-sm">0x123...213</span>
-                    </button>
-                  ) : (
+                  {userInfo && (
                     <button
-                      className="flex items-center gap-2 rounded-lg border border-[#D9DFDF] bg-white px-3 py-2 text-sm font-medium text-[#222] transition hover:bg-[#F7F9FB] cursor-pointer"
-                      onClick={() => {
-                        // Connect wallet logic here
-                        setIsWalletConnected(true);
-                      }}
+                      className="flex cursor-pointer items-center gap-2 rounded-lg border border-[#D9DFDF] bg-white px-3 py-2 text-sm font-medium text-[#222] transition hover:bg-[#F7F9FB]"
+                      onClick={() => router.push("/wallet")}
                     >
                       <PiWalletLight size={18} className="text-[#00272C]" />
-                      <span className="text-sm">Connect Wallet</span>
+                      <span className="text-sm">{shortenAddress(userInfo?.baseAddress || "")}</span>
                     </button>
                   )}
                 </div>

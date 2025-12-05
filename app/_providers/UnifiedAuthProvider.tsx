@@ -5,20 +5,29 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { WalletProps } from "@/app/_libs/wallet-kit";
 import { useConnect, useAccount, useDisconnect, useChainId, useSignMessage } from "wagmi";
-import { authLogin, generateNonce, requestEmailOtp } from "@/app/_services/auth";
+import {
+  authLogin,
+  generateNonce,
+  requestEmailOtp,
+  requestWhatsappOtp,
+} from "@/app/_services/auth";
 import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
 import { DataUserInfo, GoogleAuthResponse } from "@/app/_types/auth";
 import useSWR from "swr";
 import { propexAPI } from "../_libs/axios";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { SiweMessage } from "siwe";
+import { toast } from "react-hot-toast";
+import { AxiosError } from "axios";
 
 interface UnifiedAuthContextType {
   isLoggedIn: boolean;
   loginWallet: (wallet: WalletProps) => void;
-  loginGoogle: (credential: GoogleAuthResponse) => void;
+  loginGoogle: (credential: GoogleAuthResponse) => Promise<void>;
   loginEmail: (otp: string) => void;
+  loginWhatsapp: (otp: string) => void;
   handleRequestEmailOtp: (email: string) => void;
+  handleRequestWhatsappOtp: (phoneNumber: string) => void;
   logout: () => void;
   walletAddress?: string;
   userInfo?: DataUserInfo;
@@ -33,6 +42,8 @@ export const UnifiedAuthProvider = ({ children }: { children: React.ReactNode })
   const { connect } = useConnect();
   const { signMessageAsync } = useSignMessage();
   const chainId = useChainId();
+  const params = useSearchParams();
+  const referralCode = params.get("ref");
 
   const { state, dispatch } = useGlobalContext();
   const router = useRouter();
@@ -47,11 +58,16 @@ export const UnifiedAuthProvider = ({ children }: { children: React.ReactNode })
     return data.data;
   });
 
+  useEffect(() => {
+    console.log("UnifiedAuthProvider - Updating user in global state:", userInfo);
+    dispatch({ user: userInfo });
+  }, [userInfo]);
+
   const loginWallet = async (wallet: WalletProps) => {
     connect({ connector: wallet.connector });
   };
 
-  const loginGoogle = async (credential: GoogleAuthResponse) => {
+  const loginGoogle = async (credential: GoogleAuthResponse): Promise<void> => {
     setIsLoading(true);
     try {
       const res = await authLogin({
@@ -63,10 +79,17 @@ export const UnifiedAuthProvider = ({ children }: { children: React.ReactNode })
         tokenGoogle: credential.credential,
         loginMethod: "google",
       });
-      // Register
+
+      // Handle redirection based on user status
       if (res.data.newUser) {
-        router.push("/register/profile");
+        if (referralCode) {
+          router.push(`/register/profile?ref=${referralCode}`);
+        } else {
+          router.push("/register/profile");
+        }
       }
+
+      console.log(res.data);
     } catch (err) {
       console.error("Google login failed:", err);
       logout();
@@ -84,12 +107,56 @@ export const UnifiedAuthProvider = ({ children }: { children: React.ReactNode })
         otp,
       });
       setVerificationToken(null);
-      if (res.data.newUser) {
-        router.push("/register/profile");
-      }
+      console.log("UnifiedAuthProvider - Email login successful:", res.data);
       dispatch({ token: res.data.token, loginMethod: "email" });
+
+      // Handle redirection based on user status
+      if (res.data.newUser) {
+        console.log("UnifiedAuthProvider - New user, redirecting to profile");
+        if (referralCode) {
+          router.push(`/register/profile?ref=${referralCode}`);
+        } else {
+          router.push("/register/profile");
+        }
+      } else {
+        console.log("UnifiedAuthProvider - Existing user, letting AuthGuard handle redirection");
+        // For existing users, let AuthGuard handle the redirection
+        // The user data will be fetched by SWR and AuthGuard will redirect accordingly
+      }
     } catch (err) {
       console.error("Email login failed:", err);
+      if (err instanceof AxiosError) {
+        toast.error(err.response?.data.message);
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const loginWhatsapp = async (otp: string) => {
+    setIsLoading(true);
+    try {
+      const res = await authLogin({
+        provider: "whatsapp",
+        verificationToken: verificationToken || "",
+        otp,
+      });
+      setVerificationToken(null);
+      dispatch({ token: res.data.token, loginMethod: "whatsapp" });
+
+      // Handle redirection based on user status
+      if (res.data.newUser) {
+        if (referralCode) {
+          router.push(`/register/profile?ref=${referralCode}`);
+        } else {
+          router.push("/register/profile");
+        }
+      }
+    } catch (err) {
+      console.error("WhatsApp login failed:", err);
+      if (err instanceof AxiosError) {
+        toast.error(err.response?.data.message);
+      }
     } finally {
       setIsLoading(false);
     }
@@ -101,6 +168,15 @@ export const UnifiedAuthProvider = ({ children }: { children: React.ReactNode })
       setVerificationToken(res.data);
     } catch (err) {
       console.error("Email verification failed:", err);
+    }
+  };
+
+  const handleRequestWhatsappOtp = async (phoneNumber: string) => {
+    try {
+      const res = await requestWhatsappOtp({ phoneNumber });
+      setVerificationToken(res.data);
+    } catch (err) {
+      console.error("Whatsapp verification failed:", err);
     }
   };
 
@@ -134,7 +210,11 @@ export const UnifiedAuthProvider = ({ children }: { children: React.ReactNode })
       dispatch({ token: response.token, loginMethod: "wallet" });
 
       if (response.newUser) {
-        router.push("/register/profile");
+        if (referralCode) {
+          router.push(`/register/profile?ref=${referralCode}`);
+        } else {
+          router.push("/register/profile");
+        }
       }
     } catch (error) {
       console.error("Siwe verification failed:", error);
@@ -152,17 +232,26 @@ export const UnifiedAuthProvider = ({ children }: { children: React.ReactNode })
     }
   };
 
-  // Check user info
+  // Handle logout if 401
   useEffect(() => {
-    if (userInfo) {
-      if (userInfo.role === 1) {
-        router.push("/home");
-      } else {
-        router.push("/property-owner/listings");
+    // Axios interceptor to catch 401 errors and logout
+    const interceptor = propexAPI.interceptors.response.use(
+      (response) => response,
+      (error) => {
+        if (error?.response?.status === 401) {
+          logout();
+          toast.error("Session expired. Please login again.");
+          router.push("/login");
+        }
+        return Promise.reject(error);
       }
-    }
+    );
+    return () => {
+      propexAPI.interceptors.response.eject(interceptor);
+    };
+    // We want to set this up once on mount
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [userInfo]);
+  }, []);
 
   // Handle wallet auto login
   useEffect(() => {
@@ -179,7 +268,9 @@ export const UnifiedAuthProvider = ({ children }: { children: React.ReactNode })
         loginWallet,
         loginGoogle,
         loginEmail,
+        loginWhatsapp,
         handleRequestEmailOtp,
+        handleRequestWhatsappOtp,
         logout,
         walletAddress: address,
         userInfo: userInfo || undefined,

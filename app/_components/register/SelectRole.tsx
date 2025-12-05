@@ -1,13 +1,18 @@
 import { Button } from "@/app/_components/Button";
 import { RadioGroup, RadioGroupItem } from "@/app/_components/RadioGroup";
 import { Label } from "@/app/_components/Label";
-import IconTelegram from "@/app/_assets/svg/IconTelegram";
 import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
-import { postSelectRole } from "@/app/_services/auth";
-
+import { getInfo, postSelectRole, setReferrer, updateProfile } from "@/app/_services/auth";
+import { FcGoogle } from "react-icons/fc";
+import { MdOutlineMailOutline } from "react-icons/md";
+import { FaWhatsapp } from "react-icons/fa";
+import { toast } from "react-hot-toast";
+import { AxiosError } from "axios";
+import { useRouter } from "next/navigation";
 type FormData = {
   role: string;
-  telegramId?: string;
+  email: string;
+  referralCode: string;
 };
 
 interface SelectRoleProps {
@@ -18,23 +23,49 @@ interface SelectRoleProps {
 }
 
 export function SelectRole({ formData, updateFormData, onNext, onPrevious }: SelectRoleProps) {
-  const { state } = useGlobalContext();
+  const { state, dispatch } = useGlobalContext();
+  const router = useRouter();
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    console.log("formData", formData);
     if (formData.role) {
-      console.log(formData.role);
-      postSelectRole({
-        accessToken: state.token || "",
-        role: formData.role === "property-owner" ? 2 : 1,
-      })
-        .then((res) => {
-          console.log(res);
-          onNext();
-        })
-        .catch((err) => {
-          console.log(err);
+      try {
+        if (state.user?.role) {
+          await updateProfile({
+            name: localStorage.getItem("firstName") + " " + localStorage.getItem("lastName") || "",
+            role: formData.role === "property-owner" ? 2 : 1,
+          });
+        } else {
+          await postSelectRole({
+            accessToken: state.token || "",
+            role: formData.role === "property-owner" ? 2 : 1,
+          });
+        }
+
+        await updateProfile({
+          name: localStorage.getItem("firstName") + " " + localStorage.getItem("lastName") || "",
+          role: formData.role === "property-owner" ? 2 : 1,
         });
+
+        const referralCode = localStorage.getItem("referralCode");
+
+        if (referralCode) {
+          if(state.user?.refererId) return onNext();
+          await setReferrer({
+            referralCode: referralCode,
+          });
+        }
+
+        onNext();
+      } catch (error) {
+        console.log(error);
+        if (error instanceof AxiosError) {
+          toast.error(error.response?.data.message);
+        } else {
+          toast.error("Failed to select role, please try again");
+        }
+      }
     }
   };
 
@@ -43,11 +74,17 @@ export function SelectRole({ formData, updateFormData, onNext, onPrevious }: Sel
       {/* Telegram Connection Status */}
       <div className="mb-8 flex items-center gap-3 rounded-xl bg-[#F7F9FB] px-6 py-2">
         <div className="h-6 w-6">
-          <IconTelegram />
+          {state.loginMethod === "email" ? (
+            <MdOutlineMailOutline size={24} />
+          ) : state.loginMethod === "google" ? (
+            <FcGoogle size={24} />
+          ) : state.loginMethod === "whatsapp" ? (
+            <FaWhatsapp size={24} />
+          ) : null}
         </div>
         <div className="flex flex-col">
-          <span className="font-semibold text-[#222222]">Connected with Telegram</span>
-          <span className="text-xs text-[#6D6D6D]">{formData.telegramId}</span>
+          <span className="font-semibold text-[#222222]">Connected with {state.loginMethod}</span>
+          <span className="text-xs text-[#6D6D6D]">{formData.email}</span>
         </div>
       </div>
 
@@ -61,18 +98,24 @@ export function SelectRole({ formData, updateFormData, onNext, onPrevious }: Sel
         className="mb-12 grid grid-cols-1 gap-6 md:grid-cols-2"
       >
         <div>
-          <RadioGroupItem value="property-owner" id="property-owner" className="peer sr-only" />
+          <RadioGroupItem
+            value="property-owner"
+            id="property-owner"
+            className="peer sr-only"
+            disabled
+          />
           <Label
             htmlFor="property-owner"
-            className="flex h-full cursor-pointer items-center gap-4 rounded-xl border border-[#E7E7E7] bg-white px-4 py-3 transition-all peer-data-[state=checked]:border-1 peer-data-[state=checked]:border-[#222222] hover:bg-[#F7F9FB]"
+            className="relative flex h-full cursor-not-allowed items-center gap-4 rounded-xl border border-[#E7E7E7] bg-[#F7F9FB] px-4 py-3 opacity-60"
           >
             <div className="mt-1 flex-shrink-0">
               <div
-                className={`h-5 w-5 rounded-full border ${formData.role === "property-owner" ? "border-[#00272C] bg-[#00272C]" : "border-[#999999]"} flex items-center justify-center`}
+                className={`flex h-5 w-5 items-center justify-center rounded-full border border-[#999999] bg-[#E7E7E7]`}
               >
-                {formData.role === "property-owner" && (
+                {/* No inner dot since it's disabled */}
+                {/* {formData.role === "property-owner" && (
                   <div className="h-2 w-2 rounded-full bg-white" />
-                )}
+                )} */}
               </div>
             </div>
             <div>
@@ -110,15 +153,48 @@ export function SelectRole({ formData, updateFormData, onNext, onPrevious }: Sel
       <hr className="border-t border-[#D9DFDF]" />
 
       <div className="mt-6 flex flex-col gap-2 md:flex-row md:justify-between">
-        <Button type="button" variant="outline" onClick={onPrevious} className="md:w-[200px]">
+        <Button
+          type="button"
+          variant="outline"
+          onClick={onPrevious}
+          className="hover:text-white md:w-[200px]"
+        >
           Previous: Create your Profile
         </Button>
-        <Button
+        {/* <Button
           type="submit"
           disabled={!formData.role}
           className="bg-[#00272C] text-white hover:bg-[#00272C]/90 md:w-[200px]"
         >
           Next: KYC
+        </Button> */}
+        <Button
+          type="button"
+          onClick={async () => {
+            try {
+              await updateProfile({ name: localStorage.getItem("firstName") + " " + localStorage.getItem("lastName") || "", role: formData.role === "property-owner" ? 2 : 1 });
+              const userInfo = await getInfo();
+        
+              // Update global state with new user info
+              dispatch({ user: userInfo.data });
+              localStorage.removeItem("firstName");
+              localStorage.removeItem("lastName");
+              localStorage.removeItem("referralCode");
+              if (state?.user?.role === 2) {
+                router.push("/property-owner/listings");
+              } else {
+                router.push("/home");
+              }
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            } catch (error: any) {
+              if (error?.response?.data?.message) {
+                toast.error(error.response.data.message);
+              }
+            }
+          }}
+          className="md:w-[200px] text-white"
+        >
+          Finish Registration
         </Button>
       </div>
     </form>

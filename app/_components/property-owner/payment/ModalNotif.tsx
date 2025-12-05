@@ -1,0 +1,136 @@
+import Image from "next/image";
+import React from "react";
+import { IModalNotif } from "@/app/_types/modalNotif";
+import Modal from "../../Modal";
+import { VscPieChart } from "react-icons/vsc";
+import { useRouter } from "next/navigation";
+import { useHideHeaderModal } from "@/app/_helpers/hooksHideHeader";
+interface ModalNotifProps {
+  isOpen: boolean;
+  onClose: (visible: boolean) => void;
+  data: IModalNotif;
+  onFractionalize: () => void;
+  isFractionalize: boolean;
+  onProceed?: () => void;
+  isLoading?: boolean;
+}
+
+const ModalNotif: React.FC<ModalNotifProps> = ({ isOpen, onClose, data, onFractionalize, isFractionalize, onProceed, isLoading }) => {
+  const router = useRouter();
+  const hideHeader = useHideHeaderModal();
+
+  return (
+    <Modal
+      isOpen={isOpen}
+      onClose={() => {
+        if (data.type === "success" && isFractionalize) {
+          onClose(false);
+          router.push("/property-owner/listings");
+        } else {
+          onClose(false);
+        }
+      }}
+      title=""
+      hideHeader={hideHeader}
+      classNameContent="max-md:min-h-screen"
+    >
+      <div className="flex flex-col px-5 pt-5 pb-0">
+        {/* Green Image/Illustration */}
+        <div className="mb-5 w-full overflow-hidden rounded-2xl">
+          {data.type === "success" ? (
+            <Image
+              src="/images/success-modal.png"
+              alt="Account Created"
+              width={600}
+              height={229}
+              className="h-[229px] w-full object-cover"
+              priority
+            />
+          ) : (
+            <Image
+              src="/images/failed-modal.png"
+              alt="Account Created"
+              width={600}
+              height={229}
+              className="h-[229px] w-full object-cover"
+              priority
+            />
+          )}
+        </div>
+
+        {/* Title */}
+        <h2 className="mb-2 text-xl font-semibold text-[#344054]">{data.title}</h2>
+        <p className="mb-4 text-sm text-[#36485C]">{data.description}</p>
+
+        <div className="flex w-full flex-col items-center justify-between border-t border-[#D9DFDF] p-4 sm:flex-row">
+          <div className="flex w-full justify-end gap-3">
+            {
+              data.type === "success" && !isFractionalize && (
+                <button
+                  onClick={() => {
+                    router.push("/property-owner/listings");
+                  }}
+                  className={`text-sm cursor-pointer rounded-xl bg-white border border-[#00272C] px-4 py-[9.5px] font-semibold text-[#00272C] flex items-center gap-2`}
+                >
+                  I&apos;ll do it later
+                </button>
+              )
+            }
+            {data.type === "success" && isFractionalize && (
+                <button
+                  onClick={() => {
+                    router.push("/property-owner/listings");
+                    onClose(false);
+                  }}
+                  className={`cursor-pointer rounded-xl bg-[#00272C] hover:bg-[#001a1e] text-white border border-[#00272C] px-4 py-2 font-semibold text-[#00272C] flex items-center gap-2`}
+                >
+                  Close
+                </button>
+              )
+            }
+            {/* <button
+              onClick={() => {
+                if (data.type === "success" && !isFractionalize) {
+                  router.push("/property-owner/listings");
+                } else {
+                  onClose(false);
+                }
+              }}
+              className={`cursor-pointer rounded-lg bg-white border border-[#00272C] px-4 py-2 font-semibold text-[#00272C] flex items-center gap-2`}
+            >
+              {data.type === "success" && !isFractionalize ? "I'll do it later" : "Close" }
+            </button> */}
+            {
+              !isFractionalize && (
+                <button
+                  onClick={() => {
+                    if (data.type === "success") {
+                      onFractionalize()
+                    } else {
+                      window.location.href = "mailto:hello@propex.app";
+                    }
+                  }}
+                  className={`text-sm cursor-pointer rounded-xl ${data.type === "success" ? "bg-[#00272C] hover:bg-[#001a1e]" : "bg-white !text-black border border-[#00272C] hover:opacity-50"} px-4 py-[9.5px] font-semibold text-white flex items-center gap-2`}
+                >
+                  {data.type === "success" ? <VscPieChart size={16} /> : null }
+                  {data.type === "success" ? "Put on sale" : "Contact Us"}
+                </button>
+              )
+            }
+            {data.type === "error" && !isFractionalize && (
+              <button
+                onClick={onProceed}
+                disabled={isLoading}
+                className={`text-sm cursor-pointer rounded-xl bg-[#00272C] hover:bg-[#001a1e] px-4 py-[9.5px] font-semibold text-white hover:bg-[#001a1e] flex items-center gap-2 disabled:opacity-50`}
+              >
+                {isLoading ? "Processing your Payment..." : "Retry"}
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    </Modal>
+  );
+};
+
+export default ModalNotif;

@@ -1,219 +1,592 @@
-"use client"
-import React, { useEffect, useState } from 'react'
-import { Label } from '../../Label'
-import { Input } from '../../Input'
-import { PropertyOwnerListingForm } from '@/app/_types/property-owner-listing';
-import { FaRegFolder, FaRegTrashAlt } from 'react-icons/fa';
-import IconLink from '@/app/_assets/svg/IconLink';
-import { FiPlus } from 'react-icons/fi';
+"use client";
+import {
+  DocumentType,
+  ImperativeRef,
+  PropertyOwnerListingForm,
+} from "@/app/_types/property-owner-listing";
+import { documentStorage } from "@/app/_utils/documentStorage";
+import { validateDocuments } from "@/app/_utils/validation";
+import React, { useEffect, useImperativeHandle, useState } from "react";
+import { useDropzone } from "react-dropzone";
+import { FaRegTrashAlt } from "react-icons/fa";
+import { FiPlus } from "react-icons/fi";
+import { IoDocumentTextOutline } from "react-icons/io5";
+import { MdTitle } from "react-icons/md";
+import { Input } from "../../Input";
+import { Label } from "../../Label";
+import { SubmitButton } from "@/app/_components/property-owner/listings/SubmitButton";
 
 interface DocumentInfo {
   url: string;
   name: string;
   type: string;
+  file?: File;
+  isUploaded: boolean; // Track if file is uploaded vs URL
+  size?: number;
+  hasChanges?: boolean; // Track if document has been modified
 }
 
 interface SectionDocumentsProps {
+  ref: React.RefObject<ImperativeRef | null>;
   form: PropertyOwnerListingForm;
   setForm: (form: PropertyOwnerListingForm) => void;
   onPrev: () => void;
   onNext: (form: PropertyOwnerListingForm) => void;
+  onRemoveDocumentWithId?: (id: number | string) => void;
+  disabledProps?: boolean;
+  handleSaveAsDraft: () => void;
+  isLoading: boolean;
+  isDraft?: boolean;
 }
 
-export default function SectionDocuments({ form, setForm, onPrev, onNext }: SectionDocumentsProps) {
+export default function SectionDocuments({
+  form,
+  setForm,
+  onPrev,
+  onNext,
+  onRemoveDocumentWithId,
+  disabledProps,
+  handleSaveAsDraft,
+  isLoading,
+  isDraft,
+  ref,
+}: SectionDocumentsProps) {
   const [docInfos, setDocInfos] = useState<DocumentInfo[]>([]);
-  const [errors, setErrors] = useState<string[]>([]);
+  const [errors, setErrors] = useState<{ global?: string; perDoc?: Record<number, string> }>({});
 
-  // Parse Google Drive link to get file info
-  const parseGoogleDriveLink = async (url: string): Promise<DocumentInfo | null> => {
-    try {
-      // Check if it's a Google Drive link
-      if (!url.includes('drive.google.com')) {
-        return null;
-      }
-
-      // Extract file ID from various Google Drive URL formats
-      let fileId = '';
-      if (url.includes('/file/d/')) {
-        fileId = url.split('/file/d/')[1].split('/')[0];
-      } else if (url.includes('id=')) {
-        fileId = url.split('id=')[1].split('&')[0];
-      }
-
-      if (!fileId) return null;
-
-      // Get file metadata from Google Drive API
-      const response = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?fields=name,mimeType&key=${process.env.NEXT_PUBLIC_GOOGLE_API_KEY}`);
-      const data = await response.json();
-
-      if (!data.name) return null;
-
-      // Get file extension from MIME type
-      const mimeToExt: { [key: string]: string } = {
-        'application/pdf': 'PDF',
-        'image/jpeg': 'JPG',
-        'image/png': 'PNG',
-        'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'DOCX',
-        'application/msword': 'DOC'
-      };
-      const fileType = mimeToExt[data.mimeType] || 'FILE';
-
-      return {
-        url,
-        name: data.name,
-        type: fileType
-      };
-    } catch (error) {
-      console.error('Error parsing Google Drive link:', error);
-      return null;
-    }
+  // Get file type from MIME type
+  const getFileTypeFromMime = (mimeType: string): string => {
+    const mimeToType: { [key: string]: string } = {
+      "application/pdf": "PDF",
+      "image/jpeg": "JPEG",
+      "image/jpg": "JPEG",
+      "image/png": "PNG",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "DOCX",
+      "application/msword": "DOC",
+    };
+    return mimeToType[mimeType] || "FILE";
   };
 
   // Add new document
   const handleAddDocument = () => {
-    const newDocs = [...form.documents, ""];
+    if (disabledProps) return;
+    const newDocs: DocumentType[] = [...(form.documents as DocumentType[]), { title: "", url: "" }];
     setForm({ ...form, documents: newDocs });
-    setDocInfos([...docInfos, { url: '', name: '', type: '' }]);
+    setDocInfos([
+      ...docInfos,
+      { url: "", name: "", type: "", isUploaded: false, hasChanges: true },
+    ]);
   };
 
   // Remove document by index
-  const handleRemoveDocument = (idx: number) => {
+  const handleRemoveDocument = async (idx: number) => {
+    if (disabledProps) return;
+    const doc = form.documents[idx];
+    const docInfo = docInfos[idx];
+
+    // Clean up from document storage if it's an uploaded file
+    if (docInfo?.isUploaded) {
+      const storageId = `document_${idx}`;
+      await documentStorage.cleanupDocument(storageId, docInfo.url);
+    }
+
+    // Clean up object URL if it exists
+    if (docInfo?.url && docInfo.url.startsWith("blob:")) {
+      URL.revokeObjectURL(docInfo.url);
+    }
+
+    // Call parent remove handler if document has an ID
+    if (doc && typeof doc === "object" && "id" in doc && doc.id && onRemoveDocumentWithId) {
+      onRemoveDocumentWithId(doc.id);
+    }
+
     const newDocs = form.documents.filter((_, i) => i !== idx);
     const newDocInfos = docInfos.filter((_, i) => i !== idx);
+
     setForm({ ...form, documents: newDocs });
     setDocInfos(newDocInfos);
-    // Clear error for removed document
-    setErrors(errors.filter((_, i) => i !== idx));
+
+    // Clear errors for this document
+    setErrors((prev) => ({
+      ...prev,
+      perDoc: Object.keys(prev.perDoc || {}).reduce(
+        (acc, key) => {
+          const keyIdx = parseInt(key);
+          if (keyIdx < idx) {
+            acc[keyIdx] = prev.perDoc![keyIdx];
+          } else if (keyIdx > idx) {
+            acc[keyIdx - 1] = prev.perDoc![keyIdx];
+          }
+          return acc;
+        },
+        {} as Record<number, string>
+      ),
+    }));
   };
 
-  // Update document link
-  const handleDocumentChange = async (idx: number, value: string) => {
-    const newDocs = [...form.documents];
-    newDocs[idx] = value;
+  function handleRemoveDocumentFile(idx: number) {
+    if (disabledProps) return;
+
+    const docInfo = docInfos[idx];
+
+    // Clean up from document storage if it's an uploaded file
+    if (docInfo?.isUploaded) {
+      const storageId = `document_${idx}`;
+      documentStorage.cleanupDocument(storageId, docInfo.url);
+    }
+
+    // Clean up object URL if it exists
+    if (docInfo?.url && docInfo.url.startsWith("blob:")) {
+      URL.revokeObjectURL(docInfo.url);
+    }
+
+    // Update form - remove file reference but keep the document block
+    const newDocs: DocumentType[] = [...(form.documents as DocumentType[])];
+    const prevDoc = newDocs[idx];
+    newDocs[idx] = {
+      ...prevDoc,
+      title: prevDoc.title || "", // Keep the title
+      url: "", // Clear the URL
+      file: undefined, // Remove file reference
+    };
+
+    // Update document info - clear file info but keep the block
+    const newDocInfos = [...docInfos];
+    newDocInfos[idx] = {
+      url: "",
+      name: "",
+      type: "",
+      isUploaded: false,
+      hasChanges: true, // Mark as changed since file was removed
+    };
+
+    setForm({ ...form, documents: newDocs });
+    setDocInfos(newDocInfos);
+  }
+
+  // Handle file upload
+  const handleFileUpload = async (idx: number, file: File) => {
+    if (disabledProps) return;
+
+    const storageId = `document_${idx}`;
+
+    try {
+      // Save file to document storage
+      await documentStorage.saveDocumentWithFallback(storageId, file);
+
+      // Create object URL for preview
+      const objectUrl = URL.createObjectURL(file);
+
+      // Update form - store file reference or placeholder
+      const newDocs: DocumentType[] = [...(form.documents as DocumentType[])];
+      const prevDoc = newDocs[idx];
+
+      // For S3 integration, you might want to store a reference to the uploaded file
+      // This depends on your backend implementation
+      newDocs[idx] = {
+        ...prevDoc,
+        title: form.documents[idx].title,
+        file: file,
+      };
+
+      // Update document info
+      const newDocInfos = [...docInfos];
+      newDocInfos[idx] = {
+        url: objectUrl,
+        name: file.name,
+        type: getFileTypeFromMime(file.type),
+        file: file,
+        isUploaded: true,
+        size: file.size,
+        hasChanges: true, // Mark as changed since file was uploaded
+      };
+
+      setForm({ ...form, documents: newDocs });
+      setDocInfos(newDocInfos);
+    } catch (error) {
+      console.error("Error saving document:", error);
+      setErrors((prev) => ({
+        ...prev,
+        perDoc: { ...prev.perDoc, [idx]: "Failed to save document" },
+      }));
+    }
+  };
+
+  // Handle title change
+  const handleTitleChange = (idx: number, title: string) => {
+    if (disabledProps) return;
+
+    const newDocs: DocumentType[] = [...(form.documents as DocumentType[])];
+    const prevDoc = newDocs[idx];
+    newDocs[idx] = { ...prevDoc, title };
     setForm({ ...form, documents: newDocs });
 
-    // Clear error when user types
-    const newErrors = [...errors];
-    newErrors[idx] = '';
-    setErrors(newErrors);
+    // Mark document as changed
+    const newDocInfos = [...docInfos];
+    newDocInfos[idx] = { ...newDocInfos[idx], hasChanges: true };
+    setDocInfos(newDocInfos);
+  };
 
-    // Try to parse Google Drive link
-    const docInfo = await parseGoogleDriveLink(value);
-    if (docInfo) {
-      const newDocInfos = [...docInfos];
-      newDocInfos[idx] = docInfo;
-      setDocInfos(newDocInfos);
-    } else {
-      const newDocInfos = [...docInfos];
-      newDocInfos[idx] = { url: '', name: '', type: '' };
-      setDocInfos(newDocInfos);
+  // Handle dropzone file drop
+  const handleDropDocument = (idx: number, files: File[]) => {
+    if (files && files[0]) {
+      handleFileUpload(idx, files[0]);
     }
   };
 
-  const validateForm = () => {
-    const newErrors = form.documents.map(doc => 
-      !doc || !doc.trim() ? 'Document link is required' : ''
-    );
-    setErrors(newErrors);
-    return !newErrors.some(error => error);
-  };
+  function validateForm() {
+    const result = validateDocuments(form);
+    if (!result.success) {
+      const perDoc: Record<number, string> = {};
+      let global = "";
+
+      if (result.errors.documents) {
+        global = result.errors.documents;
+      }
+
+      // Map document-specific errors
+      Object.keys(result.errors).forEach((key) => {
+        if (key.startsWith("documents.")) {
+          const idx = parseInt(key.split(".")[1]);
+          if (!isNaN(idx)) {
+            perDoc[idx] = result.errors[key];
+          }
+        }
+      });
+
+      setErrors({ global, perDoc });
+      return false;
+    }
+    return true;
+  }
 
   const handleNext = () => {
-    if (validateForm()) {
-      // Create a new form object with the current values
-      const updatedForm = {
-        ...form,
-        documents: form.documents.map(doc => doc || '')
-      };
-      
-      // Update the form state
-      setForm(updatedForm);
-      
-      // Pass the updated form to onNext
-      onNext(updatedForm);
+    if (disabledProps) {
+      onNext(form);
+      return;
     }
+
+    if (!validateForm()) {
+      return;
+    }
+
+    setErrors({});
+    onNext(form);
   };
 
   useEffect(() => {
-    if (form.documents.length > 0 && docInfos.length === 0) {
-      const tempParsedDocInfos = form.documents.map(async (doc) => {
-        return parseGoogleDriveLink(doc);
-      })
-      Promise.all(tempParsedDocInfos).then((parsedDocInfos) => {
-        const newDocInfos = parsedDocInfos.map((docInfo) => {
-          if (docInfo) {
-            return docInfo;
+    const initializeDocuments = async () => {
+      if (disabledProps) return;
+
+      const newDocInfos: DocumentInfo[] = [];
+
+      for (let i = 0; i < form.documents.length; i++) {
+        const doc = form.documents[i];
+        const url = typeof doc === "string" ? doc : doc?.url || "";
+
+        if (url) {
+          // Handle existing URLs from API response
+          newDocInfos.push({
+            url,
+            name: doc.title || "Document",
+            type: "FILE",
+            isUploaded: false,
+          });
+        } else {
+          // Check if there's a file in storage (for edit mode)
+          const storageId = `document_${i}`;
+          const hasStoredFile = await documentStorage.hasDocument(storageId);
+
+          if (hasStoredFile) {
+            const storedDoc = await documentStorage.getDocumentWithFallback(storageId);
+            if (storedDoc) {
+              const objectUrl = URL.createObjectURL(storedDoc.file);
+              newDocInfos.push({
+                url: objectUrl,
+                name: storedDoc.fileName,
+                type: getFileTypeFromMime(storedDoc.fileType),
+                file: storedDoc.file,
+                isUploaded: true,
+                size: storedDoc.fileSize,
+              });
+            } else {
+              newDocInfos.push({ url: "", name: "", type: "", isUploaded: false });
+            }
+          } else {
+            newDocInfos.push({ url: "", name: "", type: "", isUploaded: false });
           }
-          return { url: '', name: '', type: '' };
-        });
-        setDocInfos(newDocInfos);
-      })
-    }
-  }, [form.documents])
+        }
+      }
+
+      setDocInfos(newDocInfos);
+    };
+
+    initializeDocuments();
+  }, [form.documents.length]); // Only run when documents array length changes
+
+  // Cleanup object URLs on unmount
+  useEffect(() => {
+    return () => {
+      docInfos.forEach((docInfo) => {
+        if (docInfo.url && docInfo.url.startsWith("blob:")) {
+          URL.revokeObjectURL(docInfo.url);
+        }
+      });
+    };
+  }, []);
+
+  // Format file size for display
+  const formatFileSize = (bytes: number): string => {
+    if (bytes === 0) return "0 Bytes";
+    const k = 1024;
+    const sizes = ["Bytes", "KB", "MB", "GB"];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
+  };
+
+  useImperativeHandle(ref, () => {
+    return {
+      validateForm: validateForm,
+    };
+  });
 
   return (
     <form className="space-y-6">
-      <h2 className="text-xl font-semibold mb-4">Documents</h2>
+      <h2 className="mb-4 text-xl font-semibold">Documents</h2>
+      {errors.global && <p className="mb-2 text-sm text-red-500">{errors.global}</p>}
+
       {form.documents.length > 0 && (
         <div className="grid grid-cols-1 gap-4">
-          {form.documents.map((doc, idx) => (
-            <div key={idx} className="bg-[#F2F2F280] rounded-lg p-3">
-              <div className="flex items-center justify-between">
-                <Label className="text-[#222222] text-xs font-semibold mb-2">{`Document ${idx + 1}`} <span className="text-red-500">*</span></Label>
-                <button type="button" className="cursor-pointer" onClick={() => handleRemoveDocument(idx)}>
-                  <FaRegTrashAlt className="text-[#FF4C0D] text-sm" size={14} />
-                </button>
-              </div>
-              <div className={`border rounded-lg px-4 py-2 ${errors[idx] ? 'border-red-500' : 'border-[#D9DFDF]'} flex items-center gap-4 bg-white col-span-2 mb-2`}>
-                <div className="w-5 h-5">
-                  <IconLink />
+          {(form.documents as DocumentType[]).map((doc, idx) => {
+            const title = typeof doc === "object" && "title" in doc ? doc.title || "" : "";
+            const docInfo = docInfos[idx] || { url: "", name: "", type: "", isUploaded: false };
+
+            return (
+              <div
+                key={idx}
+                className={`rounded-lg bg-[#F2F2F280] p-3 ${disabledProps ? "opacity-60" : ""}`}
+              >
+                {/* Header with label and delete button */}
+                <div className="flex mb-4 items-center justify-between">
+                  <Label className="text-xs font-semibold text-[#222222]">
+                    {`Document ${idx + 1}`} <span className="text-red-500">*</span>
+                  </Label>
+                  {docInfo.name !== 'LLC Agreement' && (
+                    <button
+                      type="button"
+                      className={`cursor-pointer ${disabledProps ? "cursor-not-allowed opacity-60" : ""}`}
+                      onClick={disabledProps ? undefined : () => handleRemoveDocument(idx)}
+                      disabled={disabledProps}
+                    >
+                      <FaRegTrashAlt className="text-sm text-[#FF4C0D]" size={14} />
+                    </button>
+                  )}
+                  
                 </div>
-                <div className="w-full flex-1">
-                  <Label className="text-[#6D6D6D] text-xs" htmlFor={`document-link-${idx}`}>Input Google Drive Link</Label>
-                  <Input
-                    id={`document-link-${idx}`}
-                    name={`document-link-${idx}`}
-                    placeholder="Input Google Drive Link"
-                    value={doc || ''}
-                    onChange={e => handleDocumentChange(idx, e.target.value)}
-                    className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
-                  />
-                </div>
-              </div>
-              {errors[idx] && <p className="text-sm text-red-500 mt-1">{errors[idx]}</p>}
-              {form.documents[idx] && docInfos[idx] && (
-                <div className={`border rounded-lg px-4 py-2 border-[#D9DFDF] flex items-center gap-[12px] bg-white col-span-2`}>
-                  <div className="bg-[#00272C] rounded-lg p-2 w-[30px] h-[30px]">
-                    <FaRegFolder className='text-white' size={14} />
+
+                {/* Title input */}
+                <div
+                  className={`rounded-lg border px-4 py-2 ${errors.perDoc?.[idx] ? "border-red-500" : "border-[#D9DFDF]"} col-span-2 mb-4 flex items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
+                >
+                  <div className="h-5 w-5">
+                    <MdTitle size={20} />
                   </div>
                   <div className="w-full flex-1">
-                    <Label className="text-[#222222] text-xs font-semibold" htmlFor="propertyManager">{docInfos[idx].name}</Label>
-                    <Label className="text-[#6D6D6D] text-[10px]">{docInfos[idx].type}</Label>
+                    <Label className="text-xs text-[#6D6D6D]" htmlFor={`document-title-${idx}`}>
+                      Title
+                    </Label>
+                    <Input
+                      id={`document-title-${idx}`}
+                      name={`document-title-${idx}`}
+                      placeholder="Input Document Title"
+                      value={title}
+                      onChange={
+                        disabledProps ? () => {} : (e) => handleTitleChange(idx, e.target.value)
+                      }
+                      className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                      disabled={disabledProps}
+                    />
                   </div>
                 </div>
-              )}
-            </div>
-          ))}
+
+                {/* Document source section */}
+                <div
+                  className={`rounded-lg border px-4 py-4 ${errors.perDoc?.[idx] ? "border-red-500" : "border-[#D9DFDF]"} space-y-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
+                >
+                  <Label className="mb-2 block text-xs text-[#6D6D6D]">Document Source</Label>
+
+                  {/* Show uploaded file info */}
+                  {docInfo.isUploaded || doc.url ? (
+                    <div className="flex items-center justify-between rounded-lg border border-green-200 bg-green-50 p-3">
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-[30px] w-[30px] items-center justify-center rounded-lg bg-green-600 p-2">
+                          <IoDocumentTextOutline className="text-white" size={14} />
+                        </div>
+                        <div>
+                          <p className="text-sm font-medium text-gray-900">{docInfo.name}</p>
+                          <p className="text-xs text-gray-500">
+                            {docInfo.type} {docInfo.size ? `• ${formatFileSize(docInfo.size)}` : ""}
+                          </p>
+                        </div>
+                      </div>
+                      {docInfo.name !== 'LLC Agreement' && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            // Clear the uploaded file and show upload/URL options
+                            handleRemoveDocumentFile(idx);
+                          }}
+                          className="cursor-pointer text-sm text-red-600 hover:text-red-800"
+                          disabled={disabledProps}
+                        >
+                          <FaRegTrashAlt className="text-sm text-[#FF4C0D]" size={14} />
+                        </button>
+                      )}
+                      
+                    </div>
+                  ) : (
+                    <>
+                      {/* File upload dropzone */}
+                      <DocumentDropzone
+                        idx={idx}
+                        handleDropDocument={handleDropDocument}
+                        showError={!!errors.perDoc?.[idx]}
+                        disabled={disabledProps}
+                      />
+                    </>
+                  )}
+                </div>
+
+                {/* {!docInfo.isUploaded && docInfo.url && docInfo.name && (
+                  <div
+                    className={`mt-2 flex items-center gap-[12px] rounded-lg border border-[#D9DFDF] bg-white px-4 py-2 ${disabledProps ? "opacity-60" : ""}`}
+                  >
+                    <div className="h-[30px] w-[30px] rounded-lg bg-[#00272C] p-2">
+                      <FaRegFolder className="text-white" size={14} />
+                    </div>
+                    <div className="w-full flex-1">
+                      <Label className="text-xs font-semibold text-[#222222]">{docInfo.name}</Label>
+                      <Label className="text-[10px] text-[#6D6D6D]">{docInfo.type}</Label>
+                    </div>
+                  </div>
+                )} */}
+
+                {/* Error message */}
+                {errors.perDoc?.[idx] && (
+                  <p className="mt-1 text-sm text-red-500">{errors.perDoc[idx]}</p>
+                )}
+              </div>
+            );
+          })}
         </div>
       )}
-      <div className='flex'>
+
+      {/* Add document button */}
+      <div className="flex">
         <button
-          type='button'
-          className='flex items-center gap-2 text-[#00272C] text-sm font-semibold border border-[#00272C] rounded-lg px-4 py-2 w-auto cursor-pointer'
-          onClick={handleAddDocument}
+          type="button"
+          className={`flex w-auto cursor-pointer items-center gap-2 rounded-lg border border-[#00272C] px-4 py-2 text-sm font-semibold text-[#00272C] disabled:cursor-not-allowed disabled:opacity-60 max-md:text-xs`}
+          onClick={disabledProps ? undefined : handleAddDocument}
+          disabled={disabledProps}
         >
-          <FiPlus size={14} />Add Document
+          <FiPlus size={14} />
+          Add Document
         </button>
       </div>
+
       <hr className="my-6 border-[#D9DFDF]" />
-      <div className="flex justify-between mt-8">
-        <button type="button" className="border border-[#00272C] text-black px-6 py-2 rounded-xl font-semibold cursor-pointer" onClick={onPrev}>
-          Previous
-        </button>
-        <button type="button" className="bg-[#00272C] text-white px-6 py-2 rounded-xl font-semibold cursor-pointer" onClick={handleNext}>
-          Next: Perks
-        </button>
-      </div>
+
+      {/* Navigation buttons */}
+      <SubmitButton
+        isDraft={!!isDraft}
+        isLoading={isLoading}
+        handleSaveAsDraft={handleSaveAsDraft}
+        handleNext={handleNext}
+        handlePrev={onPrev}
+        steps={4}
+      />
     </form>
-  )
+  );
 }
+
+const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
+
+const DocumentDropzone = ({
+  idx,
+  handleDropDocument,
+  showError,
+  disabled,
+}: {
+  idx: number;
+  handleDropDocument: (idx: number, files: File[]) => void;
+  showError: boolean;
+  disabled?: boolean;
+}) => {
+  const [fileSizeError, setFileSizeError] = React.useState<string | null>(null);
+
+  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    onDrop: (acceptedFiles: File[], fileRejections) => {
+      if (disabled) return;
+
+      if (acceptedFiles && acceptedFiles[0]) {
+        if (acceptedFiles[0].size > MAX_FILE_SIZE) {
+          setFileSizeError("File size must be less than 10MB");
+          return;
+        }
+        setFileSizeError(null);
+        handleDropDocument(idx, acceptedFiles);
+      } else if (fileRejections && fileRejections.length > 0) {
+        const rejection = fileRejections[0];
+        if (rejection.errors.some((error) => error.code === "file-too-large")) {
+          setFileSizeError("File size must be less than 10MB");
+        } else if (rejection.errors.some((error) => error.code === "file-invalid-type")) {
+          setFileSizeError("File type not supported");
+        }
+      }
+    },
+    accept: {
+      "application/pdf": [".pdf"],
+      "image/jpeg": [".jpg", ".jpeg"],
+      "image/png": [".png"],
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [".docx"],
+      "application/msword": [".doc"],
+    },
+    maxFiles: 1,
+    maxSize: MAX_FILE_SIZE,
+    noClick: disabled,
+    noKeyboard: disabled,
+    disabled: !!disabled,
+  });
+
+  return (
+    <div className="flex flex-col gap-2">
+      <div
+        {...getRootProps()}
+        className={`relative flex h-[120px] cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed bg-white transition-colors ${
+          isDragActive ? "border-blue-400 bg-gray-100" : ""
+        } ${showError || fileSizeError ? "border-red-500" : "border-[#CFD3D4]"} ${
+          disabled ? "pointer-events-none opacity-60" : ""
+        }`}
+      >
+        <input {...getInputProps()} disabled={disabled} />
+        <div
+          className={`flex h-full w-full cursor-pointer flex-col items-center justify-center ${disabled ? "cursor-not-allowed" : ""}`}
+        >
+          <IoDocumentTextOutline className="mb-2 text-[#6D6D6D]" size={24} />
+          <span className="px-2 text-center text-xs text-gray-400">
+            {isDragActive ? "Drop file here" : "Drop file here or click to upload"}
+          </span>
+          <span className="text-xs text-gray-400">{idx < 3 ? "(Required)" : "(Optional)"}</span>
+          <span className="mt-1 px-2 text-[8px] text-gray-400 max-md:text-center">
+            Supported: PDF, JPEG, PNG, DOCX, DOC (Max 10MB)
+          </span>
+        </div>
+      </div>
+
+      {fileSizeError && <span className="text-xs text-red-500">{fileSizeError}</span>}
+      {showError && !fileSizeError && (
+        <span className="text-xs text-red-500">Document is required</span>
+      )}
+    </div>
+  );
+};

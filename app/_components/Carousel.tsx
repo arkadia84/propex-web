@@ -1,5 +1,6 @@
-"use client"
-import { useState } from "react";
+"use client";
+import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
 import { IoIosArrowBack, IoIosArrowForward } from "react-icons/io";
 
 type CarouselProps = {
@@ -10,42 +11,84 @@ type CarouselProps = {
   title: string;
 };
 
-const CARD_WIDTH = 240; // px
-const CARD_GAP = 12;   // px (Tailwind gap-6)
-const VISIBLE_CARDS = 2.5; // 2 full, 1 half
+const GAP = 12; // gap between cards
 
-const Carousel: React.FC<CarouselProps> = ({ items, renderItem, title }) => {
+export default function Carousel({ items, renderItem, title }: CarouselProps) {
   const [currentPage, setCurrentPage] = useState(0);
-  const totalPages = Math.ceil((items.length - VISIBLE_CARDS) / (VISIBLE_CARDS - 0.5)) + 1;
+  const [cardWidth, setCardWidth] = useState(240); // default
+  const [visibleCards, setVisibleCards] = useState(2.5);
 
-  // Calculate the translateX value
+  // Update card layout on resize
+  useEffect(() => {
+    const handleResize = () => {
+      const width = window.innerWidth;
+      if (width < 480) {
+        setCardWidth(width - 100); // full width minus padding
+        setVisibleCards(1);
+      } else if (width < 768) {
+        setCardWidth(180);
+        setVisibleCards(1.5);
+      } else {
+        setCardWidth(240);
+        setVisibleCards(2.5);
+      }
+    };
+
+    handleResize(); // initial run
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  // Hitung maxPageIndex (bukan totalPages)
+  let maxPageIndex = 0;
+  if (visibleCards === 1) {
+    maxPageIndex = items.length - 1;
+  } else {
+    maxPageIndex = items.length > visibleCards ? Math.ceil((items.length - visibleCards) / 2) : 0;
+  }
+  const canNext = currentPage < maxPageIndex;
+  const canPrev = currentPage > 0;
+
   const getTranslateX = () => {
-    // Each page moves by 2 cards (CARD_WIDTH + CARD_GAP)
-    return -(currentPage * (CARD_WIDTH + CARD_GAP) * 2);
+    return -(currentPage * (cardWidth + GAP) * Math.floor(visibleCards));
   };
 
-  // Navigation logic
-  const canPrev = currentPage > 0;
-  const canNext = currentPage < totalPages - 1;
-
   return (
-    <section>
-      <h2 className="text-lg font-semibold mb-4">{title}</h2>
+    <section className="w-full">
+      <h2 className="mb-4 text-lg font-semibold">{title}</h2>
       <div className="relative">
-        <div className="overflow-hidden w-full">
-          <div
-            className="flex transition-transform duration-300"
-            style={{
-              width: `${items.length * (CARD_WIDTH + CARD_GAP)}px`,
-              transform: `translateX(${getTranslateX()}px)`,
-              gap: `${CARD_GAP}px`
-            }}
-          >
-            {/* eslint-disable  @typescript-eslint/no-explicit-any */}
+        <div className="w-full overflow-hidden">
+          <div className="flex items-center gap-3 overflow-auto lg:hidden">
             {items.map((item: any) => (
               <div
                 key={item.id}
-                style={{ width: `${CARD_WIDTH}px`, minWidth: `${CARD_WIDTH}px`, maxWidth: `${CARD_WIDTH}px` }}
+                style={{
+                  width: `${cardWidth}px`,
+                  minWidth: `${cardWidth}px`,
+                  maxWidth: `${cardWidth}px`,
+                }}
+                className="flex-shrink-0"
+              >
+                {renderItem(item)}
+              </div>
+            ))}
+          </div>
+          <div
+            className="flex transition-transform duration-300 max-lg:hidden"
+            style={{
+              width: `${items.length * (cardWidth + GAP)}px`,
+              transform: `translateX(${getTranslateX()}px)`,
+              gap: `${GAP}px`,
+            }}
+          >
+            {items.map((item: any) => (
+              <div
+                key={item.id}
+                style={{
+                  width: `${cardWidth}px`,
+                  minWidth: `${cardWidth}px`,
+                  maxWidth: `${cardWidth}px`,
+                }}
                 className="flex-shrink-0"
               >
                 {renderItem(item)}
@@ -53,26 +96,29 @@ const Carousel: React.FC<CarouselProps> = ({ items, renderItem, title }) => {
             ))}
           </div>
         </div>
+
         {/* Navigation Buttons */}
         {canPrev && (
-          <button
-            onClick={() => setCurrentPage(p => p - 1)}
-            className="absolute top-1/2 -translate-y-1/2 left-[-32px] w-10 h-10 rounded-full bg-[#004851] text-white flex items-center justify-center shadow-md z-10 cursor-pointer"
+          <motion.button
+            onClick={() => setCurrentPage((p) => p - 1)}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            className="absolute top-1/2 left-0 z-10 flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-[#00272C] text-white shadow-md hover:bg-[#003740] max-lg:hidden md:h-10 md:w-10"
           >
             <IoIosArrowBack size={20} />
-          </button>
+          </motion.button>
         )}
         {canNext && (
-          <button
-            onClick={() => setCurrentPage(p => p + 1)}
-            className="absolute top-1/2 -translate-y-1/2 right-[-32px] w-10 h-10 rounded-full bg-[#004851] text-white flex items-center justify-center shadow-md z-10 cursor-pointer"
+          <motion.button
+            onClick={() => setCurrentPage((p) => p + 1)}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            className="absolute top-1/2 right-0 z-10 flex h-8 w-8 translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-[#00272C] text-white shadow-md hover:bg-[#003740] max-lg:hidden md:h-10 md:w-10"
           >
             <IoIosArrowForward size={20} />
-          </button>
+          </motion.button>
         )}
       </div>
     </section>
   );
-};
-
-export default Carousel
+}

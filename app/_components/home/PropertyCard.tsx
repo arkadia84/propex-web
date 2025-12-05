@@ -1,9 +1,12 @@
-import React, { useState } from 'react';
-import Image from 'next/image';
-import { FiUsers } from "react-icons/fi";
-import { IoMdPricetags } from 'react-icons/io';
-import { useRouter } from 'next/navigation';
-
+import React, { useState, useRef } from "react";
+import Image from "next/image";
+import { FiChevronLeft, FiChevronRight, FiUsers } from "react-icons/fi";
+import { IoMdPricetags } from "react-icons/io";
+import { useRouter } from "next/navigation";
+import { calculateFinancingDuration, cn } from "@/app/_libs/utils";
+import { motion, AnimatePresence } from "framer-motion";
+import { formatNumber, toTitleCaseLocation } from "@/app/_helpers";
+import { Pil } from "../Pil";
 interface PropertyStatus {
   title: string;
   icon?: React.ReactNode;
@@ -17,143 +20,307 @@ interface Property {
   pricePerToken: number;
   value: number;
   soldPercentage: number;
+  isSoldOut: boolean;
   minToken: number;
   status: PropertyStatus;
   image: string[];
   avatars: string[];
   extraBuyers: number;
   coordinates?: number[]; // [longitude, latitude]
+  financingDuration: number;
+  publishedAt?: string | null;
+  pastAPY?: number;
+  customUrl?: string;
+  isComingSoon?: boolean;
+  totalInvestors: number;
 }
 
 const PropertyCard = ({ property }: { property: Property }) => {
+  const router = useRouter();
 
-  const router = useRouter()
+  const [selectedImage, setSelectedImage] = useState(
+    property?.image?.[0] || "/images/no-image.png"
+  );
+  const [hovered, setHovered] = useState(false);
 
-  const [selectedImage, setSelectedImage] = useState(property?.image?.[0] || 'https://via.placeholder.com/300x200');
+  // Swipe functionality
+  const [touchStart, setTouchStart] = useState<number | null>(null);
+  const [touchEnd, setTouchEnd] = useState<number | null>(null);
+  const imageContainerRef = useRef<HTMLDivElement>(null);
+
+  // Minimum swipe distance (in px)
+  const minSwipeDistance = 50;
+
+  const onTouchStart = (e: React.TouchEvent) => {
+    setTouchEnd(null);
+    setTouchStart(e.targetTouches[0].clientX);
+  };
+
+  const onTouchMove = (e: React.TouchEvent) => {
+    setTouchEnd(e.targetTouches[0].clientX);
+  };
+
+  const onTouchEnd = () => {
+    if (!touchStart || !touchEnd) return;
+
+    const distance = touchStart - touchEnd;
+    const isLeftSwipe = distance > minSwipeDistance;
+    const isRightSwipe = distance < -minSwipeDistance;
+
+    if (isLeftSwipe) {
+      handleNext({ stopPropagation: () => {} } as React.MouseEvent);
+    }
+    if (isRightSwipe) {
+      handlePrev({ stopPropagation: () => {} } as React.MouseEvent);
+    }
+  };
+
+  const handleNext = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const currentIndex = property.image.indexOf(selectedImage);
+    const nextIndex = (currentIndex + 1) % property.image.length;
+    setSelectedImage(property.image[nextIndex]);
+  };
+
+  const handlePrev = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const currentIndex = property.image.indexOf(selectedImage);
+    const prevIndex = (currentIndex - 1 + property.image.length) % property.image.length;
+    setSelectedImage(property.image[prevIndex]);
+  };
+
+  const handleDotClick = (image: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setSelectedImage(image);
+  };
+
+  const handleNavigate = () => {
+    if (property.customUrl) {
+      router.push("/property/" + property.customUrl);
+      return;
+    } else {
+      router.push("/property/" + property.id);
+      return;
+    }
+  };
 
   return (
     <div
-      onClick={() => router.push("/property/" + property.id)}
-      className="relative bg-white rounded-xl w-[240px] max-sm:w-full p-2 border border-[#F2F2F280] z-0 cursor-pointer"
+      onClick={handleNavigate}
+      className="relative z-0 flex h-full w-[240px] cursor-pointer flex-col rounded-xl border border-[#F2F2F280] bg-white p-2 max-sm:w-full"
     >
-      {/* Label Status */}
-      {property.status.title && (
-        <div className="absolute -top-2 left-4 text-black text-sm font-openSans font-semibold px-3 py-1 rounded-full shadow-card-status flex items-center gap-1 bg-white rounded-full z-10">
-          <div className='w-4 h-4'>
-            {property.status.icon}
+      <div className="relative flex flex-1 flex-col">
+        {/* Label Status */}
+        {property.status.title && property.status.title !== "TBD" && (
+          <div className="font-openSans shadow-card-status absolute -top-2 left-4 z-10 flex items-center gap-1 rounded-full bg-white px-3 py-1 text-sm font-semibold text-black">
+            <div className="h-4 w-4">{property.status.icon}</div>
+            <p>{property.status.title}</p>
           </div>
-          <p>
-            {property.status.title}
-          </p>
-        </div>
-      )}
-      {/* Gambar Properti */}
-      <div className='relative'>
-        <Image
-          src={selectedImage || 'https://placehold.co/600x400'} // Dummy image jika tidak ada gambar
-          alt={property.title}
-          width={224}
-          height={186}
-          className="w-full h-[186px] object-cover rounded-xl"
-        />
-        <div className="absolute bottom-2 right-2 flex items-center gap-1 mt-3 z-10">
-          {(property.image).map((image: string, idx: number) => (
-            <button
-              key={idx}
-              className={`${ image === selectedImage ? "bg-[#FFFFFF]" : "bg-[#FFFFFF99]"} ${idx === property.image.length - 1 ? "w-1 h-1" : "w-1.5 h-1.5"} rounded-full cursor-pointer`}
-              onClick={() => setSelectedImage(image)}
-            />
-          ))}
-        </div>
-        {/* Avatars Pembeli */}
-        <div className="absolute -bottom-2 left-2 flex items-center mt-3 -space-x-[10px]">
-          {(property.avatars).map((avatar: string, index: number) => (
-            <Image
-              key={index}
-              src={avatar}
-              alt={`Buyer ${index + 1}`}
-              width={30}
-              height={30}
-              className="w-[30px] h-[30px] rounded-full border border-white"
-            />
-          ))}
-          <div className="text-xs bg-[#F6FFDC] py-1 px-2 flex gap-1 border border-white rounded-full text-[#222222] font-openSans font-semibold">
-            <FiUsers />
-            {property.extraBuyers || 250}
-          </div>
-        </div>
-        <div className="absolute -bottom-2 left-2 flex items-center mt-3 -space-x-[10px]">
-          {(property.avatars).map((avatar: string, index: number) => (
-            <Image
-              key={index}
-              src={avatar}
-              alt={`Buyer ${index + 1}`}
-              width={30}
-              height={30}
-              className="w-[30px] h-[30px] rounded-full border border-white"
-            />
-          ))}
-          <div className="text-xs bg-[#F6FFDC] py-1 px-2 flex gap-1 border border-white rounded-full text-[#222222] font-openSans font-semibold">
-            <FiUsers />
-            {property.extraBuyers || 250}
-          </div>
-        </div>
-      </div>
-
-      <div className="px-3 mt-4">
-        {/* Nama Properti */}
-        <h2 className="text-sm text-[#222222] font-openSans font-semibold">{property.title || 'Property Name'}</h2>
-        <div className=''>
-          {/* Lokasi Properti */}
-          <p className="text-[10px] text-[#6D6D6D]">{property.location || 'Location'} | {property.ownership || 'Ownership Type'}</p>
-        </div>
-      </div>
-
-      <div className='px-1 mt-3'>
-        <div className="flex items-center justify-between gap-2">
-          <div className={`flex ${property.value > 0 ? "flex-col" : "justify-between !py-[13px]"} bg-[#F7F9FB] w-full rounded-lg px-2 py-1 gap-1`}>
-            <div className='flex gap-1 items-center'>
+        )}
+        {/* Gambar Properti */}
+        <div
+          ref={imageContainerRef}
+          className="group relative overflow-hidden rounded-xl"
+          onMouseEnter={() => setHovered(true)}
+          onMouseLeave={() => setHovered(false)}
+          onTouchStart={onTouchStart}
+          onTouchMove={onTouchMove}
+          onTouchEnd={onTouchEnd}
+        >
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={selectedImage}
+              initial={{
+                opacity: 0,
+                scale: 0.95,
+              }}
+              animate={{
+                opacity: 1,
+                scale: 1,
+              }}
+              exit={{
+                opacity: 0,
+                scale: 1.05,
+              }}
+              transition={{
+                duration: 0.3,
+                ease: "easeInOut",
+              }}
+              className="relative h-[186px] w-full"
+            >
               <Image
-                src="https://assets.coingecko.com/coins/images/6319/standard/usdc.png?1696506694"
-                alt='USD Coin'
-                width={12}
-                height={12}
-                className='w-3 h-3'
+                src={selectedImage || "/images/no-image.png"}
+                alt={property.title}
+                fill
+                className="object-cover"
+                priority
               />
-              <p className="text-xs text-[#222222]">
-                <span className='font-openSans font-semibold'>{property.pricePerToken ? property.pricePerToken : '0'}</span> / Token
-              </p>
-            </div>
-            {/* <p className="text-[10px] text-[#6D6D6D]">Min. {property.minToken || 3} Token</p> */}
-            <p className="text-[10px] text-[#6D6D6D]">Per Token</p>
-          </div>
-          {property?.value > 0 && (
-            <div className='flex gap-2 border border-[#D9DFDF] rounded-lg py-[5px] px-[6px] pr-4 items-center w-full'>
-              <div className='flex flex-col'>
-                <div className='flex gap-1 items-center'>
-                  <IoMdPricetags color='#6D6D6D' size={10} />
-                  <span className='text-[#6D6D6D] text-[10px]'>Value</span>
-                </div>
-                <span className='text-xs font-openSans font-semibold'>${property.value.toLocaleString() || '0.00'}</span>
-              </div>
-            </div>
+            </motion.div>
+          </AnimatePresence>
+          {/* Navigation Buttons */}
+          {hovered && (
+            <>
+              <motion.button
+                onClick={handlePrev}
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.8 }}
+                whileHover={{ scale: 1.1, backgroundColor: "rgba(0,0,0,0.7)" }}
+                whileTap={{ scale: 0.9 }}
+                transition={{ duration: 0.2 }}
+                className="absolute top-1/2 left-2 z-10 hidden -translate-y-1/2 cursor-pointer rounded-full bg-black/50 p-1 text-white md:flex"
+              >
+                <FiChevronLeft />
+              </motion.button>
+              <motion.button
+                onClick={handleNext}
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.8 }}
+                whileHover={{ scale: 1.1, backgroundColor: "rgba(0,0,0,0.7)" }}
+                whileTap={{ scale: 0.9 }}
+                transition={{ duration: 0.2 }}
+                className="absolute top-1/2 right-2 z-10 hidden -translate-y-1/2 cursor-pointer rounded-full bg-black/50 p-1 text-white md:flex"
+              >
+                <FiChevronRight />
+              </motion.button>
+            </>
           )}
+          {/* Dot Indicator */}
+          <div className="absolute right-2 bottom-2 z-10 flex items-center gap-1">
+            {property.image.map((image: string, idx: number) => (
+              <motion.button
+                key={idx}
+                onClick={(e) => handleDotClick(image, e)}
+                whileHover={{ scale: 1.3 }}
+                whileTap={{ scale: 0.8 }}
+                transition={{ type: "spring", stiffness: 400, damping: 17 }}
+                className={cn(
+                  image === selectedImage ? "bg-white" : "bg-white/60",
+                  "min-h-1.5 min-w-1.5",
+                  "cursor-pointer rounded-full"
+                )}
+              />
+            ))}
+          </div>
         </div>
 
-        {/* Progress Bar */}
-        <div className="mt-3 flex items-center gap-2">
-          <div className="w-full bg-gray-200 h-[6px] rounded-full">
-            <div
-              className="bg-[#00272C] h-[6px] rounded-full"
-              style={{ width: `${property.soldPercentage || 0}%` }}
-            ></div>
+        <div className="relative mt-4 px-1">
+          {/* Avatars Pembeli - Moved outside image container */}
+          <div className="absolute -top-[55%] left-2 z-20 flex -translate-y-[55%] items-center -space-x-[10px]">
+            {property.avatars.slice(0, 3).map((avatar: string, index: number) => (
+              <Image
+                key={index}
+                src={avatar}
+                alt={`Buyer ${index + 1}`}
+                width={30}
+                height={30}
+                className="h-[30px] w-[30px] rounded-full border-2 border-white shadow-sm"
+              />
+            ))}
+            <div className="font-openSans flex gap-1 rounded-full border-2 border-white bg-[#F6FFDC] px-2 py-1 text-xs font-semibold text-[#222222] shadow-sm">
+              <FiUsers />
+              {property.avatars.length}
+            </div>
           </div>
-          <p className="text-xs text-[#6D6D6D]">
-            {property.soldPercentage ? `${property.soldPercentage}%` : '0%'}
-          </p>
+          {/* Financing Duration */}
+          <div className="flex items-center justify-between gap-1 mb-1 whitespace-nowrap">
+            <Pil
+              variant={
+                property.isComingSoon
+                  ? "comingSoon"
+                  : property.isSoldOut
+                    ? "soldOut"
+                    : property.publishedAt
+                      ? calculateFinancingDuration(
+                          property.publishedAt,
+                          property.financingDuration
+                        ) >= 7
+                        ? "primary"
+                        : "danger"
+                      : "default"
+              }
+            >
+              {property.isComingSoon
+                ? "Coming Soon"
+                : property.isSoldOut
+                  ? "Sold Out"
+                  : property.publishedAt
+                    ? calculateFinancingDuration(property.publishedAt, property.financingDuration) <=
+                      1
+                      ? "1 Day Left"
+                      : `${calculateFinancingDuration(property.publishedAt, property.financingDuration)} Days Left`
+                    : `${property.financingDuration} Days Left`}
+            </Pil>
+            {!!property.pastAPY && (
+              <Pil variant={"default"} className="bg-background-200 text-secondary">
+                Past APY {property.pastAPY}%
+              </Pil>
+            )}
+          </div>
+          {/* Nama Properti */}
+          <h2 className="font-openSans line-clamp-1 text-sm font-semibold text-[#222222]">
+            {property.title || "Property Name"}
+          </h2>
+          <div className="">
+            {/* Lokasi Properti */}
+            <p className="text-[10px] text-[#6D6D6D]">
+              {toTitleCaseLocation(property.location) || "Location"} |{" "}
+              {property.ownership || "Ownership Type"}
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-3 px-1">
+          <div className="flex items-center justify-between gap-2">
+            <div
+              className={`flex ${property.value > 0 ? "flex-col" : "justify-between !py-[13px]"} w-full gap-1 rounded-lg bg-[#F7F9FB] px-2 py-1`}
+            >
+              <div className="flex items-center gap-1">
+                <Image
+                  src="https://assets.coingecko.com/coins/images/6319/standard/usdc.png?1696506694"
+                  alt="USD Coin"
+                  width={12}
+                  height={12}
+                  className="h-3 w-3"
+                />
+                <p className="text-xs text-[#222222]">
+                  <span className="font-openSans font-semibold">
+                    {property.status.title === "TBD" ? "TBD" : property.pricePerToken ? formatNumber(property.pricePerToken) : "0"}
+                  </span>
+                </p>
+              </div>
+              {/* <p className="text-[10px] text-[#6D6D6D]">Min. {property.minToken || 3} Token</p> */}
+              <p className="text-[10px] text-[#6D6D6D]">Per Token</p>
+            </div>
+            {property?.value > 0 && (
+              <div className="flex w-full items-center gap-2 rounded-lg border border-[#D9DFDF] px-[6px] py-[5px] pr-4">
+                <div className="flex flex-col">
+                  <div className="flex items-center gap-1">
+                    <IoMdPricetags color="#6D6D6D" size={10} />
+                    <span className="text-[10px] text-[#6D6D6D]">Value</span>
+                  </div>
+                  <span className="font-openSans text-xs font-semibold">
+                    ${property.value.toLocaleString() || "0.00"}
+                  </span>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       </div>
-
+      {/* Progress Bar always at the bottom */}
+      <div className="mt-3 flex items-center gap-2 px-1">
+        <div className="h-[6px] w-full rounded-full bg-gray-200">
+          <div
+            className="h-[6px] rounded-full bg-[#00272C]"
+            style={{ width: `${property.soldPercentage || 0}%` }}
+          ></div>
+        </div>
+        <p className="text-xs text-[#6D6D6D]">
+          {property.soldPercentage ? `${property.soldPercentage}%` : "0%"}
+        </p>
+      </div>
     </div>
   );
 };

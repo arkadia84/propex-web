@@ -1,269 +1,952 @@
-"use client"
-import React, { useEffect, useState } from 'react';
-import ImageGallery from '@/app/_components/property/ImageGallery';
-import { FaBed, FaBath } from "react-icons/fa";
-import { PiRuler } from "react-icons/pi";
-import { FaAirbnb, FaArrowLeft } from "react-icons/fa6";
+"use client";
+import Lottie from "lottie-react";
+import { IconInfo } from "@/app/_assets/svg/IconInfo";
+import { Pil } from "@/app/_components/Pil";
+import ImageGallery from "@/app/_components/property/ImageGallery";
+import ModalBuyToken from "@/app/_components/property/ModalBuyToken";
+import ModalNotif from "@/app/_components/property/ModalNotif";
+import ModalProceedPayment from "@/app/_components/property/ModalProceedPayment";
+import SectionContacts from "@/app/_components/property/SectionContacts";
+import SectionDocuments from "@/app/_components/property/SectionDocuments";
+import SectionFaq from "@/app/_components/property/SectionFaq";
+import PropertyExtraContent from "@/app/_components/property/SectionLinks";
+import SectionPerks from "@/app/_components/property/SectionPerks";
+import SectionPropertyPerformance from "@/app/_components/property/SectionPropertyPerformance";
+import SectionRecommendation from "@/app/_components/property/SectionRecommendation";
+import SectionTimeline from "@/app/_components/property/SectionTimeline";
+import { QuillReadOnlyRenderer } from "@/app/_components/quill/QuillReadOnlyRenderer";
+import ModalTermsAndConditions from "@/app/_components/register/ModalTermsAndConditions";
+import KYCDialog from "@/app/_components/register/KYCDialog";
+import Modal from "@/app/_components/Modal";
+import {
+  formatNumber,
+  getPropertyType,
+  parseFormattedNumber,
+  safePercent,
+  toTitleCaseLocation,
+} from "@/app/_helpers";
+import { useClickOutside } from "@/app/_hooks/useClickOutside";
+import { calculateFinancingDuration } from "@/app/_libs/utils";
+import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
+import { getInfo } from "@/app/_services/auth";
+import { toast } from "react-hot-toast";
+import {
+  checkWaitlist,
+  getDetailProperty,
+  joinWaitlist,
+  leaveWaitlist,
+} from "@/app/_services/property";
+import { postVerifiedStatus } from "@/app/_services/auth";
+import { IModalNotif } from "@/app/_types/modalNotif";
+import { DataProperty, IDataBuyToken, IRequestWaitlist, LeaseType } from "@/app/_types/property";
+import { quillContentToText } from "@/app/_utils/quillDeltaParser";
+import { AnimatePresence, motion } from "framer-motion";
+import dynamic from "next/dynamic";
+import Image from "next/image";
+import Link from "next/link";
+import { useParams, useRouter } from "next/navigation";
+import React, { useEffect, useRef, useState } from "react";
+import { AiOutlineTag } from "react-icons/ai";
+import { FaBath, FaBed, FaGlobe } from "react-icons/fa";
+import { FaArrowLeft } from "react-icons/fa6";
 import { FiExternalLink, FiUsers } from "react-icons/fi";
-import { useParams, useRouter } from 'next/navigation';
-import { IoIosArrowDown } from 'react-icons/io';
-import { AiOutlineTag } from 'react-icons/ai';
-import Image from 'next/image';
-import dynamic from 'next/dynamic';
-import SectionPerks from '@/app/_components/property/SectionPerks';
-import SectionContacts from '@/app/_components/property/SectionContacts';
-import SectionDocuments from '@/app/_components/property/SectionDocuments';
-import PropertyExtraContent from '@/app/_components/property/SectionLinks';
-import SectionRecommendation from '@/app/_components/property/SectionRecommendation';
-import SectionFaq from '@/app/_components/property/SectionFaq';
-import ModalBuyToken from '@/app/_components/property/ModalBuyToken';
-import { getDetailProperty } from '@/app/_services/property';
-import { DataProperty, IDataBuyToken, LeaseType, Media } from '@/app/_types/property';
-import ModalProceedPayment from '@/app/_components/property/ModalProceedPayment';
-import ModalNotif from '@/app/_components/property/ModalNotif';
-import { IModalNotif } from '@/app/_types/modalNotif';
+import { IoIosArrowDown } from "react-icons/io";
+import { PiRuler } from "react-icons/pi";
+import { PropertyStatus as PropertyStatusType } from "@/app/_types/property";
+import checkAnimation from "@/public/lottie/check-animation.json";
 
-const MapBoxLocation = dynamic(() => import("@/app/_components/property/MapboxLocation"), { ssr: false })
+const MapBoxLocation = dynamic(() => import("@/app/_components/property/MapboxLocation"), {
+  ssr: false,
+});
+
+const TAB_LIST = [
+  { key: "about", label: "About" },
+  { key: "location", label: "Location" },
+  { key: "contacts", label: "Contacts" },
+  { key: "documents", label: "Documents" },
+  { key: "links", label: "Links" },
+  { key: "perks", label: "Perks" },
+  { key: "performance", label: "Performance" },
+  { key: "recommendation", label: "Recommendation" },
+];
+
+const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "62881037958692";
+const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://dev.propex.app";
 
 const PropertyPage = () => {
-  const router = useRouter()
-  const { id } = useParams()
+  const router = useRouter();
+  const { id } = useParams();
+  const { state, dispatch } = useGlobalContext();
 
-  const [visibleModalBuyToken, setVisibleModalBuyToken] = useState(false)
-  const [visibleModalProceedPayment, setVisibleModalProceedPayment] = useState(false)
-  const [visibleModalNotif, setVisibleModalNotif] = useState(false)
-  const [property, setProperty] = useState<DataProperty | undefined>()
-  const [dataBuyToken, setDataBuyToken] = useState<IDataBuyToken | undefined>()
+  const [visibleModalBuyToken, setVisibleModalBuyToken] = useState(false);
+  const [visibleModalProceedPayment, setVisibleModalProceedPayment] = useState(false);
+  const [visibleModalNotif, setVisibleModalNotif] = useState(false);
+  const [property, setProperty] = useState<DataProperty | undefined>();
+  const [dataBuyToken, setDataBuyToken] = useState<IDataBuyToken | undefined>({
+    tokenCount: 0,
+    price: 0,
+    shares: 0,
+  });
+  const [isInWaitingList, setIsInWaitingList] = useState(false);
   const [dataNotif, setDataNotif] = useState<IModalNotif>({
     type: "success",
     title: "Success",
-    description: "You have successfully bought the token"
-  })
+    description: "You have successfully bought the token",
+  });
+  const [isMounted, setIsMounted] = useState(false);
+  const [activeTab, setActiveTab] = useState("about");
+  const [showFullDescription, setShowFullDescription] = useState(false);
+  const [visibleModalTermsAndConditions, setVisibleModalTermsAndConditions] = useState(false);
+  const [visibleModalWaitlistSuccess, setVisibleModalWaitlistSuccess] = useState(false);
+  const [showWaitlistAnimation, setShowWaitlistAnimation] = useState(false);
+  const [waitlistAnimationKey, setWaitlistAnimationKey] = useState(0);
+  const [visibleKYCDialog, setVisibleKYCDialog] = useState(false);
+  const [kycFormData, setKycFormData] = useState({ isVerified: false });
+
+  // Section refs
+  const aboutRef = useRef<HTMLDivElement | null>(null);
+  const locationRef = useRef<HTMLDivElement | null>(null);
+  const contactsRef = useRef<HTMLDivElement | null>(null);
+  const documentsRef = useRef<HTMLDivElement | null>(null);
+  const linksRef = useRef<HTMLDivElement | null>(null);
+  const perksRef = useRef<HTMLDivElement | null>(null);
+  const recommendationRef = useRef<HTMLDivElement | null>(null);
+  const performanceRef = useRef<HTMLDivElement | null>(null);
+
+  // Map tab key to ref
+  const sectionRefs: Record<string, React.RefObject<HTMLDivElement | null>> = {
+    about: aboutRef,
+    location: locationRef,
+    contacts: contactsRef,
+    documents: documentsRef,
+    links: linksRef,
+    perks: perksRef,
+    performance: performanceRef,
+    recommendation: recommendationRef,
+  };
+
+  // Get plain text from Quill content for length checking
+  const descriptionText = React.useMemo(() => {
+    if (!property?.description) return "";
+    return quillContentToText(property.description);
+  }, [property?.description]);
+
+  // Check if description needs "View more" button
+  const needsViewMore = React.useMemo(() => {
+    return descriptionText.length > 150; // Show "View more" if text is longer than 150 characters
+  }, [descriptionText]);
+
+  // Scroll to section on tab click
+  const handleTabClick = (key: string) => {
+    setActiveTab(key);
+    const ref = sectionRefs[key];
+    if (ref && ref.current) {
+      ref.current.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
+
+  // Handle Join Waitlist
+  const handleWaitlist = () => {
+    if (!property?.isComingSoon) {
+      return;
+    }
+
+    const data: IRequestWaitlist = {
+      id: property.id,
+    };
+    if (isInWaitingList) {
+      leaveWaitlist(data)
+        .then((res) => {
+          toast.success("You have successfully left the waitlist");
+          setIsInWaitingList(res.data);
+          setShowWaitlistAnimation(false);
+        })
+        .catch((err) => {
+          console.log(err);
+        });
+    } else {
+      joinWaitlist(data)
+        .then((res) => {
+          setIsInWaitingList(res.data);
+          if (res.data) {
+            setWaitlistAnimationKey((prev) => prev + 1);
+            setShowWaitlistAnimation(true);
+            setVisibleModalWaitlistSuccess(true);
+          }
+        })
+        .catch((err) => {
+          console.log(err);
+        });
+    }
+  };
+
+  const handleContactUs = () => {
+    const message = `
+    I have a question about the property: ${property?.name}
+    Property Link: ${APP_URL}/property/${id}
+    `;
+    const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+    window.open(whatsappUrl, "_blank");
+  };
+
+  const handleCloseWaitlistModal = () => {
+    setVisibleModalWaitlistSuccess(false);
+    setShowWaitlistAnimation(false);
+  };
+
+  // Update active tab on scroll
+  useEffect(() => {
+    const handleScroll = () => {
+      const offsets = TAB_LIST.map(({ key }) => {
+        const ref = sectionRefs[key];
+        if (ref && ref.current) {
+          const rect = ref.current.getBoundingClientRect();
+          return { key, top: rect.top };
+        }
+        return { key, top: Infinity };
+      });
+      // Find the last section whose top is less than 120px from the top (header height + margin)
+      const visible = offsets.filter((o) => o.top < 120);
+      if (visible.length > 0) {
+        setActiveTab(visible[visible.length - 1].key);
+      } else {
+        setActiveTab(TAB_LIST[0].key);
+      }
+    };
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (isMounted) {
+      const windowHash = window.location.hash;
+      if (windowHash === "#documents") {
+        documentsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+  }, [isMounted]);
 
   useEffect(() => {
     getDetailProperty(id as string)
       .then((res) => {
-        setProperty(res.data)
+        setProperty(res.data);
       })
       .catch((err) => {
-        console.log(err)
-      })
-  }, [id])
+        console.log(err);
+      });
+  }, [id]);
 
-  const extendToFive = (arr: Media[]) => {
-    const length = arr.length;
+  useEffect(() => {
+    if (!property) return;
+  }, [dataBuyToken]);
 
-    if (length > 1 && length < 5) {
-      const result = [...arr];
-      let i = 0;
-
-      while (result.length < 5) {
-        result.push(arr[i % length]);
-        i++;
+  useEffect(() => {
+    // set waitlist status for first time
+    const setWaitinglistStatus = async () => {
+      if (state.user) {
+        const data: IRequestWaitlist = {
+          id: property?.id as number,
+        };
+        const res = await checkWaitlist(data);
+        setIsInWaitingList(res.data);
       }
+    };
 
-      return result;
+    if (property?.isComingSoon) {
+      setWaitinglistStatus();
     }
-    return arr;
+  }, [property?.id, property?.isComingSoon, state.user]);
+
+  // Handler for KYC form data updates
+  const handleKYCFormDataUpdate = async (data: Partial<{ isVerified: boolean }>) => {
+    setKycFormData((prev) => ({ ...prev, ...data }));
+    
+    // If verification is complete, update backend and proceed with purchase
+    if (data.isVerified) {
+      try {
+        // Update verification status in backend
+        await postVerifiedStatus({ verified: true });
+        
+        // Refresh user info to get updated verification status
+        const userInfo = await getInfo();
+        
+        // Update global state with new user info
+        dispatch({ user: userInfo.data });
+        
+        // Close KYC dialog
+        setVisibleKYCDialog(false);
+        
+        // Show success message
+        toast.success("Account verified successfully! You can now purchase tokens.");
+        
+        router.refresh();
+      } catch (error: any) {
+        console.error("Error updating verification status:", error);
+        toast.error(error?.response?.data?.message || "Failed to update verification status");
+      }
+    }
   };
 
+  if (!state.user) return null;
+
+  if (!isMounted) return null;
+
   return (
-    <div className="min-h-screen">
-      <div className="max-w-[1120px] mx-auto p-6 bg-[#FFFFFF33] rounded-lg">
-        {/* Header */}
-        <button
-          onClick={() => router.back()}
-          className="flex items-center text-black mb-4 border border-[#D9DFDF] text-sm rounded-xl px-[15px] py-[6.5px] cursor-pointer"
-        >
-          <FaArrowLeft />
-          <span className="ml-2.25">Back</span>
-        </button>
+    <>
+      <div className="min-h-screen">
+        {/* <PropertyHead property={property} propertyId={id as string} /> */}
+        <div className="mx-auto max-w-[1120px] rounded-lg bg-[#FFFFFF33] p-6">
+          {/* Header */}
+          <button
+            onClick={() => router.back()}
+            className="mb-4 flex cursor-pointer items-center rounded-xl border border-[#D9DFDF] px-[15px] py-[6.5px] text-sm text-black transition-all duration-300 hover:bg-gray-100"
+          >
+            <FaArrowLeft />
+            <span className="ml-2.25">Back</span>
+          </button>
 
-        {/* Image Gallery */}
-        <ImageGallery
-          photos={extendToFive(property?.medias ?? []).map((media) => media.url)} />
+          {/* Image Gallery */}
+          <ImageGallery photos={(property?.medias ?? []).map((media) => media.url)} />
 
-        <div className="max-w-6xl mx-auto flex flex-col md:flex-row gap-8 mt-6">
-          {/* Left/Main Content */}
-          <div className="flex-1 max-w-[614px]">
-            {/* Title & Info */}
-            <h1 className="text-2xl font-bold mb-1">{property?.name}</h1>
-            <div className="text-[#6D6D6D] text-sm mb-3">
-              House in {property?.city?.name}, {property?.country?.name} | {property?.leaseType === LeaseType.FREEHOLD ? "Freehold" : "Leasehold"}
-            </div>
-            {/* Property Info Badges */}
-            <div className="flex justify-between items-end flex-wrap gap-2 mb-6">
-              <div className='flex gap-2'>
-                <span className="flex items-center gap-2 bg-[#F5F5F4] px-3 py-1 rounded-lg text-xs h-8">
-                  <FaBed className="text-[#00272C]" /> {property?.bedroomCount} Bedroom
-                </span>
-                <span className="flex items-center gap-2 bg-[#F5F5F4] px-3 py-1 rounded-lg text-xs h-8">
-                  <FaBath className="text-[#00272C]" /> {property?.bathroomCount} Bathroom
-                </span>
-                <span className="flex items-center gap-2 bg-[#F5F5F4] px-3 py-1 rounded-lg text-xs h-8">
-                  <PiRuler className="text-[#00272C]" /> {property?.landArea} m²
-                </span>
+          <div className="mx-auto mt-6 grid max-w-6xl grid-cols-1 gap-8 lg:max-w-6xl lg:grid-cols-3">
+            {/* Left/Main Content */}
+            <div className="w-full lg:col-span-2">
+              {/* Title & Info */}
+              <h1 className="mb-1 text-2xl font-bold">{property?.name}</h1>
+              <div className="mb-3 text-sm text-[#6D6D6D]">
+                {getPropertyType(property?.type || 0)} in{" "}
+                {toTitleCaseLocation(property?.city?.name || "")},{" "}
+                {toTitleCaseLocation(property?.country?.name || "")} |{" "}
+                {property?.leaseType === LeaseType.FREEHOLD ? "Freehold" : "Leasehold"}
               </div>
-              <span className="flex items-center gap-2 px-4 py-[9px] rounded-xl text-sm border border-[#D9DFDF] font-openSans font-semibold">
-                <FaAirbnb className="text-[#FF5A5F]" /> Airbnb Listing <FiExternalLink />
-              </span>
-            </div>
-            {/* Tabs */}
-            <div className="flex gap-6 border-b border-[#E7E7E7] mb-6 text-sm font-semibold w-full max-w-full overflow-x-auto">
-              <button className="pb-2 border-b-2 border-[#00272C] text-[#00272C]">About</button>
-              <button className="pb-2 text-[#6D6D6D]">Location</button>
-              <button className="pb-2 text-[#6D6D6D]">Contacts</button>
-              <button className="pb-2 text-[#6D6D6D]">Documents</button>
-              <button className="pb-2 text-[#6D6D6D]">Links</button>
-              <button className="pb-2 text-[#6D6D6D]">Financials</button>
-              <button className="pb-2 text-[#6D6D6D]">Recommendation</button>
-            </div>
-            {/* About Section */}
-            <div className="mb-6 border-b border-[#D9DFDF] pb-6">
-              <h2 className="font-semibold mb-4 text-lg">About the property</h2>
-              <p className="text-[#222] text-sm mb-4">
-                {property?.description}
-              </p>
-              <button className="text-[#00272C] font-semibold mt-4 text-sm flex gap-2 items-center cursor-pointer">
-                View more <IoIosArrowDown />
-              </button>
-            </div>
-            {/* Location Section */}
-            <div className="mb-4">
-              <h2 className="font-semibold mb-4 text-lg">Location</h2>
-              <div className="rounded-xl overflow-hidden border border-[#E7E7E7] w-full h-[240px] mb-4">
-                <MapBoxLocation lng={115.1731} lat={-8.8182} />
+              {/* Property Info Badges */}
+              <div className="mb-6 flex flex-wrap items-end justify-between gap-2">
+                <div className="flex flex-wrap gap-2">
+                  <span className="flex h-8 items-center gap-2 rounded-lg bg-[#F5F5F4] px-3 py-1 text-xs">
+                    <FaBed className="text-[#00272C]" />{" "}
+                    {formatNumber(parseFormattedNumber(String(property?.bedroomCount || 0)))}{" "}
+                    Bedroom
+                  </span>
+                  <span className="flex h-8 items-center gap-2 rounded-lg bg-[#F5F5F4] px-3 py-1 text-xs">
+                    <FaBath className="text-[#00272C]" />{" "}
+                    {formatNumber(parseFormattedNumber(String(property?.bathroomCount || 0)))}{" "}
+                    Bathroom
+                  </span>
+                  <span className="flex h-8 items-center gap-2 rounded-lg bg-[#F5F5F4] px-3 py-1 text-xs">
+                    <PiRuler className="text-[#00272C]" />{" "}
+                    {formatNumber(parseFormattedNumber(String(property?.landArea || 0)))} m²
+                  </span>
+
+                  <span className="font-openSans flex items-center justify-center text-xs leading-[135%] font-bold">
+                    <Pil
+                      variant={
+                        property?.isComingSoon
+                          ? "comingSoon"
+                          : property?.isSoldOut
+                            ? "soldOut"
+                            : property?.publishedAt
+                              ? calculateFinancingDuration(
+                                  property?.publishedAt,
+                                  property?.financingDuration
+                                ) >= 7
+                                ? "primary"
+                                : "danger"
+                              : "default"
+                      }
+                      className="h-8 rounded-lg px-3 py-1 text-xs"
+                    >
+                      {property?.isComingSoon
+                        ? "Coming Soon"
+                        : property?.isSoldOut
+                          ? "Sold Out"
+                          : property?.publishedAt
+                            ? calculateFinancingDuration(
+                                property?.publishedAt,
+                                property?.financingDuration
+                              ) <= 1
+                              ? "1 Day Left"
+                              : `${calculateFinancingDuration(property?.publishedAt, property?.financingDuration)} Days Left`
+                            : `${property?.financingDuration} Days Left`}
+                    </Pil>
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  {property?.airbnbListingLink ? (
+                    <>
+                      <Link
+                        href={property?.airbnbListingLink || ""}
+                        target="_blank"
+                        className="font-openSans flex items-center gap-2 rounded-xl border border-[#D9DFDF] px-4 py-[9px] text-sm font-semibold"
+                      >
+                        <FaGlobe /> Website Link <FiExternalLink />
+                      </Link>
+                    </>
+                  ) : null}
+                </div>
               </div>
-              <div className="text-sm text-[#6D6D6D]">
-                {property?.address}
+              {/* Tabs */}
+              <div className="mb-6 flex w-full max-w-full gap-6 overflow-x-auto border-b border-[#E7E7E7] text-sm font-semibold">
+                {TAB_LIST.map((tab) => (
+                  <button
+                    key={tab.key}
+                    className={
+                      activeTab === tab.key
+                        ? "cursor-pointer border-b-2 border-[#00272C] pb-2 text-[#00272C]"
+                        : "cursor-pointer pb-2 text-[#6D6D6D]"
+                    }
+                    onClick={() => handleTabClick(tab.key)}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
               </div>
-            </div>
+              {/* About Section */}
+              <div ref={aboutRef} className="mb-6 scroll-mt-32 border-b border-[#D9DFDF] pb-6">
+                <h2 className="mb-4 text-lg font-semibold">About the property</h2>
+                <div
+                  className={`${!showFullDescription && needsViewMore ? "max-h-[60px] overflow-hidden" : ""}`}
+                >
+                  <QuillReadOnlyRenderer
+                    value={property?.description || ""}
+                    className="mb-4 text-sm text-[#222]"
+                  />
+                </div>
+                {needsViewMore && (
+                  <button
+                    className="mt-4 flex cursor-pointer items-center gap-2 text-sm font-semibold text-[#00272C]"
+                    onClick={() => setShowFullDescription((prev) => !prev)}
+                  >
+                    {showFullDescription ? "View less" : "View more"}
+                    <IoIosArrowDown
+                      style={{
+                        transform: showFullDescription ? "rotate(180deg)" : "none",
+                        transition: "transform 0.2s",
+                      }}
+                    />
+                  </button>
+                )}
+              </div>
+              {/* Purchase card mobile */}
+              <div className="mb-6 w-full flex-shrink-0 border-b border-[#D9DFDF] pb-6 lg:hidden">
+                <div className="relative rounded-xl border border-[#F2F2F280] bg-white p-6 shadow-md">
+                  <div className="mb-2 flex items-center justify-between text-sm text-[#6D6D6D]">
+                    <span>Ownership Token Price</span>
+                  </div>
+                  <div className="mb-4 flex items-center gap-2">
+                    <Image
+                      src="https://assets.coingecko.com/coins/images/6319/standard/usdc.png?1696506694"
+                      alt="USDC"
+                      width={24}
+                      height={24}
+                      className="object-contain"
+                    />
 
-            <hr className="my-6 border-[#E7E7E7]" />
+                    <span className="text-2xl font-bold">
+                      {property?.status === PropertyStatusType.PAID && property?.isComingSoon
+                        ? "TBD"
+                        : property?.tokenPrice
+                          ? formatNumber(property?.tokenPrice)
+                          : "0"}{" "}
+                      USDC
+                    </span>
+                  </div>
+                  <div className="mb-4 flex justify-between text-xs text-[#6D6D6D]">
+                    <div className="flex flex-col gap-1">
+                      <div className="flex items-center gap-1">
+                        <span>Value</span>
+                      </div>
+                      <div className="flex items-center gap-1 text-sm font-semibold text-[#222]">
+                        <AiOutlineTag size={14} />${formatNumber(property?.value || 0)}
+                      </div>
+                    </div>
+                    <div className="flex flex-col gap-1">
+                      <div className="flex items-center gap-1">
+                        <span>Members</span>
+                      </div>
+                      <div className="flex items-center gap-1 text-sm font-semibold text-[#222]">
+                        <FiUsers />
+                        {property?.ownerships.length || 0}
+                      </div>
+                    </div>
+                  </div>
+                  {/* Progress Bar */}
+                  <div className="mb-4">
+                    <div className="mb-2 flex justify-between text-xs text-[#6D6D6D]">
+                      <span>Total Raised</span>
+                      <span>
+                        {safePercent(property?.tokenPurchased || 0, property?.tokenTotal || 0)}%
+                      </span>
+                    </div>
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-[#E7E7E7]">
+                      <div
+                        className="h-2 rounded-full bg-[#00272C]"
+                        style={{
+                          width: `${safePercent(property?.tokenPurchased || 0, property?.tokenTotal || 0)}%`,
+                        }}
+                      ></div>
+                    </div>
+                  </div>
+                  <div className="mb-4 flex flex-col gap-3 rounded-lg bg-[#F7F9FB] p-3">
+                    <div className="flex justify-between text-xs">
+                      <div className="flex items-center gap-2 text-[#222222]">
+                        Minimum Raised <InfoMinimumRaised />
+                      </div>
+                      <span className="font-semibold text-[#222]">
+                        ${formatNumber(parseFormattedNumber(String(property?.minimumRaise || 0)))}
+                      </span>
+                    </div>
+                    <div className="flex justify-between text-xs">
+                      <span className="text-[#222222]">End Date</span>
+                      <span className="font-semibold text-[#222]">
+                        {property?.publishedAt && property?.financingDuration
+                          ? new Date(
+                              new Date(property?.publishedAt).getTime() +
+                                property?.financingDuration * 24 * 60 * 60 * 1000
+                            ).toLocaleDateString("en-GB", {
+                              month: "long",
+                              day: "numeric",
+                              year: "numeric",
+                            })
+                          : "N/A"}
+                      </span>
+                    </div>
+                    <div className="flex justify-between text-xs">
+                      <span className="text-[#222222]">Remaining</span>
+                      <span className="font-semibold text-[#222]">
+                        {property?.tokenPurchased}/{property?.tokenTotal} Token
+                      </span>
+                    </div>
+                    <div className="flex justify-between text-xs">
+                      <span className="text-[#222222]">Min. Purchase</span>
+                      <span className="font-semibold text-[#222]">
+                        {property?.minPurchase} Token
+                      </span>
+                    </div>
+                  </div>
+                  <div className="mb-4 rounded-lg bg-[#F7F9FB] p-3 text-center text-xs text-[#222222]">
+                    {property?.isComingSoon
+                      ? "Join the waitlist today for early access to property co-ownership."
+                      : "Co-own this property and enjoy access rights like personal stays or voting on usage"}
+                  </div>
+                  <motion.button
+                    onClick={() => {
+                      if (property?.isComingSoon && !isInWaitingList) {
+                        handleWaitlist();
+                      } else if (!state?.user?.verified) {
+                        // Show KYC dialog to force verification
+                        setVisibleKYCDialog(true);
+                      } else {
+                        setVisibleModalBuyToken(true);
+                      }
+                    }}
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    disabled={
+                      !property?.isSoldOut ||
+                      (property?.isComingSoon && isInWaitingList)
+                    }
+                    className="mb-4 w-full cursor-pointer rounded-lg bg-[#00272C] py-3 text-sm font-semibold text-white hover:bg-[#003740] disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {property?.isComingSoon ? (
+                      <span className="flex items-center justify-center gap-2">
+                        {showWaitlistAnimation ? (
+                          <>
+                            <span className="h-6 w-6">
+                              <Lottie
+                                key={waitlistAnimationKey}
+                                animationData={checkAnimation}
+                                loop={false}
+                              />
+                            </span>
+                            <span>Joined Waitlist</span>
+                          </>
+                        ) : isInWaitingList ? (
+                          "Joined Waitlist"
+                        ) : (
+                          "Join Waitlist"
+                        )}
+                      </span>
+                    ) : property?.isSoldOut ? (
+                      "Sold Out"
+                    ) : !state?.user?.verified ? (
+                      "Verify your account"
+                    ) : (
+                      "Purchase"
+                    )}
+                  </motion.button>
+                  <p className="mb-4 text-center text-xs">
+                    Need help buying without crypto? Contact us.
+                  </p>
+                  <motion.button
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    onClick={handleContactUs}
+                    className="w-full cursor-pointer rounded-lg border border-[#D9DFDF] py-3 text-sm font-semibold text-[#00272C] hover:bg-[#D9DFDF] disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    Contact Us
+                  </motion.button>
+                </div>
+              </div>
+              {/* Location Section */}
+              <div ref={locationRef} className="mb-4 scroll-mt-32">
+                <h2 className="mb-4 text-lg font-semibold">Location</h2>
+                <div className="mb-4 h-[240px] w-full overflow-hidden rounded-xl border border-[#E7E7E7]">
+                  <MapBoxLocation lng={property?.longitude || 0} lat={property?.latitude || 0} />
+                </div>
+                <div className="text-sm text-[#6D6D6D]">{property?.address}</div>
+              </div>
 
-            <SectionPerks
-              perks={property?.perks || []}
-            />
+              <hr className="my-6 border-[#E7E7E7]" />
 
-            <hr className="my-6 border-[#E7E7E7]" />
+              <div ref={perksRef} className="scroll-mt-32">
+                <SectionPerks perks={property?.perks || []} />
+              </div>
 
-            <SectionContacts
-              realtorContact={property?.realtorContact || ""}
-              notaryContact={property?.notaryContact || ""}
-              propertyManagerContact={property?.propertyManagerContact || ""}
-            />
+              <hr className="my-6 border-[#E7E7E7]" />
 
-            <hr className="my-6 border-[#E7E7E7]" />
-
-            <SectionDocuments
-              documents={property?.documents || []}
-            />
-
-            <hr className="my-6 border-[#E7E7E7]" />
-
-            <PropertyExtraContent
-              links={property?.Links || []}
-              marketDatas={property?.marketDatas || []}
-            />
-
-            <hr className="my-6 border-[#E7E7E7]" />
-
-            <SectionRecommendation />
-
-            <hr className="my-6 border-[#E7E7E7]" />
-
-            <SectionFaq />
-          </div>
-          {/* Right/Sidebar */}
-          <div className="w-full md:w-[340px] flex-shrink-0">
-            <div className="bg-white rounded-xl shadow-md p-6 border border-[#F2F2F280] relative">
-              <div className="text-sm text-[#6D6D6D] mb-2">Ownership Token Price</div>
-              <div className="flex items-center gap-2 mb-4">
-                <Image
-                  src="https://assets.coingecko.com/coins/images/6319/standard/usdc.png?1696506694"
-                  alt="USDC"
-                  width={24}
-                  height={24}
-                  className="object-contain"
+              <div ref={performanceRef} className="scroll-mt-32">
+                <SectionPropertyPerformance
+                  propertyPerformance={{
+                    averageDailyRate: property?.averageDailyRate || 0,
+                    occupanceRate: property?.occupanceRate || 0,
+                    pastAPY: property?.pastAPY || 0,
+                    grossRentalIncome: property?.grossRentalIncome || 0,
+                    netOperatingIncome: property?.netOperatingIncome || 0,
+                    expensesAnnual: property?.expensesAnnual || 0,
+                  }}
                 />
-                <span className="text-2xl font-bold">{property?.tokenPrice} USDC</span>
               </div>
-              <div className="flex justify-between text-xs text-[#6D6D6D] mb-4">
-                <div className='flex flex-col gap-1'>
-                  <div className="flex items-center gap-1">
-                    <span>Value</span>
+
+              <hr className="my-6 border-[#E7E7E7]" />
+
+              <div ref={contactsRef} className="scroll-mt-32">
+                <SectionContacts
+                  realtorContact={property?.realtorContact || ""}
+                  notaryContact={property?.notaryContact || ""}
+                  propertyManagerContact={property?.propertyManagerContact || ""}
+                />
+              </div>
+
+              <hr id="documents" className="my-6 border-[#E7E7E7]" />
+
+              <div ref={documentsRef} className="scroll-mt-32">
+                <SectionDocuments documents={property?.documents || []} />
+              </div>
+
+              <hr className="my-6 border-[#E7E7E7]" />
+
+              <div ref={linksRef} className="scroll-mt-32">
+                <PropertyExtraContent
+                  links={property?.links?.filter((link) => link.url) || []}
+                  marketDatas={property?.marketDatas || []}
+                />
+              </div>
+
+              <hr className="my-6 border-[#E7E7E7]" />
+
+              <SectionTimeline timeline={property?.timeline} />
+
+              <hr className="my-6 border-[#E7E7E7]" />
+
+              <div ref={recommendationRef} className="scroll-mt-32">
+                <SectionRecommendation propertyId={id as string} />
+              </div>
+
+              <hr className="my-6 border-[#E7E7E7]" />
+
+              <SectionFaq />
+            </div>
+
+            {/* Right/Sidebar */}
+            <div className="w-full max-lg:hidden">
+              <div className="sticky top-8 z-10 rounded-xl border border-[#F2F2F280] bg-white p-6 shadow-md">
+                <div className="mb-2 flex items-center justify-between text-sm text-[#6D6D6D]">
+                  <span>Ownership Token Price</span>
+                </div>
+                <div className="mb-4 flex items-center gap-2">
+                  <Image
+                    src="https://assets.coingecko.com/coins/images/6319/standard/usdc.png?1696506694"
+                    alt="USDC"
+                    width={24}
+                    height={24}
+                    className="object-contain"
+                  />
+                  <span className="text-2xl font-bold">
+                    {property?.status === PropertyStatusType.PAID && property?.isComingSoon
+                      ? "TBD"
+                      : property?.tokenPrice
+                        ? formatNumber(property?.tokenPrice)
+                        : "0"}{" "}
+                    USDC
+                  </span>
+                </div>
+                <div className="mb-4 flex justify-between text-xs text-[#6D6D6D]">
+                  <div className="flex flex-col gap-1">
+                    <div className="flex items-center gap-1">
+                      <span>Value</span>
+                    </div>
+                    <div className="flex items-center gap-1 text-sm font-semibold text-[#222]">
+                      <AiOutlineTag size={14} />${formatNumber(property?.value || 0)}
+                    </div>
                   </div>
-                  <div className="font-semibold text-[#222] flex gap-1 items-center text-sm">
-                    <AiOutlineTag size={14} />
-                    ${property?.value?.toLocaleString()}
+                  <div className="flex flex-col gap-1">
+                    <div className="flex items-center gap-1">
+                      <span>Members</span>
+                    </div>
+                    <div className="flex items-center gap-1 text-sm font-semibold text-[#222]">
+                      <FiUsers />
+                      {property?.ownerships.length || 0}
+                    </div>
                   </div>
                 </div>
-                <div className='flex flex-col gap-1'>
-                  <div className="flex items-center gap-1">
-                    <span>Members</span>
+                {/* Progress Bar */}
+                <div className="mb-4">
+                  <div className="mb-2 flex justify-between text-xs text-[#6D6D6D]">
+                    <span>Total Raised</span>
+                    <span>
+                      {safePercent(property?.tokenPurchased || 0, property?.tokenTotal || 0)}%
+                    </span>
                   </div>
-                  <div className="font-semibold text-[#222] flex gap-1 items-center text-sm">
-                    <FiUsers />
-                    {property?.totalInvestors}
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-[#E7E7E7]">
+                    <div
+                      className="h-2 rounded-full bg-[#00272C]"
+                      style={{
+                        width: `${safePercent(property?.tokenPurchased || 0, property?.tokenTotal || 0)}%`,
+                      }}
+                    ></div>
                   </div>
                 </div>
-              </div>
-              {/* Progress Bar */}
-              <div className="mb-4">
-                <div className="flex justify-between text-xs text-[#6D6D6D] mb-2">
-                  <span>Total Raised</span>
-                  <span>{((property?.tokenPurchased || 0) / (property?.tokenTotal || 0) * 100).toFixed(2)}%</span>
+                <div className="mb-4 flex flex-col gap-3 rounded-lg bg-[#F7F9FB] p-3">
+                  <div className="flex justify-between text-xs">
+                    <div className="flex items-center gap-2 text-[#222222]">
+                      Minimum Raised <InfoMinimumRaised />
+                    </div>
+                    <span className="font-semibold text-[#222]">
+                      {property?.status === PropertyStatusType.PAID && property?.isComingSoon
+                        ? "TBD"
+                        : property?.minimumRaise
+                          ? `$${formatNumber(parseFormattedNumber(String(property?.minimumRaise || 0)))}`
+                          : "0"}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-xs">
+                    <span className="text-[#222222]">End Date</span>
+                    <span className="font-semibold text-[#222]">
+                      {property?.publishedAt && property?.financingDuration
+                        ? new Date(
+                            new Date(property?.publishedAt).getTime() +
+                              property?.financingDuration * 24 * 60 * 60 * 1000
+                          ).toLocaleDateString("en-GB", {
+                            month: "long",
+                            day: "numeric",
+                            year: "numeric",
+                          })
+                        : "N/A"}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-xs">
+                    <span className="text-[#222222]">Remaining</span>
+                    <span className="font-semibold text-[#222]">
+                      {formatNumber(parseFormattedNumber(String(property?.tokenPurchased || 0)))}/
+                      {formatNumber(parseFormattedNumber(String(property?.tokenTotal || 0)))} Token
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-xs">
+                    <span className="text-[#222222]">Min. Purchase</span>
+                    <span className="font-semibold text-[#222]">
+                      {formatNumber(parseFormattedNumber(String(property?.minPurchase || 0)))} Token
+                    </span>
+                  </div>
                 </div>
-                <div className="w-full h-2 bg-[#E7E7E7] rounded-full overflow-hidden">
-                  <div className="h-2 bg-[#00272C] rounded-full" style={{ width: `${((property?.tokenPurchased || 0) / (property?.tokenTotal || 0) * 100).toFixed(2)}%` }}></div>
+                <div className="mb-4 rounded-lg bg-[#F7F9FB] p-3 text-center text-xs text-[#222222]">
+                  {property?.isComingSoon
+                    ? "Join the waitlist today for early access to property co-ownership."
+                    : "Co-own this property and enjoy access rights like personal stays or voting on usage"}
                 </div>
+                <motion.button
+                  onClick={() => {
+                    if (property?.isComingSoon && !isInWaitingList) {
+                      handleWaitlist();
+                    } else if (!state?.user?.verified) {
+                      // Show KYC dialog to force verification
+                      setVisibleKYCDialog(true);
+                    } else {
+                      setVisibleModalBuyToken(true);
+                    }
+                  }}
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  disabled={
+                    property?.isSoldOut ||
+                    (property?.isComingSoon && isInWaitingList)
+                  }
+                  className="mb-4 w-full cursor-pointer rounded-lg bg-[#00272C] px-5 py-3 text-sm font-semibold text-white hover:bg-[#003740] disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {property?.isComingSoon ? (
+                      <span className="flex items-center justify-center gap-2">
+                        {showWaitlistAnimation ? (
+                          <>
+                            <span className="h-6 w-6">
+                              <Lottie
+                                key={waitlistAnimationKey}
+                                animationData={checkAnimation}
+                                loop={false}
+                              />
+                            </span>
+                          </>
+                        ) : (isInWaitingList ? (
+                          "Joined Waitlist"
+                        ) : (
+                          "Join Waitlist"
+                        ))}
+                      </span>
+                    ) : property?.isSoldOut ? (
+                      "Sold Out"
+                    ) : !state?.user?.verified ? (
+                      "Verify your account"
+                    ) : (
+                      "Purchase"
+                    )}
+                </motion.button>
+                <p className="mb-4 text-center text-xs">
+                  Need help buying without crypto? Contact us.
+                </p>
+                <motion.button
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={handleContactUs}
+                  className="w-full cursor-pointer rounded-lg border border-[#D9DFDF] py-3 text-sm font-semibold text-[#00272C] hover:bg-[#D9DFDF] disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  Contact Us
+                </motion.button>
               </div>
-              <div className='flex flex-col gap-3 mb-4 bg-[#F7F9FB] rounded-lg p-3'>
-                <div className="flex justify-between text-xs">
-                  <span className='text-[#222222]'>Remaining</span>
-                  <span className="text-[#222] font-semibold">{property?.tokenPurchased}/{property?.tokenTotal} Token</span>
-                </div>
-                <div className="flex justify-between text-xs">
-                  <span className='text-[#222222]'>Min. Purchase</span>
-                  <span className="text-[#222] font-semibold">{property?.minPurchase} Token</span>
-                </div>
-              </div>
-              <div className="text-xs text-[#222222] mb-4 bg-[#F7F9FB] rounded-lg p-3 text-center">
-                Co-own this property and enjoy access rights like personal stays or voting on usage
-              </div>
-              <button
-                onClick={() => setVisibleModalBuyToken(true)}
-                className="w-full bg-[#00272C] text-white py-3 rounded-lg font-semibold text-sm cursor-pointer"
-              >
-                Buy Token
-              </button>
             </div>
           </div>
         </div>
+        <ModalNotif
+          isOpen={visibleModalNotif}
+          onClose={setVisibleModalNotif}
+          property={property as DataProperty}
+          data={dataNotif}
+          dataBuyToken={dataBuyToken}
+          setDataNotif={setDataNotif}
+          setVisibleModalNotif={setVisibleModalNotif}
+          balance={Number(
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            state?.user?.wallets?.find((wallet: any) => wallet.symbol === "USDC")?.balance || 0
+          )}
+        />
+        <ModalBuyToken
+          visible={visibleModalBuyToken}
+          setVisible={setVisibleModalBuyToken}
+          property={property as DataProperty}
+          setDataBuyToken={setDataBuyToken}
+          setVisibleModalProceedPayment={setVisibleModalProceedPayment}
+          isInvestor={true}
+          setVisibleModalTermsAndConditions={setVisibleModalTermsAndConditions}
+        />
+        <ModalProceedPayment
+          visible={visibleModalProceedPayment}
+          setVisible={setVisibleModalProceedPayment}
+          property={property as DataProperty}
+          dataBuyToken={dataBuyToken}
+          setDataNotif={setDataNotif}
+          setVisibleModalNotif={setVisibleModalNotif}
+          balance={Number(
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            state?.user?.wallets?.find((wallet: any) => wallet.symbol === "USDC")?.balance || 0
+          )}
+        />
+        <ModalTermsAndConditions
+          title="Terms and Conditions"
+          isOpen={visibleModalTermsAndConditions}
+          onClose={() => setVisibleModalTermsAndConditions(false)}
+          email={state?.user?.email || ""}
+          name={state?.user?.name || ""}
+          userType="Buyer"
+          setIsModalAccountCreatedOpen={setVisibleModalTermsAndConditions}
+          showFooter={false}
+          showProfile={false}
+        />
+        <Modal
+          isOpen={visibleModalWaitlistSuccess}
+          onClose={handleCloseWaitlistModal}
+          title="Waitlist Joined"
+        >
+          <div className="px-6 py-4">
+            <p className="text-sm text-[#222222]">
+              You have successfully joined the waitlist. We&apos;ll inform you if the property becomes available.
+            </p>
+            <div className="mt-6 flex justify-end">
+              <button
+                type="button"
+                onClick={handleCloseWaitlistModal}
+                className="rounded-md bg-[#00272C] px-4 py-2 text-sm font-semibold text-white hover:bg-[#00272C]/90"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </Modal>
+        <KYCDialog
+          isOpen={visibleKYCDialog}
+          onClose={() => setVisibleKYCDialog(false)}
+          formData={kycFormData}
+          updateFormData={handleKYCFormDataUpdate}
+        />
       </div>
-      <ModalNotif
-        isOpen={visibleModalNotif}
-        onClose={setVisibleModalNotif}
-        property={property as DataProperty}
-        data={dataNotif}
-      />
-      <ModalBuyToken
-        visible={visibleModalBuyToken}
-        setVisible={setVisibleModalBuyToken}
-        property={property as DataProperty}
-        setDataBuyToken={setDataBuyToken}
-        setVisibleModalProceedPayment={setVisibleModalProceedPayment}
-      />
-      <ModalProceedPayment
-        visible={visibleModalProceedPayment}
-        setVisible={setVisibleModalProceedPayment}
-        property={property as DataProperty}
-        dataBuyToken={dataBuyToken}
-        setDataNotif={setDataNotif}
-        setVisibleModalNotif={setVisibleModalNotif}
-      />
-    </div>
+    </>
   );
 };
+
+function InfoMinimumRaised() {
+  const [isOpen, setIsOpen] = useState(false);
+  const infoRef = useRef<HTMLDivElement>(null);
+  useClickOutside(infoRef, () => setIsOpen(false));
+  return (
+    <div className="relative flex items-center justify-center">
+      <button className="cursor-pointer text-[#222222]" onClick={() => setIsOpen(!isOpen)}>
+        <IconInfo />
+      </button>
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: -10, scale: 0.8 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -10, scale: 0.8 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            ref={infoRef}
+            className="absolute top-full mt-2 w-[247px] max-w-[247px] rounded-lg border border-[#E4E4E4] bg-[#F5F5F4] px-3 py-2"
+          >
+            <svg
+              width="12"
+              height="10"
+              viewBox="0 0 12 10"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              className="absolute bottom-full left-1/2 -mb-px -translate-x-1/2 rotate-180"
+            >
+              <path
+                d="M6.43262 9.25C6.24013 9.5831 5.75987 9.5831 5.56738 9.25L1.23731 1.75C1.04486 1.41667 1.28502 0.999999 1.66992 0.999999L10.3301 1C10.715 1 10.9551 1.41667 10.7627 1.75L6.43262 9.25Z"
+                fill="#F5F5F4"
+                stroke="#E4E4E4"
+              />
+            </svg>
+            <div className="absolute bottom-full left-1/2 z-10 -mb-px w-[8.5px] -translate-x-1/2 rotate-180 border-b-2 border-[#f5f5f4]" />
+
+            <p className="font-openSans font-regular text-center text-[10px] leading-[135%] text-[#222222]">
+              Minimum Target: is the minimum amount of funds required for the sale to be valid. If
+              this amount isn&apos;t met before the deadline, all contributors will be refunded
+            </p>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
 
 export default PropertyPage;

@@ -1,120 +1,148 @@
-import React, { useState } from 'react'
-import { Label } from '../../Label'
-import { Input } from '../../Input'
-import { PropertyOwnerListingForm } from '@/app/_types/property-owner-listing';
+import React, { useImperativeHandle, useState } from "react";
+import { Label } from "../../Label";
+import { Input } from "../../Input";
+import { ImperativeRef, PropertyOwnerListingForm } from "@/app/_types/property-owner-listing";
+import { validateContacts } from "@/app/_utils/validation";
+import { SubmitButton } from "@/app/_components/property-owner/listings/SubmitButton";
 
 interface SectionContactsProps {
+  ref: React.RefObject<ImperativeRef | null>;
   form: PropertyOwnerListingForm;
   setForm: (form: PropertyOwnerListingForm) => void;
   onPrev: () => void;
   onNext: (form: PropertyOwnerListingForm) => void;
+  disabledProps?: boolean;
+  handleSaveAsDraft: () => void;
+  isLoading: boolean;
+  isDraft?: boolean;
 }
 
-export default function SectionContacts({ form, setForm, onPrev, onNext }: SectionContactsProps) {
-  const [errors, setErrors] = useState({
-    propertyManager: '',
-    notary: '',
-    realtor: ''
-  });
+export default function SectionContacts({
+  form,
+  setForm,
+  onPrev,
+  onNext,
+  disabledProps,
+  handleSaveAsDraft,
+  isLoading,
+  isDraft,
+  ref,
+}: SectionContactsProps) {
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+  const handleInputChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
+  ) => {
+    if (disabledProps) return;
     const { name, value } = e.target;
     setForm({ ...form, [name]: value });
-    // Clear error when user types
-    setErrors(prev => ({ ...prev, [name]: '' }));
+    setErrors((prev) => ({ ...prev, [name]: "" }));
   };
 
   const validateForm = () => {
-    const newErrors = {
-      propertyManager: !form.propertyManager ? 'Property manager is required' : '',
-      notary: !form.notary ? 'Notary is required' : '',
-      realtor: !form.realtor ? 'Realtor is required' : ''
-    };
-
-    setErrors(newErrors);
-    return !Object.values(newErrors).some(error => error);
+    const result = validateContacts(form);
+    if (!result.success) {
+      setErrors(result.errors);
+      return false;
+    }
+    return true;
   };
 
   const handleNext = () => {
-    if (validateForm()) {
-      // Create a new form object with the current values
-      const updatedForm = {
-        ...form,
-        propertyManager: form.propertyManager || '',
-        notary: form.notary || '',
-        realtor: form.realtor || ''
-      };
-      
-      // Update the form state
-      setForm(updatedForm);
-      
-      // Pass the updated form to onNext
-      onNext(updatedForm);
+    if (!disabledProps) {
+      const result = validateForm();
+      if (!result) {
+        return;
+      }
     }
+    onNext(form);
   };
+
+  useImperativeHandle(ref, () => {
+    return {
+      validateForm: validateForm,
+    };
+  });
 
   return (
     <form className="space-y-6">
-      <h2 className="text-xl font-semibold mb-4">Contacts</h2>
+      <h2 className="mb-4 text-xl font-semibold">Contacts</h2>
       <div className="grid grid-cols-1 gap-4">
         <div>
-          <div className={`border rounded-lg px-4 py-2 ${errors.propertyManager ? 'border-red-500' : 'border-[#D9DFDF]'} flex items-center gap-4 bg-white col-span-2`}>
+          <div
+            className={`rounded-lg border px-4 py-2 ${errors.propertyManager ? "border-red-500" : "border-[#D9DFDF]"} col-span-2 flex items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
+          >
             <div className="w-full flex-1">
-              <Label className="text-[#6D6D6D] text-xs" htmlFor="propertyManager">Property Manager <span className="text-red-500">*</span></Label>
+              <Label className="text-xs text-[#6D6D6D]" htmlFor="propertyManager">
+                Property Manager <span className="text-red-500">*</span>
+              </Label>
               <Input
                 id="propertyManager"
                 name="propertyManager"
                 placeholder="Input Property Manager"
-                value={form.propertyManager || ''}
+                value={form.propertyManager || ""}
                 onChange={handleInputChange}
-                className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
+                className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                disabled={disabledProps}
               />
             </div>
           </div>
-          {errors.propertyManager && <p className="text-sm text-red-500 mt-1">{errors.propertyManager}</p>}
+          {errors.propertyManager && (
+            <p className="mt-1 text-sm text-red-500">{errors.propertyManager}</p>
+          )}
         </div>
         <div>
-          <div className={`border rounded-lg px-4 py-2 ${errors.notary ? 'border-red-500' : 'border-[#D9DFDF]'} flex items-center gap-4 bg-white col-span-2`}>
+          <div
+            className={`rounded-lg border px-4 py-2 ${errors.notary ? "border-red-500" : "border-[#D9DFDF]"} col-span-2 flex items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
+          >
             <div className="w-full flex-1">
-              <Label className="text-[#6D6D6D] text-xs" htmlFor="notary">Notary <span className="text-red-500">*</span></Label>
+              <Label className="text-xs text-[#6D6D6D]" htmlFor="notary">
+                Notary <span className="text-red-500">*</span>
+              </Label>
               <Input
                 id="notary"
                 name="notary"
                 placeholder="Input Notary"
-                value={form.notary || ''}
+                value={form.notary || ""}
                 onChange={handleInputChange}
-                className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
+                className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                disabled={disabledProps}
               />
             </div>
           </div>
-          {errors.notary && <p className="text-sm text-red-500 mt-1">{errors.notary}</p>}
+          {errors.notary && <p className="mt-1 text-sm text-red-500">{errors.notary}</p>}
         </div>
         <div>
-          <div className={`border rounded-lg px-4 py-2 ${errors.realtor ? 'border-red-500' : 'border-[#D9DFDF]'} flex items-center gap-4 bg-white col-span-2`}>
+          <div
+            className={`rounded-lg border px-4 py-2 ${errors.realtor ? "border-red-500" : "border-[#D9DFDF]"} col-span-2 flex items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
+          >
             <div className="w-full flex-1">
-              <Label className="text-[#6D6D6D] text-xs" htmlFor="realtor">Realtor <span className="text-red-500">*</span></Label>
+              <Label className="text-xs text-[#6D6D6D]" htmlFor="realtor">
+                Property Owner <span className="text-red-500">*</span>
+              </Label>
               <Input
                 id="realtor"
                 name="realtor"
-                placeholder="Input Realtor"
-                value={form.realtor || ''}
+                placeholder="Input Property Owner"
+                value={form.realtor || ""}
                 onChange={handleInputChange}
-                className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
+                className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                disabled={disabledProps}
               />
             </div>
           </div>
-          {errors.realtor && <p className="text-sm text-red-500 mt-1">{errors.realtor}</p>}
+          {errors.realtor && <p className="mt-1 text-sm text-red-500">{errors.realtor}</p>}
         </div>
       </div>
       <hr className="my-6 border-[#D9DFDF]" />
-      <div className="flex justify-between mt-8">
-        <button type="button" className="border border-[#00272C] text-black px-6 py-2 rounded-xl font-semibold cursor-pointer" onClick={onPrev}>
-          Previous
-        </button>
-        <button type="button" className="bg-[#00272C] text-white px-6 py-2 rounded-xl font-semibold cursor-pointer" onClick={handleNext}>
-          Next: Documents
-        </button>
-      </div>
+      <SubmitButton
+        isDraft={!!isDraft}
+        isLoading={isLoading}
+        handleSaveAsDraft={handleSaveAsDraft}
+        handleNext={handleNext}
+        handlePrev={onPrev}
+        steps={3}
+      />
     </form>
-  )
+  );
 }

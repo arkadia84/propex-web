@@ -1,17 +1,25 @@
-import React, { useState } from 'react'
-import { Label } from '../../Label'
-import { PropertyOwnerListingForm } from '@/app/_types/property-owner-listing';
-import { FaRegTrashAlt } from 'react-icons/fa';
-import { FiPlus } from 'react-icons/fi';
-import { TextArea } from '../../TextArea';
-import { IoIosArrowDown, IoIosArrowUp } from 'react-icons/io';
-import { InputNumber } from '../../InputNumber';
+import { formatNumber, parseFormattedNumber } from "@/app/_helpers";
+import { ImperativeRef, PropertyOwnerListingForm } from "@/app/_types/property-owner-listing";
+import { validatePerks } from "@/app/_utils/validation";
+import { useImperativeHandle, useState } from "react";
+import { FaRegTrashAlt } from "react-icons/fa";
+import { FiPlus } from "react-icons/fi";
+import { InputNumber } from "../../InputNumber";
+import { Label } from "../../Label";
+import { TextArea } from "../../TextArea";
+import { SubmitButton } from "@/app/_components/property-owner/listings/SubmitButton";
 
 interface SectionPerksProps {
   form: PropertyOwnerListingForm;
   setForm: (form: PropertyOwnerListingForm) => void;
   onPrev: () => void;
   onNext: () => void;
+  disabledProps?: boolean;
+  handleSaveAsDraft: () => void;
+  isLoading: boolean;
+  isDraft?: boolean;
+  onRemovePerkWithId?: (id: string | number) => void;
+  ref: React.RefObject<ImperativeRef | null>;
 }
 
 interface PerkErrors {
@@ -20,148 +28,184 @@ interface PerkErrors {
   description?: string;
 }
 
-export default function SectionPerks({ form, setForm, onPrev, onNext }: SectionPerksProps) {
+export default function SectionPerks({
+  form,
+  setForm,
+  onPrev,
+  onNext,
+  disabledProps,
+  handleSaveAsDraft,
+  isLoading,
+  isDraft,
+  onRemovePerkWithId,
+  ref,
+}: SectionPerksProps) {
   const [errors, setErrors] = useState<PerkErrors[]>([]);
-
-  // Validate perks
-  const validatePerks = () => {
-    const newErrors: PerkErrors[] = form.perks.map(perk => ({
-      minToken: !perk.minToken ? 'Minimum token is required' : undefined,
-      maxToken: !perk.maxToken ? 'Maximum token is required' : 
-                    perk.maxToken < perk.minToken ? 'Maximum token must be greater than minimum token' : undefined,
-      description: !perk.description ? 'Description is required' : undefined
-    }));
-
-    setErrors(newErrors);
-    return !newErrors.some(error => Object.values(error).some(value => value));
-  };
 
   // Add new perk
   const handleAddPerk = () => {
-    setForm({ ...form, perks: [...form.perks, { minToken: 0, maxToken: 0, description: "" }] });
+    if (disabledProps) return;
+    setForm({
+      ...form,
+      perks: [...form.perks, { minToken: 0, maxToken: 0, description: "", id: null }],
+    });
     setErrors([...errors, {}]);
   };
 
   // Remove perk by index
   const handleRemovePerk = (idx: number) => {
+    if (disabledProps) return;
     const newPerks = form.perks.filter((_, i) => i !== idx);
     const newErrors = errors.filter((_, i) => i !== idx);
     setForm({ ...form, perks: newPerks });
+    if (onRemovePerkWithId && form.perks[idx]?.id) {
+      onRemovePerkWithId(form.perks[idx].id);
+    }
     setErrors(newErrors);
   };
 
   // Update perk field by index and field name
   const handlePerkChange = (idx: number, field: string, value: string | number) => {
+    if (disabledProps) return;
     const newPerks = [...form.perks];
     newPerks[idx] = { ...newPerks[idx], [field]: value };
     setForm({ ...form, perks: newPerks });
-    
+
     // Clear error when field is filled
     const newErrors = [...errors];
     newErrors[idx] = { ...newErrors[idx], [field]: undefined };
     setErrors(newErrors);
   };
 
+  const validateForm = () => {
+    const result = validatePerks(form);
+    if (!result.success) {
+      // Convert error object to PerkErrors[]
+      const errorArr: PerkErrors[] = form.perks.map((_, idx) => result.errors[idx] || {});
+      setErrors(errorArr);
+      return false;
+    }
+    return true;
+  };
+
   // Handle next with validation
   const handleNext = () => {
-    if (validatePerks()) {
+    if (disabledProps) {
       onNext();
+      return;
     }
+    if (!validateForm()) {
+      return;
+    }
+
+    setErrors([]);
+    onNext();
   };
+
+  useImperativeHandle(ref, () => {
+    return {
+      validateForm: validateForm,
+    };
+  });
 
   return (
     <form className="space-y-6">
-      <h2 className="text-xl font-semibold mb-4">Perks</h2>
+      <h2 className="mb-4 text-xl font-semibold">Perks</h2>
       {form.perks.length > 0 && (
         <div className="grid grid-cols-1 gap-4">
           {form.perks.map((perk, idx) => (
-            <div key={idx} className="bg-[#F2F2F280] rounded-lg p-3 grid grid-cols-2 gap-4">
-              <div className="flex items-center justify-between col-span-2">
-                <Label className="text-[#222222] text-xs font-semibold mb-2">{`Perks ${idx + 1}`}</Label>
-                <button type="button" className="cursor-pointer" onClick={() => handleRemovePerk(idx)}>
-                  <FaRegTrashAlt className="text-[#FF4C0D] text-sm" size={14} />
+            <div
+              key={idx}
+              className={`grid grid-cols-2 gap-4 rounded-lg bg-[#F2F2F280] p-3 ${disabledProps ? "opacity-60" : ""}`}
+            >
+              <div className="col-span-2 flex items-center justify-between">
+                <Label className="text-xs font-semibold text-[#222222]">{`Perks ${idx + 1}`}</Label>
+                <button
+                  type="button"
+                  className={`cursor-pointer ${disabledProps ? "cursor-not-allowed opacity-60" : ""}`}
+                  onClick={disabledProps ? undefined : () => handleRemovePerk(idx)}
+                  disabled={disabledProps}
+                >
+                  <FaRegTrashAlt className="text-sm text-[#FF4C0D]" size={14} />
                 </button>
               </div>
-              <div className={`border rounded-lg px-4 py-2 border-[#D9DFDF] flex items-center gap-4 bg-white ${errors[idx]?.minToken ? 'border-red-500' : ''}`}>
+              <div
+                className={`flex items-center gap-4 rounded-lg border border-[#D9DFDF] bg-white px-4 py-2 ${errors[idx]?.minToken ? "border-red-500" : ""} ${disabledProps ? "opacity-60" : ""}`}
+              >
                 <div className="w-full flex-1">
-                  <Label className="text-[#6D6D6D] text-xs" htmlFor={`minToken-${idx}`}>Minimum Token</Label>
+                  <Label className="text-xs text-[#6D6D6D]" htmlFor={`minToken-${idx}`}>
+                    Minimum Token (%)
+                  </Label>
                   <InputNumber
                     id={`minToken-${idx}`}
                     name={`minToken-${idx}`}
                     placeholder="0"
-                    value={perk.minToken}
-                    onChange={e => handlePerkChange(idx, 'minToken', e.target.value)}
+                    value={formatNumber(parseFormattedNumber(String(perk.minToken || 0)))}
+                    onChange={
+                      disabledProps
+                        ? () => {}
+                        : (e) => handlePerkChange(idx, "minToken", e.target.value)
+                    }
                     min={0}
-                    className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
+                    max={100}
+                    className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                    disabled={disabledProps}
                   />
                   {errors[idx]?.minToken && (
-                    <span className="text-red-500 text-xs">{errors[idx].minToken}</span>
+                    <span className="text-xs text-red-500">{errors[idx].minToken}</span>
                   )}
                 </div>
-                <div className="flex flex-col justify-center gap-[3px]">
-                  <button
-                    type="button"
-                    className="w-full bg-[#F7F9FB] cursor-pointer px-[14px] py-[1.75px]"
-                    onClick={() => handlePerkChange(idx, 'minToken', Number(perk.minToken) + 1)}
-                  >
-                    <IoIosArrowUp className="w-4 h-4 text-[#6D6D6D]" />
-                  </button>
-                  <button
-                    type="button"
-                    className="w-full bg-[#F7F9FB] cursor-pointer px-[14px] py-[1.75px]"
-                    onClick={() => handlePerkChange(idx, 'minToken', Math.max(0, Number(perk.minToken ?? 0) - 1))}
-                  >
-                    <IoIosArrowDown className="w-4 h-4 text-[#6D6D6D]" />
-                  </button>
-                </div>
               </div>
-              <div className={`border rounded-lg px-4 py-2 border-[#D9DFDF] flex items-center gap-4 bg-white ${errors[idx]?.maxToken ? 'border-red-500' : ''}`}>
+              <div
+                className={`flex items-center gap-4 rounded-lg border border-[#D9DFDF] bg-white px-4 py-2 ${errors[idx]?.maxToken ? "border-red-500" : ""} ${disabledProps ? "opacity-60" : ""}`}
+              >
                 <div className="w-full flex-1">
-                  <Label className="text-[#6D6D6D] text-xs" htmlFor={`maxToken-${idx}`}>Maximum Token</Label>
+                  <Label className="text-xs text-[#6D6D6D]" htmlFor={`maxToken-${idx}`}>
+                    Maximum Token (%)
+                  </Label>
                   <InputNumber
                     id={`maxToken-${idx}`}
                     name={`maxToken-${idx}`}
                     placeholder="0"
-                    value={perk.maxToken}
-                    onChange={e => handlePerkChange(idx, 'maxToken', e.target.value)}
+                    value={formatNumber(parseFormattedNumber(String(perk.maxToken || 0)))}
+                    onChange={
+                      disabledProps
+                        ? () => {}
+                        : (e) => handlePerkChange(idx, "maxToken", e.target.value)
+                    }
                     min={0}
-                    className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
+                    max={100}
+                    className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                    disabled={disabledProps}
                   />
                   {errors[idx]?.maxToken && (
-                    <span className="text-red-500 text-xs">{errors[idx].maxToken}</span>
+                    <span className="text-xs text-red-500">{errors[idx].maxToken}</span>
                   )}
                 </div>
-                <div className="flex flex-col justify-center gap-[3px]">
-                  <button
-                    type="button"
-                    className="w-full bg-[#F7F9FB] cursor-pointer px-[14px] py-[1.75px]"
-                    onClick={() => handlePerkChange(idx, 'maxToken', Number(perk.maxToken) + 1)}
-                  >
-                    <IoIosArrowUp className="w-4 h-4 text-[#6D6D6D]" />
-                  </button>
-                  <button
-                    type="button"
-                    className="w-full bg-[#F7F9FB] cursor-pointer px-[14px] py-[1.75px]"
-                    onClick={() => handlePerkChange(idx, 'maxToken', Math.max(0, Number(perk.maxToken ?? 0) - 1))}
-                  >
-                    <IoIosArrowDown className="w-4 h-4 text-[#6D6D6D]" />
-                  </button>
-                </div>
               </div>
-              <div className={`border rounded-lg px-4 py-2 border-[#D9DFDF] flex items-center gap-4 bg-white col-span-2 ${errors[idx]?.description ? 'border-red-500' : ''}`}>
+              <div
+                className={`col-span-2 flex items-center gap-4 rounded-lg border border-[#D9DFDF] bg-white px-4 py-2 ${errors[idx]?.description ? "border-red-500" : ""} ${disabledProps ? "opacity-60" : ""}`}
+              >
                 <div className="w-full flex-1">
-                  <Label className="text-[#6D6D6D] text-xs" htmlFor={`perks-description-${idx}`}>Perks Description</Label>
+                  <Label className="text-xs text-[#6D6D6D]" htmlFor={`perks-description-${idx}`}>
+                    Perks Description
+                  </Label>
                   <TextArea
                     id={`perks-description-${idx}`}
                     name={`perks-description-${idx}`}
-                    placeholder='Input Perks Description'
+                    placeholder="Input Perks Description"
                     value={perk.description}
-                    onChange={e => handlePerkChange(idx, 'description', e.target.value)}
+                    onChange={
+                      disabledProps
+                        ? () => {}
+                        : (e) => handlePerkChange(idx, "description", e.target.value)
+                    }
                     rows={3}
-                    className="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
+                    className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                    disabled={disabledProps}
                   />
                   {errors[idx]?.description && (
-                    <span className="text-red-500 text-xs">{errors[idx].description}</span>
+                    <span className="text-xs text-red-500">{errors[idx].description}</span>
                   )}
                 </div>
               </div>
@@ -169,24 +213,26 @@ export default function SectionPerks({ form, setForm, onPrev, onNext }: SectionP
           ))}
         </div>
       )}
-      <div className='flex'>
+      <div className="flex">
         <button
-          type='button'
-          className='flex items-center gap-2 text-[#00272C] text-sm font-semibold border border-[#00272C] rounded-lg px-4 py-2 w-auto cursor-pointer'
-          onClick={handleAddPerk}
+          type="button"
+          className={`flex w-auto cursor-pointer items-center gap-2 rounded-lg border border-[#00272C] px-4 py-2 text-sm font-semibold text-[#00272C] disabled:cursor-not-allowed disabled:opacity-60 max-md:text-xs`}
+          onClick={disabledProps ? undefined : handleAddPerk}
+          disabled={disabledProps}
         >
-          <FiPlus size={14} />Add Perks
+          <FiPlus size={14} />
+          Add Perks
         </button>
       </div>
       <hr className="my-6 border-[#D9DFDF]" />
-      <div className="flex justify-between mt-8">
-        <button type="button" className="border border-[#00272C] text-black px-6 py-2 rounded-xl font-semibold cursor-pointer" onClick={onPrev}>
-          Previous
-        </button>
-        <button type="button" className="bg-[#00272C] text-white px-6 py-2 rounded-xl font-semibold cursor-pointer" onClick={handleNext}>
-          Next: Listing Info
-        </button>
-      </div>
+      <SubmitButton
+        isDraft={!!isDraft}
+        isLoading={isLoading}
+        handleSaveAsDraft={handleSaveAsDraft}
+        handleNext={handleNext}
+        handlePrev={onPrev}
+        steps={5}
+      />
     </form>
-  )
+  );
 }

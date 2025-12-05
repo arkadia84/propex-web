@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import { motion } from 'motion/react';
+import { formatNumber } from '@/app/_helpers';
 
 interface PropertyCardProps {
     property: {
@@ -26,7 +27,7 @@ export default function PropertyCard({ property, index }: PropertyCardProps) {
             className="bg-white rounded-xl overflow-hidden shadow-md hover:shadow-lg transition-shadow duration-300"
         >
             <div className="p-2 flex flex-col md:flex-row md:gap-3">
-                <div className="relative w-full max-w-36 h-26">
+                <div className="relative w-full max-w-36 max-md:max-w-full h-26 max-md:h-32">
                     <Image
                         src={property.image}
                         alt={property.name}
@@ -34,7 +35,7 @@ export default function PropertyCard({ property, index }: PropertyCardProps) {
                         className="object-cover rounded-xl"
                     />
                 </div>
-                <div className="flex-1">
+                <div className="flex-1 max-md:mt-2">
                     <div className="flex items-center">
                         <Image src="/images/logo-base.png" alt="overlay-token-logo" className="h-4 w-4 mr-2" width={100} height={100}/>
                         <h3 className="text-sm font-bold">{property.name}</h3>
@@ -43,19 +44,19 @@ export default function PropertyCard({ property, index }: PropertyCardProps) {
                     <div className="flex flex-wrap text-[10px] text-[#6D6D6D] mt-1 gap-x-1">
                         <span>{property.code}</span>
                         <span>|</span>
-                        <span>Leasehold ({property.leasehold})</span>
+                        <span>{property.leasehold}</span>
                         <span>|</span>
                         <span>{property.location}</span>
                     </div>
 
-                    <div className="flex flex-col sm:flex-row mt-3 gap-4 bg-[#F7F9FB] py-2 px-3 rounded-lg w-fit">
+                    <div className="flex flex-row mt-3 gap-4 bg-[#F7F9FB] py-2 px-3 rounded-lg w-fit">
                         <div className="pr-3 border-r border-r-[#D9DFDF]">
                             <p className="text-xs text-[#6D6D6D]">Value</p>
-                            <p className="text-sm font-semibold">${property?.value?.toLocaleString()}</p>
+                            <p className="text-sm font-semibold">${formatNumber(property?.value)}</p>
                         </div>
                         <div className="flex-1">
                             <p className="text-xs text-[#6D6D6D]">You Own</p>
-                            <p className="text-xs font-semibold">{property.tokensOwned} Token</p>
+                            <p className="text-xs font-semibold">{formatNumber(property.tokensOwned)} Token</p>
                         </div>
                     </div>
                 </div>

@@ -5,13 +5,14 @@ import { MinimizedStatePersistentConfig, useMinimizedState } from "../_helpers";
 import { DataUserInfo } from "../_types/auth";
 import { PropertyOwnerListingForm } from "../_types/property-owner-listing";
 
-export type LoginMethod = "wallet" | "google" | "email" | "none";
+export type LoginMethod = "wallet" | "google" | "email" | "none" | "whatsapp";
 
 export const persistentStateConfig: MinimizedStatePersistentConfig<GlobalState> = {
   persistentName: "global-state",
   schema: {
     type: "object",
     properties: {
+      user: { type: "object", nullable: true },
       token: { type: "string", nullable: true },
       tokenGoogle: { type: "string", nullable: true },
       loginMethod: { type: "string", nullable: true },
@@ -64,7 +65,7 @@ export const initialGlobalState: GlobalState = {
   tokenGoogle: null,
   loginMethod: "none",
   listingForm: {
-    propertyType: "",
+    propertyType: 0,
     leaseType: "",
     leaseDuration: "",
     propertyName: "",
@@ -77,29 +78,47 @@ export const initialGlobalState: GlobalState = {
     notary: "",
     realtor: "",
     photos: Array(7).fill(""),
-    documents: [""],
-    perks: [{
-      minToken: 0,
-      maxToken: 0,
-      description: ""
-    }],
+    documents: [
+      {
+        id: "",
+        title: "",
+        url: "",
+        file: undefined,
+      },
+    ],
+    perks: [
+      {
+        minToken: 0,
+        maxToken: 0,
+        description: "",
+      },
+    ],
     financingDuration: 0,
     totalAmountNeeded: 0,
     location: {
       lat: DEFAULT_LAT,
-      lng: DEFAULT_LNG
+      lng: DEFAULT_LNG,
     },
-    address: '',
-    city: '',
-    country: '',
-    subdistrict: '',
-    region: '',
-    minPurchase: 0, 
+    address: "",
+    city: "",
+    country: "",
+    subdistrict: "",
+    region: "",
+    minPurchase: 0,
+    minimumRaise: 0,
+    performance: {
+      averageDailyRate: 0,
+      occupanceRate: 0,
+      pastAPY: 0,
+      grossRentalIncome: 0,
+      netOperatingIncome: 0,
+      expensesAnnual: 0,
+    },
   },
 };
 
 export const initialListingForm: PropertyOwnerListingForm = {
-  propertyType: "",
+  propertyType: 0,
   leaseType: "",
   leaseDuration: "",
   propertyName: "",
@@ -112,25 +131,42 @@ export const initialListingForm: PropertyOwnerListingForm = {
   notary: "",
   realtor: "",
   photos: Array(7).fill(""),
-  documents: [""],
-  perks: [{
-    minToken: 0,
-    maxToken: 0,
-    description: ""
-  }],
+  documents: [
+    {
+      id: "",
+      title: "",
+      url: "",
+    },
+  ],
+  perks: [
+    {
+      minToken: 0,
+      maxToken: 0,
+      description: "",
+    },
+  ],
   financingDuration: 0,
   totalAmountNeeded: 0,
   location: {
     lat: DEFAULT_LAT,
-    lng: DEFAULT_LNG
+    lng: DEFAULT_LNG,
   },
-  address: '',
-  city: '',
-  country: '',
-  subdistrict: '',
-  region: '', 
+  address: "",
+  city: "",
+  country: "",
+  subdistrict: "",
+  region: "",
   minPurchase: 0,
-}
+  minimumRaise: 0,
+  performance: {
+    averageDailyRate: 0,
+    occupanceRate: 0,
+    pastAPY: 0,
+    grossRentalIncome: 0,
+    netOperatingIncome: 0,
+    expensesAnnual: 0,
+  },
+};
 
 export interface InitialContext {
   state: GlobalState;
