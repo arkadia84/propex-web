@@ -22,6 +22,7 @@ export async function generateMetadata(
     title: data.data.name,
     openGraph: {
       images: [data.data.medias?.[0]?.url || "/images/propex-og.png", ...previousImages],
+      
     },
   };
 }
