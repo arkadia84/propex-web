@@ -8,18 +8,26 @@ import { appConfig } from "./_libs/config";
 import { Providers } from "./providers";
 import WhatsappWidget from "./_components/WhatsappWidget";
 
-export const metadata: Metadata = {
-  title: "Propex",
-  description: "Revolutionize real estate investment",
-  metadataBase: new URL(appConfig.appUrl || "https://propex.app"),
-  openGraph: {
-    images: [
-      {
-        url: "/images/propex-og.png",
-      },
-    ],
-  },
-};
+export function generateMetadata(): Metadata {
+  const favicon = "/favicon-beta.ico";
+  return {
+    title: "Propex",
+    description: "Revolutionize real estate investment",
+    metadataBase: new URL(appConfig.appUrl || "https://propex.app"),
+    icons: {
+      icon: favicon,
+      shortcut: favicon,
+      apple: favicon,
+    },
+    openGraph: {
+      images: [
+        {
+          url: "/images/propex-og.png",
+        },
+      ],
+    },
+  };
+}
 
 export default function RootLayout({
   children,
