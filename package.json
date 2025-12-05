@@ -4,8 +4,6 @@
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
-    "dev:beta": "NEXT_PUBLIC_ENV=beta next dev --turbopack",
-    "dev:dev": "NEXT_PUBLIC_ENV=development next dev --turbopack",
     "build": "next build",
     "start": "next start",
     "lint": "next lint"
