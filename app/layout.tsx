@@ -8,31 +8,51 @@ import { appConfig } from "./_libs/config";
 import { Providers } from "./providers";
 import WhatsappWidget from "./_components/WhatsappWidget";
 
-export const metadata: Metadata = {
-  title: "Propex",
-  description: "Revolutionize real estate investment",
-  metadataBase: new URL(appConfig.appUrl || "https://propex.app"),
-  openGraph: {
-    images: [
-      {
-        url: "/images/propex-og.png",
-      },
-    ],
-  },
-};
+function getFavicon(): string {
+  const env = process.env.NEXT_PUBLIC_ENV;
+  if (env === "beta") {
+    return "/favicon-beta.ico";
+  } else if (env === "development" || env === "dev") {
+    return "/favicon-dev.ico";
+  }
+  return "/favicon-dev.ico";
+}
+
+export function generateMetadata(): Metadata {
+  const favicon = getFavicon();
+  return {
+    title: "Propex",
+    description: "Revolutionize real estate investment",
+    metadataBase: new URL(appConfig.appUrl || "https://propex.app"),
+    icons: {
+      icon: favicon,
+      shortcut: favicon,
+      apple: favicon,
+    },
+    openGraph: {
+      images: [
+        {
+          url: "/images/propex-og.png",
+        },
+      ],
+    },
+  };
+}
 
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const favicon = getFavicon();
+
   return (
     <html lang="en" className={`${openSans.variable} ${poppins.variable}`}>
       <head>
-        <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
-        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-        <link rel="shortcut icon" href="/favicon.ico" />
-        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+        {/* <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" /> */}
+        <link rel="icon" href={favicon} />
+        {/* <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" /> */}
         <link rel="manifest" href="/site.webmanifest" />
       </head>
       <body suppressHydrationWarning>
