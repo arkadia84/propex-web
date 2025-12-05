@@ -16,15 +16,15 @@ export async function generateMetadata(
   const data = await getDetailProperty(id);
 
   // optionally access and extend (rather than replace) parent metadata
-  const previousImages = (await parent).openGraph?.images || [];
+  // const previousImages = (await parent).openGraph?.images || [];
 
   return {
     title: data.data.name,
     openGraph: {
-      images: [data.data.medias?.[0]?.url || "/images/propex-og.png", ...previousImages],
+      images: [data.data.medias?.[0]?.url],
     },
     twitter: {
-      images: [data.data.medias?.[0]?.url || "/images/propex-og.png", ...previousImages],
+      images: [data.data.medias?.[0]?.url],
     },
   };
 }
