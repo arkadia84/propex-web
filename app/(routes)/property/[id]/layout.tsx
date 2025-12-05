@@ -1,5 +1,6 @@
 import { getDetailProperty } from "@/app/_services/property";
 import { Metadata, ResolvingMetadata } from "next";
+import Head from "next/head";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -29,6 +30,16 @@ export async function generateMetadata(
   };
 }
 
-export default function PropertyLayout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
+export default async function PropertyLayout({ children, params }: { children: React.ReactNode, params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const data = await getDetailProperty(id);
+  return (
+    <>
+      <Head>
+        <meta property="og:image" content={data.data.medias?.[0]?.url} />
+        <meta property="twitter:image" content={data.data.medias?.[0]?.url} />
+      </Head>
+      {children}
+    </>
+  );
 }
