@@ -15,17 +15,44 @@ export async function generateMetadata(
   // fetch data
   const data = await getDetailProperty(id);
 
-  // optionally access and extend (rather than replace) parent metadata
-  const previousImages = (await parent).openGraph?.images || [];
+  // Resolve parent metadata to get metadataBase
+  const parentMetadata = await parent;
+  const metadataBase = parentMetadata.metadataBase;
+
+  // Ensure image URL is absolute
+  const imageUrl = data.data.medias[0]?.url;
+  const absoluteImageUrl = imageUrl?.startsWith("http")
+    ? imageUrl
+    : metadataBase
+      ? new URL(imageUrl || "", metadataBase).toString()
+      : imageUrl;
 
   return {
     title: data.data.name,
     openGraph: {
-      images: [data.data.medias?.[0]?.url || "/images/propex-og.png", ...previousImages],
+      images: [
+        {
+          url: absoluteImageUrl,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      images: [
+        {
+          url: absoluteImageUrl,
+        },
+      ],
     },
   };
 }
 
-export default function PropertyLayout({ children }: { children: React.ReactNode }) {
+export default async function PropertyLayout({
+  children,
+  params,
+}: {
+  children: React.ReactNode;
+  params: Promise<{ id: string }>;
+}) {
   return <>{children}</>;
 }
