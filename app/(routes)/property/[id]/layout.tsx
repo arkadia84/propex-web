@@ -47,12 +47,6 @@ export async function generateMetadata(
   };
 }
 
-export default async function PropertyLayout({
-  children,
-  params,
-}: {
-  children: React.ReactNode;
-  params: Promise<{ id: string }>;
-}) {
+export default async function PropertyLayout({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
