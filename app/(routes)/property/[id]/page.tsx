@@ -1,5 +1,4 @@
 "use client";
-import Lottie from "lottie-react";
 import { IconInfo } from "@/app/_assets/svg/IconInfo";
 import { Pil } from "@/app/_components/Pil";
 import ImageGallery from "@/app/_components/property/ImageGallery";
@@ -54,6 +53,10 @@ import { PropertyStatus as PropertyStatusType } from "@/app/_types/property";
 import checkAnimation from "@/public/lottie/check-animation.json";
 
 const MapBoxLocation = dynamic(() => import("@/app/_components/property/MapboxLocation"), {
+  ssr: false,
+});
+
+const Lottie = dynamic(() => import("lottie-react"), {  
   ssr: false,
 });
 
