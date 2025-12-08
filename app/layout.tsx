@@ -8,8 +8,7 @@ import { appConfig } from "./_libs/config";
 import { Providers } from "./providers";
 import WhatsappWidget from "./_components/WhatsappWidget";
 
-const favicon = "/favicon.ico";
-
+const favicon = "/favicon-dev.ico";
 export function generateMetadata(): Metadata {
   return {
     title: "Propex",
