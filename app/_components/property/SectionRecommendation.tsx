@@ -31,6 +31,13 @@ interface Property {
   type: "Villa" | "Apartment" | "Hotel" | "Yacht" | "Land";
   financingDuration: number;
   totalInvestors: number;
+  owner: {
+    id: number;
+    name: string;
+    profilePicture: string;
+    email: string;
+    isPartner: boolean;
+  };
 }
 
 interface SectionRecommendationProps {
@@ -94,7 +101,8 @@ export default function SectionRecommendation({ propertyId }: SectionRecommendat
           customUrl: property.customUrl,
           publishedAt: property.publishedAt,
           pastAPY: property.pastAPY,
-          totalInvestors: property.totalInvestors
+          totalInvestors: property.totalInvestors,
+          owner: property.owner,
         })) as Property[];
         setRecommendations(mappedProperties);
         setError(null);

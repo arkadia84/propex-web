@@ -24,7 +24,7 @@ import {
   toTitleCaseLocation,
 } from "@/app/_helpers";
 import { useClickOutside } from "@/app/_hooks/useClickOutside";
-import { calculateFinancingDuration } from "@/app/_libs/utils";
+import { calculateFinancingDuration, getInitials } from "@/app/_libs/utils";
 import { toast } from "react-hot-toast";
 import {
   checkWaitlist,
@@ -40,7 +40,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, usePathname, useRouter } from "next/navigation";
 import React, { useEffect, useRef, useState } from "react";
 import { useUser } from "@/app/_providers/UserProvider";
 import { AiOutlineTag } from "react-icons/ai";
@@ -56,7 +56,7 @@ const MapBoxLocation = dynamic(() => import("@/app/_components/property/MapboxLo
   ssr: false,
 });
 
-const Lottie = dynamic(() => import("lottie-react"), {  
+const Lottie = dynamic(() => import("lottie-react"), {
   ssr: false,
 });
 
@@ -77,7 +77,7 @@ const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://dev.propex.app";
 const PropertyPage = () => {
   const router = useRouter();
   const { id } = useParams();
-  const { user } = useUser();
+  const { user, setTmpPath } = useUser();
 
   const [visibleModalBuyToken, setVisibleModalBuyToken] = useState(false);
   const [visibleModalProceedPayment, setVisibleModalProceedPayment] = useState(false);
@@ -287,6 +287,10 @@ const PropertyPage = () => {
     }
   };
 
+  useEffect(() => {
+    setTmpPath(`/property/${id}`);
+  }, [id]);
+
   if (!user) return null;
 
   if (!isMounted) return null;
@@ -305,6 +309,23 @@ const PropertyPage = () => {
           <section>
             {/* MOBILE HERO IMAGE GALLERY */}
             <div className="relative w-full lg:hidden">
+              {property?.owner?.isPartner === true && (
+                <>
+                  {property?.owner?.profilePicture ? (
+                    <Image
+                      src={property?.owner?.profilePicture || ""}
+                      alt={property?.owner?.name || ""}
+                      width={100}
+                      height={100}
+                      className="absolute z-20 h-8 w-8 min-w-8 rounded-full object-cover shadow-md max-md:top-6 max-md:right-6 md:top-4 md:left-4"
+                    />
+                  ) : (
+                    <span className="bg-background text-primary absolute z-20 flex h-8 w-8 min-w-8 items-center justify-center rounded-full object-cover text-sm font-semibold shadow-md max-md:top-6 max-md:right-6 md:top-4 md:left-4">
+                      {getInitials(property?.owner?.name || "")}
+                    </span>
+                  )}
+                </>
+              )}
               <ImageGallery
                 photos={(property?.medias ?? []).map((m) => m.url)}
                 useMobileHero={true}
@@ -319,7 +340,24 @@ const PropertyPage = () => {
             </div>
 
             {/* DESKTOP VERSION  */}
-            <div className="hidden lg:block">
+            <div className="relative hidden lg:block">
+              {property?.owner?.isPartner === true && (
+                <>
+                  {property?.owner?.profilePicture ? (
+                    <Image
+                      src={property?.owner?.profilePicture || ""}
+                      alt={property?.owner?.name || ""}
+                      width={100}
+                      height={100}
+                      className="absolute top-4 left-4 z-20 h-12 w-12 min-w-12 rounded-full object-cover shadow-md"
+                    />
+                  ) : (
+                    <span className="bg-background absolute top-4 left-4 z-20 flex h-12 w-12 min-w-12 items-center justify-center rounded-full object-cover text-sm font-semibold shadow-md md:hidden">
+                      {getInitials(property?.owner?.name || "")}
+                    </span>
+                  )}
+                </>
+              )}
               <ImageGallery
                 photos={(property?.medias ?? []).map((m) => m.url)}
                 useMobileHero={false}
@@ -903,7 +941,7 @@ const BackButton = () => {
   const router = useRouter();
   return (
     <button
-      onClick={() => router.back()}
+      onClick={() => router.push("/home")}
       className="mb-4 flex w-fit cursor-pointer items-center rounded-xl border border-[#D9DFDF] bg-white px-[15px] py-[6.5px] text-sm text-black transition-all duration-300 hover:bg-gray-100"
     >
       <FaArrowLeft />
