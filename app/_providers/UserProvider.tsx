@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, ReactNode } from "react";
+import { createContext, useContext, ReactNode, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { DataUserInfo } from "@/app/_types/auth";
 import { getInfo } from "@/app/_services/auth";
@@ -11,6 +11,9 @@ interface UserContextType {
   isLoading: boolean;
   error: Error | null;
   refetchUser: () => Promise<void>;
+  getTmpPath: () => string | null;
+  setTmpPath: (path: string | null) => void;
+  removeTmpPath: () => void;
 }
 
 const UserContext = createContext<UserContextType | undefined>(undefined);
@@ -27,6 +30,7 @@ export const USER_QUERY_KEY = ["user-info"] as const;
  */
 export function UserProvider({ children }: { children: ReactNode }) {
   const { accessToken, status } = useAppSession();
+  const [path, setPath] = useState<string | null>(null);
   const queryClient = useQueryClient();
 
   const {
@@ -52,11 +56,33 @@ export function UserProvider({ children }: { children: ReactNode }) {
     await refetch();
   };
 
+  function setTmpPath(path: string | null) {
+    if (window !== undefined) {
+      localStorage.setItem("tmpPath", path ?? "");
+    }
+  }
+
+  function getTmpPath() {
+    if (window !== undefined) {
+      return localStorage.getItem("tmpPath") ?? null;
+    }
+    return null;
+  }
+
+  function removeTmpPath() {
+    if (window !== undefined) {
+      localStorage.removeItem("tmpPath");
+    }
+  }
+
   const value: UserContextType = {
     user: user ?? null,
     isLoading: status === "loading" || (status === "authenticated" && isLoading),
     error: error as Error | null,
     refetchUser,
+    getTmpPath,
+    setTmpPath,
+    removeTmpPath,
   };
 
   return <UserContext.Provider value={value}>{children}</UserContext.Provider>;

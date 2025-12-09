@@ -54,7 +54,7 @@ const listMenu = [
 const Header = () => {
   const { logout } = useUnifiedAuth();
   const { status } = useAppSession();
-  const { user } = useUser();
+  const { user, removeTmpPath } = useUser();
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -216,6 +216,7 @@ const Header = () => {
                       onClick={async () => {
                         setOpen(false);
                         await logout(); // Wait for logout to complete
+                        removeTmpPath();
                         // UnifiedAuthProvider's logout already handles the redirect
                       }}
                     >

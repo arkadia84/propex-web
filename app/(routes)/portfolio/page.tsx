@@ -1,5 +1,5 @@
 "use client";
-import React from "react";
+import React, { useEffect } from "react";
 import Image from "next/image";
 import { FiUsers } from "react-icons/fi";
 import { useRouter } from "next/navigation";
@@ -7,9 +7,11 @@ import { PortfolioProperty } from "@/app/_types/portfolio";
 import { formatNumber, toTitleCaseLocation } from "@/app/_helpers";
 import { motion } from "framer-motion";
 import { usePortfolio } from "@/app/_providers/PortfolioProvider";
+import { useUser } from "@/app/_providers/UserProvider";
 
 const MyPortfolio = () => {
   const router = useRouter();
+  const { setTmpPath } = useUser();
   const { portfolio, portfolioStats, isPortfolioLoading, isPortfolioStatsLoading } = usePortfolio();
 
   const isLoading = isPortfolioLoading || isPortfolioStatsLoading;
@@ -26,6 +28,10 @@ const MyPortfolio = () => {
       count: portfolioStats?.totalValue ?? 0,
     },
   ];
+
+  useEffect(() => {
+    setTmpPath("/portfolio");
+  }, []);
 
   if (isLoading) {
     return <div className="flex min-h-screen items-center justify-center">Loading...</div>;

@@ -61,6 +61,13 @@ interface Property {
   pastAPY?: number;
   publishedAt?: string | null;
   totalInvestors: number;
+  owner: {
+    id: number;
+    name: string;
+    profilePicture: string;
+    email: string;
+    isPartner: boolean;
+  };
 }
 
 export default function HomePage() {
@@ -151,6 +158,7 @@ export default function HomePage() {
         publishedAt: property.publishedAt,
         pastAPY: property.pastAPY,
         totalInvestors: property.totalInvestors,
+        owner: property.owner,
       })) as Property[];
       setProperties(mappedProperties);
     } catch (error) {
