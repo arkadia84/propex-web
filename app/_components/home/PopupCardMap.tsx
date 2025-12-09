@@ -30,9 +30,16 @@ interface Property {
   customUrl?: string;
   isComingSoon?: boolean;
   isSoldOut?: boolean;
+  owner: {
+    id: number;
+    name: string;
+    profilePicture: string;
+    email: string;
+    isPartner: boolean;
+  };
 }
 
-const PopupCardMap = ({ property, onClose }: { property: Property, onClose?: () => void }) => {
+const PopupCardMap = ({ property, onClose }: { property: Property; onClose?: () => void }) => {
   const router = useRouter();
   return (
     <div className="relative w-[580px] max-w-full rounded-xl bg-white p-2">
@@ -52,7 +59,10 @@ const PopupCardMap = ({ property, onClose }: { property: Property, onClose?: () 
             height={193}
             className="h-[193px] w-full rounded-xl object-cover max-lg:mb-4 lg:w-[250.8px]"
           />
-          <button onClick={onClose} className="lg:hidden absolute right-2 top-2 flex size-7 cursor-pointer items-center justify-center rounded-full bg-white text-[#00272C]">
+          <button
+            onClick={onClose}
+            className="absolute top-2 right-2 flex size-7 cursor-pointer items-center justify-center rounded-full bg-white text-[#00272C] lg:hidden"
+          >
             <FaX size={12} />
           </button>
         </div>
@@ -145,7 +155,7 @@ const PopupCardMap = ({ property, onClose }: { property: Property, onClose?: () 
             </div>
 
             <button
-              className={`cursor-pointer rounded-lg bg-[#00272C] px-6 py-2 text-sm font-medium whitespace-nowrap text-white disabled:bg-gray-300 disabled:cursor-not-allowed`}
+              className={`cursor-pointer rounded-lg bg-[#00272C] px-6 py-2 text-sm font-medium whitespace-nowrap text-white disabled:cursor-not-allowed disabled:bg-gray-300`}
               disabled={property.soldAmount === property.totalTokens}
               onClick={() => {
                 if (property.soldAmount !== property.totalTokens) {

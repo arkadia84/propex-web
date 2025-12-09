@@ -65,11 +65,11 @@ export const navigateTo = (url: string) => {
 
 /**
  * Calculates the number of days left in a financing period, given the published date and total duration.
- * 
+ *
  * @param publishedAt - The date the financing started (ISO string or date string).
  * @param totalDays - The total number of days for the financing period.
  * @returns The number of days left. If the period has ended, returns 0.
- * 
+ *
  * Example:
  *   If publishedAt is 3 days ago and totalDays is 10, returns 7.
  *   If publishedAt is 12 days ago and totalDays is 10, returns 0.
@@ -88,8 +88,18 @@ export function calculateFinancingDuration(publishedAt: string, totalDays: numbe
 }
 
 export function getUrlExplorer(hash: string) {
-  const explorerUrl = 'https://basescan.org/tx/';
+  const explorerUrl = "https://basescan.org/tx/";
   // const explorerUrlTestnet = 'https://jiffyscan.xyz/userOpHash/';
 
   return `${explorerUrl}${hash}`;
 }
+
+// Function to get initials from name
+export const getInitials = (name: string) => {
+  if (!name) return "";
+  return name
+    .split(" ")
+    .map((word) => word[0])
+    .join("")
+    .toUpperCase();
+};

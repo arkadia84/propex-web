@@ -55,7 +55,7 @@ export default function AuthPage() {
     loginWhatsapp,
   } = useUnifiedAuth();
   const { status } = useSession();
-  const { user } = useUser();
+  const { user, getTmpPath, removeTmpPath } = useUser();
   const router = useRouter();
   const params = useSearchParams();
   const referralCode = params.get("ref");
@@ -252,7 +252,13 @@ export default function AuthPage() {
       if (user.role && !user.verified) {
         window.location.href = "/register/kyc";
       } else if (user.role === 1) {
-        window.location.href = "/home";
+        const tmpPath = getTmpPath();
+        if (tmpPath) {
+          window.location.href = tmpPath;
+          // removeTmpPath();
+        } else {
+          window.location.href = "/home";
+        }
       } else if (user.role === 2) {
         window.location.href = "/property-owner/listings";
       } else {

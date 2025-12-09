@@ -3,13 +3,14 @@ import Image from "next/image";
 import { FiChevronLeft, FiChevronRight, FiUsers } from "react-icons/fi";
 import { IoMdPricetags } from "react-icons/io";
 import { useRouter } from "next/navigation";
-import { calculateFinancingDuration, cn } from "@/app/_libs/utils";
+import { calculateFinancingDuration, cn, getInitials } from "@/app/_libs/utils";
 import { motion, AnimatePresence } from "framer-motion";
 import { formatNumber, toTitleCaseLocation } from "@/app/_helpers";
 import { Pil } from "../Pil";
 import { Button } from "../ui/button";
 import { useMediaQuery } from "@/app/_hooks/useMediaQuery";
 import { usePropertyWaitlist } from "@/app/_hooks/usePropertyWaitlist";
+import { useUser } from "@/app/_providers/UserProvider";
 interface PropertyStatus {
   title: string;
   icon?: React.ReactNode;
@@ -36,6 +37,13 @@ interface Property {
   customUrl?: string;
   isComingSoon?: boolean;
   totalInvestors: number;
+  owner: {
+    id: number;
+    name: string;
+    profilePicture: string;
+    email: string;
+    isPartner: boolean;
+  };
 }
 
 const PropertyCard = ({
@@ -178,6 +186,23 @@ const PropertyCard = ({
       onPointerLeave={() => setHovered(false)}
       className="relative z-0 flex h-full w-[240px] cursor-pointer flex-col rounded-xl border border-[#F2F2F280] bg-white p-2 max-sm:w-full"
     >
+      {(property?.owner?.isPartner === true || property?.owner?.isPartner === false) && (
+        <>
+          {property?.owner?.profilePicture ? (
+            <Image
+              src={property.owner.profilePicture}
+              alt={property?.owner?.name || ""}
+              width={100}
+              height={100}
+              className="absolute top-4 left-4 z-20 h-8 w-8 min-w-8 rounded-full object-cover shadow-md"
+            />
+          ) : (
+            <span className="bg-background absolute top-4 left-4 z-20 flex h-8 w-8 min-w-8 items-center justify-center rounded-full object-cover text-sm font-semibold shadow-md">
+              {getInitials(property?.owner?.name || "")}
+            </span>
+          )}
+        </>
+      )}
       <div className="relative flex flex-1 flex-col">
         {/* Label Status */}
         {property.status.title && property.status.title !== "TBD" && (
@@ -328,12 +353,14 @@ const PropertyCard = ({
             )}
           </div>
           {/* Nama Properti */}
-          <h2 className="font-openSans line-clamp-1 text-sm font-semibold text-[#222222]">
-            {property.title || "Property Name"}
-          </h2>
+          <div className="flex items-center gap-1">
+            <h2 className="font-openSans line-clamp-1 text-sm font-semibold text-[#222222]">
+              {property.title || "Property Name"}
+            </h2>
+          </div>
           <div className="">
             {/* Lokasi Properti */}
-            <p className="text-[10px] text-[#6D6D6D]">
+            <p className="text-[10px] text-[#4D6D6D]">
               {toTitleCaseLocation(property.location) || "Location"} |{" "}
               {property.ownership || "Ownership Type"}
             </p>

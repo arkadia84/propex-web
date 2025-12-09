@@ -10,7 +10,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const { status } = useAppSession();
-  const { user, isLoading: isUserLoading } = useUser();
+  const { user, isLoading: isUserLoading, getTmpPath, removeTmpPath } = useUser();
   const params = useSearchParams();
   const referralCode = params.get("ref");
 
@@ -93,7 +93,13 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
       const role = user.role;
 
       if (role === 1) {
-        window.location.href = "/home";
+        const tmpPath = getTmpPath();
+        if (tmpPath) {
+          window.location.href = tmpPath;
+          // removeTmpPath();
+        } else {
+          window.location.href = "/home";
+        }
       } else if (role === 2) {
         window.location.href = "/property-owner/listings";
       }
