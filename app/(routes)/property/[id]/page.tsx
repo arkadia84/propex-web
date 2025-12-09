@@ -309,7 +309,7 @@ const PropertyPage = () => {
           <section>
             {/* MOBILE HERO IMAGE GALLERY */}
             <div className="relative w-full lg:hidden">
-              {property?.owner?.isPartner === true && (
+              {(property?.owner?.isPartner === true || property?.owner?.isPartner === false) && (
                 <>
                   {property?.owner?.profilePicture ? (
                     <Image
@@ -341,7 +341,7 @@ const PropertyPage = () => {
 
             {/* DESKTOP VERSION  */}
             <div className="relative hidden lg:block">
-              {property?.owner?.isPartner === true && (
+              {(property?.owner?.isPartner === true || property?.owner?.isPartner === false) && (
                 <>
                   {property?.owner?.profilePicture ? (
                     <Image

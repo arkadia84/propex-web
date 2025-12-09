@@ -186,7 +186,7 @@ const PropertyCard = ({
       onPointerLeave={() => setHovered(false)}
       className="relative z-0 flex h-full w-[240px] cursor-pointer flex-col rounded-xl border border-[#F2F2F280] bg-white p-2 max-sm:w-full"
     >
-      {property?.owner?.isPartner === true && (
+      {(property?.owner?.isPartner === true || property?.owner?.isPartner === false) && (
         <>
           {property?.owner?.profilePicture ? (
             <Image
