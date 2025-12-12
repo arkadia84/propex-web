@@ -46,7 +46,13 @@ interface Property {
   coordinates?: number[]; // [longitude, latitude]
   soldAmount: number;
   totalTokens: number;
-  type: "Villa" | "Apartment" | "Hotel" | "Yacht" | "Land";
+  type: "Villa" | "Apartment" | "Hotel" | "Yacht" | "Land";owner: {
+    id: number;
+    name: string;
+    profilePicture: string;
+    email: string;
+    isPartner: boolean;
+  };
 }
 
 interface PropertyMapProps {

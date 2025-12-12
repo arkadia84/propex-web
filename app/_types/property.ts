@@ -41,10 +41,10 @@ export enum LeaseType {
 }
 
 export enum TimelineStatus {
-  "MINTED"    = 1,
-  "LISTED"    = 2,
+  "MINTED" = 1,
+  "LISTED" = 2,
   "PURCHASED" = 3,
-  "SOLD"      = 4,
+  "SOLD" = 4,
 }
 
 export interface PropertyTimeline {
@@ -113,6 +113,13 @@ export interface DataProperty {
   customUrl: string;
   timeline: PropertyTimeline[];
   soldPercentage: number;
+  owner: {
+    id: number;
+    name: string;
+    profilePicture: string;
+    email: string;
+    isPartner: boolean;
+  };
 }
 
 export interface DataOwners {
@@ -247,7 +254,7 @@ export interface DataPropertyOwner {
   ownerId: number;
   isHotDeal: boolean;
   isSellingFast: boolean;
-  isComingSoon: boolean
+  isComingSoon: boolean;
   createdAt: Date;
   updatedAt: Date;
   medias: Media[];
