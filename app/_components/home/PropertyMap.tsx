@@ -1,17 +1,17 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from 'react';
-import Map, { Marker, NavigationControl, MapRef } from 'react-map-gl';
-import 'mapbox-gl/dist/mapbox-gl.css';
-import PopupCardMap from './PopupCardMap';
-import IconResort from '@/app/_assets/svg/IconResort';
-import IconApartment from '@/app/_assets/svg/IconApartment';
-import NotifPurchase from './NotifPurchase';
-import { getNotificationSocket } from '@/app/_libs/socketNotification';
-import { IResponseSendNotification } from '@/app/_types/property';
-import Lottie from 'lottie-react';
-import coinAnimation from '@/app/_assets/lottieJson/coin-animation.json';
-import { FaHotel, FaLandmark, FaShip } from 'react-icons/fa';
+import React, { useState, useEffect, useRef } from "react";
+import Map, { Marker, NavigationControl, MapRef } from "react-map-gl";
+import "mapbox-gl/dist/mapbox-gl.css";
+import PopupCardMap from "./PopupCardMap";
+import IconResort from "@/app/_assets/svg/IconResort";
+import IconApartment from "@/app/_assets/svg/IconApartment";
+import NotifPurchase from "./NotifPurchase";
+import { getNotificationSocket } from "@/app/_libs/socketNotification";
+import { IResponseSendNotification } from "@/app/_types/property";
+import Lottie from "lottie-react";
+import coinAnimation from "@/app/_assets/lottieJson/coin-animation.json";
+import { FaHotel, FaLandmark, FaShip } from "react-icons/fa";
 
 // Interface untuk notifikasi pembelian
 interface PurchaseNotification {
@@ -46,7 +46,8 @@ interface Property {
   coordinates?: number[]; // [longitude, latitude]
   soldAmount: number;
   totalTokens: number;
-  type: "Villa" | "Apartment" | "Hotel" | "Yacht" | "Land";owner: {
+  type: "Villa" | "Apartment" | "Hotel" | "Yacht" | "Land";
+  owner: {
     id: number;
     name: string;
     profilePicture: string;
@@ -61,14 +62,20 @@ interface PropertyMapProps {
   onPropertySelect?: (id: number) => void;
   isMinimized: boolean;
   setIsHidePropList?: (isHide: boolean) => void;
+  fitToAll?: boolean;
 }
+const ALL_COUNTRIES_BOUNDS: [[number, number], [number, number]] = [
+  [94.0, -11.5], // SW: west Thailand, south Indonesia
+  [141.0, 22.5], // NE: east Indonesia, north Thailand
+];
 
 const PropertyMap: React.FC<PropertyMapProps> = ({
   properties,
   selectedPropertyId,
   onPropertySelect,
   isMinimized,
-  setIsHidePropList
+  setIsHidePropList,
+  fitToAll = false,
 }) => {
   // State untuk view dan referensi map (sama seperti sebelumnya)
   const [viewState, setViewState] = useState({
@@ -76,7 +83,7 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
     latitude: -8.4095,
     zoom: 11,
     bearing: 0,
-    pitch: 0
+    pitch: 0,
   });
 
   const mapRef = useRef<MapRef>(null);
@@ -85,7 +92,9 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
   // State untuk notifikasi pembelian
   const [notifications, setNotifications] = useState<PurchaseNotification[]>([]);
 
-  const [activeAnimations, setActiveAnimations] = useState<{ id: number, coordinates: number[] }[]>([]);
+  const [activeAnimations, setActiveAnimations] = useState<{ id: number; coordinates: number[] }[]>(
+    []
+  );
 
   const [map, setMap] = useState<MapRef | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -106,6 +115,15 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
       .map((p) => p.coordinates)
       .filter((c): c is [number, number] => Array.isArray(c) && c.length === 2);
     if (coords.length === 0) return;
+    if (fitToAll && mapRef.current) {
+      mapRef.current.fitBounds(ALL_COUNTRIES_BOUNDS, {
+        padding: 80,
+        duration: 900,
+        maxZoom: 5, // keep it zoomed-out enough
+      });
+      return;
+    }
+
     if (coords.length === 1) {
       setViewState((prev) => ({
         ...prev,
@@ -124,7 +142,8 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
         Math.sin(dLat / 2) * Math.sin(dLat / 2) +
         Math.cos((lat1 * Math.PI) / 180) *
           Math.cos((lat2 * Math.PI) / 180) *
-          Math.sin(dLon / 2) * Math.sin(dLon / 2);
+          Math.sin(dLon / 2) *
+          Math.sin(dLon / 2);
       const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
       return R * c;
     }
@@ -161,7 +180,7 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
     function lngLatToWorld([lng, lat]: [number, number]) {
       const sin = Math.sin((lat * Math.PI) / 180);
       return [
-        (lng + 180) / 360 * WORLD_DIM.width,
+        ((lng + 180) / 360) * WORLD_DIM.width,
         (0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)) * WORLD_DIM.height,
       ];
     }
@@ -185,7 +204,7 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
       latitude: centerLat,
       zoom: isFinite(finalZoom) ? finalZoom : MIN_ZOOM,
     }));
-  }, [properties]);
+  }, [properties, fitToAll]);
 
   // Effect untuk resize map
   // useEffect(() => {
@@ -201,7 +220,7 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
   // Effect untuk selected property
   useEffect(() => {
     if (selectedPropertyId) {
-      const property = properties.find(p => p.id === selectedPropertyId);
+      const property = properties.find((p) => p.id === selectedPropertyId);
       if (property) {
         setSelectedProperty(property);
         // Hapus update viewState agar map tidak zoom/move
@@ -221,34 +240,33 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
   useEffect(() => {
     const socket = getNotificationSocket();
     if (!socket) return;
-    const handler = (data: {type: number, data: IResponseSendNotification}) => {
-      setNotifications(prev => [
+    const handler = (data: { type: number; data: IResponseSendNotification }) => {
+      setNotifications((prev) => [
         {
           id: Date.now().toString(),
           buyer: data.data.buyerName,
           tokens: data.data.amount,
           percentage: data.data.ownership,
           property: data.data.property.name,
-          location: data.data.property.city?.name || '',
-          propertyId: data.data.property.id
+          location: data.data.property.city?.name || "",
+          propertyId: data.data.property.id,
         },
-        ...prev
+        ...prev,
       ]);
       // Aktifkan animasi koin jika propertyId dan koordinat valid
       const propertyId = data.data.property.id;
-      const property = data.data.property;
-      let coordinates: number[] | undefined = undefined;
-      if (property) {
-        if (typeof property?.long === 'number' && typeof property?.lat === 'number') {
-          coordinates = [property.long, property.lat];
-        } else {
-          coordinates = [];
-        }
-      }
-      if (propertyId && coordinates) {
-        setActiveAnimations(prev => [...prev, { id: propertyId, coordinates }]);
+      const p = data.data.property;
+
+      // Always make it number[] (never undefined)
+      const coordinates: number[] =
+        typeof p?.long === "number" && typeof p?.lat === "number" ? [p.long, p.lat] : [];
+
+      // Only animate if coordinates are valid
+      if (propertyId && coordinates.length === 2) {
+        setActiveAnimations((prev) => [...prev, { id: propertyId, coordinates }]);
+
         setTimeout(() => {
-          setActiveAnimations(prev => prev.filter(a => a.id !== propertyId));
+          setActiveAnimations((prev) => prev.filter((a) => a.id !== propertyId));
         }, 3000);
       }
     };
@@ -261,15 +279,35 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
   // Function untuk icon properti
   const typeProperty = (id: number, type: "Villa" | "Apartment" | "Hotel" | "Yacht" | "Land") => {
     if (type === "Villa") {
-      return <div className='w-4 h-4'><IconResort color={id === selectedProperty?.id ? "#FFFFFF" : "#00272C"} /></div>
+      return (
+        <div className="h-4 w-4">
+          <IconResort color={id === selectedProperty?.id ? "#FFFFFF" : "#00272C"} />
+        </div>
+      );
     } else if (type === "Apartment") {
-      return <div className='w-4 h-4'><IconApartment color={id === selectedProperty?.id ? "#FFFFFF" : "#00272C"} /></div>
+      return (
+        <div className="h-4 w-4">
+          <IconApartment color={id === selectedProperty?.id ? "#FFFFFF" : "#00272C"} />
+        </div>
+      );
     } else if (type === "Hotel") {
-      return <div className='w-4 h-4'><FaHotel color={id === selectedProperty?.id ? "#FFFFFF" : "#00272C"} /></div>
+      return (
+        <div className="h-4 w-4">
+          <FaHotel color={id === selectedProperty?.id ? "#FFFFFF" : "#00272C"} />
+        </div>
+      );
     } else if (type === "Yacht") {
-      return <div className='w-4 h-4'><FaShip color={id === selectedProperty?.id ? "#FFFFFF" : "#00272C"} /></div>
+      return (
+        <div className="h-4 w-4">
+          <FaShip color={id === selectedProperty?.id ? "#FFFFFF" : "#00272C"} />
+        </div>
+      );
     } else {
-      return <div className='w-4 h-4'><FaLandmark color={id === selectedProperty?.id ? "#FFFFFF" : "#00272C"} /></div>
+      return (
+        <div className="h-4 w-4">
+          <FaLandmark color={id === selectedProperty?.id ? "#FFFFFF" : "#00272C"} />
+        </div>
+      );
     }
   };
 
@@ -338,7 +376,7 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
   useEffect(() => {
     if (notifications.length > 0) {
       const timeout = setTimeout(() => {
-        setNotifications(prev => prev.slice(1));
+        setNotifications((prev) => prev.slice(1));
       }, 5000);
 
       return () => clearTimeout(timeout);
@@ -364,19 +402,22 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
       }, 50);
     };
     const node = containerRef.current;
-    node.addEventListener('transitionend', handleTransitionEnd);
+    node.addEventListener("transitionend", handleTransitionEnd);
 
     return () => {
       observer.disconnect();
-      node.removeEventListener('transitionend', handleTransitionEnd);
+      node.removeEventListener("transitionend", handleTransitionEnd);
     };
   }, [map]);
 
   return (
-    <div ref={containerRef} className={`container-map-box relative w-full h-full${isMinimized ? ' is-minimized' : ''}`}>
+    <div
+      ref={containerRef}
+      className={`container-map-box relative w-full h-full${isMinimized ? "is-minimized" : ""}`}
+    >
       {/* Notifikasi Pembelian */}
       {notifications.length > 0 && (
-        <div className="absolute top-4 left-1/2 transform -translate-x-1/2 z-20 w-[80%] max-md:w-[95%] max-w-[550px]">
+        <div className="absolute top-4 left-1/2 z-20 w-[80%] max-w-[550px] -translate-x-1/2 transform max-md:w-[95%]">
           {notifications.map((notification, index) => (
             <NotifPurchase
               notification={notification}
@@ -391,10 +432,10 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
         ref={mapRef}
         mapboxAccessToken={MAPBOX_TOKEN}
         {...viewState}
-        onMove={evt => setViewState(evt.viewState)}
-        onLoad={e => setMap(e.target as unknown as MapRef)}
+        onMove={(evt) => setViewState(evt.viewState)}
+        onLoad={(e) => setMap(e.target as unknown as MapRef)}
         mapStyle="mapbox://styles/mapbox/outdoors-v11"
-        style={{ width: '100%', height: '100%' }}
+        style={{ width: "100%", height: "100%" }}
         onClick={() => {
           setSelectedProperty(null);
           setIsHidePropList?.(false);
@@ -403,45 +444,45 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
         <NavigationControl position="top-right" />
 
         {/* Render all non-selected markers first */}
-        {properties.map(property => (
-          property.coordinates && property.id !== selectedProperty?.id && (
-            <Marker
-              key={property.id}
-              longitude={property.coordinates[0]}
-              latitude={property.coordinates[1]}
-              anchor="bottom"
-              onClick={e => {
-                e.originalEvent.stopPropagation();
-                setSelectedProperty(property);
-                setIsHidePropList?.(true);
-                if (onPropertySelect) {
-                  onPropertySelect(property.id);
-                }
-              }}
-              className='!font-openSans !font-semibold'
-            >
-              <div className={`cursor-pointer transition-all duration-300`}>
-                {/* Koin animasi jika properti sedang dalam pembelian aktif */}
-                {activeAnimations.some(a => a.id === property.id) && (
-                  <div className="absolute bottom-10 left-1/2 transform -translate-x-1/2 w-40 h-40 pointer-events-none">
-                    <Lottie animationData={coinAnimation} loop={true} />
-                  </div>
-                )}
-
-                {/* Marker properti */}
-                <div className={`flex gap-2 items-center justify-center rounded-full shadow-xl py-1 px-2 bg-white text-[#00272C] border border-gray-200`}>
-                  {typeProperty(property.id, property.type)}
-                  <span className="text-sm">${property.value.toLocaleString()}</span>
-                  {property.status?.icon && (
-                    <div className="w-4 h-4">
-                      {property.status.icon}
+        {properties.map(
+          (property) =>
+            property.coordinates &&
+            property.id !== selectedProperty?.id && (
+              <Marker
+                key={property.id}
+                longitude={property.coordinates[0]}
+                latitude={property.coordinates[1]}
+                anchor="bottom"
+                onClick={(e) => {
+                  e.originalEvent.stopPropagation();
+                  setSelectedProperty(property);
+                  setIsHidePropList?.(true);
+                  if (onPropertySelect) {
+                    onPropertySelect(property.id);
+                  }
+                }}
+                className="!font-openSans !font-semibold"
+              >
+                <div className={`cursor-pointer transition-all duration-300`}>
+                  {/* Koin animasi jika properti sedang dalam pembelian aktif */}
+                  {activeAnimations.some((a) => a.id === property.id) && (
+                    <div className="pointer-events-none absolute bottom-10 left-1/2 h-40 w-40 -translate-x-1/2 transform">
+                      <Lottie animationData={coinAnimation} loop={true} />
                     </div>
                   )}
+
+                  {/* Marker properti */}
+                  <div
+                    className={`flex items-center justify-center gap-2 rounded-full border border-gray-200 bg-white px-2 py-1 text-[#00272C] shadow-xl`}
+                  >
+                    {typeProperty(property.id, property.type)}
+                    <span className="text-sm">${property.value.toLocaleString()}</span>
+                    {property.status?.icon && <div className="h-4 w-4">{property.status.icon}</div>}
+                  </div>
                 </div>
-              </div>
-            </Marker>
-          )
-        ))}
+              </Marker>
+            )
+        )}
 
         {/* Render selected marker last, so it's always on top */}
         {selectedProperty && selectedProperty.coordinates && (
@@ -450,28 +491,28 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
             longitude={selectedProperty.coordinates[0]}
             latitude={selectedProperty.coordinates[1]}
             anchor="bottom"
-            onClick={e => {
+            onClick={(e) => {
               e.originalEvent.stopPropagation();
               // Do nothing, already selected
             }}
-            className='!font-openSans !font-semibold'
+            className="!font-openSans !font-semibold"
           >
-            <div className={`cursor-pointer transition-all duration-300 scale-125 z-50`}>
+            <div className={`z-50 scale-125 cursor-pointer transition-all duration-300`}>
               {/* Koin animasi jika properti sedang dalam pembelian aktif */}
-              {activeAnimations.some(a => a.id === selectedProperty.id) && (
-                <div className="absolute bottom-10 left-1/2 transform -translate-x-1/2 w-40 h-40 pointer-events-none">
+              {activeAnimations.some((a) => a.id === selectedProperty.id) && (
+                <div className="pointer-events-none absolute bottom-10 left-1/2 h-40 w-40 -translate-x-1/2 transform">
                   <Lottie animationData={coinAnimation} loop={true} />
                 </div>
               )}
 
               {/* Marker properti */}
-              <div className={`flex gap-2 items-center justify-center rounded-full shadow-xl py-1 px-2 bg-[#00272C] text-white`}>
+              <div
+                className={`flex items-center justify-center gap-2 rounded-full bg-[#00272C] px-2 py-1 text-white shadow-xl`}
+              >
                 {typeProperty(selectedProperty.id, selectedProperty.type)}
                 <span className="text-sm">${selectedProperty.value.toLocaleString()}</span>
                 {selectedProperty.status?.icon && (
-                  <div className="w-4 h-4">
-                    {selectedProperty.status.icon}
-                  </div>
+                  <div className="h-4 w-4">{selectedProperty.status.icon}</div>
                 )}
               </div>
             </div>
@@ -480,12 +521,18 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
       </Map>
       {/* Card property fix di bawah map */}
       {selectedProperty && (
-        <div className={`absolute ${!isMinimized ? 'left-0 right-0 bottom-0' : 'left-1/2 transform -translate-x-1/2 bottom-0'} z-30 px-4 pb-4 flex justify-center pointer-events-none`} onClick={e => e.stopPropagation()}>
-          <div className={`w-full ${isMinimized ? '' : 'max-w-[500px]'} pointer-events-auto`}>
-            <PopupCardMap onClose={() => {
-              setSelectedProperty(null);
-              setIsHidePropList?.(false);
-            }} property={selectedProperty} />
+        <div
+          className={`absolute ${!isMinimized ? "right-0 bottom-0 left-0" : "bottom-0 left-1/2 -translate-x-1/2 transform"} pointer-events-none z-30 flex justify-center px-4 pb-4`}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div className={`w-full ${isMinimized ? "" : "max-w-[500px]"} pointer-events-auto`}>
+            <PopupCardMap
+              onClose={() => {
+                setSelectedProperty(null);
+                setIsHidePropList?.(false);
+              }}
+              property={selectedProperty}
+            />
           </div>
         </div>
       )}
