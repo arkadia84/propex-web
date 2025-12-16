@@ -177,11 +177,11 @@ export default function EditListingPage() {
           const getCityLabel = (countryId: number, cityId: number): string => {
             if (countryId === 102) {
               // Indonesia
-              const cityData = Object.values(INDONESIA_CITIES_MAP).find(c => c.cityId === cityId);
+              const cityData = Object.values(INDONESIA_CITIES_MAP).find((c) => c.cityId === cityId);
               return cityData?.label ?? "";
             } else if (countryId === 215) {
               // Thailand
-              const cityData = Object.values(THAILAND_CITIES_MAP).find(c => c.cityId === cityId);
+              const cityData = Object.values(THAILAND_CITIES_MAP).find((c) => c.cityId === cityId);
               return cityData?.label ?? "";
             }
             return "";
@@ -408,7 +408,7 @@ export default function EditListingPage() {
 
     try {
       setIsLoadingSubmit(true);
-      
+
       // Use pre-set IDs from SectionAboutProperty's CITIES_MAP
       const countryId = updatedForm.countryId;
       const subdistrictId = updatedForm.subdistrictId;
