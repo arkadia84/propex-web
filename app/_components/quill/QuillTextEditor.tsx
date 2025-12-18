@@ -92,16 +92,12 @@ export const QuillTextEditor: React.FC<QuillTextEditorProps> = ({
             const delta = quillRef.current.getContents();
             const deltaString = JSON.stringify(delta);
             onChangeRef.current(deltaString);
-          } catch (error) {
-            console.error("Error in text-change handler:", error);
-          }
+          } catch (error) {}
         }
       });
 
       setIsInitialized(true);
-    } catch (error) {
-      console.error("Failed to initialize Quill:", error);
-    }
+    } catch (error) {}
   }, [editorNode, placeholder, disabled, isInitialized, value]);
 
   // Cleanup function
@@ -110,9 +106,7 @@ export const QuillTextEditor: React.FC<QuillTextEditorProps> = ({
       try {
         quillRef.current.off("text-change");
         quillRef.current = null;
-      } catch (error) {
-        console.error("Error cleaning up Quill:", error);
-      }
+      } catch (error) {}
     }
     setIsInitialized(false);
   }, []);

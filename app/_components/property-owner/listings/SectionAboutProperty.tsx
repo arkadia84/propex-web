@@ -185,7 +185,6 @@ const PhotoDropzone = ({
       try {
         return URL.createObjectURL(photo);
       } catch (error) {
-        console.error("Error creating object URL:", error);
         return null;
       }
     }
@@ -294,7 +293,6 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
         newPhotos[idx] = file;
         setForm({ ...form, photos: newPhotos });
       } catch (error) {
-        console.error("Error saving photo:", error);
         // Optionally show error toast
       }
     } else {
@@ -303,9 +301,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
         await photoStorage.deletePhotoWithFallback(`property_photo_${idx}`);
         newPhotos[idx] = null;
         setForm({ ...form, photos: newPhotos });
-      } catch (error) {
-        console.error("Error deleting photo:", error);
-      }
+      } catch (error) {}
     }
   };
 
@@ -318,7 +314,6 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
   const handleRemovePhoto = (idx: number) => {
     if (disabledProps) return;
     const photoToRemove = form.photos[idx];
-    console.log(photoToRemove, "photoToRemove");
     const newPhotos = [...form.photos];
     newPhotos[idx] = null;
     setForm({ ...form, photos: newPhotos });
@@ -328,7 +323,6 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
       typeof (photoToRemove as { id: string | number; url: string }).id !== "undefined"
     ) {
       const id = (photoToRemove as { id: string | number; url: string }).id;
-      console.log(id, "id");
       onRemovePhotoWithId(id);
     }
   };
@@ -387,9 +381,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
           // JANGAN fetch dan konversi ke File, cukup simpan string URL
           loadedPhotos[i] = form.photos[i];
         }
-      } catch (error) {
-        console.error(`Error loading photo ${i}:`, error);
-      }
+      } catch (error) {}
     }
     setForm({ ...form, photos: loadedPhotos });
   };
@@ -609,7 +601,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
                 value={form.leaseDuration}
                 onChange={handleInputChange}
                 min={0}
-                className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                className="h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
                 disabled={disabledProps}
               />
             </div>
@@ -634,7 +626,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
                 placeholder="Input Property Name"
                 value={form.propertyName}
                 onChange={handleInputChange}
-                className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                className="h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
                 disabled={disabledProps}
               />
             </div>
@@ -655,7 +647,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
                 value={form.description}
                 onChange={handleDescriptionChange}
                 placeholder="Input Property Description"
-                className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                className="h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
                 disabled={disabledProps}
                 error={!!errors.description}
               />
@@ -684,7 +676,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
                   value={formatNumber(parseFormattedNumber(String(form.bedroom || 0)))}
                   onChange={handleInputChange}
                   min={0}
-                  className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                  className="h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
                   disabled={disabledProps}
                 />
               </div>
@@ -709,7 +701,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
                   value={formatNumber(parseFormattedNumber(String(form.bathroom || 0)))}
                   onChange={handleInputChange}
                   min={0}
-                  className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                  className="h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
                   disabled={disabledProps}
                 />
               </div>
@@ -735,7 +727,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
                 value={formatNumber(parseFormattedNumber(String(form.area || 0)))}
                 onChange={handleInputChange}
                 min={0}
-                className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                className="h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
                 disabled={disabledProps}
               />
             </div>
@@ -758,7 +750,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
               placeholder="Input Website Link"
               value={form.airbnbLink}
               onChange={handleInputChange}
-              className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+              className="h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
               disabled={disabledProps}
             />
           </div>
@@ -834,4 +826,3 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
 };
 
 export default SectionAboutProperty;
-

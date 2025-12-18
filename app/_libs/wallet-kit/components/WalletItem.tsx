@@ -36,7 +36,6 @@ export const GoogleWalletItem = ({
         setLoading(true);
         await callback(response);
       } catch (error) {
-        console.error(error);
       } finally {
         if (pathname === "/login") {
           setLoading(true);

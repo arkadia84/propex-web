@@ -91,10 +91,8 @@ export default function SendTokenDialog({
         toast.error(res.message || "Transfer failed");
       }
     } catch (error: any) {
-      console.error("Error submitting property:", error);
       if (error?.response?.data?.message) {
         if (error.response.data.message.toLowerCase().includes("invalid address")) {
-          console.log("Invalid address");
           toast.error("Invalid address");
           setLoading(false);
           return;
@@ -132,7 +130,6 @@ export default function SendTokenDialog({
         toast.error(res.message || "Transfer failed");
       }
     } catch (error: any) {
-      console.error("Error submitting property:", error);
       if (error?.response?.data?.message) {
         if (error.response.data.message.toLowerCase().includes("invalid address")) {
           toast.error("Invalid address");

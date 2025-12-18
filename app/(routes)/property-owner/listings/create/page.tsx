@@ -181,7 +181,6 @@ export default function CreateListingPage() {
       // Location section skip for now (jika ada, tambahkan validateLocation)
       if (i === 1) continue;
       const result = sectionValidators[i](form);
-      console.log(result, "result", i, "index");
       if (!result.success) {
         setActiveStep(i);
         // Optionally show error toast
@@ -221,7 +220,7 @@ export default function CreateListingPage() {
     dispatch({ listingForm: form });
     try {
       setIsLoading(true);
-      
+
       // Use pre-set IDs from SectionAboutProperty's CITIES_MAP
       const countryId = form.countryId;
       const subdistrictId = form.subdistrictId;
@@ -322,7 +321,6 @@ export default function CreateListingPage() {
               formData.append(`photos.${index}`, file);
             } catch (e) {
               // Optionally log or toast error, but skip this photo
-              console.error("Invalid base64 photo at index", index, e);
               return;
             }
           }
@@ -341,7 +339,6 @@ export default function CreateListingPage() {
       }
       documentStorage.completeCleanup();
     } catch (error: any) {
-      console.error("Error submitting property:", error);
       if (error?.response?.data?.message) {
         if (error.response.data.message.includes("body/airbnbListingLink")) {
           toast.error("Invalid URL format");
@@ -566,7 +563,6 @@ export default function CreateListingPage() {
                 const file = new File([blob], `photo_${index}.jpg`, { type: "image/jpeg" });
                 formData.append(`photos.${index}`, file);
               } catch (e) {
-                console.error("Invalid base64 photo at index", index, e);
                 return;
               }
             }
@@ -588,8 +584,6 @@ export default function CreateListingPage() {
       }
       documentStorage.completeCleanup();
     } catch (error: unknown) {
-      console.error("Error saving draft:", error);
-
       const errorMessage =
         error && typeof error === "object" && "response" in error
           ? (error.response as { data?: { message?: string } })?.data?.message

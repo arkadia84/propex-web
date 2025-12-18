@@ -26,7 +26,6 @@ export function useWalletConnectUri(
 
     async function handleMessage(message: any) {
       const { type, data } = message;
-      console.log("WC Message", type, data);
       if (type === "display_uri") {
         setUri(data);
       }
@@ -40,8 +39,6 @@ export function useWalletConnectUri(
         */
     }
     async function handleDisconnect() {
-      console.log("WC Disconnect");
-
       if (connector) connectWallet(connector);
     }
 
@@ -62,20 +59,15 @@ export function useWalletConnectUri(
         if (error.code) {
           switch (error.code) {
             case 4001:
-              console.log("error.code - User rejected");
               connectWalletConnect(connector); // Regenerate QR code
               break;
             default:
-              console.log("error.code - Unknown Error");
               setError("Failed to connect, please refresh the page and try again.");
               setTimeout(() => {
                 setError(undefined);
               }, 5000);
               break;
           }
-        } else {
-          // Sometimes the error doesn't respond with a code
-          console.log("WalletConnect cannot connect.", error);
         }
       }
     }
@@ -85,11 +77,9 @@ export function useWalletConnectUri(
       if (!connector || uri) return;
       if (connector && !isConnected) {
         connectWalletConnect(connector);
-        console.log("add wc listeners");
         connector.emitter.on("message", handleMessage);
         connector.emitter.on("disconnect", handleDisconnect);
         return () => {
-          console.log("remove wc listeners");
           connector.emitter.off("message", handleMessage);
           connector.emitter.off("disconnect", handleDisconnect);
         };

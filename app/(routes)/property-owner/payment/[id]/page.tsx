@@ -86,7 +86,6 @@ export default function PaymentPage() {
       setProperty(response.data);
       setSafeAddress(response?.data?.safeAddress || "");
     } catch (error) {
-      console.error("Error fetching property:", error);
     } finally {
       setIsLoading(false);
     }

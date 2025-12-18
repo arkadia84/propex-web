@@ -250,7 +250,6 @@ export const validatePropertyListing = (form: any) => {
     return { success: true, errors: {} };
   } catch (error) {
     if (error instanceof z.ZodError) {
-      console.log(error, "error");
       const errors: Record<string, string> = {};
       error.errors.forEach((err) => {
         if (err.path) {

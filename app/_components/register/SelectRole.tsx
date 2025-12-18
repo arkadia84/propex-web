@@ -30,7 +30,6 @@ export function SelectRole({ formData, updateFormData, onNext, onPrevious }: Sel
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    console.log("formData", formData);
     if (formData.role) {
       try {
         // Safely get values from localStorage
@@ -71,7 +70,6 @@ export function SelectRole({ formData, updateFormData, onNext, onPrevious }: Sel
 
         onNext();
       } catch (error) {
-        console.log(error);
         if (error instanceof AxiosError) {
           toast.error(error.response?.data.message);
         } else {

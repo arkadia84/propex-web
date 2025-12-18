@@ -40,7 +40,6 @@ export default function CreateDaoProposalPage() {
         setPropertyInfo(res.data);
         setPortfolioItem(item || null);
       } catch (error) {
-        console.error("Failed to fetch property:", error);
       } finally {
         setLoading(false);
       }
@@ -161,7 +160,6 @@ export default function CreateDaoProposalPage() {
       });
       setShowNotifModal(true);
     } catch (error: any) {
-      console.error("Failed to create proposal:", error);
       setNotifData({
         type: "error",
         title: "Proposal Submission Failed",

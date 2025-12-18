@@ -1,38 +1,38 @@
 // app/api/link-preview/route.ts
-import { NextResponse } from 'next/server';
-import * as cheerio from 'cheerio';
+import { NextResponse } from "next/server";
+import * as cheerio from "cheerio";
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
-  const url = searchParams.get('url');
-  
+  const url = searchParams.get("url");
+
   if (!url) {
-    return NextResponse.json({ error: 'URL is required' }, { status: 400 });
+    return NextResponse.json({ error: "URL is required" }, { status: 400 });
   }
 
   try {
     const response = await fetch(url);
     const html = await response.text();
     const $ = cheerio.load(html);
-    
+
     // Ekstrak metadata
     const metaTags: Record<string, string> = {};
-    $('meta').each((_, element) => {
-      const property = $(element).attr('property') || $(element).attr('name');
-      const content = $(element).attr('content');
+    $("meta").each((_, element) => {
+      const property = $(element).attr("property") || $(element).attr("name");
+      const content = $(element).attr("content");
       if (property && content) {
         metaTags[property] = content;
       }
     });
 
     return NextResponse.json({
-      title: $('title').text() || metaTags['og:title'] || metaTags['twitter:title'],
-      description: metaTags.description || metaTags['og:description'] || metaTags['twitter:description'],
-      image: metaTags['og:image'] || metaTags['twitter:image'],
-      siteName: metaTags['og:site_name']
+      title: $("title").text() || metaTags["og:title"] || metaTags["twitter:title"],
+      description:
+        metaTags.description || metaTags["og:description"] || metaTags["twitter:description"],
+      image: metaTags["og:image"] || metaTags["twitter:image"],
+      siteName: metaTags["og:site_name"],
     });
   } catch (error) {
-    console.error('Error fetching URL metadata:', error);
-    return NextResponse.json({ error: 'Failed to fetch URL metadata' }, { status: 500 });
+    return NextResponse.json({ error: "Failed to fetch URL metadata" }, { status: 500 });
   }
 }
