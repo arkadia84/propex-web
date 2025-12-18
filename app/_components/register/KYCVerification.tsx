@@ -55,10 +55,6 @@ export function KYCVerification({ formData, updateFormData, onClose }: KYCVerifi
       }
     };
 
-    script.onerror = () => {
-      console.error("Failed to load Blockpass script.");
-    };
-
     return () => {
       document.body.removeChild(script);
     };
@@ -71,8 +67,6 @@ export function KYCVerification({ formData, updateFormData, onClose }: KYCVerifi
       blockpassInstance.current.on("KYCConnectSuccess", () => {
         updateFormData({ isVerified: true });
       });
-    } else {
-      console.error("Blockpass is not loaded yet.");
     }
   };
 

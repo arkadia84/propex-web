@@ -164,7 +164,6 @@ export default function HomePage() {
       })) as Property[];
       setProperties(mappedProperties);
     } catch (error) {
-      console.error("Error fetching properties:", error);
     } finally {
       setIsLoading(false);
     }
@@ -197,7 +196,6 @@ export default function HomePage() {
 
         router.refresh();
       } catch (error: any) {
-        console.error("Error updating verification status:", error);
         toast.error(error?.response?.data?.message || "Failed to update verification status");
       }
     }
@@ -285,9 +283,7 @@ export default function HomePage() {
                             .then((res) => {
                               setProperty(res.data);
                             })
-                            .catch((err) => {
-                              console.log(err);
-                            });
+                            .catch((err) => {});
                           setVisibleModalBuyToken(true);
                         }
                       }}
@@ -355,9 +351,7 @@ export default function HomePage() {
                         .then((res) => {
                           setProperty(res.data);
                         })
-                        .catch((err) => {
-                          console.log(err);
-                        });
+                        .catch((err) => {});
                       setVisibleModalBuyToken(true);
                     }
                   }}

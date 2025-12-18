@@ -52,7 +52,6 @@ const PropertyPage = () => {
         const res = await getDetailProperty(params.id as string);
         setPropertyInfo(res.data);
       } catch (error) {
-        console.error("Failed to fetch property:", error);
         setPropertyInfo(null);
       } finally {
         setLoadingProperty(false);

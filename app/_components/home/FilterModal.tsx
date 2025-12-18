@@ -174,7 +174,6 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
             countries: Array.isArray(filteredCountries) ? filteredCountries : [],
           }));
         } catch (error) {
-          console.error("Error fetching countries:", error);
         } finally {
           setIsLoading((prev) => ({ ...prev, countries: false }));
         }
@@ -299,13 +298,11 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
       filterValues.push(true.toString());
       filterOperators.push("=");
       filterKeys.push("isComingSoon");
-    }
-    else if (propertyStatusOption === "active") {
+    } else if (propertyStatusOption === "active") {
       filterValues.push(false.toString());
       filterOperators.push("=");
       filterKeys.push("isComingSoon");
-    }
-    else if (propertyStatusOption === "soldOut") {
+    } else if (propertyStatusOption === "soldOut") {
       filterValues.push(true.toString());
       filterOperators.push("=");
       filterKeys.push("isSoldOut");
@@ -633,9 +630,7 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
                 checked={propertyStatusOption === "all"}
                 onChange={() => setPropertyStatusOption("all")}
               />
-              <span className="flex items-center gap-1">
-                All
-              </span>
+              <span className="flex items-center gap-1">All</span>
             </label>
             <label className="flex items-center gap-2">
               <input
@@ -645,9 +640,7 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
                 checked={propertyStatusOption === "comingSoon"}
                 onChange={() => setPropertyStatusOption("comingSoon")}
               />
-              <span className="flex items-center gap-1">
-                Coming Soon
-              </span>
+              <span className="flex items-center gap-1">Coming Soon</span>
             </label>
             <label className="flex items-center gap-2">
               <input
@@ -657,9 +650,7 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
                 checked={propertyStatusOption === "active"}
                 onChange={() => setPropertyStatusOption("active")}
               />
-              <span className="flex items-center gap-1">
-                Active
-              </span>
+              <span className="flex items-center gap-1">Active</span>
             </label>
             <label className="flex items-center gap-2">
               <input
@@ -669,9 +660,7 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
                 checked={propertyStatusOption === "soldOut"}
                 onChange={() => setPropertyStatusOption("soldOut")}
               />
-              <span className="flex items-center gap-1">
-                Sold Out
-              </span>
+              <span className="flex items-center gap-1">Sold Out</span>
             </label>
           </div>
         </div>

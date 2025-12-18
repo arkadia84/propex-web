@@ -122,7 +122,6 @@ export default function AuthPage() {
       } else {
         setError("Failed to send OTP. Please try again.");
       }
-      console.error("Error requesting OTP:", error);
     } finally {
       setIsLoading(false);
     }
@@ -143,7 +142,6 @@ export default function AuthPage() {
       } else {
         setError("Failed to send OTP. Please try again.");
       }
-      console.error("Error requesting WhatsApp OTP:", error);
     } finally {
       setIsLoading(false);
     }
@@ -194,7 +192,6 @@ export default function AuthPage() {
       setOtpValues(["", "", "", "", "", ""]);
       setShowOtp(false);
     } catch (error: any) {
-      console.error("Error verifying OTP:", error);
       if (error?.message) {
         setError(error.message);
       } else {
@@ -223,7 +220,6 @@ export default function AuthPage() {
       } else {
         setError("Failed to resend OTP. Please try again.");
       }
-      console.error("Error resending OTP:", error);
     } finally {
       setIsLoading(false);
     }

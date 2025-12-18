@@ -104,9 +104,7 @@ async function getLocationDetails(
         subdistrict: subdistrict || "",
       };
     }
-  } catch (error) {
-    console.error("Error fetching location details:", error);
-  }
+  } catch (error) {}
   return form;
 }
 
@@ -253,7 +251,6 @@ export default function EditListingPage() {
           setForm(transformedData);
         }
       } catch (error) {
-        console.error("Error fetching property:", error);
         toast.error("Failed to fetch property data. Please try again.");
       } finally {
         setIsLoading(false);
@@ -523,7 +520,6 @@ export default function EditListingPage() {
                 const file = new File([blob], `photo_${index}.jpg`, { type: "image/jpeg" });
                 formData.append(`photos.${index}`, file);
               } catch (e) {
-                console.error("Invalid base64 photo at index", index, e);
                 return;
               }
             }
@@ -531,12 +527,8 @@ export default function EditListingPage() {
         }
       );
       if (deletedMediaIds.length > 0) {
-        console.log(deletedMediaIds, "deletedMediaIds");
         formData.append("deletedMediaId", getCommaSeparatedIds(deletedMediaIds));
       }
-      formData.forEach((value, key) => {
-        console.log(key, value, "key, value");
-      });
 
       const response = await updatePropertyOwnerListing(formData);
       if (response) {
@@ -561,7 +553,6 @@ export default function EditListingPage() {
       }
       documentStorage.completeCleanup();
     } catch (error: any) {
-      console.error("Error submitting property:", error);
       if (error?.response?.data?.message) {
         if (error.response.data.message.includes("perks")) {
           toast.error("Perks must be between 0% and 100%");
@@ -765,7 +756,6 @@ export default function EditListingPage() {
                   });
                   formData.append(`photos.${index}`, file);
                 } catch (e) {
-                  console.error("Invalid base64 photo at index", index, e);
                   return;
                 }
               }
@@ -784,7 +774,6 @@ export default function EditListingPage() {
       }
 
       if (deletedMediaIds.length > 0) {
-        console.log(deletedMediaIds, "deletedMediaIds");
         formData.append("deletedMediaId", getCommaSeparatedIds(deletedMediaIds));
       }
 
@@ -803,8 +792,6 @@ export default function EditListingPage() {
 
       documentStorage.completeCleanup();
     } catch (error: unknown) {
-      console.error("Error saving draft:", error);
-
       const errorMessage =
         error && typeof error === "object" && "response" in error
           ? (error.response as { data?: { message?: string } })?.data?.message

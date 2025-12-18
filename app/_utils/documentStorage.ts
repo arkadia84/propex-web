@@ -83,7 +83,6 @@ class DocumentStorage {
         request.onerror = () => reject(request.error);
       });
     } catch (error) {
-      console.error("Error saving document to IndexedDB:", error);
       throw error;
     }
   }
@@ -109,7 +108,6 @@ class DocumentStorage {
         request.onerror = () => reject(request.error);
       });
     } catch (error) {
-      console.error("Error getting document from IndexedDB:", error);
       return null;
     }
   }
@@ -126,7 +124,6 @@ class DocumentStorage {
         request.onerror = () => reject(request.error);
       });
     } catch (error) {
-      console.error("Error deleting document from IndexedDB:", error);
       throw error;
     }
   }
@@ -143,7 +140,6 @@ class DocumentStorage {
         request.onerror = () => reject(request.error);
       });
     } catch (error) {
-      console.error("Error clearing documents from IndexedDB:", error);
       throw error;
     }
   }
@@ -173,7 +169,6 @@ class DocumentStorage {
       // Save to IndexedDB
       await this.saveDocument(id, file);
     } catch (error) {
-      console.error("Error saving existing document:", error);
       throw error;
     }
   }
@@ -236,7 +231,6 @@ class DocumentStorage {
           })
           .catch(() => resolve(null));
       } catch (error) {
-        console.error("Error getting document from localStorage:", error);
         resolve(null);
       }
     });
@@ -465,9 +459,7 @@ class DocumentStorage {
 
       // Delete from storage
       await this.deleteDocumentWithFallback(id);
-    } catch (error) {
-      console.error("Error cleaning up document:", error);
-    }
+    } catch (error) {}
   }
 
   // Complete cleanup with URL revocation
@@ -481,10 +473,7 @@ class DocumentStorage {
 
       // Note: Object URLs should be revoked by the components that created them
       // This is just a safety measure for the storage cleanup
-      console.log(`Cleaned up ${documentIds.length} documents from storage`);
-    } catch (error) {
-      console.error("Error during complete cleanup:", error);
-    }
+    } catch (error) {}
   }
 
   // Get storage usage information
@@ -512,7 +501,6 @@ class DocumentStorage {
         categories,
       };
     } catch (error) {
-      console.error("Error getting storage info:", error);
       return { totalDocuments: 0, totalSize: 0, categories: { image: 0, document: 0 } };
     }
   }

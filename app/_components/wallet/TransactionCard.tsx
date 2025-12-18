@@ -197,7 +197,6 @@ export default function TransactionCard({
       }, 2000);
     } catch (error: any) {
       setLoadingApprove(false);
-      console.error("Error submitting property:", error);
       if (error?.response?.data?.message) {
         toast.error(error.response.data.message);
       } else {
@@ -225,7 +224,6 @@ export default function TransactionCard({
       }, 2000);
     } catch (error: any) {
       setLoadingReject(false);
-      console.error("Error submitting property:", error);
       if (error?.response?.data?.message) {
         toast.error(error.response.data.message);
       } else {

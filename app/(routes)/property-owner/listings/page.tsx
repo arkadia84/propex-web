@@ -71,7 +71,6 @@ const MyListings = () => {
         ]);
       }
     } catch (error) {
-      console.error("Error fetching listings:", error);
     } finally {
       setIsLoading(false);
     }
@@ -205,7 +204,7 @@ const MyListings = () => {
   };
 
   return (
-    <div className="bg-white min-h-screen p-6">
+    <div className="min-h-screen bg-white p-6">
       <div className="mx-auto max-w-[1120px]">
         {/* Header with button */}
         <div className="mb-8 flex items-center justify-between">
@@ -214,21 +213,22 @@ const MyListings = () => {
 
         {/* Listings Info */}
         <div className="mb-5 flex items-end justify-between gap-4 max-lg:w-full max-md:flex-col max-md:items-start">
-          <div className="flex lg:gap-6 gap-2 rounded-xl bg-[#F7F9FB] px-2 py-3 max-lg:w-full max-lg:justify-center lg:px-6">
+          <div className="flex gap-2 rounded-xl bg-[#F7F9FB] px-2 py-3 max-lg:w-full max-lg:justify-center lg:gap-6 lg:px-6">
             {tabCounts.map((tab, idx) => (
               <div
                 key={tab.id}
-                className={
-                  cn("flex flex-col gap-1", idx === tabCounts.length - 1 ? "" : "border-r border-[#D9DFDF] lg:pr-6 pr-2")
-                }
+                className={cn(
+                  "flex flex-col gap-1",
+                  idx === tabCounts.length - 1 ? "" : "border-r border-[#D9DFDF] pr-2 lg:pr-6"
+                )}
               >
                 <span className="text-sm text-[#6D6D6D] max-lg:text-[10px]">{tab.label}</span>
-                <span className="font-semibold text-black max-lg:text-xs whitespace-nowrap">
+                <span className="font-semibold whitespace-nowrap text-black max-lg:text-xs">
                   {tab.count} Listings
                 </span>
               </div>
             ))}
-            <div className={`flex flex-col gap-1 border-l border-[#D9DFDF] lg:pl-6 pl-2`}>
+            <div className={`flex flex-col gap-1 border-l border-[#D9DFDF] pl-2 lg:pl-6`}>
               <span className={`text-sm text-[#6D6D6D] max-lg:text-[10px]`}>Total Earnings</span>
               <span className="font-semibold text-black max-lg:text-xs">
                 $
@@ -269,7 +269,9 @@ const MyListings = () => {
                   {listing.medias.length > 0 ? (
                     <Image
                       src={
-                        listing.medias[0]?.url && typeof listing.medias[0]?.url === "string" && listing.medias[0]?.url.startsWith("http")
+                        listing.medias[0]?.url &&
+                        typeof listing.medias[0]?.url === "string" &&
+                        listing.medias[0]?.url.startsWith("http")
                           ? listing.medias[0].url
                           : "/images/no-image.png"
                       }
@@ -317,7 +319,7 @@ const MyListings = () => {
                       {/* Value */}
                       <div className="border-r border-[#D9DFDF] pr-3">
                         <p className="text-[8px] text-[#6D6D6D] lg:text-xs">Value</p>
-                        <p className="text-xs font-semibold text-[#222222] lg:text-sm whitespace-nowrap">
+                        <p className="text-xs font-semibold whitespace-nowrap text-[#222222] lg:text-sm">
                           {formatCurrency(listing.value)}
                         </p>
                       </div>
@@ -326,7 +328,7 @@ const MyListings = () => {
                       {listing.status === PropertyStatus.PUBLISHED && (
                         <div className="border-r border-[#D9DFDF] pr-3">
                           <p className="text-[8px] text-[#6D6D6D] lg:text-xs">Tokenization</p>
-                          <p className="text-xs font-semibold text-[#222222] lg:text-sm whitespace-nowrap">
+                          <p className="text-xs font-semibold whitespace-nowrap text-[#222222] lg:text-sm">
                             {formatNumber(listing.tokenTotal)} Tokens
                           </p>
                         </div>
@@ -335,7 +337,7 @@ const MyListings = () => {
                       {listing.status === PropertyStatus.PUBLISHED ? (
                         <div>
                           <p className="text-[8px] text-[#6D6D6D] lg:text-xs">End Date</p>
-                          <p className="text-xs font-semibold text-[#222222] lg:text-sm whitespace-nowrap">
+                          <p className="text-xs font-semibold whitespace-nowrap text-[#222222] lg:text-sm">
                             {listing.publishedAt
                               ? new Date(
                                   new Date(listing.publishedAt).getTime() +
@@ -353,7 +355,7 @@ const MyListings = () => {
                           <p className="text-[8px] text-[#6D6D6D] lg:text-xs">
                             Fundraising Duration
                           </p>
-                          <p className="text-xs font-semibold text-[#222222] lg:text-sm whitespace-nowrap">
+                          <p className="text-xs font-semibold whitespace-nowrap text-[#222222] lg:text-sm">
                             {formatNumber(listing.financingDuration)} Days
                           </p>
                         </div>
@@ -363,7 +365,7 @@ const MyListings = () => {
                       {listing.status === PropertyStatus.PUBLISHED && (
                         <div className="border-x border-[#D9DFDF] px-3">
                           <p className="text-[8px] text-[#6D6D6D] lg:text-xs">Value Sold</p>
-                          <p className="text-xs font-semibold text-[#222222] lg:text-sm whitespace-nowrap">
+                          <p className="text-xs font-semibold whitespace-nowrap text-[#222222] lg:text-sm">
                             $
                             {calculateValueSold(
                               listing.value,
@@ -386,7 +388,7 @@ const MyListings = () => {
                       {listing.status === PropertyStatus.PUBLISHED && (
                         <div>
                           <p className="text-[8px] text-[#6D6D6D] lg:text-xs">Earnings</p>
-                          <p className="text-xs font-semibold text-[#222222] lg:text-sm whitespace-nowrap">
+                          <p className="text-xs font-semibold whitespace-nowrap text-[#222222] lg:text-sm">
                             {formatCurrency(listing?.earnings || 0)}
                           </p>
                         </div>

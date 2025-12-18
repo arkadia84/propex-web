@@ -66,18 +66,15 @@ export const UnifiedAuthProvider = ({ children }: { children: React.ReactNode })
       });
 
       if (result?.error) {
-        console.error("❌ Sign in error:", result.error);
         throw new Error(result.error);
       }
 
       if (!result?.ok) {
-        console.error("❌ Sign in not successful");
         throw new Error("Sign in failed");
       }
 
       // Redirect based on user status - will be handled by AuthGuard
     } catch (err) {
-      console.error("❌ Google login failed:", err);
       toast.error("Google login failed. Please try again.");
       logout();
     } finally {
@@ -100,7 +97,6 @@ export const UnifiedAuthProvider = ({ children }: { children: React.ReactNode })
 
       setVerificationToken(null);
     } catch (err) {
-      console.error("Email login failed:", err);
       if (err instanceof AxiosError) {
         toast.error(err.response?.data.message);
       } else {
@@ -126,7 +122,6 @@ export const UnifiedAuthProvider = ({ children }: { children: React.ReactNode })
 
       setVerificationToken(null);
     } catch (err) {
-      console.error("WhatsApp login failed:", err);
       if (err instanceof AxiosError) {
         toast.error(err.response?.data.message);
       } else {
@@ -141,18 +136,14 @@ export const UnifiedAuthProvider = ({ children }: { children: React.ReactNode })
     try {
       const res = await requestEmailOtp({ email });
       setVerificationToken(res.data);
-    } catch (err) {
-      console.error("Email verification failed:", err);
-    }
+    } catch (err) {}
   };
 
   const handleRequestWhatsappOtp = async (phoneNumber: string) => {
     try {
       const res = await requestWhatsappOtp({ phoneNumber });
       setVerificationToken(res.data);
-    } catch (err) {
-      console.error("Whatsapp verification failed:", err);
-    }
+    } catch (err) {}
   };
 
   const handleSiweVerification = async () => {
@@ -185,7 +176,6 @@ export const UnifiedAuthProvider = ({ children }: { children: React.ReactNode })
         throw new Error(result.error);
       }
     } catch (error) {
-      console.error("Siwe verification failed:", error);
       logout();
     } finally {
       setIsLoading(false);

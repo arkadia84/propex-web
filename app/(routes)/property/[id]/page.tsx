@@ -162,9 +162,7 @@ const PropertyPage = () => {
           setIsInWaitingList(res.data);
           setShowWaitlistAnimation(false);
         })
-        .catch((err) => {
-          console.log(err);
-        });
+        .catch((err) => {});
     } else {
       joinWaitlist(data)
         .then((res) => {
@@ -175,9 +173,7 @@ const PropertyPage = () => {
             setVisibleModalWaitlistSuccess(true);
           }
         })
-        .catch((err) => {
-          console.log(err);
-        });
+        .catch((err) => {});
     }
   };
 
@@ -236,9 +232,7 @@ const PropertyPage = () => {
       .then((res) => {
         setProperty(res.data);
       })
-      .catch((err) => {
-        console.log(err);
-      });
+      .catch((err) => {});
   }, [id]);
 
   useEffect(() => {
@@ -281,7 +275,6 @@ const PropertyPage = () => {
         // Refresh the page to update session
         router.refresh();
       } catch (error: any) {
-        console.error("Error updating verification status:", error);
         toast.error(error?.response?.data?.message || "Failed to update verification status");
       }
     }
