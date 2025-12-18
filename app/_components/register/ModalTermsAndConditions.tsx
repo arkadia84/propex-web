@@ -31,7 +31,6 @@ const ModalTermsAndConditions: React.FC<ModalTermsAndConditionsProps> = ({
     // Handle profile creation logic here
     if (agreed) {
       // Process form submission
-      console.log("Profile created");
       setIsModalAccountCreatedOpen(true);
       onClose();
     }

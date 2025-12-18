@@ -18,7 +18,6 @@ const LinkItem = ({ url }: { url: string }) => {
     const match = url.match(/^(?:https?:\/\/)?(?:www\.)?([^\/]+)/i);
     domain = match ? match[1] : url;
   }
-  console.log(domain);
   const fallbackImage = "/images/no-image.png";
 
   if (isLoading) {
@@ -144,7 +143,7 @@ export default function PropertyExtraContent({
   marketDatas: IMarketData[];
 }) {
   return (
-    <div className="mx-auto w-full max-w-full ">
+    <div className="mx-auto w-full max-w-full">
       <LinksSection links={links} />
       <hr className="my-6 border-[#E7E7E7]" />
       <MarketDataSection marketDatas={marketDatas} />

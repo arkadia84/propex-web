@@ -61,7 +61,7 @@ const SectionLocation: React.FC<SectionLocationProps> = ({
   // Update lat/lng when user clicks on map or searches
   const handleMapChange = ({ lat, lng }: { lat: number; lng: number }) => {
     if (disabledProps) return;
-    setForm(prev => ({ ...prev, location: { lat, lng } }));
+    setForm((prev) => ({ ...prev, location: { lat, lng } }));
   };
 
   // Handle address update from map
@@ -162,7 +162,7 @@ const SectionLocation: React.FC<SectionLocationProps> = ({
     const detail = await fetchSuggestionDetail(suggestion);
     if (detail && detail.geometry && detail.geometry.coordinates) {
       const [lng, lat] = detail.geometry.coordinates;
-      setForm(prev => ({ ...prev, location: { lat, lng } }));
+      setForm((prev) => ({ ...prev, location: { lat, lng } }));
     }
   };
 
@@ -186,9 +186,11 @@ const SectionLocation: React.FC<SectionLocationProps> = ({
         const region = data.features.find(
           (f) => f.place_type.includes("region") || f.place_type.includes("state")
         )?.text;
-        const addressParts = [mainFeature.text, subdistrict, cityName, region, country].filter(Boolean);
+        const addressParts = [mainFeature.text, subdistrict, cityName, region, country].filter(
+          Boolean
+        );
         const address = addressParts.join(", ");
-        
+
         // Preserve the city ID and location IDs from the form (set in SectionAboutProperty)
         // Only update the address details from Mapbox reverse geocoding
         const updatedForm = {
@@ -198,12 +200,10 @@ const SectionLocation: React.FC<SectionLocationProps> = ({
           subdistrict: subdistrict || "",
           // Keep the existing city, countryId, provinceId, cityId, subdistrictId from form
         };
-        setForm(prev => ({ ...prev, ...updatedForm }));
+        setForm((prev) => ({ ...prev, ...updatedForm }));
         onNext();
       }
-    } catch (error) {
-      console.error("Error fetching location details:", error);
-    }
+    } catch (error) {}
   };
 
   const handleNext = () => {
@@ -247,7 +247,7 @@ const SectionLocation: React.FC<SectionLocationProps> = ({
                         setShowSuggestions(true);
                       }
                 }
-                className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                className="h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
                 onKeyDown={
                   disabledProps
                     ? undefined
@@ -285,9 +285,9 @@ const SectionLocation: React.FC<SectionLocationProps> = ({
         </form>
         <div
           className={`overflow-hidden rounded-xl border border-[#D9DFDF] bg-white ${disabledProps ? "pointer-events-none opacity-60" : ""}`}
-          style={{ width: '100%' }}
+          style={{ width: "100%" }}
         >
-          <div className="relative w-full" style={{ height: '400px', width: '100%' }}>
+          <div className="relative w-full" style={{ height: "400px", width: "100%" }}>
             <MapBoxLocation
               lat={form.location.lat}
               lng={form.location.lng}

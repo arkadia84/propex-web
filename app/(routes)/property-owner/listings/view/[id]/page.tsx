@@ -250,9 +250,7 @@ const PropertyPage = () => {
       .then((res) => {
         setProperty(res.data as unknown as DataProperty);
       })
-      .catch((err) => {
-        console.log(err);
-      });
+      .catch((err) => {});
   }, [id]);
 
   useEffect(() => {

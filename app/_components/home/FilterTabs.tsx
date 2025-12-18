@@ -38,7 +38,6 @@ const FilterTabs: FC<IFilterTabsProps> = ({
         );
         setCountries(Array.isArray(filteredCountries) ? filteredCountries : []);
       } catch (error) {
-        console.error("Error fetching countries:", error);
       } finally {
         setIsLoading(false);
       }

@@ -91,10 +91,8 @@ export default function PendingSendTokenDialog({
         toast.error(res.message || "Transfer failed");
       }
     } catch (error: any) {
-      console.error("Error submitting property:", error);
       if (error?.response?.data?.message) {
         if (error.response.data.message.toLowerCase().includes("invalid address")) {
-          console.log("Invalid address");
           toast.error("Invalid address");
           setLoading(false);
           return;
@@ -132,7 +130,6 @@ export default function PendingSendTokenDialog({
         toast.error(res.message || "Transfer failed");
       }
     } catch (error: any) {
-      console.error("Error submitting property:", error);
       if (error?.response?.data?.message) {
         if (error.response.data.message.toLowerCase().includes("invalid address")) {
           toast.error("Invalid address");
@@ -389,7 +386,9 @@ export default function PendingSendTokenDialog({
               </div>
               <div className="items-left mb-4 w-full">
                 <h3 className="mb-2 text-xl font-semibold">Send Token Pending</h3>
-                <p className="text-sm text-gray-500">Your transaction will be completed when Property owner/admin approve it</p>
+                <p className="text-sm text-gray-500">
+                  Your transaction will be completed when Property owner/admin approve it
+                </p>
               </div>
               <div className="w-full space-y-3 rounded-xl bg-[#F7F9FB] p-4 text-xs max-md:px-2">
                 <div className="flex items-center justify-between">

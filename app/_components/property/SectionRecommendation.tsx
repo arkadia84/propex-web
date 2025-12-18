@@ -107,7 +107,6 @@ export default function SectionRecommendation({ propertyId }: SectionRecommendat
         setRecommendations(mappedProperties);
         setError(null);
       } catch (err) {
-        console.error("Error fetching recommendations:", err);
         setError("Failed to load recommendations");
       } finally {
         setIsLoading(false);

@@ -80,9 +80,7 @@ export const QuillReadOnlyRenderer: React.FC<QuillReadOnlyRendererProps> = ({
       quillRef.current.enable(false);
 
       setIsInitialized(true);
-    } catch (error) {
-      console.error("Failed to initialize read-only Quill:", error);
-    }
+    } catch (error) {}
   }, [editorNode, value, setContent]);
 
   // Cleanup function
@@ -91,9 +89,7 @@ export const QuillReadOnlyRenderer: React.FC<QuillReadOnlyRendererProps> = ({
       try {
         quillRef.current.off("text-change");
         quillRef.current = null;
-      } catch (error) {
-        console.error("Error cleaning up Quill:", error);
-      }
+      } catch (error) {}
     }
     setIsInitialized(false);
   }, []);

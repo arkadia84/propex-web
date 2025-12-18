@@ -204,7 +204,6 @@ export default function SectionDocuments({
       setForm({ ...form, documents: newDocs });
       setDocInfos(newDocInfos);
     } catch (error) {
-      console.error("Error saving document:", error);
       setErrors((prev) => ({
         ...prev,
         perDoc: { ...prev.perDoc, [idx]: "Failed to save document" },
@@ -367,11 +366,11 @@ export default function SectionDocuments({
                 className={`rounded-lg bg-[#F2F2F280] p-3 ${disabledProps ? "opacity-60" : ""}`}
               >
                 {/* Header with label and delete button */}
-                <div className="flex mb-4 items-center justify-between">
+                <div className="mb-4 flex items-center justify-between">
                   <Label className="text-xs font-semibold text-[#222222]">
                     {`Document ${idx + 1}`} <span className="text-red-500">*</span>
                   </Label>
-                  {docInfo.name !== 'LLC Agreement' && (
+                  {docInfo.name !== "LLC Agreement" && (
                     <button
                       type="button"
                       className={`cursor-pointer ${disabledProps ? "cursor-not-allowed opacity-60" : ""}`}
@@ -381,7 +380,6 @@ export default function SectionDocuments({
                       <FaRegTrashAlt className="text-sm text-[#FF4C0D]" size={14} />
                     </button>
                   )}
-                  
                 </div>
 
                 {/* Title input */}
@@ -403,7 +401,7 @@ export default function SectionDocuments({
                       onChange={
                         disabledProps ? () => {} : (e) => handleTitleChange(idx, e.target.value)
                       }
-                      className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                      className="h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
                       disabled={disabledProps}
                     />
                   </div>
@@ -429,7 +427,7 @@ export default function SectionDocuments({
                           </p>
                         </div>
                       </div>
-                      {docInfo.name !== 'LLC Agreement' && (
+                      {docInfo.name !== "LLC Agreement" && (
                         <button
                           type="button"
                           onClick={() => {
@@ -442,7 +440,6 @@ export default function SectionDocuments({
                           <FaRegTrashAlt className="text-sm text-[#FF4C0D]" size={14} />
                         </button>
                       )}
-                      
                     </div>
                   ) : (
                     <>

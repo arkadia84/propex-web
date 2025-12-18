@@ -94,7 +94,6 @@ export const ChatProvider = ({ children }: { children: React.ReactNode }) => {
         setIsConnected(true);
       }
     } catch (err) {
-      console.error("❌ Socket init failed", err);
       toast.error("Socket error");
     } finally {
       setInitializingSocket(false);
@@ -115,7 +114,6 @@ export const ChatProvider = ({ children }: { children: React.ReactNode }) => {
       );
       return data.data;
     } catch (error) {
-      console.error(error);
       toast.error("Failed to create thread");
       return null;
     } finally {

@@ -111,6 +111,8 @@ export default function HomePage() {
     page: 1,
     limit: 25,
   });
+  const isAllCountries = !params.filterKeys.split(",").filter(Boolean).includes("countryId");
+
   const getData = async (currentParams: PropertyParams) => {
     try {
       setIsLoading(true);
@@ -162,7 +164,6 @@ export default function HomePage() {
       })) as Property[];
       setProperties(mappedProperties);
     } catch (error) {
-      console.error("Error fetching properties:", error);
     } finally {
       setIsLoading(false);
     }
@@ -195,7 +196,6 @@ export default function HomePage() {
 
         router.refresh();
       } catch (error: any) {
-        console.error("Error updating verification status:", error);
         toast.error(error?.response?.data?.message || "Failed to update verification status");
       }
     }
@@ -226,6 +226,7 @@ export default function HomePage() {
             onPropertySelect={(id) => setSelectedPropertyId(id)}
             isMinimized={false}
             setIsHidePropList={setIsHidePropList}
+            fitToAll={isAllCountries}
           />
         </div>
 
@@ -282,9 +283,7 @@ export default function HomePage() {
                             .then((res) => {
                               setProperty(res.data);
                             })
-                            .catch((err) => {
-                              console.log(err);
-                            });
+                            .catch((err) => {});
                           setVisibleModalBuyToken(true);
                         }
                       }}
@@ -352,9 +351,7 @@ export default function HomePage() {
                         .then((res) => {
                           setProperty(res.data);
                         })
-                        .catch((err) => {
-                          console.log(err);
-                        });
+                        .catch((err) => {});
                       setVisibleModalBuyToken(true);
                     }
                   }}
@@ -385,6 +382,7 @@ export default function HomePage() {
             selectedPropertyId={selectedPropertyId}
             onPropertySelect={(id) => setSelectedPropertyId(id)}
             isMinimized={isMinimized}
+            fitToAll={isAllCountries}
           />
         </div>
       </div>

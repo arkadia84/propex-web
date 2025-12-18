@@ -13,8 +13,8 @@ export interface FileInfo {
  */
 export const createFileFromSource = async (
   source: File | Blob | string,
-  filename: string = 'file.jpg',
-  mimeType: string = 'image/jpeg'
+  filename: string = "file.jpg",
+  mimeType: string = "image/jpeg"
 ): Promise<File> => {
   try {
     // If it's already a File object
@@ -28,16 +28,16 @@ export const createFileFromSource = async (
     }
 
     // If it's a string (URL or base64)
-    if (typeof source === 'string') {
+    if (typeof source === "string") {
       // Handle base64 data URL
-      if (source.startsWith('data:')) {
+      if (source.startsWith("data:")) {
         const response = await fetch(source);
         const blob = await response.blob();
         return new File([blob], filename, { type: mimeType });
       }
 
       // Handle URL
-      if (source.startsWith('http://') || source.startsWith('https://')) {
+      if (source.startsWith("http://") || source.startsWith("https://")) {
         const response = await fetch(source);
         const blob = await response.blob();
         return new File([blob], filename, { type: mimeType });
@@ -53,13 +53,12 @@ export const createFileFromSource = async (
         const blob = new Blob([bytes], { type: mimeType });
         return new File([blob], filename, { type: mimeType });
       } catch {
-        throw new Error('Invalid base64 string');
+        throw new Error("Invalid base64 string");
       }
     }
 
-    throw new Error('Unsupported source type');
+    throw new Error("Unsupported source type");
   } catch (error) {
-    console.error('Error creating file from source:', error);
     throw error;
   }
 };
@@ -71,7 +70,6 @@ export const createObjectURL = (file: File | Blob): string => {
   try {
     return URL.createObjectURL(file);
   } catch (error) {
-    console.error('Error creating object URL:', error);
     throw error;
   }
 };
@@ -82,9 +80,7 @@ export const createObjectURL = (file: File | Blob): string => {
 export const revokeObjectURL = (url: string): void => {
   try {
     URL.revokeObjectURL(url);
-  } catch (error) {
-    console.error('Error revoking object URL:', error);
-  }
+  } catch (error) {}
 };
 
 /**
@@ -125,20 +121,20 @@ export const compressImage = (
   quality: number = 0.8
 ): Promise<File> => {
   return new Promise((resolve, reject) => {
-    const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d');
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d");
     const img = new Image();
 
     img.onload = () => {
       try {
         // Calculate new dimensions
         let { width, height } = img;
-        
+
         if (width > maxWidth) {
           height = (height * maxWidth) / width;
           width = maxWidth;
         }
-        
+
         if (height > maxHeight) {
           width = (width * maxHeight) / height;
           height = maxHeight;
@@ -150,7 +146,7 @@ export const compressImage = (
 
         // Draw and compress
         ctx?.drawImage(img, 0, 0, width, height);
-        
+
         canvas.toBlob(
           (blob) => {
             if (blob) {
@@ -160,7 +156,7 @@ export const compressImage = (
               });
               resolve(compressedFile);
             } else {
-              reject(new Error('Failed to compress image'));
+              reject(new Error("Failed to compress image"));
             }
           },
           file.type,
@@ -171,7 +167,7 @@ export const compressImage = (
       }
     };
 
-    img.onerror = () => reject(new Error('Failed to load image'));
+    img.onerror = () => reject(new Error("Failed to load image"));
     img.src = URL.createObjectURL(file);
   });
 };
@@ -193,8 +189,8 @@ export const fileToBase64 = (file: File): Promise<string> => {
  */
 export const base64ToFile = async (
   base64String: string,
-  filename: string = 'file.jpg',
-  mimeType: string = 'image/jpeg'
+  filename: string = "file.jpg",
+  mimeType: string = "image/jpeg"
 ): Promise<File> => {
   return createFileFromSource(base64String, filename, mimeType);
-}; 
+};
