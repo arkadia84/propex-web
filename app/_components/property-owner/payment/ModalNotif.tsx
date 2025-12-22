@@ -13,6 +13,7 @@ interface ModalNotifProps {
   isFractionalize: boolean;
   onProceed?: () => void;
   isLoading?: boolean;
+  onOpenAddFunds?: () => void;
 }
 
 const ModalNotif: React.FC<ModalNotifProps> = ({ isOpen, onClose, data, onFractionalize, isFractionalize, onProceed, isLoading }) => {
