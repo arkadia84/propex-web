@@ -30,6 +30,7 @@ import { getInfo } from "@/app/_services/auth";
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import { useUser } from "@/app/_providers/UserProvider";
+import ModalAddFunds from "@/app/_components/property/ModalAddFunds";
 
 const PropertyMap = dynamic(() => import("@/app/_components/home/PropertyMap"), { ssr: false });
 
@@ -72,7 +73,6 @@ interface Property {
 
 export default function HomePage() {
   const router = useRouter();
-
   const [isMinimized, setIsMinimized] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedPropertyId, setSelectedPropertyId] = useState<number | undefined>(undefined);
@@ -87,6 +87,7 @@ export default function HomePage() {
   const [visibleModalProceedPayment, setVisibleModalProceedPayment] = useState(false);
   const [visibleModalNotif, setVisibleModalNotif] = useState(false);
   const [visibleModalWaitlistSuccess, setVisibleModalWaitlistSuccess] = useState(false);
+  const [visibleModalAddFunds, setVisibleModalAddFunds] = useState(false);
   const [dataNotif, setDataNotif] = useState<IModalNotif>({
     type: "success",
     title: "Success",
@@ -405,6 +406,16 @@ export default function HomePage() {
         balance={Number(
           state?.user?.wallets?.find((wallet: any) => wallet.symbol === "USDC")?.balance || 0
         )}
+        onOpenAddFunds={() => {
+          setVisibleModalNotif(false);
+          setVisibleModalAddFunds(true);
+        }}
+      />
+      <ModalAddFunds
+        isOpen={visibleModalAddFunds}
+        onClose={() => setVisibleModalAddFunds(false)}
+        onShowNotif={() => setVisibleModalNotif(true)}
+        address={userInfo?.baseAddress}
       />
       <ModalBuyToken
         visible={visibleModalBuyToken}

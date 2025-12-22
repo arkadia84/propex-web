@@ -4,6 +4,7 @@ import { Pil } from "@/app/_components/ui/Pil";
 import ImageGallery from "@/app/_components/property/ImageGallery";
 import ModalBuyToken from "@/app/_components/property/ModalBuyToken";
 import ModalNotif from "@/app/_components/property/ModalNotif";
+import ModalAddFunds from "@/app/_components/property/ModalAddFunds";
 import ModalProceedPayment from "@/app/_components/property/ModalProceedPayment";
 import SectionContacts from "@/app/_components/property/SectionContacts";
 import SectionDocuments from "@/app/_components/property/SectionDocuments";
@@ -40,7 +41,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
-import { useParams, usePathname, useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import React, { useEffect, useRef, useState } from "react";
 import { useUser } from "@/app/_providers/UserProvider";
 import { AiOutlineTag } from "react-icons/ai";
@@ -82,6 +83,7 @@ const PropertyPage = () => {
   const [visibleModalBuyToken, setVisibleModalBuyToken] = useState(false);
   const [visibleModalProceedPayment, setVisibleModalProceedPayment] = useState(false);
   const [visibleModalNotif, setVisibleModalNotif] = useState(false);
+  const [visibleModalAddFunds, setVisibleModalAddFunds] = useState(false);
   const [property, setProperty] = useState<DataProperty | undefined>();
   const [dataBuyToken, setDataBuyToken] = useState<IDataBuyToken | undefined>({
     tokenCount: 0,
@@ -878,6 +880,16 @@ const PropertyPage = () => {
           balance={Number(
             user?.wallets?.find((wallet: any) => wallet.symbol === "USDC")?.balance || 0
           )}
+          onOpenAddFunds={() => {
+            setVisibleModalNotif(false);
+            setVisibleModalAddFunds(true);
+          }}
+        />
+        <ModalAddFunds
+          isOpen={visibleModalAddFunds}
+          onClose={() => setVisibleModalAddFunds(false)}
+          onShowNotif={() => setVisibleModalNotif(true)}
+          address={user?.baseAddress}
         />
         <ModalBuyToken
           visible={visibleModalBuyToken}
