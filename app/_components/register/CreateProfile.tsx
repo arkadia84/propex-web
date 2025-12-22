@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Button } from "@/app/_components/ui/Button";
+import { Button } from "@/app/_components/ui/NewButton";
 import { Input } from "@/app/_components/ui/Input";
 import { Label } from "@/app/_components/ui/Label";
 import { FcGoogle } from "react-icons/fc";

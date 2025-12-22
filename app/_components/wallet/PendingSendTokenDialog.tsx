@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
-import { Button } from "../ui/Button";
+import { Button } from "../ui/NewButton";
 import { Input } from "../ui/Input";
 import { Label } from "../ui/Label";
 import { DialogHeader, DialogTitle, Dialog, DialogContent } from "../ui/Dialog";

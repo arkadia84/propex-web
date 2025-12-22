@@ -3,7 +3,7 @@ import { CheckIcon } from "lucide-react";
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { useUnifiedAuth } from "../../_providers/UnifiedAuthProvider";
-import { Button } from "../ui/Button";
+import { Button } from "../ui/NewButton";
 import { CopyIcon, LinkIcon } from "../ui/Icons";
 
 export function ReferralHeader() {

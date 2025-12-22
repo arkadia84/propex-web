@@ -3,7 +3,7 @@
 import { formatDateWithTime, formatNumber } from "@/app/_helpers";
 import { Referral, ReferralResponse } from "@/app/_types/referral";
 import Image from "next/image";
-import { Button } from "../ui/Button";
+import { Button } from "../ui/NewButton";
 
 export function ReferralSection({
   referralData,

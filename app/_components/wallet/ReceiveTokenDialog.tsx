@@ -3,7 +3,7 @@
 import { Copy, X } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/app/_components/ui/Dialog";
 // import { useToast } from '@/hooks/use-toast';
-import { Button } from "../ui/Button";
+import { Button } from "../ui/NewButton";
 import { useUnifiedAuth } from "@/app/_providers/UnifiedAuthProvider";
 import QRCode from "react-qr-code";
 import React, { useState } from "react";

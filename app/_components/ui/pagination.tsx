@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from './Button';
+import { Button } from './NewButton';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 interface PaginationProps {

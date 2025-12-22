@@ -7,10 +7,9 @@ import { calculateFinancingDuration, cn, getInitials } from "@/app/_libs/utils";
 import { motion, AnimatePresence } from "framer-motion";
 import { formatNumber, toTitleCaseLocation } from "@/app/_helpers";
 import { Pil } from "../ui/Pil";
-import { Button } from "../ui/Button";
+import { Button } from "../ui/NewButton";
 import { useMediaQuery } from "@/app/_hooks/useMediaQuery";
 import { usePropertyWaitlist } from "@/app/_hooks/usePropertyWaitlist";
-import { useUser } from "@/app/_providers/UserProvider";
 interface PropertyStatus {
   title: string;
   icon?: React.ReactNode;

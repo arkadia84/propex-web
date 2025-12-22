@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Button } from "./Button";
+import { Button } from "./NewButton";
 import { Input } from "./Input";
 import { useMutation } from "@tanstack/react-query";
 import { propexPublicAPI } from "@/app/_libs/axios";

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { Clock, ExternalLink } from "lucide-react";
-import { Button } from "@/app/_components/ui/Button";
+import { Button } from "@/app/_components/ui/NewButton";
 import { IoIosCheckmark, IoIosClose } from "react-icons/io";
 import {
   ISafeTransaction,

@@ -1,4 +1,4 @@
-import { Button } from "@/app/_components/ui/Button";
+import { Button } from "@/app/_components/ui/NewButton";
 import { RadioGroup, RadioGroupItem } from "@/app/_components/ui/RadioGroup";
 import { Label } from "@/app/_components/ui/Label";
 import { postSelectRole, setReferrer, updateProfile } from "@/app/_services/auth";
