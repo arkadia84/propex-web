@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
-import { Button } from "@/app/_components/Button";
+import { Button } from "@/app/_components/ui/Button";
 import Image from "next/image";
 import { postVerifiedStatus } from "@/app/_services/auth";
 import { useRouter } from "next/navigation";

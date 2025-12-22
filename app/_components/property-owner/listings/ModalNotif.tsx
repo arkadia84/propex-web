@@ -1,4 +1,4 @@
-import Modal from "@/app/_components/Modal";
+import Modal from "@/app/_components/ui/Modal";
 import { formatNumber, getPropertyType, updateValuePrice } from "@/app/_helpers";
 import { useHideHeaderModal } from "@/app/_helpers/hooksHideHeader";
 import { IModalNotif } from "@/app/_types/modalNotif";

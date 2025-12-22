@@ -1,7 +1,7 @@
 "use client";
 import React, { useState } from "react";
 import Image from "next/image";
-import Carousel from "../Carousel";
+import Carousel from "../ui/Carousel";
 import { ILink, IMarketData } from "@/app/_types/property";
 import { useLinkPreview } from "@/app/_hooks/useLinkPreview";
 import Link from "next/link";

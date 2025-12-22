@@ -4,7 +4,7 @@ import { ImperativeRef, PropertyOwnerListingForm } from "@/app/_types/property-o
 import { validatePerformance } from "@/app/_utils/validation";
 import { Label } from "@radix-ui/react-label";
 import React, { useEffect, useImperativeHandle, useState } from "react";
-import { InputNumber } from "../../InputNumber";
+import { InputNumber } from "../../ui/InputNumber";
 import { SubmitButton } from "@/app/_components/property-owner/listings/SubmitButton";
 
 interface SectionPerformanceProps {

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { Button } from "@/app/_components/Button";
-import { Input } from "@/app/_components/Input";
-import { Label } from "@/app/_components/Label";
+import { Button } from "@/app/_components/ui/Button";
+import { Input } from "@/app/_components/ui/Input";
+import { Label } from "@/app/_components/ui/Label";
 import { FcGoogle } from "react-icons/fc";
 import { MdOutlineMailOutline } from "react-icons/md";
 import { FaWhatsapp } from "react-icons/fa";

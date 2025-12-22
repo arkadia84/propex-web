@@ -4,7 +4,7 @@ import { ReferralSection } from "@/app/_components/referral/ReferralSection";
 import { useUnifiedAuth } from "@/app/_providers/UnifiedAuthProvider";
 import { useEffect, useState } from "react";
 import { redirect } from "next/navigation";
-import { LoadingState } from "@/app/_components/LoadingState";
+import { LoadingState } from "@/app/_components/ui/LoadingState";
 import { getReferral } from "@/app/_services/auth";
 import { useQuery } from "@tanstack/react-query";
 

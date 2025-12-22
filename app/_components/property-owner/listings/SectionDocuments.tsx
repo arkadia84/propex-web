@@ -12,8 +12,8 @@ import { FaRegTrashAlt } from "react-icons/fa";
 import { FiPlus } from "react-icons/fi";
 import { IoDocumentTextOutline } from "react-icons/io5";
 import { MdTitle } from "react-icons/md";
-import { Input } from "../../Input";
-import { Label } from "../../Label";
+import { Input } from "../../ui/Input";
+import { Label } from "../../ui/Label";
 import { SubmitButton } from "@/app/_components/property-owner/listings/SubmitButton";
 
 interface DocumentInfo {

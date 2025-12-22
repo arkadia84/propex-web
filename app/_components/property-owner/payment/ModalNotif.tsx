@@ -1,7 +1,7 @@
 import Image from "next/image";
 import React from "react";
 import { IModalNotif } from "@/app/_types/modalNotif";
-import Modal from "../../Modal";
+import Modal from "../../ui/Modal";
 import { VscPieChart } from "react-icons/vsc";
 import { useRouter } from "next/navigation";
 import { useHideHeaderModal } from "@/app/_helpers/hooksHideHeader";

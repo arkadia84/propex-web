@@ -2,7 +2,7 @@
 
 import { Copy, ArrowDownLeft, ArrowUpRight, Check } from 'lucide-react';
 import { motion } from 'motion/react';
-import { Button } from '../Button';
+import { Button } from '../ui/Button';
 import Image from 'next/image';
 import { DataUserInfo } from '@/app/_types/auth';
 import { shortenAddress } from '@/app/_libs/utils';

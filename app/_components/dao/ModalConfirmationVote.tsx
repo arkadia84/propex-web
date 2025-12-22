@@ -1,5 +1,5 @@
 import { useState } from "react";
-import Modal from "@/app/_components/Modal";
+import Modal from "@/app/_components/ui/Modal";
 import Image from "next/image";
 import IconChecked from "@/app/_assets/svg/IconChecked";
 import IconCross from "@/app/_assets/svg/IconCross";

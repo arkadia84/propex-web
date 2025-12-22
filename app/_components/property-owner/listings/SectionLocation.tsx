@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { FiMapPin } from "react-icons/fi";
 import { Label } from "@radix-ui/react-label";
-import { Input } from "../../Input";
+import { Input } from "../../ui/Input";
 import dynamic from "next/dynamic";
 import { SubmitButton } from "@/app/_components/property-owner/listings/SubmitButton";
 import { SectionLocationProps } from "@/app/_types/property-owner-listing";

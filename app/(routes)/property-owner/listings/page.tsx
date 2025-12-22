@@ -1,6 +1,6 @@
 "use client";
 import WalletIcon from "@/app/_assets/svg/wallet-icon.svg";
-import { LoadingState } from "@/app/_components/LoadingState";
+import { LoadingState } from "@/app/_components/ui/LoadingState";
 import ModalFractionalizeProperty from "@/app/_components/property-owner/payment/ModalFractionalizeProperty";
 import ModalNotif from "@/app/_components/property-owner/payment/ModalNotif";
 import { calculateValueSold, calculateValueSoldPercentage, formatNumber } from "@/app/_helpers";

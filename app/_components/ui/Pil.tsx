@@ -1,4 +1,4 @@
-import { cn } from "../_libs/utils";
+import { cn } from "../../_libs/utils";
 
 export function Pil({
   children,

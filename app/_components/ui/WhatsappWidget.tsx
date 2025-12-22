@@ -2,7 +2,7 @@
 import { motion } from "framer-motion";
 import Image from "next/image";
 import { useState } from "react";
-import { cn } from "../_libs/utils";
+import { cn } from "../../_libs/utils";
 
 export default function WhatsappWidget() {
   const [isHover, setIsHover] = useState(false);

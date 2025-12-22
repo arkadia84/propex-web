@@ -4,9 +4,9 @@ import { validatePerks } from "@/app/_utils/validation";
 import { useImperativeHandle, useState } from "react";
 import { FaRegTrashAlt } from "react-icons/fa";
 import { FiPlus } from "react-icons/fi";
-import { InputNumber } from "../../InputNumber";
-import { Label } from "../../Label";
-import { TextArea } from "../../TextArea";
+import { InputNumber } from "../../ui/InputNumber";
+import { Label } from "../../ui/Label";
+import { TextArea } from "../../ui/TextArea";
 import { SubmitButton } from "@/app/_components/property-owner/listings/SubmitButton";
 
 interface SectionPerksProps {

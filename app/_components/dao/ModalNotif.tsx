@@ -1,7 +1,7 @@
 import Image from "next/image";
 import React from "react";
 import { IModalNotif } from "@/app/_types/modalNotif";
-import Modal from "@/app/_components/Modal";
+import Modal from "@/app/_components/ui/Modal";
 import { useRouter } from "next/navigation";
 import IconChecked from "@/app/_assets/svg/IconChecked";
 import IconCross from "@/app/_assets/svg/IconCross";

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { WalletProps } from "../wallets/useWallets";
 import { GoogleAuthResponse } from "@/app/_types/auth";
 import { usePathname } from "next/navigation";
-import { LoadingState } from "@/app/_components/LoadingState";
+import { LoadingState } from "@/app/_components/ui/LoadingState";
 
 export const InjectedWalletItem = ({
   wallet,

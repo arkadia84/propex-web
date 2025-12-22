@@ -1,6 +1,6 @@
 import Image from "next/image";
 import React, { useState } from "react";
-import Modal from "../Modal";
+import Modal from "../ui/Modal";
 import { DataProperty, LeaseType } from "@/app/_types/property";
 import { IModalNotif } from "@/app/_types/modalNotif";
 import { useRouter } from "next/navigation";

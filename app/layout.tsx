@@ -6,7 +6,7 @@ import { Toaster } from "react-hot-toast";
 import Header from "./_components/Header";
 import { appConfig } from "./_libs/config";
 import { Providers } from "./providers";
-import WhatsappWidget from "./_components/WhatsappWidget";
+import WhatsappWidget from "./_components/ui/WhatsappWidget";
 
 const favicon = "/favicon-dev.ico";
 export function generateMetadata(): Metadata {

@@ -1,6 +1,6 @@
 "use client";
 import { IconInfo } from "@/app/_assets/svg/IconInfo";
-import { Pil } from "@/app/_components/Pil";
+import { Pil } from "@/app/_components/ui/Pil";
 import ImageGallery from "@/app/_components/property/ImageGallery";
 import ModalBuyToken from "@/app/_components/property/ModalBuyToken";
 import ModalNotif from "@/app/_components/property/ModalNotif";
@@ -15,7 +15,7 @@ import SectionRecommendation from "@/app/_components/property/SectionRecommendat
 import SectionTimeline from "@/app/_components/property/SectionTimeline";
 import { QuillReadOnlyRenderer } from "@/app/_components/quill/QuillReadOnlyRenderer";
 import KYCDialog from "@/app/_components/register/KYCDialog";
-import Modal from "@/app/_components/Modal";
+import Modal from "@/app/_components/ui/Modal";
 import {
   formatNumber,
   getPropertyType,

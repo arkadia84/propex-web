@@ -1,6 +1,6 @@
 import React, { useImperativeHandle, useState } from "react";
-import { Label } from "../../Label";
-import { Input } from "../../Input";
+import { Label } from "../../ui/Label";
+import { Input } from "../../ui/Input";
 import { ImperativeRef, PropertyOwnerListingForm } from "@/app/_types/property-owner-listing";
 import { validateContacts } from "@/app/_utils/validation";
 import { SubmitButton } from "@/app/_components/property-owner/listings/SubmitButton";

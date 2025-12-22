@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import Modal from "@/app/_components/Modal";
+import Modal from "@/app/_components/ui/Modal";
 import Image from "next/image";
 import { FaRegCopy } from "react-icons/fa";
 import { VscPieChart } from "react-icons/vsc";

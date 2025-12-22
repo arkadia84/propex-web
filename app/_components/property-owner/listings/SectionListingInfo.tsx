@@ -4,8 +4,8 @@ import { ImperativeRef, PropertyOwnerListingForm } from "@/app/_types/property-o
 import { validateListingInfo } from "@/app/_utils/validation";
 import { AnimatePresence, motion } from "framer-motion";
 import React, { useImperativeHandle, useState } from "react";
-import { InputNumber } from "../../InputNumber";
-import { Label } from "../../Label";
+import { InputNumber } from "../../ui/InputNumber";
+import { Label } from "../../ui/Label";
 import { SubmitButton } from "@/app/_components/property-owner/listings/SubmitButton";
 
 interface SectionListingInfoProps {

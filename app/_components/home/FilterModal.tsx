@@ -1,10 +1,10 @@
 "use client";
 import React, { useState, FC, useEffect } from "react";
-import Modal from "../Modal";
+import Modal from "../ui/Modal";
 import { PropertyParams } from "../../_types/property";
-import RangeSlider from "../RangeSlider";
+import RangeSlider from "../ui/RangeSlider";
 import { getListCountries } from "../../_services/locations";
-import SearchableSelect from "../SearchableSelect";
+import SearchableSelect from "../ui/SearchableSelect";
 import { DataCountry } from "../../_types/locations";
 
 interface FilterModalProps {

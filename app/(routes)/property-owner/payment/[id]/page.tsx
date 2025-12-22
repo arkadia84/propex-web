@@ -1,7 +1,7 @@
 "use client";
 import IconArea from "@/app/_assets/svg/IconArea";
-import { Input } from "@/app/_components/Input";
-import { Label } from "@/app/_components/Label";
+import { Input } from "@/app/_components/ui/Input";
+import { Label } from "@/app/_components/ui/Label";
 import ModalFractionalizeProperty from "@/app/_components/property-owner/payment/ModalFractionalizeProperty";
 import ModalNotif from "@/app/_components/property-owner/payment/ModalNotif";
 import ModalProceedPayment from "@/app/_components/property-owner/payment/ModalProceedPayment";

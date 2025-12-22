@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { FC } from "react";
-import Modal from "@/app/_components/Modal";
+import Modal from "@/app/_components/ui/Modal";
 import { IModalNotif } from "@/app/_types/modalNotif";
 import { PropertyOwnerListingForm } from "@/app/_types/property-owner-listing";
 import { FaCheck } from "react-icons/fa6";

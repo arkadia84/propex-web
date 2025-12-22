@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
-import { Button } from "../Button";
-import { Input } from "../Input";
-import { Label } from "../Label";
-import { DialogHeader, DialogTitle, Dialog, DialogContent } from "../Dialog";
+import { Button } from "../ui/Button";
+import { Input } from "../ui/Input";
+import { Label } from "../ui/Label";
+import { DialogHeader, DialogTitle, Dialog, DialogContent } from "../ui/Dialog";
 import Image from "next/image";
 import { IWallet } from "@/app/_types/wallet";
 import SuccessModal from "@/public/images/success-modal.png";

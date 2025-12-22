@@ -1,6 +1,6 @@
-import { Button } from "@/app/_components/Button";
-import { RadioGroup, RadioGroupItem } from "@/app/_components/RadioGroup";
-import { Label } from "@/app/_components/Label";
+import { Button } from "@/app/_components/ui/Button";
+import { RadioGroup, RadioGroupItem } from "@/app/_components/ui/RadioGroup";
+import { Label } from "@/app/_components/ui/Label";
 import { postSelectRole, setReferrer, updateProfile } from "@/app/_services/auth";
 import { FcGoogle } from "react-icons/fc";
 import { MdOutlineMailOutline } from "react-icons/md";

@@ -9,7 +9,7 @@ import { SessionContextProvider } from "./_providers/SessionContext";
 import { UserProvider } from "./_providers/UserProvider";
 import AuthGuard from "./_providers/AuthGuard";
 import { Suspense } from "react";
-import { LoadingState } from "./_components/LoadingState";
+import { LoadingState } from "./_components/ui/LoadingState";
 import { SessionProvider } from "next-auth/react";
 
 export const Providers = ({ children }: { children: React.ReactNode }) => {

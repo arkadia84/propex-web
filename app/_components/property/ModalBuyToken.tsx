@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import Image from "next/image";
 import { FC, useEffect, useState } from "react";
 import { FiMinus, FiPlus, FiCheck } from "react-icons/fi";
-import Modal from "../Modal";
+import Modal from "../ui/Modal";
 import { DataProperty, IDataBuyToken, LeaseType } from "@/app/_types/property";
 import { formatNumber, safePercent } from "@/app/_helpers";
 import { useUser } from "@/app/_providers/UserProvider";

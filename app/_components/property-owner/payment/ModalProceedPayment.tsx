@@ -1,6 +1,6 @@
 import Image from "next/image";
 import React from "react";
-import Modal from "@/app/_components/Modal";
+import Modal from "@/app/_components/ui/Modal";
 import { FaCheck } from "react-icons/fa";
 
 interface ModalProceedPaymentProps {

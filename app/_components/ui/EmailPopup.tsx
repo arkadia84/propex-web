@@ -5,7 +5,7 @@ import { Input } from "./Input";
 import { useMutation } from "@tanstack/react-query";
 import { propexPublicAPI } from "@/app/_libs/axios";
 import { IoCloseOutline } from "react-icons/io5";
-import { useUser } from "../_providers/UserProvider";
+import { useUser } from "../../_providers/UserProvider";
 
 export function EmailPopup() {
   const [isOpen, setIsOpen] = useState(false);

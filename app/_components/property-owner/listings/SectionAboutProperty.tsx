@@ -2,9 +2,9 @@
 import IconArea from "@/app/_assets/svg/IconArea";
 import IconHouse from "@/app/_assets/svg/IconHouse";
 import IconLink from "@/app/_assets/svg/IconLink";
-import { Input } from "@/app/_components/Input";
-import { InputNumber } from "@/app/_components/InputNumber";
-import { Label } from "@/app/_components/Label";
+import { Input } from "@/app/_components/ui/Input";
+import { InputNumber } from "@/app/_components/ui/InputNumber";
+import { Label } from "@/app/_components/ui/Label";
 import { SubmitButton } from "@/app/_components/property-owner/listings/SubmitButton";
 import { QuillTextEditor } from "@/app/_components/quill/QuillTextEditor";
 import { formatNumber, parseFormattedNumber } from "@/app/_helpers";
@@ -19,7 +19,7 @@ import { FaRegTrashAlt } from "react-icons/fa";
 import { IoBedOutline } from "react-icons/io5";
 import { LuBath, LuImagePlus } from "react-icons/lu";
 
-const Select = dynamic(() => import("@/app/_components/Select"), { ssr: false });
+const Select = dynamic(() => import("@/app/_components/ui/Select"), { ssr: false });
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
 

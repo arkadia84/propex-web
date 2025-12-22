@@ -1,9 +1,9 @@
 "use client";
 import ModalConfirmProposal from "@/app/_components/dao/ModalConfirmProposal";
 import ModalNotif from "@/app/_components/dao/ModalNotif";
-import { Input } from "@/app/_components/Input";
-import { InputNumber } from "@/app/_components/InputNumber";
-import { Label } from "@/app/_components/Label";
+import { Input } from "@/app/_components/ui/Input";
+import { InputNumber } from "@/app/_components/ui/InputNumber";
+import { Label } from "@/app/_components/ui/Label";
 import { QuillTextEditor } from "@/app/_components/quill/QuillTextEditor";
 import { formatNumber, parseFormattedNumber, toTitleCaseLocation } from "@/app/_helpers";
 import { getListPortfolio } from "@/app/_services/portfolio";

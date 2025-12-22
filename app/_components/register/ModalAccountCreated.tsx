@@ -1,6 +1,6 @@
 import Image from "next/image";
 import React from "react";
-import Modal from "../Modal";
+import Modal from "../ui/Modal";
 import { useRouter } from "next/navigation";
 import { useUser } from "@/app/_providers/UserProvider";
 interface ModalAccountCreatedProps {

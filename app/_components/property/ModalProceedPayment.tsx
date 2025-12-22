@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { FC, useState } from "react";
 import { FiCheck } from "react-icons/fi";
-import Modal from "../Modal";
+import Modal from "../ui/Modal";
 import { DataProperty, IDataBuyToken, LeaseType } from "@/app/_types/property";
 import { IModalNotif } from "@/app/_types/modalNotif";
 import { formatNumber, safePercent } from "@/app/_helpers";

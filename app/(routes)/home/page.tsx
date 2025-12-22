@@ -18,7 +18,7 @@ import PropertyCardSkeleton from "../../_components/home/PropertyCardSkeleton";
 import { formatNumber, getPropertyType } from "@/app/_helpers";
 import { motion } from "framer-motion";
 import { PropertyStatus as PropertyStatusType } from "@/app/_types/property";
-import Modal from "@/app/_components/Modal";
+import Modal from "@/app/_components/ui/Modal";
 import ModalBuyToken from "@/app/_components/property/ModalBuyToken";
 import ModalProceedPayment from "@/app/_components/property/ModalProceedPayment";
 import KYCDialog from "@/app/_components/register/KYCDialog";
