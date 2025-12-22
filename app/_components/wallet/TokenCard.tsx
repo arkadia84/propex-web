@@ -43,12 +43,12 @@ export default function TokenCard({ token, index }: TokenCardProps) {
                         )}
                     </div>
                     <div className="ml-4">
-                        <h3 className="font-semibold text-[#222222]">{token.symbol === "USDC" && pathname === "/wallet" ? "USDC" : token.symbol}</h3>
-                        <p className="text-xs text-[#6D6D6D]">{formatNumber(Number(token.balance))} {token.symbol}</p>
+                        <h3 className="font-semibold text-foreground">{token.symbol === "USDC" && pathname === "/wallet" ? "USDC" : token.symbol}</h3>
+                        <p className="text-xs text-secondary">{formatNumber(Number(token.balance))} {token.symbol}</p>
                     </div>
                 </div>
                 <div className="text-right">
-                    <p className="text-xl font-semibold text-[#222222]">${formatNumber(Number(token.balance))}</p>
+                    <p className="text-xl font-semibold text-foreground">${formatNumber(Number(token.balance))}</p>
                 </div>
             </div>
         </motion.div>

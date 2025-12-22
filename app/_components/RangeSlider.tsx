@@ -111,7 +111,7 @@ const RangeSlider: React.FC<RangeSliderProps> = ({
 
       {/* Active track */}
       <div
-        className="absolute h-2 bg-[#00272C] rounded-full"
+        className="absolute h-2 bg-primary rounded-full"
         style={{
           left: `${getPercentage(value[0])}%`,
           right: `${100 - getPercentage(value[1])}%`,
@@ -120,7 +120,7 @@ const RangeSlider: React.FC<RangeSliderProps> = ({
 
       {/* Minimum thumb */}
       <div
-        className="absolute w-4 h-4 bg-white border-2 border-[#00272C] rounded-full cursor-pointer -mt-1.5"
+        className="absolute w-4 h-4 bg-white border-2 border-primary rounded-full cursor-pointer -mt-1.5"
         style={{ left: `${getPercentage(value[0])}%` }}
         onMouseDown={() => handleMouseDown('min')}
         onTouchStart={() => handleTouchStart('min')}
@@ -128,7 +128,7 @@ const RangeSlider: React.FC<RangeSliderProps> = ({
 
       {/* Maximum thumb */}
       <div
-        className="absolute w-4 h-4 bg-white border-2 border-[#00272C] rounded-full cursor-pointer -mt-1.5"
+        className="absolute w-4 h-4 bg-white border-2 border-primary rounded-full cursor-pointer -mt-1.5"
         style={{ left: `${getPercentage(value[1])}%` }}
         onMouseDown={() => handleMouseDown('max')}
         onTouchStart={() => handleTouchStart('max')}

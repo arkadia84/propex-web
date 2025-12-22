@@ -51,16 +51,16 @@ const ModalConfirmProposal: React.FC<ModalConfirmProposalProps> = ({
             />
           </div>
           <div className="flex flex-1 flex-col gap-1">
-            <div className="text-base leading-tight font-bold text-[#222]">{title}</div>
-            <div className="mb-2 text-xs text-[#6D6D6D]">Submitted by {submitter}</div>
-            <div className="flex max-w-[186px] rounded-lg bg-[#F7F9FB]">
+            <div className="text-base leading-tight font-bold text-foreground">{title}</div>
+            <div className="mb-2 text-xs text-secondary">Submitted by {submitter}</div>
+            <div className="flex max-w-[186px] rounded-lg bg-background-200">
               <div className="flex flex-col items-start px-3 py-2">
-                <span className="text-[10px] text-[#6D6D6D]">Voting Period</span>
-                <span className="text-xs font-semibold text-[#222]">{votingPeriod}</span>
+                <span className="text-[10px] text-secondary">Voting Period</span>
+                <span className="text-xs font-semibold text-foreground">{votingPeriod}</span>
               </div>
-              <div className="flex flex-col items-start border-l border-[#D9DFDF] px-3 py-2">
-                <span className="text-[10px] text-[#6D6D6D]">Threshold</span>
-                <span className="text-xs font-semibold text-[#222]">{threshold}</span>
+              <div className="flex flex-col items-start border-l border-border px-3 py-2">
+                <span className="text-[10px] text-secondary">Threshold</span>
+                <span className="text-xs font-semibold text-foreground">{threshold}</span>
               </div>
             </div>
           </div>
@@ -75,7 +75,7 @@ const ModalConfirmProposal: React.FC<ModalConfirmProposalProps> = ({
           <button
             onClick={onClose}
             disabled={isLoading}
-            className="cursor-pointer rounded-xl border border-[#00272C] bg-white px-4 py-[11px] text-sm font-semibold text-[#00272C] transition hover:bg-[#F7F9FB] disabled:cursor-not-allowed disabled:opacity-60"
+            className="cursor-pointer rounded-xl border border-primary bg-white px-4 py-[11px] text-sm font-semibold text-primary transition hover:bg-background-200 disabled:cursor-not-allowed disabled:opacity-60"
           >
             Cancel
           </button>
@@ -84,7 +84,7 @@ const ModalConfirmProposal: React.FC<ModalConfirmProposalProps> = ({
             whileTap={{ scale: 0.95 }}
             onClick={handleSubmit}
             disabled={isLoading}
-            className="flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#00272C] px-4 py-[11px] text-sm font-semibold text-white transition hover:bg-[#00363d] hover:bg-[#003740] disabled:cursor-not-allowed disabled:opacity-60"
+            className="flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary px-4 py-[11px] text-sm font-semibold text-white transition hover:bg-[#00363d] hover:bg-[#003740] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isLoading ? (
               <>

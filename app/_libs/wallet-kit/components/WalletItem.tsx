@@ -12,7 +12,7 @@ export const InjectedWalletItem = ({
 } & React.ButtonHTMLAttributes<HTMLButtonElement>) => {
   return (
     <button
-      className="flex size-10 cursor-pointer items-center justify-center rounded-md border-[1px] border-[#D9DFDF] p-2"
+      className="flex size-10 cursor-pointer items-center justify-center rounded-md border-[1px] border-border p-2"
       {...props}
     >
       {wallet.icon}

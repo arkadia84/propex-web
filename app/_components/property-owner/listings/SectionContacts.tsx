@@ -70,10 +70,10 @@ export default function SectionContacts({
       <div className="grid grid-cols-1 gap-4">
         <div>
           <div
-            className={`rounded-lg border px-4 py-2 ${errors.propertyManager ? "border-red-500" : "border-[#D9DFDF]"} col-span-2 flex items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
+            className={`rounded-lg border px-4 py-2 ${errors.propertyManager ? "border-red-500" : "border-border"} col-span-2 flex items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
           >
             <div className="w-full flex-1">
-              <Label className="text-xs text-[#6D6D6D]" htmlFor="propertyManager">
+              <Label className="text-xs text-secondary" htmlFor="propertyManager">
                 Property Manager <span className="text-red-500">*</span>
               </Label>
               <Input
@@ -82,7 +82,7 @@ export default function SectionContacts({
                 placeholder="Input Property Manager"
                 value={form.propertyManager || ""}
                 onChange={handleInputChange}
-                className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-tertiary"
                 disabled={disabledProps}
               />
             </div>
@@ -93,10 +93,10 @@ export default function SectionContacts({
         </div>
         <div>
           <div
-            className={`rounded-lg border px-4 py-2 ${errors.notary ? "border-red-500" : "border-[#D9DFDF]"} col-span-2 flex items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
+            className={`rounded-lg border px-4 py-2 ${errors.notary ? "border-red-500" : "border-border"} col-span-2 flex items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
           >
             <div className="w-full flex-1">
-              <Label className="text-xs text-[#6D6D6D]" htmlFor="notary">
+              <Label className="text-xs text-secondary" htmlFor="notary">
                 Notary <span className="text-red-500">*</span>
               </Label>
               <Input
@@ -105,7 +105,7 @@ export default function SectionContacts({
                 placeholder="Input Notary"
                 value={form.notary || ""}
                 onChange={handleInputChange}
-                className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-tertiary"
                 disabled={disabledProps}
               />
             </div>
@@ -114,10 +114,10 @@ export default function SectionContacts({
         </div>
         <div>
           <div
-            className={`rounded-lg border px-4 py-2 ${errors.realtor ? "border-red-500" : "border-[#D9DFDF]"} col-span-2 flex items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
+            className={`rounded-lg border px-4 py-2 ${errors.realtor ? "border-red-500" : "border-border"} col-span-2 flex items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
           >
             <div className="w-full flex-1">
-              <Label className="text-xs text-[#6D6D6D]" htmlFor="realtor">
+              <Label className="text-xs text-secondary" htmlFor="realtor">
                 Property Owner <span className="text-red-500">*</span>
               </Label>
               <Input
@@ -126,7 +126,7 @@ export default function SectionContacts({
                 placeholder="Input Property Owner"
                 value={form.realtor || ""}
                 onChange={handleInputChange}
-                className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-tertiary"
                 disabled={disabledProps}
               />
             </div>
@@ -134,7 +134,7 @@ export default function SectionContacts({
           {errors.realtor && <p className="mt-1 text-sm text-red-500">{errors.realtor}</p>}
         </div>
       </div>
-      <hr className="my-6 border-[#D9DFDF]" />
+      <hr className="my-6 border-border" />
       <SubmitButton
         isDraft={!!isDraft}
         isLoading={isLoading}

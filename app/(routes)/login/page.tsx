@@ -276,7 +276,7 @@ export default function AuthPage() {
           <div className="w-full max-w-md">
             {/* Title & Subtitle */}
             <h1 className="mb-2 text-3xl font-bold">Sign in / Register</h1>
-            <p className="mb-8 text-base text-[#6D6D6D]">Your Blockchain Wallet with one click</p>
+            <p className="mb-8 text-base text-secondary">Your Blockchain Wallet with one click</p>
 
             {/* Social Auth */}
             <div className="mb-6 flex gap-4">
@@ -288,11 +288,11 @@ export default function AuthPage() {
                 // Email Input Form
                 <form onSubmit={handleSubmitEmail(handleRequestOtp)}>
                   <div className="mb-4">
-                    <label className="mb-2 block text-sm font-semibold text-[#222]">Email</label>
+                    <label className="mb-2 block text-sm font-semibold text-foreground">Email</label>
                     <input
                       type="email"
                       placeholder="Enter your Email"
-                      className="w-full rounded-lg border border-[#D9DFDF] px-4 py-3 text-sm transition focus:border-[#00272C] focus:outline-none"
+                      className="w-full rounded-lg border border-border px-4 py-3 text-sm transition focus:border-primary focus:outline-none"
                       {...registerEmail("email")}
                     />
                     {emailErrors.email && (
@@ -302,7 +302,7 @@ export default function AuthPage() {
 
                   <button
                     type="submit"
-                    className="mb-4 flex w-full cursor-pointer items-center justify-center rounded-lg bg-[#00272C] py-3 text-base font-semibold text-white transition hover:bg-[#004851] disabled:cursor-not-allowed disabled:opacity-50"
+                    className="mb-4 flex w-full cursor-pointer items-center justify-center rounded-lg bg-primary py-3 text-base font-semibold text-white transition hover:bg-[#004851] disabled:cursor-not-allowed disabled:opacity-50"
                     disabled={isLoading}
                   >
                     {isLoading ? "Loading..." : "Continue"}
@@ -322,13 +322,13 @@ export default function AuthPage() {
                 // WhatsApp Input Form
                 <form onSubmit={handleSubmitWhatsapp(handleWhatsappOtpRequest)}>
                   <div className="mb-4">
-                    <label className="mb-2 block text-sm font-semibold text-[#222]">
+                    <label className="mb-2 block text-sm font-semibold text-foreground">
                       Whatsapp Number
                     </label>
                     <input
                       type="tel"
                       placeholder="Whatsapp Number: ex 6281234567890"
-                      className="w-full rounded-lg border border-[#D9DFDF] px-4 py-3 text-sm transition focus:border-[#00272C] focus:outline-none"
+                      className="w-full rounded-lg border border-border px-4 py-3 text-sm transition focus:border-primary focus:outline-none"
                       {...registerWhatsapp("phoneNumber")}
                     />
                     {whatsappErrors.phoneNumber && (
@@ -340,7 +340,7 @@ export default function AuthPage() {
 
                   <button
                     type="submit"
-                    className="mb-4 flex w-full cursor-pointer items-center justify-center rounded-lg bg-[#00272C] py-3 text-base font-semibold text-white transition hover:bg-[#004851] disabled:cursor-not-allowed disabled:opacity-50"
+                    className="mb-4 flex w-full cursor-pointer items-center justify-center rounded-lg bg-primary py-3 text-base font-semibold text-white transition hover:bg-[#004851] disabled:cursor-not-allowed disabled:opacity-50"
                     disabled={isLoading}
                   >
                     {isLoading ? "Loading..." : "Continue"}
@@ -364,11 +364,11 @@ export default function AuthPage() {
                   <button
                     type="button"
                     onClick={handleBack}
-                    className="mb-4 flex cursor-pointer items-center text-[#00272C] hover:opacity-80"
+                    className="mb-4 flex cursor-pointer items-center text-primary hover:opacity-80"
                   >
                     <IoChevronBack size={24} />
                   </button>
-                  <label className="mb-2 block text-sm font-semibold text-[#222]">Enter OTP</label>
+                  <label className="mb-2 block text-sm font-semibold text-foreground">Enter OTP</label>
                   <p className="mb-4 text-sm text-gray-500">
                     We&apos;ve sent a verification code to{" "}
                     {loginMethod === "email" ? email : phoneNumber}
@@ -385,7 +385,7 @@ export default function AuthPage() {
                         onChange={(e) => handleOtpChange(index, e.target.value)}
                         onKeyDown={(e) => handleKeyDown(index, e)}
                         onPaste={handleOtpPaste}
-                        className="h-12 w-12 rounded-lg border border-[#D9DFDF] text-center text-lg transition focus:border-[#00272C] focus:outline-none"
+                        className="h-12 w-12 rounded-lg border border-border text-center text-lg transition focus:border-primary focus:outline-none"
                       />
                     ))}
                   </div>
@@ -396,7 +396,7 @@ export default function AuthPage() {
                     <button
                       type="button"
                       onClick={handleResendOtp}
-                      className={`text-[#00272C] ${!canResend ? "cursor-not-allowed opacity-50" : "cursor-pointer"}`}
+                      className={`text-primary ${!canResend ? "cursor-not-allowed opacity-50" : "cursor-pointer"}`}
                       disabled={!canResend}
                     >
                       {`Resend OTP (${timer}s)`}
@@ -406,7 +406,7 @@ export default function AuthPage() {
 
                 <button
                   type="submit"
-                  className="mb-4 flex w-full cursor-pointer items-center justify-center rounded-lg bg-[#00272C] py-3 text-base font-semibold text-white transition hover:bg-[#004851] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="mb-4 flex w-full cursor-pointer items-center justify-center rounded-lg bg-primary py-3 text-base font-semibold text-white transition hover:bg-[#004851] disabled:cursor-not-allowed disabled:opacity-50"
                   disabled={isLoading}
                 >
                   {isLoading ? "Loading..." : "Verify OTP"}

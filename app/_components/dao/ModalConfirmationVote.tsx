@@ -61,16 +61,16 @@ const ModalConfirmationVote: React.FC<ModalConfirmationVoteProps> = ({
             <Image src={image} alt="Proposal" width={125} height={110} className="object-cover w-full h-full" />
           </div>
           <div className="flex-1 flex flex-col gap-1 max-md:w-full">
-            <div className="font-bold text-base text-[#222] leading-tight">{title}</div>
-            <div className="text-xs text-[#6D6D6D] mb-2">Submitted by {submitter}</div>
-            <div className="flex bg-[#F7F9FB] rounded-lg max-w-[186px]">
+            <div className="font-bold text-base text-foreground leading-tight">{title}</div>
+            <div className="text-xs text-secondary mb-2">Submitted by {submitter}</div>
+            <div className="flex bg-background-200 rounded-lg max-w-[186px]">
               <div className="px-3 py-2 flex flex-col items-start">
-                <span className="text-xs text-[#6D6D6D]">Threshold</span>
-                <span className="text-sm font-semibold text-[#222]">{threshold}</span>
+                <span className="text-xs text-secondary">Threshold</span>
+                <span className="text-sm font-semibold text-foreground">{threshold}</span>
               </div>
-              <div className="px-3 py-2 flex flex-col items-start border-l border-[#D9DFDF]">
-                <span className="text-xs text-[#6D6D6D]">You Own</span>
-                <span className="text-sm font-semibold text-[#222]">{ownedToken}</span>
+              <div className="px-3 py-2 flex flex-col items-start border-l border-border">
+                <span className="text-xs text-secondary">You Own</span>
+                <span className="text-sm font-semibold text-foreground">{ownedToken}</span>
               </div>
             </div>
           </div>
@@ -82,7 +82,7 @@ const ModalConfirmationVote: React.FC<ModalConfirmationVoteProps> = ({
           </p>
 
           <div
-            className="py-2 px-3 rounded-lg border border-[#F7F9FB] flex items-center gap-2 bg-[#F7F9FB]"
+            className="py-2 px-3 rounded-lg border border-background-200 flex items-center gap-2 bg-background-200"
           >
             <div className='w-4 h-4'>
               {getVoteIcon()}
@@ -96,14 +96,14 @@ const ModalConfirmationVote: React.FC<ModalConfirmationVoteProps> = ({
           <button
             onClick={onClose}
             disabled={isLoading}
-            className="border-2 border-[#00272C] text-[#00272C] py-[11px] px-4 rounded-xl font-semibold text-sm bg-white hover:bg-[#F7F9FB] transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+            className="border-2 border-primary text-primary py-[11px] px-4 rounded-xl font-semibold text-sm bg-white hover:bg-background-200 transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
           >
             Cancel
           </button>
           <button
             onClick={handleSubmit}
             disabled={isLoading}
-            className="flex items-center justify-center gap-[10px] bg-[#00272C] text-white py-[9.5px] px-4 rounded-xl font-semibold text-sm hover:bg-[#00363d] transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+            className="flex items-center justify-center gap-[10px] bg-primary text-white py-[9.5px] px-4 rounded-xl font-semibold text-sm hover:bg-[#00363d] transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
           >
             {!isLoading ? <FaCheck size={16} /> : null}
             {isLoading ? (

@@ -240,7 +240,7 @@ export default function HomePage() {
             {/* Handle */}
             <button
               onClick={toggleMobileExpand}
-              className={`absolute -top-5 right-5 z-20 cursor-pointer rounded-full bg-[#F6FFDC] p-3`}
+              className={`absolute -top-5 right-5 z-20 cursor-pointer rounded-full bg-accent p-3`}
             >
               {isMobileExpanded ? (
                 <MdKeyboardDoubleArrowDown size={24} />
@@ -253,7 +253,7 @@ export default function HomePage() {
               {/* Content */}
               <div className="h-full flex-1 overflow-y-auto px-4">
                 <div className="mt-4 mb-4">
-                  <p className="text-xs font-semibold text-[#222222]">
+                  <p className="text-xs font-semibold text-foreground">
                     Showing {formatNumber(properties.length || 0)} Properties
                   </p>
                 </div>
@@ -307,7 +307,7 @@ export default function HomePage() {
         <div className={`relative w-full px-4 ${isMinimized ? "mt-6" : "mt-6"} mb-4`}>
           <button
             onClick={() => setIsMinimized(!isMinimized)}
-            className={`absolute top-0 ${isMinimized ? "-right-[24px]" : "-right-[24px]"} z-20 cursor-pointer rounded-full bg-[#F6FFDC] p-3 shadow-md`}
+            className={`absolute top-0 ${isMinimized ? "-right-[24px]" : "-right-[24px]"} z-20 cursor-pointer rounded-full bg-accent p-3 shadow-md`}
           >
             {isMinimized ? (
               <MdKeyboardDoubleArrowRight size={24} />
@@ -431,7 +431,7 @@ export default function HomePage() {
         title="Waitlist Joined"
       >
         <div className="px-6 py-4">
-          <p className="text-sm text-[#222222]">
+          <p className="text-sm text-foreground">
             You have successfully joined the waitlist. We&apos;ll inform you if the property becomes
             available.
           </p>
@@ -439,7 +439,7 @@ export default function HomePage() {
             <button
               type="button"
               onClick={handleCloseWaitlistModal}
-              className="rounded-md bg-[#00272C] px-4 py-2 text-sm font-semibold text-white hover:bg-[#00272C]/90"
+              className="rounded-md bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary/90"
             >
               Close
             </button>

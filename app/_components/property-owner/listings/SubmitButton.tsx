@@ -37,7 +37,7 @@ export function SubmitButton({
     <div className="mt-8 flex justify-between gap-2">
       <button
         type="button"
-        className="cursor-pointer rounded-xl border border-[#00272C] bg-white px-3 py-2 text-xs font-semibold text-black disabled:cursor-not-allowed disabled:opacity-60 sm:px-6 sm:text-sm md:text-base"
+        className="cursor-pointer rounded-xl border border-primary bg-white px-3 py-2 text-xs font-semibold text-black disabled:cursor-not-allowed disabled:opacity-60 sm:px-6 sm:text-sm md:text-base"
         disabled={!handlePrev}
         onClick={handlePrev}
       >
@@ -47,7 +47,7 @@ export function SubmitButton({
         {isDraft && (
           <button
             type="button"
-            className="cursor-pointer rounded-xl border border-[#00272C] px-3 py-2 text-xs font-semibold whitespace-nowrap text-black disabled:cursor-not-allowed disabled:opacity-60 sm:px-6 sm:text-sm md:text-base"
+            className="cursor-pointer rounded-xl border border-primary px-3 py-2 text-xs font-semibold whitespace-nowrap text-black disabled:cursor-not-allowed disabled:opacity-60 sm:px-6 sm:text-sm md:text-base"
             onClick={handleSaveAsDraft}
             disabled={isLoading}
           >
@@ -57,7 +57,7 @@ export function SubmitButton({
         {steps < 8 ? (
           <button
             type="button"
-            className="cursor-pointer rounded-xl bg-[#00272C] px-3 py-2 text-xs font-semibold whitespace-nowrap text-white sm:px-6 sm:text-sm md:text-base"
+            className="cursor-pointer rounded-xl bg-primary px-3 py-2 text-xs font-semibold whitespace-nowrap text-white sm:px-6 sm:text-sm md:text-base"
             onClick={handleNext}
           >
             Next: {nextText[steps]}
@@ -66,7 +66,7 @@ export function SubmitButton({
           !!!disabledProps && (
             <button
               type="button"
-              className="flex cursor-pointer items-center gap-2 rounded-xl bg-[#00272C] px-3 sm:px-6 py-2 font-semibold text-white max-md:text-xs"
+              className="flex cursor-pointer items-center gap-2 rounded-xl bg-primary px-3 sm:px-6 py-2 font-semibold text-white max-md:text-xs"
               onClick={handleNext}
             >
               <FaCheck />{" "}

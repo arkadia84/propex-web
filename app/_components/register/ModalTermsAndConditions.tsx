@@ -41,11 +41,11 @@ const ModalTermsAndConditions: React.FC<ModalTermsAndConditionsProps> = ({
       {/* User Info Card */}
       {showProfile && (
         <div className="mx-6 my-4">
-          <div className="rounded-xl bg-[#F8F8F7] p-4">
-            <h3 className="text-sm font-semibold text-[#222]">{name}</h3>
-            <div className="flex items-center text-[10px] text-[#6D6D6D]">
+          <div className="rounded-xl bg-border-300 p-4">
+            <h3 className="text-sm font-semibold text-foreground">{name}</h3>
+            <div className="flex items-center text-[10px] text-secondary">
               <span>{email}</span>
-              <span className="mx-2 text-[#D9DFDF]">|</span>
+              <span className="mx-2 text-border">|</span>
               <span>{userType}</span>
             </div>
           </div>
@@ -54,10 +54,10 @@ const ModalTermsAndConditions: React.FC<ModalTermsAndConditionsProps> = ({
 
       {/* Terms & Conditions */}
       <div className="mx-6">
-        <h4 className={`mb-2 font-semibold text-[#222] ${!showProfile ? "my-4 mb-6" : ""}`}>
+        <h4 className={`mb-2 font-semibold text-foreground ${!showProfile ? "my-4 mb-6" : ""}`}>
           Terms & Conditions
         </h4>
-        <div className="max-h-[320px] overflow-y-auto rounded-xl bg-[#F8F8F7] p-4 text-sm text-[#222]">
+        <div className="max-h-[320px] overflow-y-auto rounded-xl bg-border-300 p-4 text-sm text-foreground">
           <p className="mb-4">
             Welcome to PROPEX, a digital platform for fractional real estate ownership and
             investment. By accessing or using our services, you agree to be bound by the following
@@ -139,7 +139,7 @@ const ModalTermsAndConditions: React.FC<ModalTermsAndConditionsProps> = ({
 
       {/* Agreement and Buttons */}
       {showFooter ? (
-        <div className="mt-4 flex flex-col items-center justify-between border-t border-[#D9DFDF] p-4 sm:flex-row">
+        <div className="mt-4 flex flex-col items-center justify-between border-t border-border p-4 sm:flex-row">
           <label className="mb-4 flex cursor-pointer items-center sm:mb-0">
             <div className="relative mr-2 inline-block h-5 w-5">
               <input
@@ -149,7 +149,7 @@ const ModalTermsAndConditions: React.FC<ModalTermsAndConditionsProps> = ({
                 className="absolute h-0 w-0 opacity-0"
               />
               <div
-                className={`flex h-5 w-5 items-center justify-center rounded-sm border ${agreed ? "border-[#00272C] bg-[#00272C]" : "border-[#D9DFDF] bg-white"}`}
+                className={`flex h-5 w-5 items-center justify-center rounded-sm border ${agreed ? "border-primary bg-primary" : "border-border bg-white"}`}
               >
                 {agreed && (
                   <svg
@@ -171,13 +171,13 @@ const ModalTermsAndConditions: React.FC<ModalTermsAndConditionsProps> = ({
               </div>
             </div>
             <span className="text-sm">
-              I agree to <span className="text-[#00272C]">Terms & Conditions</span>
+              I agree to <span className="text-primary">Terms & Conditions</span>
             </span>
           </label>
           <div className="flex gap-4">
             <button
               onClick={onClose}
-              className="cursor-pointer rounded-lg border border-[#00272C] px-6 py-2 font-semibold text-[#00272C] hover:bg-gray-50"
+              className="cursor-pointer rounded-lg border border-primary px-6 py-2 font-semibold text-primary hover:bg-gray-50"
             >
               Cancel
             </button>
@@ -185,7 +185,7 @@ const ModalTermsAndConditions: React.FC<ModalTermsAndConditionsProps> = ({
               onClick={handleCreateProfile}
               disabled={!agreed}
               className={`cursor-pointer rounded-lg px-6 py-2 font-semibold text-white ${
-                agreed ? "bg-[#00272C] hover:bg-[#001a1e]" : "cursor-not-allowed bg-gray-400"
+                agreed ? "bg-primary hover:bg-[#001a1e]" : "cursor-not-allowed bg-gray-400"
               }`}
             >
               Create Profile
@@ -193,10 +193,10 @@ const ModalTermsAndConditions: React.FC<ModalTermsAndConditionsProps> = ({
           </div>
         </div>
       ) : (
-        <div className="mt-4 flex flex-col items-center justify-end border-t border-[#D9DFDF] p-4 sm:flex-row">
+        <div className="mt-4 flex flex-col items-center justify-end border-t border-border p-4 sm:flex-row">
           <button
             onClick={onClose}
-            className="cursor-pointer rounded-lg border border-[#00272C] px-6 py-2 font-semibold text-[#00272C] hover:bg-gray-50"
+            className="cursor-pointer rounded-lg border border-primary px-6 py-2 font-semibold text-primary hover:bg-gray-50"
           >
             Close
           </button>

@@ -12,7 +12,7 @@ export function Pil({
   const variants = {
     default: "bg-background-200",
     danger: "bg-[#FFE7CD] text-[#EF6915]",
-    primary: "bg-[#E6ECED] text-[#00272C]",
+    primary: "bg-[#E6ECED] text-primary",
     soldOut: "bg-[#E6F0FF] text-[#1565C0] border border-[#90CAF9]",
     comingSoon: "bg-[#CCEEFF] text-[#004B66]",
   } as const;

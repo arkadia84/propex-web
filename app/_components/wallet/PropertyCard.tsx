@@ -41,7 +41,7 @@ export default function PropertyCard({ property, index }: PropertyCardProps) {
                         <h3 className="text-sm font-bold">{property.name}</h3>
                     </div>
 
-                    <div className="flex flex-wrap text-[10px] text-[#6D6D6D] mt-1 gap-x-1">
+                    <div className="flex flex-wrap text-[10px] text-secondary mt-1 gap-x-1">
                         <span>{property.code}</span>
                         <span>|</span>
                         <span>{property.leasehold}</span>
@@ -49,13 +49,13 @@ export default function PropertyCard({ property, index }: PropertyCardProps) {
                         <span>{property.location}</span>
                     </div>
 
-                    <div className="flex flex-row mt-3 gap-4 bg-[#F7F9FB] py-2 px-3 rounded-lg w-fit">
-                        <div className="pr-3 border-r border-r-[#D9DFDF]">
-                            <p className="text-xs text-[#6D6D6D]">Value</p>
+                    <div className="flex flex-row mt-3 gap-4 bg-background-200 py-2 px-3 rounded-lg w-fit">
+                        <div className="pr-3 border-r border-r-border">
+                            <p className="text-xs text-secondary">Value</p>
                             <p className="text-sm font-semibold">${formatNumber(property?.value)}</p>
                         </div>
                         <div className="flex-1">
-                            <p className="text-xs text-[#6D6D6D]">You Own</p>
+                            <p className="text-xs text-secondary">You Own</p>
                             <p className="text-xs font-semibold">{formatNumber(property.tokensOwned)} Token</p>
                         </div>
                     </div>

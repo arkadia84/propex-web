@@ -349,7 +349,7 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
       <div className="overflow-y-auto p-4 md:max-h-[440px]">
         {/* Type of Place */}
         <div className="mb-6">
-          <div className="mb-3 rounded-xl bg-[#F8F8F7] py-3 pr-2 pl-4">
+          <div className="mb-3 rounded-xl bg-border-300 py-3 pr-2 pl-4">
             <h3 className="font-openSans font-semibold">Type of Place</h3>
           </div>
           <div className="flex gap-2 max-md:flex-wrap">
@@ -357,7 +357,7 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
               onClick={() => handleTypeSelection("villa")}
               className={`flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg border px-4 py-2 max-md:max-w-[92.5px] ${
                 selectedTypes.includes("villa")
-                  ? "border-[#00272C] bg-[#00272C] text-white"
+                  ? "border-primary bg-primary text-white"
                   : "border-gray-300 hover:bg-gray-50"
               }`}
             >
@@ -367,7 +367,7 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
               onClick={() => handleTypeSelection("apartment")}
               className={`flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg border px-4 py-2 max-md:max-w-[111px] ${
                 selectedTypes.includes("apartment")
-                  ? "border-[#00272C] bg-[#00272C] text-white"
+                  ? "border-primary bg-primary text-white"
                   : "border-gray-300 hover:bg-gray-50"
               }`}
             >
@@ -377,7 +377,7 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
               onClick={() => handleTypeSelection("hotel")}
               className={`flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg border px-4 py-2 max-md:max-w-[92.5px] ${
                 selectedTypes.includes("hotel")
-                  ? "border-[#00272C] bg-[#00272C] text-white"
+                  ? "border-primary bg-primary text-white"
                   : "border-gray-300 hover:bg-gray-50"
               }`}
             >
@@ -387,7 +387,7 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
               onClick={() => handleTypeSelection("land")}
               className={`flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg border px-4 py-2 max-md:max-w-[92.5px] ${
                 selectedTypes.includes("land")
-                  ? "border-[#00272C] bg-[#00272C] text-white"
+                  ? "border-primary bg-primary text-white"
                   : "border-gray-300 hover:bg-gray-50"
               }`}
             >
@@ -398,7 +398,7 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
 
         {/* Price Range */}
         <div className="mb-6">
-          <div className="mb-3 rounded-xl bg-[#F8F8F7] py-3 pr-2 pl-4">
+          <div className="mb-3 rounded-xl bg-border-300 py-3 pr-2 pl-4">
             <h3 className="font-openSans font-semibold">Price Range</h3>
           </div>
           <div className="space-y-2">
@@ -450,7 +450,7 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
         {/* Land Area */}
         <div className="mb-6">
           <div className="mb-3 flex items-center justify-between">
-            <div className="mb-3 w-full rounded-xl bg-[#F8F8F7] py-3 pr-2 pl-4">
+            <div className="mb-3 w-full rounded-xl bg-border-300 py-3 pr-2 pl-4">
               <h3 className="font-openSans font-semibold">Land Area</h3>
             </div>
           </div>
@@ -485,7 +485,7 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
         {/* Investors */}
         <div className="mb-6">
           <div className="mb-3 flex items-center justify-between">
-            <div className="mb-3 w-full rounded-xl bg-[#F8F8F7] py-3 pr-2 pl-4">
+            <div className="mb-3 w-full rounded-xl bg-border-300 py-3 pr-2 pl-4">
               <h3 className="font-openSans font-semibold">Investors</h3>
             </div>
           </div>
@@ -567,7 +567,7 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
 
         {/* Location Selects */}
         <div className="mb-6">
-          <div className="mb-3 rounded-xl bg-[#F8F8F7] py-3 pr-2 pl-4">
+          <div className="mb-3 rounded-xl bg-border-300 py-3 pr-2 pl-4">
             <h3 className="font-openSans font-semibold">Location</h3>
           </div>
           <div className="space-y-3">
@@ -617,7 +617,7 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
         {/* Property Status */}
         <div className="mb-6">
           <div className="mb-3 flex items-center justify-between">
-            <div className="mb-3 w-full rounded-xl bg-[#F8F8F7] py-3 pr-2 pl-4">
+            <div className="mb-3 w-full rounded-xl bg-border-300 py-3 pr-2 pl-4">
               <h3 className="font-openSans font-semibold">Property Status</h3>
             </div>
           </div>
@@ -673,13 +673,13 @@ const FilterModal: FC<FilterModalProps> = ({ isOpen, onClose, onFilterChange, cu
       >
         <button
           onClick={handleClearAll}
-          className="font-openSans cursor-pointer font-semibold text-[#222222]"
+          className="font-openSans cursor-pointer font-semibold text-foreground"
         >
           Clear all
         </button>
         <button
           onClick={handleApplyFilters}
-          className="font-openSans cursor-pointer rounded-lg bg-[#00272C] px-4 py-2 font-semibold text-white"
+          className="font-openSans cursor-pointer rounded-lg bg-primary px-4 py-2 font-semibold text-white"
         >
           Show Properties
         </button>

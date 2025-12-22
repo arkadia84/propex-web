@@ -84,7 +84,7 @@ export function CreateProfile({ formData, updateFormData, onNext }: CreateProfil
   return (
     <form className="space-y-6">
       {/* Telegram Connection Info */}
-      <div className="mb-8 flex items-center gap-3 rounded-xl bg-[#F7F9FB] px-6 py-2">
+      <div className="mb-8 flex items-center gap-3 rounded-xl bg-background-200 px-6 py-2">
         <div className="h-6 w-6">
           {session?.provider === "email" ? (
             <MdOutlineMailOutline size={24} />
@@ -95,17 +95,17 @@ export function CreateProfile({ formData, updateFormData, onNext }: CreateProfil
           ) : null}
         </div>
         <div className="flex flex-col">
-          <span className="font-semibold text-[#222222]">Connected with {session?.provider}</span>
-          <span className="text-xs text-[#6D6D6D]">{formData.email}</span>
+          <span className="font-semibold text-foreground">Connected with {session?.provider}</span>
+          <span className="text-xs text-secondary">{formData.email}</span>
         </div>
       </div>
 
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-2">
           <div
-            className={`rounded-lg border px-4 py-2 ${errors.firstName ? "border-red-500" : "border-[#D9DFDF]"}`}
+            className={`rounded-lg border px-4 py-2 ${errors.firstName ? "border-red-500" : "border-border"}`}
           >
-            <Label htmlFor="firstName" className="text-xs text-[#6D6D6D]">
+            <Label htmlFor="firstName" className="text-xs text-secondary">
               First Name
             </Label>
             <Input
@@ -115,7 +115,7 @@ export function CreateProfile({ formData, updateFormData, onNext }: CreateProfil
               onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                 updateFormData({ firstName: e.target.value })
               }
-              className="h-auto border-none bg-transparent p-0 shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+              className="h-auto border-none bg-transparent p-0 shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-tertiary"
             />
           </div>
           {errors.firstName && <p className="text-sm text-red-500">{errors.firstName}</p>}
@@ -123,9 +123,9 @@ export function CreateProfile({ formData, updateFormData, onNext }: CreateProfil
 
         <div className="space-y-2">
           <div
-            className={`rounded-lg border px-4 py-2 ${errors.lastName ? "border-red-500" : "border-[#D9DFDF]"}`}
+            className={`rounded-lg border px-4 py-2 ${errors.lastName ? "border-red-500" : "border-border"}`}
           >
-            <Label htmlFor="lastName" className="text-xs text-[#6D6D6D]">
+            <Label htmlFor="lastName" className="text-xs text-secondary">
               Last Name
             </Label>
             <Input
@@ -135,15 +135,15 @@ export function CreateProfile({ formData, updateFormData, onNext }: CreateProfil
               onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                 updateFormData({ lastName: e.target.value })
               }
-              className="h-auto border-none bg-transparent p-0 shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+              className="h-auto border-none bg-transparent p-0 shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-tertiary"
             />
           </div>
           {errors.lastName && <p className="text-sm text-red-500">{errors.lastName}</p>}
         </div>
       </div>
       <div className="space-y-2">
-        <div className={`rounded-lg border border-[#D9DFDF] px-4 py-2`}>
-          <Label htmlFor="lastName" className="text-xs text-[#6D6D6D]">
+        <div className={`rounded-lg border border-border px-4 py-2`}>
+          <Label htmlFor="lastName" className="text-xs text-secondary">
             Referral Code
           </Label>
           <Input
@@ -154,12 +154,12 @@ export function CreateProfile({ formData, updateFormData, onNext }: CreateProfil
             onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
               updateFormData({ referralCode: e.target.value })
             }
-            className="h-auto border-none bg-transparent p-0 shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+            className="h-auto border-none bg-transparent p-0 shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-tertiary"
           />
         </div>
       </div>
 
-      <hr className="border-t border-[#D9DFDF]" />
+      <hr className="border-t border-border" />
 
       <Button
         type="button"

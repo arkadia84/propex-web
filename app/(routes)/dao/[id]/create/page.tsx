@@ -177,7 +177,7 @@ export default function CreateDaoProposalPage() {
       <div className="w-full flex-1">
         <button
           onClick={() => router.back()}
-          className="mb-4 flex cursor-pointer items-center rounded-xl border border-[#D9DFDF] px-[15px] py-[6.5px] text-sm text-black hover:bg-gray-100 max-md:ml-4"
+          className="mb-4 flex cursor-pointer items-center rounded-xl border border-border px-[15px] py-[6.5px] text-sm text-black hover:bg-gray-100 max-md:ml-4"
         >
           <FaArrowLeft />
           <span className="ml-2.25 font-semibold">Back</span>
@@ -213,12 +213,12 @@ export default function CreateDaoProposalPage() {
                   {toTitleCaseLocation(propertyInfo.country?.name)} |{" "}
                   {propertyInfo.leaseType === 1 ? "Freehold" : "Leasehold"}
                 </div>
-                <div className="flex justify-between gap-3 rounded-lg bg-[#F7F9FB] px-3 py-2 text-xs text-gray-700 max-md:justify-start">
-                  <div className="border-r border-[#D9DFDF] pr-3">
+                <div className="flex justify-between gap-3 rounded-lg bg-background-200 px-3 py-2 text-xs text-gray-700 max-md:justify-start">
+                  <div className="border-r border-border pr-3">
                     <div className="font-bold">Value</div>
                     <div>${formatNumber(propertyInfo.value)}</div>
                   </div>
-                  <div className="border-r border-[#D9DFDF] pr-3">
+                  <div className="border-r border-border pr-3">
                     <div className="font-bold">Fractionalization</div>
                     <div>{formatNumber(propertyInfo.tokenTotal)} Token</div>
                   </div>
@@ -240,9 +240,9 @@ export default function CreateDaoProposalPage() {
           <h2 className="mb-4 text-xl font-semibold">New Proposal</h2>
           {/* Proposal Title */}
           <div
-            className={`mb-4 rounded-lg border bg-white px-4 py-2 ${errors.title ? "border-red-500" : "border-[#D9DFDF]"}`}
+            className={`mb-4 rounded-lg border bg-white px-4 py-2 ${errors.title ? "border-red-500" : "border-border"}`}
           >
-            <Label className="text-xs text-[#6D6D6D]" htmlFor="title">
+            <Label className="text-xs text-secondary" htmlFor="title">
               Proposal Title
             </Label>
             <Input
@@ -251,7 +251,7 @@ export default function CreateDaoProposalPage() {
               placeholder="Input Proposal Title"
               value={form.title}
               onChange={handleInputChange}
-              className="h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+              className="h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-tertiary"
             />
           </div>
           {errors.title && <p className="mt-1 mb-2 text-sm text-red-500">{errors.title}</p>}
@@ -259,10 +259,10 @@ export default function CreateDaoProposalPage() {
           <div className="mb-4 flex flex-col gap-4">
             {/* Voting Period */}
             <div
-              className={`flex items-center gap-4 rounded-lg border bg-white px-4 py-2 ${errors.votingPeriod ? "border-red-500" : "border-[#D9DFDF]"}`}
+              className={`flex items-center gap-4 rounded-lg border bg-white px-4 py-2 ${errors.votingPeriod ? "border-red-500" : "border-border"}`}
             >
               <div className="w-full flex-1">
-                <Label className="text-xs text-[#6D6D6D]" htmlFor="votingPeriod">
+                <Label className="text-xs text-secondary" htmlFor="votingPeriod">
                   Voting Period (Days)
                 </Label>
                 <InputNumber
@@ -272,7 +272,7 @@ export default function CreateDaoProposalPage() {
                   value={formatNumber(parseFormattedNumber(String(form.votingPeriod || 0)))}
                   onChange={(e) => handleNumberChange("votingPeriod", e.target.value)}
                   min={1}
-                  className="h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                  className="h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-tertiary"
                 />
               </div>
             </div>
@@ -281,10 +281,10 @@ export default function CreateDaoProposalPage() {
             )}
             {/* Threshold */}
             <div
-              className={`flex items-center gap-4 rounded-lg border bg-white px-4 py-2 ${errors.threshold ? "border-red-500" : "border-[#D9DFDF]"}`}
+              className={`flex items-center gap-4 rounded-lg border bg-white px-4 py-2 ${errors.threshold ? "border-red-500" : "border-border"}`}
             >
               <div className="w-full flex-1">
-                <Label className="text-xs text-[#6D6D6D]" htmlFor="threshold">
+                <Label className="text-xs text-secondary" htmlFor="threshold">
                   Threshold (Token)
                 </Label>
                 <InputNumber
@@ -294,7 +294,7 @@ export default function CreateDaoProposalPage() {
                   value={formatNumber(parseFormattedNumber(String(form.threshold || 0)))}
                   onChange={(e) => handleNumberChange("threshold", e.target.value)}
                   min={1}
-                  className="h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                  className="h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-tertiary"
                 />
               </div>
             </div>
@@ -304,16 +304,16 @@ export default function CreateDaoProposalPage() {
           </div>
           {/* Proposal Description */}
           <div
-            className={`mb-4 rounded-lg border bg-white px-4 py-2 ${errors.description ? "border-red-500" : "border-[#D9DFDF]"}`}
+            className={`mb-4 rounded-lg border bg-white px-4 py-2 ${errors.description ? "border-red-500" : "border-border"}`}
           >
-            <Label className="text-xs text-[#6D6D6D]" htmlFor="description">
+            <Label className="text-xs text-secondary" htmlFor="description">
               Description
             </Label>
             <QuillTextEditor
               value={form.description}
               onChange={handleDescriptionChange}
               placeholder="Input Proposal Description"
-              className="h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+              className="h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-tertiary"
               error={!!errors.description}
             />
           </div>
@@ -323,7 +323,7 @@ export default function CreateDaoProposalPage() {
           {/* Proposal Choices */}
           <div className="mb-4">
             <div className="mb-2 flex items-center justify-between">
-              <Label className="text-lg font-semibold text-[#222]" htmlFor="choices">
+              <Label className="text-lg font-semibold text-foreground" htmlFor="choices">
                 Voting Choices
               </Label>
             </div>
@@ -331,12 +331,12 @@ export default function CreateDaoProposalPage() {
               {/* Support Choice */}
               <div className="flex flex-col gap-2 rounded-xl bg-[#F2F2F280] p-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-[#222]">Choice 1 - Support</span>
+                  <span className="text-xs font-semibold text-foreground">Choice 1 - Support</span>
                 </div>
                 <div
-                  className={`mb-4 rounded-lg border bg-white px-4 py-2 ${errors.supportLabel ? "border-red-500" : "border-[#D9DFDF]"}`}
+                  className={`mb-4 rounded-lg border bg-white px-4 py-2 ${errors.supportLabel ? "border-red-500" : "border-border"}`}
                 >
-                  <Label className="mb-1 text-xs text-[#6D6D6D]" htmlFor="supportLabel">
+                  <Label className="mb-1 text-xs text-secondary" htmlFor="supportLabel">
                     Support Label
                   </Label>
                   <Input
@@ -345,7 +345,7 @@ export default function CreateDaoProposalPage() {
                     placeholder="Input support label"
                     value={form.supportLabel}
                     onChange={handleInputChange}
-                    className="h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                    className="h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-tertiary"
                   />
                 </div>
               </div>
@@ -356,12 +356,12 @@ export default function CreateDaoProposalPage() {
               {/* Reject Choice */}
               <div className="flex flex-col gap-2 rounded-xl bg-[#F2F2F280] p-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-[#222]">Choice 2 - Reject</span>
+                  <span className="text-xs font-semibold text-foreground">Choice 2 - Reject</span>
                 </div>
                 <div
-                  className={`mb-4 rounded-lg border bg-white px-4 py-2 ${errors.rejectLabel ? "border-red-500" : "border-[#D9DFDF]"}`}
+                  className={`mb-4 rounded-lg border bg-white px-4 py-2 ${errors.rejectLabel ? "border-red-500" : "border-border"}`}
                 >
-                  <Label className="mb-1 text-xs text-[#6D6D6D]" htmlFor="rejectLabel">
+                  <Label className="mb-1 text-xs text-secondary" htmlFor="rejectLabel">
                     Reject Label
                   </Label>
                   <Input
@@ -370,7 +370,7 @@ export default function CreateDaoProposalPage() {
                     placeholder="Input reject label"
                     value={form.rejectLabel}
                     onChange={handleInputChange}
-                    className="h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                    className="h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-tertiary"
                   />
                 </div>
               </div>
@@ -383,12 +383,12 @@ export default function CreateDaoProposalPage() {
                 <>
                   <div className="flex flex-col gap-2 rounded-xl bg-[#F2F2F280] p-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold text-[#222]">Choice 3 - Abstain</span>
+                      <span className="text-xs font-semibold text-foreground">Choice 3 - Abstain</span>
                     </div>
                     <div
-                      className={`mb-4 rounded-lg border bg-white px-4 py-2 ${errors.abstainLabel ? "border-red-500" : "border-[#D9DFDF]"}`}
+                      className={`mb-4 rounded-lg border bg-white px-4 py-2 ${errors.abstainLabel ? "border-red-500" : "border-border"}`}
                     >
-                      <Label className="mb-1 text-xs text-[#6D6D6D]" htmlFor="abstainLabel">
+                      <Label className="mb-1 text-xs text-secondary" htmlFor="abstainLabel">
                         Abstain Label
                       </Label>
                       <Input
@@ -397,7 +397,7 @@ export default function CreateDaoProposalPage() {
                         placeholder="Input abstain label"
                         value={form.abstainLabel}
                         onChange={handleInputChange}
-                        className="h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                        className="h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-tertiary"
                       />
                     </div>
                   </div>
@@ -412,7 +412,7 @@ export default function CreateDaoProposalPage() {
             {!showAbstainChoice && (
               <button
                 type="button"
-                className="mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#00272C] px-4 py-2 font-semibold text-[#00272C] transition hover:bg-[#F7F9FB]"
+                className="mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-primary px-4 py-2 font-semibold text-primary transition hover:bg-background-200"
                 onClick={() => setShowAbstainChoice(true)}
               >
                 <span className="text-xl font-bold">+</span> Add Choice
@@ -443,7 +443,7 @@ export default function CreateDaoProposalPage() {
           <motion.button
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
-            className="mt-4 w-full cursor-pointer rounded-xl bg-[#00272C] py-3 font-semibold text-white hover:bg-[#003740]"
+            className="mt-4 w-full cursor-pointer rounded-xl bg-primary py-3 font-semibold text-white hover:bg-[#003740]"
             onClick={handleSubmit}
           >
             Submit Proposal

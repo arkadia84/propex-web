@@ -87,13 +87,13 @@ export function RegularTransactionCard({ transaction }: RegularTransactionCardPr
         </div>
 
         <div className="text-right">
-          <p className="text-xl font-semibold text-[#222222]">
+          <p className="text-xl font-semibold text-foreground">
             {formatNumber(transaction.amount)} USDC
           </p>
         </div>
       </div>
-      <div className="mt-4 flex w-full flex-row justify-between rounded-lg bg-[#F7F9FB] px-3 py-2">
-        <p className="text-xs text-[#6D6D6D]">
+      <div className="mt-4 flex w-full flex-row justify-between rounded-lg bg-background-200 px-3 py-2">
+        <p className="text-xs text-secondary">
           {transaction.type === TransactionType.SEND ||
           transaction.type === TransactionType.LISTING_FEE_PAYMENT
             ? `Receiver: ${transaction.to?.slice(0, 6)}...${transaction.to?.slice(-4)}`
@@ -265,13 +265,13 @@ export default function TransactionCard({
         </div>
 
         <div className="text-right">
-          <p className="text-xl font-semibold text-[#222222]">
+          <p className="text-xl font-semibold text-foreground">
             {formatNumber(Number(details.amount))} {details.currency}
           </p>
         </div>
       </div>
-      <div className="mt-4 flex w-full flex-row justify-between rounded-lg bg-[#F7F9FB] px-3 py-2">
-        <p className="text-xs text-[#6D6D6D]">
+      <div className="mt-4 flex w-full flex-row justify-between rounded-lg bg-background-200 px-3 py-2">
+        <p className="text-xs text-secondary">
           {transaction.type === TransactionType.SEND ||
           transaction.type === TransactionType.LISTING_FEE_PAYMENT
             ? `Receiver: ${details.recipient?.slice(0, 6)}...${details.recipient?.slice(-4)}`
@@ -316,7 +316,7 @@ export default function TransactionCard({
                 Reject
               </Button>
               <Button
-                className="max-h-[32px] rounded-xl border-[#00272C] bg-[#00272C] !px-4 !py-[9px] text-xs text-white hover:bg-[#00272C]/80"
+                className="max-h-[32px] rounded-xl border-primary bg-primary !px-4 !py-[9px] text-xs text-white hover:bg-primary/80"
                 onClick={handleApprove}
                 disabled={loadingApprove || loadingReject}
               >

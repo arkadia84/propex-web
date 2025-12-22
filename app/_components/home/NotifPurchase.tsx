@@ -39,7 +39,7 @@ const NotifPurchase:FC<INotifPurchaseProps> = ({
         </p>
       </div>
       <button 
-        className="bg-white text-[#00272C] border border-[#00272C] px-4 py-[10px] max-md:px-4 max-md:py-2 rounded-lg text-xs whitespace-nowrap cursor-pointer"
+        className="bg-white text-primary border border-primary px-4 py-[10px] max-md:px-4 max-md:py-2 rounded-lg text-xs whitespace-nowrap cursor-pointer"
         onClick={() => {
           if (onPropertySelect) {
             onPropertySelect(notification.propertyId);

@@ -146,21 +146,21 @@ const ModalNotif: React.FC<ModalNotifProps> = ({
           <div className="flex flex-col">
             <div className='mb-2'>
               <h2 className="font-semibold mb-1">{form.propertyName}</h2>
-              <p className="text-xs text-[#6D6D6D]">
+              <p className="text-xs text-secondary">
                 {getPropertyType(form.propertyType)} in {form.city}, {form.country} | {form.leaseType === "freehold" ? 'Freehold' : `Leasehold ${form?.leaseDuration ? `(${form?.leaseDuration} Years)` : ''}`}
               </p>
             </div>
 
             <div className="flex justify-between items-end">
-              <div className={`flex gap-3 bg-[#F7F9FB] py-2 px-3 rounded-lg`}>
+              <div className={`flex gap-3 bg-background-200 py-2 px-3 rounded-lg`}>
                 {/* Value */}
-                <div className='border-r border-[#D9DFDF] pr-3'>
-                  <p className="font-semibold text-sm text-[#222222]">{updateValuePrice(form.totalAmountNeeded)}</p>
+                <div className='border-r border-border pr-3'>
+                  <p className="font-semibold text-sm text-foreground">{updateValuePrice(form.totalAmountNeeded)}</p>
                 </div>
 
                 {/* Fundraising Duration */}
                 <div>
-                  <p className="font-semibold text-sm text-[#222222]">{formatNumber(form.financingDuration)} Days</p>
+                  <p className="font-semibold text-sm text-foreground">{formatNumber(form.financingDuration)} Days</p>
                 </div>
               </div>
             </div>
@@ -169,11 +169,11 @@ const ModalNotif: React.FC<ModalNotifProps> = ({
 
         {/* <div></div> */}
 
-        <div className="w-full flex flex-col sm:flex-row items-center justify-between p-4 border-t border-[#D9DFDF] max-md:px-0">
+        <div className="w-full flex flex-col sm:flex-row items-center justify-between p-4 border-t border-border max-md:px-0">
           <div className="w-full flex gap-4 justify-end">
             <button
               onClick={handleButtonClick}
-              className={`text-sm px-4 py-[9.5px] rounded-xl text-white font-semibold bg-[#00272C] hover:bg-[#001a1e] cursor-pointer`}
+              className={`text-sm px-4 py-[9.5px] rounded-xl text-white font-semibold bg-primary hover:bg-[#001a1e] cursor-pointer`}
             >
               {data.type === "success" ? "Go to My Portfolio" : "Contact Us"}
             </button>

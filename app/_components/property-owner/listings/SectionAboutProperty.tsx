@@ -221,7 +221,7 @@ const PhotoDropzone = ({
             />
           ) : (
             <>
-              <LuImagePlus className="text-[#6D6D6D]" size={24} />
+              <LuImagePlus className="text-secondary" size={24} />
               <span className="text-xs text-gray-400">
                 {idx === 0 ? "Main Photo" : `Photo ${idx + 1}`}
               </span>
@@ -404,13 +404,13 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
       <h2 className="mb-4 text-xl font-semibold">About the property</h2>
       <div>
         <div
-          className={`rounded-lg border px-4 py-2 ${errors.propertyType ? "border-red-500" : "border-[#D9DFDF]"} relative flex w-full items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
+          className={`rounded-lg border px-4 py-2 ${errors.propertyType ? "border-red-500" : "border-border"} relative flex w-full items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
         >
           <div className="h-5 w-5">
             <IconHouse color="#6D6D6D" />
           </div>
           <div className="w-full flex-1">
-            <Label className="text-xs text-[#6D6D6D]" htmlFor="propertyType">
+            <Label className="text-xs text-secondary" htmlFor="propertyType">
               Property Type <span className="text-red-500">*</span>
             </Label>
             <Select
@@ -435,7 +435,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
                 { value: "4", label: "Yacht (Coming soon)", disabled: true },
               ]}
               placeholder="Select Property Type"
-              classNameSelect="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
+              classNameSelect="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-tertiary h-auto bg-transparent text-base"
               className="w-full"
               disabled={disabledProps}
             />
@@ -448,10 +448,10 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
         <div>
           <div>
             <div
-              className={`rounded-lg border px-4 py-2 ${errors.countryId ? "border-red-500" : "border-[#D9DFDF]"} relative flex w-full items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
+              className={`rounded-lg border px-4 py-2 ${errors.countryId ? "border-red-500" : "border-border"} relative flex w-full items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
             >
               <div className="w-full flex-1">
-                <Label className="text-xs text-[#6D6D6D]" htmlFor="countryId">
+                <Label className="text-xs text-secondary" htmlFor="countryId">
                   Country <span className="text-red-500">*</span>
                 </Label>
                 <Select
@@ -478,7 +478,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
                     { value: "215", label: "Thailand" },
                   ]}
                   placeholder="Select Country"
-                  classNameSelect="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
+                  classNameSelect="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-tertiary h-auto bg-transparent text-base"
                   className="w-full"
                   disabled={disabledProps}
                 />
@@ -491,10 +491,10 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
         <div>
           <div>
             <div
-              className={`rounded-lg border px-4 py-2 ${errors.cityId ? "border-red-500" : "border-[#D9DFDF]"} relative flex w-full items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
+              className={`rounded-lg border px-4 py-2 ${errors.cityId ? "border-red-500" : "border-border"} relative flex w-full items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
             >
               <div className="w-full flex-1">
-                <Label className="text-xs text-[#6D6D6D]" htmlFor="cityId">
+                <Label className="text-xs text-secondary" htmlFor="cityId">
                   City <span className="text-red-500">*</span>
                 </Label>
                 <Select
@@ -539,7 +539,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
                         : []
                   }
                   placeholder={form.countryId ? "Select City" : "Select Country First"}
-                  classNameSelect="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
+                  classNameSelect="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-tertiary h-auto bg-transparent text-base"
                   className="w-full"
                   disabled={disabledProps || !form.countryId}
                 />
@@ -553,10 +553,10 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
       <div className="grid grid-cols-2 gap-4">
         <div>
           <div
-            className={`rounded-lg border px-4 py-2 ${errors.leaseType ? "border-red-500" : "border-[#D9DFDF]"} relative flex w-full items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
+            className={`rounded-lg border px-4 py-2 ${errors.leaseType ? "border-red-500" : "border-border"} relative flex w-full items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
           >
             <div className="w-full flex-1">
-              <Label className="text-xs text-[#6D6D6D]" htmlFor="leaseType">
+              <Label className="text-xs text-secondary" htmlFor="leaseType">
                 Lease Type <span className="text-red-500">*</span>
               </Label>
               <Select
@@ -577,7 +577,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
                   { value: "leasehold", label: "Leasehold" },
                 ]}
                 placeholder="Select Lease Type"
-                classNameSelect="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
+                classNameSelect="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-tertiary h-auto bg-transparent text-base"
                 className="w-full"
                 disabled={disabledProps}
               />
@@ -587,10 +587,10 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
         </div>
         <div>
           <div
-            className={`rounded-lg border px-4 py-2 ${errors.leaseDuration ? "border-red-500" : "border-[#D9DFDF]"} flex items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
+            className={`rounded-lg border px-4 py-2 ${errors.leaseDuration ? "border-red-500" : "border-border"} flex items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
           >
             <div className="w-full flex-1">
-              <Label className="text-xs whitespace-nowrap text-[#6D6D6D]" htmlFor="leaseDuration">
+              <Label className="text-xs whitespace-nowrap text-secondary" htmlFor="leaseDuration">
                 Lease Duration (Years){" "}
                 {form.leaseType === "leasehold" ? <span className="text-red-500">*</span> : ""}
               </Label>
@@ -601,7 +601,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
                 value={form.leaseDuration}
                 onChange={handleInputChange}
                 min={0}
-                className="h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                className="h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-tertiary"
                 disabled={disabledProps}
               />
             </div>
@@ -614,10 +614,10 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
         </div>
         <div className="col-span-2">
           <div
-            className={`rounded-lg border px-4 py-2 ${errors.propertyName ? "border-red-500" : "border-[#D9DFDF]"} flex items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
+            className={`rounded-lg border px-4 py-2 ${errors.propertyName ? "border-red-500" : "border-border"} flex items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
           >
             <div className="w-full flex-1">
-              <Label className="text-xs text-[#6D6D6D]" htmlFor="propertyName">
+              <Label className="text-xs text-secondary" htmlFor="propertyName">
                 Property Name <span className="text-red-500">*</span>
               </Label>
               <Input
@@ -626,7 +626,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
                 placeholder="Input Property Name"
                 value={form.propertyName}
                 onChange={handleInputChange}
-                className="h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                className="h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-tertiary"
                 disabled={disabledProps}
               />
             </div>
@@ -637,17 +637,17 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
         </div>
         <div className="col-span-2">
           <div
-            className={`rounded-lg border px-4 py-2 ${errors.description ? "border-red-500" : "border-[#D9DFDF]"} flex items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
+            className={`rounded-lg border px-4 py-2 ${errors.description ? "border-red-500" : "border-border"} flex items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
           >
             <div className="w-full flex-1">
-              <Label className="text-xs text-[#6D6D6D]" htmlFor="description">
+              <Label className="text-xs text-secondary" htmlFor="description">
                 Description <span className="text-red-500">*</span>
               </Label>
               <QuillTextEditor
                 value={form.description}
                 onChange={handleDescriptionChange}
                 placeholder="Input Property Description"
-                className="h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                className="h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-tertiary"
                 disabled={disabledProps}
                 error={!!errors.description}
               />
@@ -660,13 +660,13 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
         <div className="col-span-3 grid w-full grid-cols-2 gap-4 md:col-span-2">
           <div className="w-full">
             <div
-              className={`w-full rounded-lg border px-4 py-2 ${errors.bedroom ? "border-red-500" : "border-[#D9DFDF]"} flex items-center gap-4 bg-white max-lg:gap-1 ${disabledProps ? "opacity-60" : ""}`}
+              className={`w-full rounded-lg border px-4 py-2 ${errors.bedroom ? "border-red-500" : "border-border"} flex items-center gap-4 bg-white max-lg:gap-1 ${disabledProps ? "opacity-60" : ""}`}
             >
               <div className="h-5 w-5">
                 <IoBedOutline color="#6D6D6D" size={18} />
               </div>
               <div className="w-full flex-1">
-                <Label className="text-xs text-[#6D6D6D]" htmlFor="bedroom">
+                <Label className="text-xs text-secondary" htmlFor="bedroom">
                   Bedroom
                 </Label>
                 <InputNumber
@@ -676,7 +676,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
                   value={formatNumber(parseFormattedNumber(String(form.bedroom || 0)))}
                   onChange={handleInputChange}
                   min={0}
-                  className="h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                  className="h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-tertiary"
                   disabled={disabledProps}
                 />
               </div>
@@ -685,13 +685,13 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
           </div>
           <div className="w-full">
             <div
-              className={`w-full rounded-lg border px-4 py-2 ${errors.bathroom ? "border-red-500" : "border-[#D9DFDF]"} flex items-center gap-4 bg-white max-lg:gap-1 ${disabledProps ? "opacity-60" : ""}`}
+              className={`w-full rounded-lg border px-4 py-2 ${errors.bathroom ? "border-red-500" : "border-border"} flex items-center gap-4 bg-white max-lg:gap-1 ${disabledProps ? "opacity-60" : ""}`}
             >
               <div className="h-5 w-5">
                 <LuBath color="#6D6D6D" size={18} />
               </div>
               <div className="w-full flex-1">
-                <Label className="text-xs text-[#6D6D6D]" htmlFor="bathroom">
+                <Label className="text-xs text-secondary" htmlFor="bathroom">
                   Bathroom
                 </Label>
                 <InputNumber
@@ -701,7 +701,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
                   value={formatNumber(parseFormattedNumber(String(form.bathroom || 0)))}
                   onChange={handleInputChange}
                   min={0}
-                  className="h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                  className="h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-tertiary"
                   disabled={disabledProps}
                 />
               </div>
@@ -711,13 +711,13 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
         </div>
         <div className="col-span-3 w-full md:col-span-1">
           <div
-            className={`rounded-lg border px-4 py-2 ${errors.area ? "border-red-500" : "border-[#D9DFDF]"} flex items-center gap-4 bg-white max-lg:gap-1 ${disabledProps ? "opacity-60" : ""}`}
+            className={`rounded-lg border px-4 py-2 ${errors.area ? "border-red-500" : "border-border"} flex items-center gap-4 bg-white max-lg:gap-1 ${disabledProps ? "opacity-60" : ""}`}
           >
             <div className="h-5 w-5">
               <IconArea />
             </div>
             <div className="w-full flex-1">
-              <Label className="text-xs whitespace-nowrap text-[#6D6D6D]" htmlFor="area">
+              <Label className="text-xs whitespace-nowrap text-secondary" htmlFor="area">
                 Area (m²) <span className="text-red-500">*</span>
               </Label>
               <InputNumber
@@ -727,7 +727,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
                 value={formatNumber(parseFormattedNumber(String(form.area || 0)))}
                 onChange={handleInputChange}
                 min={0}
-                className="h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                className="h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-tertiary"
                 disabled={disabledProps}
               />
             </div>
@@ -735,13 +735,13 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
           {errors.area && <p className="mt-1 text-sm text-red-500">{errors.area}</p>}
         </div>
         <div
-          className={`col-span-3 flex items-center gap-4 rounded-lg border border-[#D9DFDF] bg-white px-4 py-2 ${disabledProps ? "opacity-60" : ""}`}
+          className={`col-span-3 flex items-center gap-4 rounded-lg border border-border bg-white px-4 py-2 ${disabledProps ? "opacity-60" : ""}`}
         >
           <div className="h-5 w-5">
             <IconLink />
           </div>
           <div className="w-full flex-1">
-            <Label className="text-xs text-[#6D6D6D]" htmlFor="airbnbLink">
+            <Label className="text-xs text-secondary" htmlFor="airbnbLink">
               Website Link
             </Label>
             <Input
@@ -750,13 +750,13 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
               placeholder="Input Website Link"
               value={form.airbnbLink}
               onChange={handleInputChange}
-              className="h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+              className="h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-tertiary"
               disabled={disabledProps}
             />
           </div>
         </div>
       </div>
-      <hr className="my-6 border-[#D9DFDF]" />
+      <hr className="my-6 border-border" />
       <div>
         <label className="mb-2 block text-sm font-medium">Photo</label>
         <div className="space-y-4">
@@ -766,7 +766,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
               <div key={idx} className="relative">
                 <button
                   type="button"
-                  className={`absolute top-3 right-3 z-20 cursor-pointer rounded-lg bg-white p-2 transition-all duration-300 hover:bg-[#D9D9D9] ${disabledProps ? "cursor-not-allowed opacity-60" : ""} ${form.photos[idx] ? "block" : "hidden"}`}
+                  className={`absolute top-3 right-3 z-20 cursor-pointer rounded-lg bg-white p-2 transition-all duration-300 hover:bg-tertiary ${disabledProps ? "cursor-not-allowed opacity-60" : ""} ${form.photos[idx] ? "block" : "hidden"}`}
                   onClick={disabledProps ? undefined : () => handleRemovePhoto(idx)}
                   disabled={disabledProps}
                 >
@@ -792,7 +792,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
               <div key={idx} className="relative">
                 <button
                   type="button"
-                  className={`absolute top-3 right-3 z-20 cursor-pointer rounded-lg bg-white p-2 transition-all duration-300 hover:bg-[#D9D9D9] ${disabledProps ? "cursor-not-allowed opacity-60" : ""} ${form.photos[idx] ? "block" : "hidden"}`}
+                  className={`absolute top-3 right-3 z-20 cursor-pointer rounded-lg bg-white p-2 transition-all duration-300 hover:bg-tertiary ${disabledProps ? "cursor-not-allowed opacity-60" : ""} ${form.photos[idx] ? "block" : "hidden"}`}
                   onClick={disabledProps ? undefined : () => handleRemovePhoto(idx)}
                   disabled={disabledProps}
                 >
@@ -813,7 +813,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
           </div>
         </div>
       </div>
-      <hr className="my-6 border-[#D9DFDF]" />
+      <hr className="my-6 border-border" />
       <SubmitButton
         isDraft={!!isDraft}
         isLoading={isLoading}

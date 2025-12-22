@@ -137,7 +137,7 @@ const SectionReview = ({
           <div className="flex-1">
             {/* Title & Info */}
             <h1 className="mb-1 text-2xl font-bold">{form?.propertyName}</h1>
-            <div className="mb-3 text-sm text-[#6D6D6D]">
+            <div className="mb-3 text-sm text-secondary">
               {/* {form?.propertyType} in {form?.location?.city}, {form?.location?.country} | {form?.leaseType === "freehold" ? "Freehold" : "Leasehold"} */}
               {getPropertyType(form?.propertyType)} in {form?.city}, {form?.country} |{" "}
               {form?.leaseType === "freehold" ? "Freehold" : "Leasehold"}
@@ -145,35 +145,35 @@ const SectionReview = ({
             {/* Property Info Badges */}
             <div className="mb-6 flex flex-wrap items-end justify-between gap-2">
               <div className="flex gap-2">
-                <span className="flex h-8 items-center gap-2 rounded-lg bg-[#F5F5F4] px-3 py-1 text-xs">
-                  <FaBed className="text-[#00272C]" /> {formatNumber(form?.bedroom)} Bedroom
+                <span className="flex h-8 items-center gap-2 rounded-lg bg-background-100 px-3 py-1 text-xs">
+                  <FaBed className="text-primary" /> {formatNumber(form?.bedroom)} Bedroom
                 </span>
-                <span className="flex h-8 items-center gap-2 rounded-lg bg-[#F5F5F4] px-3 py-1 text-xs">
-                  <FaBath className="text-[#00272C]" /> {formatNumber(form?.bathroom)} Bathroom
+                <span className="flex h-8 items-center gap-2 rounded-lg bg-background-100 px-3 py-1 text-xs">
+                  <FaBath className="text-primary" /> {formatNumber(form?.bathroom)} Bathroom
                 </span>
-                <span className="flex h-8 items-center gap-2 rounded-lg bg-[#F5F5F4] px-3 py-1 text-xs">
-                  <PiRuler className="text-[#00272C]" /> {formatNumber(form?.area)} m²
+                <span className="flex h-8 items-center gap-2 rounded-lg bg-background-100 px-3 py-1 text-xs">
+                  <PiRuler className="text-primary" /> {formatNumber(form?.area)} m²
                 </span>
               </div>
               {form?.airbnbLink && (
                 <Link
                   href={form?.airbnbLink}
                   target="_blank"
-                  className="font-openSans flex items-center gap-2 rounded-xl border border-[#D9DFDF] px-4 py-[9px] text-sm font-semibold"
+                  className="font-openSans flex items-center gap-2 rounded-xl border border-border px-4 py-[9px] text-sm font-semibold"
                 >
                   <FaGlobe /> Website Link <FiExternalLink />
                 </Link>
               )}
             </div>
             {/* Tabs */}
-            <div className="mb-6 flex w-full max-w-full gap-6 overflow-x-auto border-b border-[#E7E7E7] text-sm font-semibold">
+            <div className="mb-6 flex w-full max-w-full gap-6 overflow-x-auto border-b border-border-200 text-sm font-semibold">
               {TAB_LIST.map((tab) => (
                 <button
                   key={tab.key}
                   className={
                     activeTab === tab.key
-                      ? "border-b-2 border-[#00272C] pb-2 text-[#00272C]"
-                      : "pb-2 text-[#6D6D6D]"
+                      ? "border-b-2 border-primary pb-2 text-primary"
+                      : "pb-2 text-secondary"
                   }
                   onClick={() => handleTabClick(tab.key)}
                 >
@@ -182,19 +182,19 @@ const SectionReview = ({
               ))}
             </div>
             {/* About Section */}
-            <div ref={aboutRef} className="mb-6 border-b border-[#D9DFDF] pb-6">
+            <div ref={aboutRef} className="mb-6 border-b border-border pb-6">
               <h2 className="mb-4 text-lg font-semibold">About the property</h2>
               <div
                 className={`${!showFullDescription && needsViewMore ? "max-h-[60px] overflow-hidden" : ""}`}
               >
                 <QuillReadOnlyRenderer
                   value={form?.description || ""}
-                  className="mb-4 text-sm text-[#222]"
+                  className="mb-4 text-sm text-foreground"
                 />
               </div>
               {needsViewMore && (
                 <button
-                  className="mt-4 flex cursor-pointer items-center gap-2 text-sm font-semibold text-[#00272C]"
+                  className="mt-4 flex cursor-pointer items-center gap-2 text-sm font-semibold text-primary"
                   onClick={() => setShowFullDescription((prev) => !prev)}
                 >
                   {showFullDescription ? "View less" : "View more"}{" "}
@@ -210,13 +210,13 @@ const SectionReview = ({
             {/* Location Section */}
             <div ref={locationRef} className="mb-4">
               <h2 className="mb-4 text-lg font-semibold">Location</h2>
-              <div className="mb-4 h-[240px] w-full overflow-hidden rounded-xl border border-[#E7E7E7]">
+              <div className="mb-4 h-[240px] w-full overflow-hidden rounded-xl border border-border-200">
                 <MapBoxLocation lng={form?.location?.lng} lat={form?.location?.lat} />
               </div>
-              <div className="text-sm text-[#6D6D6D]">{form?.address}</div>
+              <div className="text-sm text-secondary">{form?.address}</div>
             </div>
 
-            <hr className="my-6 border-[#E7E7E7]" />
+            <hr className="my-6 border-border-200" />
 
             {listPerks.length > 0 ? (
               <div ref={perksRef} className="scroll-mt-32">
@@ -224,7 +224,7 @@ const SectionReview = ({
               </div>
             ) : null}
 
-            <hr className="my-6 border-[#E7E7E7]" />
+            <hr className="my-6 border-border-200" />
 
             <div ref={contactsRef} className="scroll-mt-32">
               <SectionContacts
@@ -234,15 +234,15 @@ const SectionReview = ({
               />
             </div>
 
-            <hr className="my-6 border-[#E7E7E7]" />
+            <hr className="my-6 border-border-200" />
 
             <div ref={documentsRef} className="scroll-mt-32">
               <SectionDocuments documents={form.documents} />
             </div>
 
-            <hr className="my-6 border-[#E7E7E7]" />
+            <hr className="my-6 border-border-200" />
 
-            <div className="flex w-full flex-col gap-3 rounded-lg bg-[#F7F9FB] p-3">
+            <div className="flex w-full flex-col gap-3 rounded-lg bg-background-200 p-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <p className="text-xs">Minimum Raised</p> <InfoMinimumRaised />
@@ -276,7 +276,7 @@ const SectionReview = ({
               </div>
             </div>
 
-            <hr className="my-6 border-[#D9DFDF]" />
+            <hr className="my-6 border-border" />
             <SubmitButton
               isDraft={!!isDraft}
               isLoading={isLoading}
@@ -302,7 +302,7 @@ function InfoMinimumRaised() {
     <div className="relative flex items-center justify-center">
       <button
         type="button"
-        className="cursor-pointer text-[#222222]"
+        className="cursor-pointer text-foreground"
         onClick={() => setIsOpen(!isOpen)}
       >
         <IconInfo />
@@ -315,7 +315,7 @@ function InfoMinimumRaised() {
             exit={{ opacity: 0, y: -10, scale: 0.8 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
             ref={infoRef}
-            className="absolute top-full mt-2 w-[247px] max-w-[247px] rounded-lg border border-[#E4E4E4] bg-[#F5F5F4] px-3 py-2"
+            className="absolute top-full mt-2 w-[247px] max-w-[247px] rounded-lg border border-[#E4E4E4] bg-background-100 px-3 py-2"
           >
             <svg
               width="12"
@@ -331,9 +331,9 @@ function InfoMinimumRaised() {
                 stroke="#E4E4E4"
               />
             </svg>
-            <div className="absolute bottom-full left-1/2 z-10 -mb-px w-[8.5px] -translate-x-1/2 rotate-180 border-b-2 border-[#f5f5f4]" />
+            <div className="absolute bottom-full left-1/2 z-10 -mb-px w-[8.5px] -translate-x-1/2 rotate-180 border-b-2 border-background-100" />
 
-            <p className="font-openSans font-regular text-center text-[10px] leading-[135%] text-[#222222]">
+            <p className="font-openSans font-regular text-center text-[10px] leading-[135%] text-foreground">
               Minimum Target: is the minimum amount of funds required for the sale to be valid. If
               this amount isn&apos;t met before the deadline, all contributors will be refunded
             </p>

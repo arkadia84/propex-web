@@ -107,7 +107,7 @@ function EmptyState() {
       <p className="mb-6 text-base text-gray-500">
         Share your referral link to get more commisions
       </p>
-      <button className="h-[48px] cursor-pointer rounded-xl bg-[#00272C] px-6 py-2 font-semibold text-white">
+      <button className="h-[48px] cursor-pointer rounded-xl bg-primary px-6 py-2 font-semibold text-white">
         Share My Referral
       </button>
     </div>

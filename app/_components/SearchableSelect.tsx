@@ -95,7 +95,7 @@ const SearchableSelect: React.FC<SearchableSelectProps> = ({
                 <div
                   key={option.value}
                   className={`px-4 py-2 cursor-pointer hover:bg-gray-50 ${
-                    value?.value === option.value ? 'bg-gray-50 text-[#00272C]' : ''
+                    value?.value === option.value ? 'bg-gray-50 text-primary' : ''
                   }`}
                   onClick={() => handleSelect(option)}
                 >

@@ -80,7 +80,7 @@ const RegisterForm: FC<RegisterFormProps> = ({ currentStep, onNext, onPrevious }
               <h1 className="text-4xl font-bold">
                 {steps.find((step) => step.link === pathname)?.name}
               </h1>
-              <p className="text-[#222222]">
+              <p className="text-foreground">
                 {currentStep === 1 &&
                   "Provide your personal details to help us set up your profile"}
                 {currentStep === 2 &&
