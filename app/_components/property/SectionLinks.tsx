@@ -1,7 +1,7 @@
 "use client";
 import React, { useState } from "react";
 import Image from "next/image";
-import Carousel from "../Carousel";
+import Carousel from "../ui/Carousel";
 import { ILink, IMarketData } from "@/app/_types/property";
 import { useLinkPreview } from "@/app/_hooks/useLinkPreview";
 import Link from "next/link";
@@ -22,7 +22,7 @@ const LinkItem = ({ url }: { url: string }) => {
 
   if (isLoading) {
     return (
-      <div className="h-full animate-pulse rounded-xl border border-[#E7E7E7] bg-white p-3">
+      <div className="h-full animate-pulse rounded-xl border border-border-200 bg-white p-3">
         <div className="mb-3 h-8 rounded bg-gray-200" />
         <div className="mb-3 h-36 rounded bg-gray-200" />
         <div className="h-4 rounded bg-gray-200" />
@@ -31,7 +31,7 @@ const LinkItem = ({ url }: { url: string }) => {
   }
 
   return (
-    <div className="h-full w-full max-w-[300px] overflow-hidden rounded-xl border border-[#E7E7E7] bg-white p-3 shadow-sm">
+    <div className="h-full w-full max-w-[300px] overflow-hidden rounded-xl border border-border-200 bg-white p-3 shadow-sm">
       <Link href={url} target="_blank">
         <div className="mb-3 flex items-center">
           <div className="mr-3 flex h-8 w-8 items-center justify-center rounded-full bg-gray-200">
@@ -39,7 +39,7 @@ const LinkItem = ({ url }: { url: string }) => {
           </div>
           <div>
             <div className="text-sm font-semibold">{siteName || domain}</div>
-            <p className="text-xs text-[#6D6D6D]">{domain}</p>
+            <p className="text-xs text-secondary">{domain}</p>
           </div>
         </div>
         <div className="relative mb-3 h-36 w-full">
@@ -83,10 +83,10 @@ const MarketDataSection = ({ marketDatas }: { marketDatas: IMarketData[] }) => {
   const closeModal = () => setModalOpen(false);
 
   const renderMarketItem = (item: IMarketData & { _idx: number }) => (
-    <div className="h-full w-full max-w-[300px] overflow-hidden rounded-lg border border-[#D9DFDF] bg-white p-3 shadow-sm">
+    <div className="h-full w-full max-w-[300px] overflow-hidden rounded-lg border border-border bg-white p-3 shadow-sm">
       <div className="mb-2">
         <div className="text-sm font-semibold">{item.description}</div>
-        <div className="text-xs text-[#6D6D6D]">{item.source}</div>
+        <div className="text-xs text-secondary">{item.source}</div>
       </div>
       <div
         className="relative h-32 w-full cursor-pointer"
@@ -145,7 +145,7 @@ export default function PropertyExtraContent({
   return (
     <div className="mx-auto w-full max-w-full">
       <LinksSection links={links} />
-      <hr className="my-6 border-[#E7E7E7]" />
+      <hr className="my-6 border-border-200" />
       <MarketDataSection marketDatas={marketDatas} />
     </div>
   );

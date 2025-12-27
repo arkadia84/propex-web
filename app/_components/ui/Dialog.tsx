@@ -3,7 +3,7 @@
 import * as React from 'react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 
-import { cn } from '../_libs/utils';
+import { cn } from '../../_libs/utils';
 
 
 const Dialog = DialogPrimitive.Root;

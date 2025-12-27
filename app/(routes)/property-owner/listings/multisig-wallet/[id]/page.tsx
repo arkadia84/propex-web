@@ -100,7 +100,7 @@ const Wallet = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F8F7]">
+    <div className="min-h-screen bg-border-300">
       <div className="mx-auto max-w-[1120px] p-6 max-md:px-4">
         <div className="space-y-4">
           <div className="flex flex-col items-center">
@@ -130,7 +130,7 @@ const Wallet = () => {
                     <div className="space-y-4">
                       {isLoading ? (
                         <div className="flex items-center justify-center py-16">
-                          <div className="h-12 w-12 animate-spin rounded-full border-b-2 border-[#00272C]"></div>
+                          <div className="h-12 w-12 animate-spin rounded-full border-b-2 border-primary"></div>
                         </div>
                       ) : wallets && wallets.length > 0 ? (
                         <div className="flex flex-col gap-4">
@@ -151,7 +151,7 @@ const Wallet = () => {
                     <div className="space-y-4">
                       {isLoading ? (
                         <div className="flex items-center justify-center py-16">
-                          <div className="h-12 w-12 animate-spin rounded-full border-b-2 border-[#00272C]"></div>
+                          <div className="h-12 w-12 animate-spin rounded-full border-b-2 border-primary"></div>
                         </div>
                       ) : nfts && nfts.length > 0 ? (
                         <div className="flex flex-col gap-4">
@@ -189,7 +189,7 @@ const Wallet = () => {
                       <div>
                         {isLoadingTransactions ? (
                           <div className="flex items-center justify-center py-8">
-                            <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-[#00272C]"></div>
+                            <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-primary"></div>
                           </div>
                         ) : transactions.length > 0 ? (
                           <div className="space-y-4">

@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { FC, useState } from "react";
 import { FiCheck } from "react-icons/fi";
-import Modal from "../Modal";
+import Modal from "../ui/Modal";
 import { DataProperty, IDataBuyToken, LeaseType } from "@/app/_types/property";
 import { IModalNotif } from "@/app/_types/modalNotif";
 import { formatNumber, safePercent } from "@/app/_helpers";
@@ -78,13 +78,13 @@ const ModalProceedPayment: FC<IModalProceedPaymentProps> = ({
             />
           </div>
           <div className="flex-1">
-            <div className="text-base font-bold text-[#222]">{property?.name}</div>
-            <div className="text-[10px] text-[#6D6D6D]">
+            <div className="text-base font-bold text-foreground">{property?.name}</div>
+            <div className="text-[10px] text-secondary">
               {property?.address} <span className="mx-1">|</span>{" "}
               {property?.leaseType === LeaseType.LEASEHOLD ? "Leasehold" : "Freehold"}
             </div>
             <div className="mt-1 flex items-center gap-2 text-sm">
-              <span className="flex items-center gap-1 text-base font-bold text-[#00272C]">
+              <span className="flex items-center gap-1 text-base font-bold text-primary">
                 <Image
                   src="https://assets.coingecko.com/coins/images/6319/standard/usdc.png?1696506694"
                   alt="usdc"
@@ -93,13 +93,13 @@ const ModalProceedPayment: FC<IModalProceedPaymentProps> = ({
                 />
                 {formatNumber(property?.tokenPrice)} USDC
               </span>
-              <span className="text-[#6D6D6D]">/Token</span>
-              <span className="mx-2 text-[#6D6D6D]">•</span>
-              <span className="text-[#6D6D6D]">Minimum {property?.minPurchase} Token</span>
+              <span className="text-secondary">/Token</span>
+              <span className="mx-2 text-secondary">•</span>
+              <span className="text-secondary">Minimum {property?.minPurchase} Token</span>
             </div>
             {/* Progress Bar */}
             <div className="mt-2">
-              <div className="flex items-center justify-between text-xs text-[#6D6D6D]">
+              <div className="flex items-center justify-between text-xs text-secondary">
                 <span>
                   {safePercent(property?.tokenPurchased || 0, property?.tokenTotal || 0)}%
                 </span>
@@ -107,9 +107,9 @@ const ModalProceedPayment: FC<IModalProceedPaymentProps> = ({
                   {property?.tokenPurchased}/{property?.tokenTotal} Token
                 </span>
               </div>
-              <div className="mt-1 h-2 w-full rounded-full bg-[#E7E7E7]">
+              <div className="mt-1 h-2 w-full rounded-full bg-border-200">
                 <div
-                  className="h-2 rounded-full bg-[#00272C]"
+                  className="h-2 rounded-full bg-primary"
                   style={{
                     width: `${safePercent(property?.tokenPurchased || 0, property?.tokenTotal || 0)}%`,
                   }}
@@ -120,24 +120,24 @@ const ModalProceedPayment: FC<IModalProceedPaymentProps> = ({
         </div>
 
         {/* Price & Ownership */}
-        <div className="flex flex-col gap-2 rounded-lg bg-[#F5F5F4] px-5 py-4">
+        <div className="flex flex-col gap-2 rounded-lg bg-background-100 px-5 py-4">
           <div className="flex items-center justify-between text-xs">
-            <span className="text-[#222222]">Number of Token</span>
-            <span className="flex items-center gap-1 font-semibold text-[#222222]">
+            <span className="text-foreground">Number of Token</span>
+            <span className="flex items-center gap-1 font-semibold text-foreground">
               {dataBuyToken?.tokenCount} Tokens
             </span>
           </div>
           <div className="flex items-center justify-between text-xs">
-            <span className="text-[#222222]">Ownership</span>
-            <span className="font-semibold text-[#222222]">{ownershipPercentage}%</span>
+            <span className="text-foreground">Ownership</span>
+            <span className="font-semibold text-foreground">{ownershipPercentage}%</span>
           </div>
           <div className="flex items-center justify-between text-xs">
-            <span className="text-[#222222]">Platform Fee</span>
-            <span className="font-semibold text-[#222222]">FREE</span>
+            <span className="text-foreground">Platform Fee</span>
+            <span className="font-semibold text-foreground">FREE</span>
           </div>
           <div className="flex items-center justify-between text-xs">
-            <span className="text-[#222222]">Amount to pay</span>
-            <span className="flex items-center gap-1 font-semibold text-[#222222]">
+            <span className="text-foreground">Amount to pay</span>
+            <span className="flex items-center gap-1 font-semibold text-foreground">
               <Image
                 src="https://assets.coingecko.com/coins/images/6319/standard/usdc.png?1696506694"
                 alt="usdc"
@@ -161,14 +161,14 @@ const ModalProceedPayment: FC<IModalProceedPaymentProps> = ({
         <button
           onClick={() => setVisible(false)}
           disabled={isLoading}
-          className="flex cursor-pointer items-center gap-2 rounded-xl border border-[#00272C] bg-white px-4 py-[9.5px] text-sm font-semibold text-black transition-colors disabled:opacity-60"
+          className="flex cursor-pointer items-center gap-2 rounded-xl border border-primary bg-white px-4 py-[9.5px] text-sm font-semibold text-black transition-colors disabled:opacity-60"
         >
           Cancel
         </button>
         <button
           onClick={() => handleConfirmPayment()}
           disabled={isLoading}
-          className="flex cursor-pointer items-center gap-2 rounded-xl bg-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-white transition-colors disabled:opacity-60"
+          className="flex cursor-pointer items-center gap-2 rounded-xl bg-primary px-4 py-[9.5px] text-sm font-semibold text-white transition-colors disabled:opacity-60"
         >
           {isLoading ? (
             <>

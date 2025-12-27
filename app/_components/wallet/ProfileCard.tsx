@@ -2,7 +2,7 @@
 
 import { Copy, ArrowDownLeft, ArrowUpRight, Check } from 'lucide-react';
 import { motion } from 'motion/react';
-import { Button } from '../Button';
+import { Button } from '../ui/NewButton';
 import Image from 'next/image';
 import { DataUserInfo } from '@/app/_types/auth';
 import { shortenAddress } from '@/app/_libs/utils';
@@ -157,15 +157,15 @@ export default function ProfileCard({ user, amount, onSendClick, onReceiveClick,
             <div className="bg-white rounded-b-xl flex py-2">
                 <Button
                     variant="ghost"
-                    className="flex-1 rounded-none py-6 border-r border-[#D9DFDF] text-[#00272C] text-base cursor-pointer"
+                    className="flex-1 rounded-none py-6 border-r border-border text-primary text-base cursor-pointer"
                     onClick={onReceiveClick}
                 >
-                    <ArrowDownLeft className="mr-2 h-5 w-5 color-[#00272C]" />
+                    <ArrowDownLeft className="mr-2 h-5 w-5 color-primary" />
                     Receive
                 </Button>
                 <Button
                     variant="ghost"
-                    className="flex-1 rounded-none py-6 text-[#00272C] text-base cursor-pointer"
+                    className="flex-1 rounded-none py-6 text-primary text-base cursor-pointer"
                     onClick={onSendClick}
                 >
                     <ArrowUpRight className="mr-2 h-5 w-5" />
