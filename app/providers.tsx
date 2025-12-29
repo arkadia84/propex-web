@@ -3,7 +3,6 @@ import { ReactQueryProvider } from "./_providers/ReactQueryProvider";
 import { GlobalContextProvider } from "./_providers/GlobalContextProvider";
 import { Web3Provider } from "./_providers/Web3Provider";
 import { UnifiedAuthProvider } from "./_providers/UnifiedAuthProvider";
-import { JotaiProvider } from "./_providers/JotaiProvider";
 import { ChatProvider } from "./_providers/ChatProvider";
 import { SessionContextProvider } from "./_providers/SessionContext";
 import { UserProvider } from "./_providers/UserProvider";
@@ -18,19 +17,17 @@ export const Providers = ({ children }: { children: React.ReactNode }) => {
       <SessionContextProvider>
         <ReactQueryProvider>
           <UserProvider>
-            <JotaiProvider>
-              <GlobalContextProvider>
-                <Web3Provider>
-                  <Suspense fallback={<LoadingState isLoading={true} message="Loading..." />}>
-                    <UnifiedAuthProvider>
-                      <ChatProvider>
-                        <AuthGuard>{children}</AuthGuard>
-                      </ChatProvider>
-                    </UnifiedAuthProvider>
-                  </Suspense>
-                </Web3Provider>
-              </GlobalContextProvider>
-            </JotaiProvider>
+            <GlobalContextProvider>
+              <Web3Provider>
+                <Suspense fallback={<LoadingState isLoading={true} message="Loading..." />}>
+                  <UnifiedAuthProvider>
+                    <ChatProvider>
+                      <AuthGuard>{children}</AuthGuard>
+                    </ChatProvider>
+                  </UnifiedAuthProvider>
+                </Suspense>
+              </Web3Provider>
+            </GlobalContextProvider>
           </UserProvider>
         </ReactQueryProvider>
       </SessionContextProvider>
