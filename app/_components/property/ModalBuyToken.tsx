@@ -378,7 +378,7 @@ const FooterActions: FC<{
             className="text-primary underline"
             onClick={(e) => {
               e.preventDefault();
-              window.open("/doc/PropexTOS.pdf", "_blank");
+              window.open("/documents/PropexTOS.pdf", "_blank");
             }}
           >
             Terms of Service
