@@ -1,7 +1,7 @@
 "use client";
 
 import { Copy, ArrowDownLeft, ArrowUpRight, Check } from 'lucide-react';
-import { motion } from 'motion/react';
+import { motion } from 'framer-motion';
 import { Button } from '../ui/NewButton';
 import Image from 'next/image';
 import { DataUserInfo } from '@/app/_types/auth';
