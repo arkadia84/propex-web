@@ -4,9 +4,9 @@ import { validatePerks } from "@/app/_utils/validation";
 import { useImperativeHandle, useState } from "react";
 import { FaRegTrashAlt } from "react-icons/fa";
 import { FiPlus } from "react-icons/fi";
-import { InputNumber } from "../../InputNumber";
-import { Label } from "../../Label";
-import { TextArea } from "../../TextArea";
+import { InputNumber } from "../../ui/InputNumber";
+import { Label } from "../../ui/Label";
+import { TextArea } from "../../ui/TextArea";
 import { SubmitButton } from "@/app/_components/property-owner/listings/SubmitButton";
 
 interface SectionPerksProps {
@@ -119,7 +119,7 @@ export default function SectionPerks({
               className={`grid grid-cols-2 gap-4 rounded-lg bg-[#F2F2F280] p-3 ${disabledProps ? "opacity-60" : ""}`}
             >
               <div className="col-span-2 flex items-center justify-between">
-                <Label className="text-xs font-semibold text-[#222222]">{`Perks ${idx + 1}`}</Label>
+                <Label className="text-xs font-semibold text-foreground">{`Perks ${idx + 1}`}</Label>
                 <button
                   type="button"
                   className={`cursor-pointer ${disabledProps ? "cursor-not-allowed opacity-60" : ""}`}
@@ -130,10 +130,10 @@ export default function SectionPerks({
                 </button>
               </div>
               <div
-                className={`flex items-center gap-4 rounded-lg border border-[#D9DFDF] bg-white px-4 py-2 ${errors[idx]?.minToken ? "border-red-500" : ""} ${disabledProps ? "opacity-60" : ""}`}
+                className={`flex items-center gap-4 rounded-lg border border-border bg-white px-4 py-2 ${errors[idx]?.minToken ? "border-red-500" : ""} ${disabledProps ? "opacity-60" : ""}`}
               >
                 <div className="w-full flex-1">
-                  <Label className="text-xs text-[#6D6D6D]" htmlFor={`minToken-${idx}`}>
+                  <Label className="text-xs text-secondary" htmlFor={`minToken-${idx}`}>
                     Minimum Token (%)
                   </Label>
                   <InputNumber
@@ -148,7 +148,7 @@ export default function SectionPerks({
                     }
                     min={0}
                     max={100}
-                    className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                    className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-tertiary"
                     disabled={disabledProps}
                   />
                   {errors[idx]?.minToken && (
@@ -157,10 +157,10 @@ export default function SectionPerks({
                 </div>
               </div>
               <div
-                className={`flex items-center gap-4 rounded-lg border border-[#D9DFDF] bg-white px-4 py-2 ${errors[idx]?.maxToken ? "border-red-500" : ""} ${disabledProps ? "opacity-60" : ""}`}
+                className={`flex items-center gap-4 rounded-lg border border-border bg-white px-4 py-2 ${errors[idx]?.maxToken ? "border-red-500" : ""} ${disabledProps ? "opacity-60" : ""}`}
               >
                 <div className="w-full flex-1">
-                  <Label className="text-xs text-[#6D6D6D]" htmlFor={`maxToken-${idx}`}>
+                  <Label className="text-xs text-secondary" htmlFor={`maxToken-${idx}`}>
                     Maximum Token (%)
                   </Label>
                   <InputNumber
@@ -175,7 +175,7 @@ export default function SectionPerks({
                     }
                     min={0}
                     max={100}
-                    className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                    className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-tertiary"
                     disabled={disabledProps}
                   />
                   {errors[idx]?.maxToken && (
@@ -184,10 +184,10 @@ export default function SectionPerks({
                 </div>
               </div>
               <div
-                className={`col-span-2 flex items-center gap-4 rounded-lg border border-[#D9DFDF] bg-white px-4 py-2 ${errors[idx]?.description ? "border-red-500" : ""} ${disabledProps ? "opacity-60" : ""}`}
+                className={`col-span-2 flex items-center gap-4 rounded-lg border border-border bg-white px-4 py-2 ${errors[idx]?.description ? "border-red-500" : ""} ${disabledProps ? "opacity-60" : ""}`}
               >
                 <div className="w-full flex-1">
-                  <Label className="text-xs text-[#6D6D6D]" htmlFor={`perks-description-${idx}`}>
+                  <Label className="text-xs text-secondary" htmlFor={`perks-description-${idx}`}>
                     Perks Description
                   </Label>
                   <TextArea
@@ -201,7 +201,7 @@ export default function SectionPerks({
                         : (e) => handlePerkChange(idx, "description", e.target.value)
                     }
                     rows={3}
-                    className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                    className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-tertiary"
                     disabled={disabledProps}
                   />
                   {errors[idx]?.description && (
@@ -216,7 +216,7 @@ export default function SectionPerks({
       <div className="flex">
         <button
           type="button"
-          className={`flex w-auto cursor-pointer items-center gap-2 rounded-lg border border-[#00272C] px-4 py-2 text-sm font-semibold text-[#00272C] disabled:cursor-not-allowed disabled:opacity-60 max-md:text-xs`}
+          className={`flex w-auto cursor-pointer items-center gap-2 rounded-lg border border-primary px-4 py-2 text-sm font-semibold text-primary disabled:cursor-not-allowed disabled:opacity-60 max-md:text-xs`}
           onClick={disabledProps ? undefined : handleAddPerk}
           disabled={disabledProps}
         >
@@ -224,7 +224,7 @@ export default function SectionPerks({
           Add Perks
         </button>
       </div>
-      <hr className="my-6 border-[#D9DFDF]" />
+      <hr className="my-6 border-border" />
       <SubmitButton
         isDraft={!!isDraft}
         isLoading={isLoading}

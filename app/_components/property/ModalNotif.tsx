@@ -1,6 +1,6 @@
 import Image from "next/image";
 import React, { useState } from "react";
-import Modal from "../Modal";
+import Modal from "../ui/Modal";
 import { DataProperty, LeaseType } from "@/app/_types/property";
 import { IModalNotif } from "@/app/_types/modalNotif";
 import { useRouter } from "next/navigation";
@@ -18,6 +18,7 @@ interface ModalNotifProps {
   setVisibleModalNotif?: (visible: boolean) => void;
   setDataNotif?: (data: IModalNotif) => void;
   balance?: number;
+  onOpenAddFunds?: () => void;
 }
 
 const ModalNotif: React.FC<ModalNotifProps> = ({
@@ -29,6 +30,7 @@ const ModalNotif: React.FC<ModalNotifProps> = ({
   setVisibleModalNotif,
   setDataNotif,
   balance = 0,
+  onOpenAddFunds,
 }) => {
   const { user } = useUser();
   const router = useRouter();
@@ -117,15 +119,15 @@ const ModalNotif: React.FC<ModalNotifProps> = ({
             />
           </div>
           <div className="flex-1">
-            <div className="text-base font-bold text-[#222]">{property?.name}</div>
-            <div className="text-[10px] text-[#6D6D6D]">
+            <div className="text-base font-bold text-foreground">{property?.name}</div>
+            <div className="text-[10px] text-secondary">
               {property?.address} <span className="mx-1">|</span>{" "}
               {property?.leaseType === LeaseType.LEASEHOLD ? "Leasehold" : "Freehold"}
             </div>
             {data.type === "success" ? (
               <>
                 <div className="mt-1 flex flex-wrap items-center gap-2 text-sm">
-                  <span className="flex items-center gap-1 text-base font-bold text-[#00272C]">
+                  <span className="flex items-center gap-1 text-base font-bold text-primary">
                     <Image
                       src="https://assets.coingecko.com/coins/images/6319/standard/usdc.png?1696506694"
                       alt="usdc"
@@ -134,13 +136,13 @@ const ModalNotif: React.FC<ModalNotifProps> = ({
                     />
                     {formatNumber(property?.tokenPrice)} USDC
                   </span>
-                  <span className="text-[#6D6D6D]">/Token</span>
-                  <span className="mx-2 text-[#6D6D6D]">•</span>
-                  <span className="text-[#6D6D6D]">Minimum {property?.minPurchase} Token</span>
+                  <span className="text-secondary">/Token</span>
+                  <span className="mx-2 text-secondary">•</span>
+                  <span className="text-secondary">Minimum {property?.minPurchase} Token</span>
                 </div>
                 {/* Progress Bar */}
                 <div className="mt-2">
-                  <div className="flex items-center justify-between text-xs text-[#6D6D6D]">
+                  <div className="flex items-center justify-between text-xs text-secondary">
                     <span>
                       {(
                         ((property?.tokenPurchased || 0) / (property?.tokenTotal || 0)) *
@@ -152,9 +154,9 @@ const ModalNotif: React.FC<ModalNotifProps> = ({
                       {property?.tokenPurchased}/{property?.tokenTotal} Token
                     </span>
                   </div>
-                  <div className="mt-1 h-2 w-full rounded-full bg-[#E7E7E7]">
+                  <div className="mt-1 h-2 w-full rounded-full bg-border-200">
                     <div
-                      className="h-2 rounded-full bg-[#00272C]"
+                      className="h-2 rounded-full bg-primary"
                       style={{
                         width: `${(((property?.tokenPurchased || 0) / (property?.tokenTotal || 0)) * 100).toFixed(2)}%`,
                       }}
@@ -164,7 +166,7 @@ const ModalNotif: React.FC<ModalNotifProps> = ({
               </>
             ) : (
               <>
-                <div className="mt-1 flex gap-2 rounded-lg bg-[#F7F9FB] px-3 py-2 text-sm max-lg:flex-wrap lg:items-center">
+                <div className="mt-1 flex gap-2 rounded-lg bg-background-200 px-3 py-2 text-sm max-lg:flex-wrap lg:items-center">
                   <div className="flex items-center gap-2">
                     <Image
                       src={
@@ -179,39 +181,39 @@ const ModalNotif: React.FC<ModalNotifProps> = ({
                       height={16}
                       className="rounded-full"
                     />
-                    <span className="text-[#6D6D6D]">{user?.name}</span>
+                    <span className="text-secondary">{user?.name}</span>
                   </div>
-                  <div className="h-[19px] w-[1px] bg-[#D9DFDF]"></div>
-                  <span className="text-sm font-semibold text-[#222222]">
+                  <div className="h-[19px] w-[1px] bg-border"></div>
+                  <span className="text-sm font-semibold text-foreground">
                     {updateValuePrice(dataBuyToken?.price || 0)}
                   </span>
-                  <div className="h-[19px] w-[1px] bg-[#D9DFDF]"></div>
-                  <span className="text-sm font-semibold text-[#222222]">30 Days</span>
+                  <div className="h-[19px] w-[1px] bg-border"></div>
+                  <span className="text-sm font-semibold text-foreground">30 Days</span>
                 </div>
               </>
             )}
           </div>
         </div>
 
-        <div className="flex w-full flex-col items-center justify-between border-t border-[#D9DFDF] p-4 sm:flex-row">
+        <div className="flex w-full flex-col items-center justify-between border-t border-border p-4 sm:flex-row">
           <div className="flex w-full justify-end gap-3">
             <button
               onClick={() => {
                 if (data.type === "success") {
                   router.push(`/portfolio`);
                 } else {
-                  window.location.href = "mailto:hello@propex.app";
+                  onOpenAddFunds?.();
                 }
               }}
-              className={`cursor-pointer rounded-xl text-sm ${data.type === "success" ? "bg-[#00272C] hover:bg-[#001a1e]" : "border border-[#00272C] bg-white !text-black hover:opacity-50"} px-4 py-[9.5px] font-semibold text-white`}
+              className={`cursor-pointer rounded-xl text-sm ${data.type === "success" ? "bg-primary hover:bg-[#001a1e]" : "border border-primary bg-white !text-black hover:opacity-50"} px-4 py-[9.5px] font-semibold text-white`}
             >
-              {data.type === "success" ? "View Portfolio" : "Contact Us"}
+              {data.type === "success" ? "View Portfolio" : "Add Funds"}
             </button>
             {data.type === "error" && (
               <button
                 onClick={handleRetry}
                 disabled={isLoading}
-                className={`cursor-pointer rounded-xl bg-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-white hover:bg-[#001a1e] disabled:opacity-50`}
+                className={`cursor-pointer rounded-xl bg-primary px-4 py-[9.5px] text-sm font-semibold text-white hover:bg-[#001a1e] disabled:opacity-50`}
               >
                 {isLoading ? "Processing..." : "Retry"}
               </button>

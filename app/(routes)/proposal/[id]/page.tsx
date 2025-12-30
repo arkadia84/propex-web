@@ -82,7 +82,7 @@ const PropertyProposal = () => {
   const getStatusColor = (status: string) => {
     switch (status) {
       case "Ongoing":
-        return "text-[#222222]";
+        return "text-foreground";
       case "Approved":
         return "text-[#22C55E]";
       case "Rejected":
@@ -178,7 +178,7 @@ const PropertyProposal = () => {
         {/* Header dengan Back Button */}
         <button
           onClick={() => router.back()}
-          className="mb-6 flex cursor-pointer items-center rounded-xl border border-[#D9DFDF] px-[15px] py-[6.5px] text-sm text-black hover:bg-gray-100"
+          className="mb-6 flex cursor-pointer items-center rounded-xl border border-border px-[15px] py-[6.5px] text-sm text-black hover:bg-gray-100"
         >
           <FaArrowLeft />
           <span className="ml-2.25">Back</span>
@@ -187,7 +187,7 @@ const PropertyProposal = () => {
         <div className="mx-auto grid grid-cols-1 gap-4 md:grid-cols-[406px_1fr] lg:grid-cols-[1fr_320px]">
           <div>
             {/* Property Card */}
-            <div className="mb-8 rounded-xl border border-[#D9DFDF] p-2">
+            <div className="mb-8 rounded-xl border border-border p-2">
               <div className="flex items-center gap-3 max-md:w-full max-md:flex-col">
                 <div className="relative h-[82px] w-[164px] max-md:h-[120px] max-md:w-full">
                   {loadingProperty ? (
@@ -218,7 +218,7 @@ const PropertyProposal = () => {
                       property?.name || "-"
                     )}
                   </h2>
-                  <p className="text-xs text-[#6D6D6D]">
+                  <p className="text-xs text-secondary">
                     {loadingProperty ? (
                       <span className="inline-block h-4 w-24 animate-pulse rounded bg-gray-200" />
                     ) : property ? (
@@ -243,7 +243,7 @@ const PropertyProposal = () => {
                           />
                         ))}
                     </div>
-                    <span className="font-openSans flex gap-1 rounded-full border border-white bg-[#F6FFDC] px-2 py-1 text-xs font-semibold text-[#222222]">
+                    <span className="font-openSans flex gap-1 rounded-full border border-white bg-accent px-2 py-1 text-xs font-semibold text-foreground">
                       <FiUsers className="mr-1" />
                       {property?.ownerships?.length ?? 0}
                     </span>
@@ -255,7 +255,7 @@ const PropertyProposal = () => {
             {/* Proposal Details */}
             <div className="mb-8 rounded-xl">
               <div className="mb-4 flex items-center gap-[10px]">
-                <p className="text-sm text-[#6D6D6D]">
+                <p className="text-sm text-secondary">
                   Proposal by{" "}
                   {loadingProposal ? (
                     <span className="inline-block h-4 w-16 animate-pulse rounded bg-gray-200" />
@@ -263,7 +263,7 @@ const PropertyProposal = () => {
                     proposal?.user?.name || "-"
                   )}
                 </p>
-                <div className="h-2 w-2 rounded-full bg-[#D9DFDF]"></div>
+                <div className="h-2 w-2 rounded-full bg-border"></div>
                 <span className={`text-sm font-bold ${getStatusColor(status)}`}>{status}</span>
               </div>
               <h1 className="font-openSans mb-6 text-2xl font-semibold">
@@ -275,9 +275,9 @@ const PropertyProposal = () => {
               </h1>
               {/* Proposal Timeline */}
               <div className="mb-8 grid grid-cols-3 gap-4 max-md:grid-cols-2">
-                <div className="rounded-lg bg-[#F7F9FB] px-3 py-2">
-                  <p className="mb-1 text-xs text-[#6D6D6D]">Threshold</p>
-                  <p className="font-openSans text-sm font-semibold text-[#222222] max-md:text-xs">
+                <div className="rounded-lg bg-background-200 px-3 py-2">
+                  <p className="mb-1 text-xs text-secondary">Threshold</p>
+                  <p className="font-openSans text-sm font-semibold text-foreground max-md:text-xs">
                     {loadingProposal ? (
                       <span className="inline-block h-4 w-12 animate-pulse rounded bg-gray-200" />
                     ) : (
@@ -285,9 +285,9 @@ const PropertyProposal = () => {
                     )}
                   </p>
                 </div>
-                <div className="rounded-lg bg-[#F7F9FB] px-3 py-2">
-                  <p className="mb-1 text-xs text-[#6D6D6D]">Starts</p>
-                  <p className="font-openSans text-sm font-semibold text-[#222222] max-md:text-xs">
+                <div className="rounded-lg bg-background-200 px-3 py-2">
+                  <p className="mb-1 text-xs text-secondary">Starts</p>
+                  <p className="font-openSans text-sm font-semibold text-foreground max-md:text-xs">
                     {loadingProposal ? (
                       <span className="inline-block h-4 w-24 animate-pulse rounded bg-gray-200" />
                     ) : proposal ? (
@@ -300,9 +300,9 @@ const PropertyProposal = () => {
                     )}
                   </p>
                 </div>
-                <div className="rounded-lg bg-[#F7F9FB] px-3 py-2">
-                  <p className="mb-1 text-xs text-[#6D6D6D]">Ended</p>
-                  <p className="font-openSans text-sm font-semibold text-[#222222] max-md:text-xs">
+                <div className="rounded-lg bg-background-200 px-3 py-2">
+                  <p className="mb-1 text-xs text-secondary">Ended</p>
+                  <p className="font-openSans text-sm font-semibold text-foreground max-md:text-xs">
                     {loadingProposal ? (
                       <span className="inline-block h-4 w-24 animate-pulse rounded bg-gray-200" />
                     ) : proposal ? (
@@ -326,7 +326,7 @@ const PropertyProposal = () => {
                 ) : (
                   <QuillReadOnlyRenderer
                     value={proposal?.description || ""}
-                    className="text-sm text-[#222222]"
+                    className="text-sm text-foreground"
                   />
                 )}
                 {/* You can add more sections here if needed, e.g. Initiations, Motivation, etc. */}
@@ -335,13 +335,13 @@ const PropertyProposal = () => {
           </div>
 
           <div className="relative top-0 z-10 h-[373px] rounded-xl px-3 py-4 shadow-xl">
-            <div className="mb-4 flex items-center justify-between rounded-lg bg-[#F5F5F4] px-3 py-2">
-              <p className="text-sm text-[#6D6D6D]">You Own</p>
+            <div className="mb-4 flex items-center justify-between rounded-lg bg-background-100 px-3 py-2">
+              <p className="text-sm text-secondary">You Own</p>
               {/* TODO: Integrate real ownership data if available */}
               <p className="font-openSans text-sm font-semibold">
                 {" "}
                 {portfolioItem?.amount} Token{" "}
-                <span className="text-[#6D6D6D]">({ownershipPercentage}%)</span>
+                <span className="text-secondary">({ownershipPercentage}%)</span>
               </p>
             </div>
             {/* Cast Vote Section */}
@@ -356,7 +356,7 @@ const PropertyProposal = () => {
                       setSelectedLabel(proposal.supportLabel);
                     }}
                     className={`flex w-full cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 ${
-                      voteOption === "support" ? "border-2 border-[#222222]" : "border-[#D9DFDF]"
+                      voteOption === "support" ? "border-2 border-foreground" : "border-border"
                     }`}
                   >
                     <div className="h-4 w-4">
@@ -373,7 +373,7 @@ const PropertyProposal = () => {
                       setSelectedLabel(proposal.rejectLabel);
                     }}
                     className={`flex w-full cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 ${
-                      voteOption === "reject" ? "border-2 border-[#222222]" : "border-[#D9DFDF]"
+                      voteOption === "reject" ? "border-2 border-foreground" : "border-border"
                     }`}
                   >
                     <div className="h-4 w-4">
@@ -390,7 +390,7 @@ const PropertyProposal = () => {
                       setSelectedLabel(proposal.abstainLabel);
                     }}
                     className={`flex w-full cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 ${
-                      voteOption === "abstain" ? "border-2 border-[#222222]" : "border-[#D9DFDF]"
+                      voteOption === "abstain" ? "border-2 border-foreground" : "border-border"
                     }`}
                   >
                     <div className="h-4 w-4">
@@ -403,8 +403,8 @@ const PropertyProposal = () => {
             </div>
             {/* Vote Progress */}
             <div className="mb-1 flex items-center justify-between">
-              <span className="text-sm text-[#222222]">{support} For</span>
-              <span className="text-sm text-[#222222]">{reject} Against</span>
+              <span className="text-sm text-foreground">{support} For</span>
+              <span className="text-sm text-foreground">{reject} Against</span>
               {proposal?.abstainLabel && (
                 <span className="text-sm text-[#737373]">{abstain} Abstain</span>
               )}
@@ -420,7 +420,7 @@ const PropertyProposal = () => {
             <motion.button
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
-              className="font-openSans w-full cursor-pointer rounded-lg bg-[#00272C] py-3 font-semibold text-white hover:bg-[#003740] disabled:cursor-not-allowed disabled:opacity-50"
+              className="font-openSans w-full cursor-pointer rounded-lg bg-primary py-3 font-semibold text-white hover:bg-[#003740] disabled:cursor-not-allowed disabled:opacity-50"
               onClick={handleVote}
               disabled={!voteOption || submittingVote || !portfolioItem?.amount}
             >

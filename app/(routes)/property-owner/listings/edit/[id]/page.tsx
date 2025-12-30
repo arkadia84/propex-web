@@ -822,7 +822,7 @@ export default function EditListingPage() {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <div className="flex flex-col items-center text-center">
-          <div className="mb-4 h-12 w-12 animate-spin rounded-full border-4 border-t-4 border-gray-200 border-t-[#00272C]"></div>
+          <div className="mb-4 h-12 w-12 animate-spin rounded-full border-4 border-t-4 border-gray-200 border-t-primary"></div>
           <p className="text-gray-600">Loading property data...</p>
         </div>
       </div>
@@ -833,7 +833,7 @@ export default function EditListingPage() {
     <div className="container mx-auto px-4 py-8 md:px-16">
       <button
         onClick={handleBack}
-        className="mb-4 flex cursor-pointer items-center rounded-xl border border-[#D9DFDF] px-[15px] py-[6.5px] text-sm text-black max-md:ml-0"
+        className="mb-4 flex cursor-pointer items-center rounded-xl border border-border px-[15px] py-[6.5px] text-sm text-black max-md:ml-0"
       >
         <FaArrowLeft />
         <span className="ml-2.25">Back</span>

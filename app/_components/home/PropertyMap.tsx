@@ -473,7 +473,7 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
 
                   {/* Marker properti */}
                   <div
-                    className={`flex items-center justify-center gap-2 rounded-full border border-gray-200 bg-white px-2 py-1 text-[#00272C] shadow-xl`}
+                    className={`flex items-center justify-center gap-2 rounded-full border border-gray-200 bg-white px-2 py-1 text-primary shadow-xl`}
                   >
                     {typeProperty(property.id, property.type)}
                     <span className="text-sm">${property.value.toLocaleString()}</span>
@@ -507,7 +507,7 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
 
               {/* Marker properti */}
               <div
-                className={`flex items-center justify-center gap-2 rounded-full bg-[#00272C] px-2 py-1 text-white shadow-xl`}
+                className={`flex items-center justify-center gap-2 rounded-full bg-primary px-2 py-1 text-white shadow-xl`}
               >
                 {typeProperty(selectedProperty.id, selectedProperty.type)}
                 <span className="text-sm">${selectedProperty.value.toLocaleString()}</span>

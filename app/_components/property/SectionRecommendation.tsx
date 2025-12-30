@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import Carousel from "../Carousel";
+import Carousel from "../ui/Carousel";
 import PropertyCard from "../home/PropertyCard";
 import { getRecommendationProperty } from "@/app/_services/property";
 import { DataProperty } from "@/app/_types/property";

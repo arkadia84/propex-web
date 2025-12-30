@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import Modal from "@/app/_components/Modal";
+import Modal from "@/app/_components/ui/Modal";
 import Image from "next/image";
 import { FaRegCopy } from "react-icons/fa";
 import { VscPieChart } from "react-icons/vsc";
@@ -50,7 +50,7 @@ const ModalFractionalizeProperty: React.FC<ModalFractionalizePropertyProps> = ({
               <button
                 key={opt}
                 onClick={() => setSelected(opt)}
-                className={`cursor-pointer flex-1 py-2 rounded-xl text-base border transition-all ${selected === opt ? 'bg-white border-2 border-[#222] shadow font-semibold' : 'bg-white border border-[#D9DFDF]'}`}
+                className={`cursor-pointer flex-1 py-2 rounded-xl text-base border transition-all ${selected === opt ? 'bg-white border-2 border-foreground shadow font-semibold' : 'bg-white border border-border'}`}
               >
                 {opt} Token
               </button>
@@ -58,27 +58,27 @@ const ModalFractionalizeProperty: React.FC<ModalFractionalizePropertyProps> = ({
           </div>
         </div>
         {/* Ownership Token Price Card */}
-        <div className="bg-[#F7F9FB] rounded-lg px-4 py-3 mx-[20px] mb-6">
-          <div className="text-[#6D6D6D] mb-1">Ownership Token Price</div>
+        <div className="bg-background-200 rounded-lg px-4 py-3 mx-[20px] mb-6">
+          <div className="text-secondary mb-1">Ownership Token Price</div>
           <div className="flex items-center gap-3 mb-2">
             <Image src="https://assets.coingecko.com/coins/images/6319/standard/usdc.png?1696506694" alt="USDC" width={28} height={28} className="w-7 h-7" />
-            <div className="text-[#222] text-lg font-bold">{formatNumber(newPrice)} USDC</div>
+            <div className="text-foreground text-lg font-bold">{formatNumber(newPrice)} USDC</div>
           </div>
           <div className="flex flex-col mt-4 gap-3">
             <div className="flex justify-between w-full">
-              <div className="text-xs text-[#6D6D6D]">You{"'"}re sending</div>
-              <div className="text-xs text-[#222] font-semibold">{propertyName}</div>
+              <div className="text-xs text-secondary">You{"'"}re sending</div>
+              <div className="text-xs text-foreground font-semibold">{propertyName}</div>
             </div>
             <div className="flex justify-between items-center gap-2">
-              <div className="text-xs text-[#6D6D6D]">To</div>
+              <div className="text-xs text-secondary">To</div>
               <div className="flex gap-2 items-center justify-center">
-                <div className="text-xs text-[#222222] font-semibold">{shortenAddress(address)}</div>
+                <div className="text-xs text-foreground font-semibold">{shortenAddress(address)}</div>
                 <button
                   onClick={handleCopy}
-                  className="border border-[#00272C] rounded-lg px-3 py-1 text-xs flex items-center gap-1 bg-white hover:bg-[#F5F5F4] transition text-xs text-[#00272C] font-semibold cursor-pointer"
+                  className="border border-primary rounded-lg px-3 py-1 text-xs flex items-center gap-1 bg-white hover:bg-background-100 transition text-xs text-primary font-semibold cursor-pointer"
                   disabled={copied}
                 >
-                  <FaRegCopy className="text-[#222]" size={14} /> {copied ? 'Success Copied' : 'Copy'}
+                  <FaRegCopy className="text-foreground" size={14} /> {copied ? 'Success Copied' : 'Copy'}
                 </button>
               </div>
             </div>
@@ -97,7 +97,7 @@ const ModalFractionalizeProperty: React.FC<ModalFractionalizePropertyProps> = ({
               onFractionalize(selected)
             }}
             disabled={isLoading}
-            className="flex items-center justify-center gap-2 bg-[#00272C] disabled:opacity-60 text-white py-[11px] px-4 rounded-xl font-semibold text-sm hover:bg-[#00363d] transition cursor-pointer"
+            className="flex items-center justify-center gap-2 bg-primary disabled:opacity-60 text-white py-[11px] px-4 rounded-xl font-semibold text-sm hover:bg-[#00363d] transition cursor-pointer"
           >
             {isLoading ? (
               <>

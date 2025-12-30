@@ -66,7 +66,7 @@ const Modal:FC<IModalProps> = ({ isOpen, onClose, title, children, hideHeader = 
             {/* Header */}
             {
               hideHeader ? null :
-                <div className="flex items-center justify-between p-4 border-b border-[#D9DFDF]">
+                <div className="flex items-center justify-between p-4 border-b border-border">
                   <button onClick={onClose} className="cursor-pointer">
                     <FiX size={16} />
                   </button>

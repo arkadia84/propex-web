@@ -4,7 +4,7 @@ import { ImperativeRef, PropertyOwnerListingForm } from "@/app/_types/property-o
 import { validatePerformance } from "@/app/_utils/validation";
 import { Label } from "@radix-ui/react-label";
 import React, { useEffect, useImperativeHandle, useState } from "react";
-import { InputNumber } from "../../InputNumber";
+import { InputNumber } from "../../ui/InputNumber";
 import { SubmitButton } from "@/app/_components/property-owner/listings/SubmitButton";
 
 interface SectionPerformanceProps {
@@ -180,10 +180,10 @@ const SectionPerformance: React.FC<SectionPerformanceProps> = ({
       <div className="grid grid-cols-1 gap-4">
         <div>
           <div
-            className={`rounded-lg border px-4 py-2 ${errors.averageDailyRate ? "border-red-500" : "border-[#D9DFDF]"} flex items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
+            className={`rounded-lg border px-4 py-2 ${errors.averageDailyRate ? "border-red-500" : "border-border"} flex items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
           >
             <div className="w-full flex-1">
-              <Label className="text-xs text-[#6D6D6D]" htmlFor="averageDailyRate">
+              <Label className="text-xs text-secondary" htmlFor="averageDailyRate">
                 Average Daily Rate (USD) <span className="text-red-500">*</span>
               </Label>
               <InputNumber
@@ -193,7 +193,7 @@ const SectionPerformance: React.FC<SectionPerformanceProps> = ({
                 value={performanceValues.averageDailyRate}
                 onChange={handleInputChange}
                 min={0}
-                className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-tertiary"
                 disabled={disabledProps}
               />
             </div>
@@ -204,10 +204,10 @@ const SectionPerformance: React.FC<SectionPerformanceProps> = ({
         </div>
         <div>
           <div
-            className={`rounded-lg border px-4 py-2 ${errors.occupanceRate ? "border-red-500" : "border-[#D9DFDF]"} flex items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
+            className={`rounded-lg border px-4 py-2 ${errors.occupanceRate ? "border-red-500" : "border-border"} flex items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
           >
             <div className="w-full flex-1">
-              <Label className="text-xs text-[#6D6D6D]" htmlFor="occupanceRate">
+              <Label className="text-xs text-secondary" htmlFor="occupanceRate">
                 Occupance Rate (%) <span className="text-red-500">*</span>
               </Label>
               <InputNumber
@@ -218,7 +218,7 @@ const SectionPerformance: React.FC<SectionPerformanceProps> = ({
                 onChange={handleInputChange}
                 min={0}
                 max={100}
-                className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-tertiary"
                 disabled={disabledProps}
               />
             </div>
@@ -229,10 +229,10 @@ const SectionPerformance: React.FC<SectionPerformanceProps> = ({
         </div>
         <div>
           <div
-            className={`rounded-lg border px-4 py-2 ${errors.pastAPY ? "border-red-500" : "border-[#D9DFDF]"} flex items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
+            className={`rounded-lg border px-4 py-2 ${errors.pastAPY ? "border-red-500" : "border-border"} flex items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
           >
             <div className="w-full flex-1">
-              <Label className="text-xs text-[#6D6D6D]" htmlFor="pastAPY">
+              <Label className="text-xs text-secondary" htmlFor="pastAPY">
                 Past APY (%) <span className="text-red-500">*</span>
               </Label>
               <InputNumber
@@ -243,7 +243,7 @@ const SectionPerformance: React.FC<SectionPerformanceProps> = ({
                 onChange={handleInputChange}
                 min={0}
                 max={100}
-                className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-tertiary"
                 disabled={disabledProps}
               />
             </div>
@@ -252,10 +252,10 @@ const SectionPerformance: React.FC<SectionPerformanceProps> = ({
         </div>
         <div>
           <div
-            className={`rounded-lg border px-4 py-2 ${errors.grossRentalIncome ? "border-red-500" : "border-[#D9DFDF]"} flex items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
+            className={`rounded-lg border px-4 py-2 ${errors.grossRentalIncome ? "border-red-500" : "border-border"} flex items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
           >
             <div className="w-full flex-1">
-              <Label className="text-xs text-[#6D6D6D]" htmlFor="grossRentalIncome">
+              <Label className="text-xs text-secondary" htmlFor="grossRentalIncome">
                 Gross Rental Income (USD) <span className="text-red-500">*</span>
               </Label>
               <InputNumber
@@ -265,7 +265,7 @@ const SectionPerformance: React.FC<SectionPerformanceProps> = ({
                 value={performanceValues.grossRentalIncome}
                 onChange={handleInputChange}
                 min={0}
-                className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-tertiary"
                 disabled={disabledProps}
               />
             </div>
@@ -276,10 +276,10 @@ const SectionPerformance: React.FC<SectionPerformanceProps> = ({
         </div>
         <div>
           <div
-            className={`rounded-lg border px-4 py-2 ${errors.netOperatingIncome ? "border-red-500" : "border-[#D9DFDF]"} flex items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
+            className={`rounded-lg border px-4 py-2 ${errors.netOperatingIncome ? "border-red-500" : "border-border"} flex items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
           >
             <div className="w-full flex-1">
-              <Label className="text-xs text-[#6D6D6D]" htmlFor="netOperatingIncome">
+              <Label className="text-xs text-secondary" htmlFor="netOperatingIncome">
                 Net Operating Income (USD) <span className="text-red-500">*</span>
               </Label>
               <InputNumber
@@ -289,7 +289,7 @@ const SectionPerformance: React.FC<SectionPerformanceProps> = ({
                 value={performanceValues.netOperatingIncome}
                 onChange={handleInputChange}
                 min={0}
-                className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-tertiary"
                 disabled={disabledProps}
               />
             </div>
@@ -300,10 +300,10 @@ const SectionPerformance: React.FC<SectionPerformanceProps> = ({
         </div>
         <div>
           <div
-            className={`rounded-lg border px-4 py-2 ${errors.expensesAnnual ? "border-red-500" : "border-[#D9DFDF]"} flex items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
+            className={`rounded-lg border px-4 py-2 ${errors.expensesAnnual ? "border-red-500" : "border-border"} flex items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
           >
             <div className="w-full flex-1">
-              <Label className="text-xs text-[#6D6D6D]" htmlFor="expensesAnnual">
+              <Label className="text-xs text-secondary" htmlFor="expensesAnnual">
                 Expenses Annual (USD) <span className="text-red-500">*</span>
               </Label>
               <InputNumber
@@ -313,7 +313,7 @@ const SectionPerformance: React.FC<SectionPerformanceProps> = ({
                 value={performanceValues.expensesAnnual}
                 onChange={handleInputChange}
                 min={0}
-                className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-tertiary"
                 disabled={disabledProps}
               />
             </div>
@@ -323,7 +323,7 @@ const SectionPerformance: React.FC<SectionPerformanceProps> = ({
           )}
         </div>
       </div>
-      <hr className="my-6 border-[#D9DFDF]" />
+      <hr className="my-6 border-border" />
       <SubmitButton
         isDraft={!!isDraft}
         isLoading={isLoading}

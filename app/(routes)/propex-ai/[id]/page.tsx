@@ -96,9 +96,9 @@ const PropexAIChatDetail = () => {
   return (
     <div className="max-w-[1088px] mx-auto h-[calc(100vh-140px)] flex flex-col mt-16">
       {/* Header */}
-      <div className="flex items-center justify-between p-4 border-b border-[#D9DFDF]">
+      <div className="flex items-center justify-between p-4 border-b border-border">
         <div className="flex items-center gap-2">
-          <h1 className="flex text-4xl items-center gap-2 md:text-3xl font-semibold font-openSans text-[#222]">
+          <h1 className="flex text-4xl items-center gap-2 md:text-3xl font-semibold font-openSans text-foreground">
             <div className="w-[36px] h-[36px]"><IconThreeStars /></div>Propex AI
           </h1>
         </div>
@@ -144,19 +144,19 @@ const PropexAIChatDetail = () => {
                         onChange={(e) => setEditText(e.target.value)}
                         onKeyDown={handleKeyDown}
                         autoFocus
-                        className="w-full bg-transparent outline-none pb-1 text-[#222222]"
+                        className="w-full bg-transparent outline-none pb-1 text-foreground"
                       />
 
                       <div className='w-full flex justify-end gap-2 mt-3'>
                         <button
                           onClick={cancelEdit}
-                          className='py-2 px-6 text-sm text-black rounded-lg border border-[#D9DFDF] cursor-pointer font-openSans hover:bg-gray-50 transition-colors'
+                          className='py-2 px-6 text-sm text-black rounded-lg border border-border cursor-pointer font-openSans hover:bg-gray-50 transition-colors'
                         >
                           Cancel
                         </button>
                         <button
                           onClick={saveEdit}
-                          className='py-2 px-6 text-sm text-white rounded-lg bg-[#00272C] cursor-pointer font-semibold font-openSans hover:bg-[#001a1e] transition-colors'
+                          className='py-2 px-6 text-sm text-white rounded-lg bg-primary cursor-pointer font-semibold font-openSans hover:bg-[#001a1e] transition-colors'
                         >
                           Send
                         </button>

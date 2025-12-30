@@ -18,7 +18,7 @@ import PropertyCardSkeleton from "../../_components/home/PropertyCardSkeleton";
 import { formatNumber, getPropertyType } from "@/app/_helpers";
 import { motion } from "framer-motion";
 import { PropertyStatus as PropertyStatusType } from "@/app/_types/property";
-import Modal from "@/app/_components/Modal";
+import Modal from "@/app/_components/ui/Modal";
 import ModalBuyToken from "@/app/_components/property/ModalBuyToken";
 import ModalProceedPayment from "@/app/_components/property/ModalProceedPayment";
 import KYCDialog from "@/app/_components/register/KYCDialog";
@@ -30,6 +30,7 @@ import { getInfo } from "@/app/_services/auth";
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import { useUser } from "@/app/_providers/UserProvider";
+import ModalAddFunds from "@/app/_components/property/ModalAddFunds";
 
 const PropertyMap = dynamic(() => import("@/app/_components/home/PropertyMap"), { ssr: false });
 
@@ -72,7 +73,6 @@ interface Property {
 
 export default function HomePage() {
   const router = useRouter();
-
   const [isMinimized, setIsMinimized] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedPropertyId, setSelectedPropertyId] = useState<number | undefined>(undefined);
@@ -87,6 +87,7 @@ export default function HomePage() {
   const [visibleModalProceedPayment, setVisibleModalProceedPayment] = useState(false);
   const [visibleModalNotif, setVisibleModalNotif] = useState(false);
   const [visibleModalWaitlistSuccess, setVisibleModalWaitlistSuccess] = useState(false);
+  const [visibleModalAddFunds, setVisibleModalAddFunds] = useState(false);
   const [dataNotif, setDataNotif] = useState<IModalNotif>({
     type: "success",
     title: "Success",
@@ -240,7 +241,7 @@ export default function HomePage() {
             {/* Handle */}
             <button
               onClick={toggleMobileExpand}
-              className={`absolute -top-5 right-5 z-20 cursor-pointer rounded-full bg-[#F6FFDC] p-3`}
+              className={`absolute -top-5 right-5 z-20 cursor-pointer rounded-full bg-accent p-3`}
             >
               {isMobileExpanded ? (
                 <MdKeyboardDoubleArrowDown size={24} />
@@ -253,7 +254,7 @@ export default function HomePage() {
               {/* Content */}
               <div className="h-full flex-1 overflow-y-auto px-4">
                 <div className="mt-4 mb-4">
-                  <p className="text-xs font-semibold text-[#222222]">
+                  <p className="text-xs font-semibold text-foreground">
                     Showing {formatNumber(properties.length || 0)} Properties
                   </p>
                 </div>
@@ -307,7 +308,7 @@ export default function HomePage() {
         <div className={`relative w-full px-4 ${isMinimized ? "mt-6" : "mt-6"} mb-4`}>
           <button
             onClick={() => setIsMinimized(!isMinimized)}
-            className={`absolute top-0 ${isMinimized ? "-right-[24px]" : "-right-[24px]"} z-20 cursor-pointer rounded-full bg-[#F6FFDC] p-3 shadow-md`}
+            className={`absolute top-0 ${isMinimized ? "-right-[24px]" : "-right-[24px]"} z-20 cursor-pointer rounded-full bg-accent p-3 shadow-md`}
           >
             {isMinimized ? (
               <MdKeyboardDoubleArrowRight size={24} />
@@ -405,6 +406,16 @@ export default function HomePage() {
         balance={Number(
           state?.user?.wallets?.find((wallet: any) => wallet.symbol === "USDC")?.balance || 0
         )}
+        onOpenAddFunds={() => {
+          setVisibleModalNotif(false);
+          setVisibleModalAddFunds(true);
+        }}
+      />
+      <ModalAddFunds
+        isOpen={visibleModalAddFunds}
+        onClose={() => setVisibleModalAddFunds(false)}
+        onShowNotif={() => setVisibleModalNotif(true)}
+        address={userInfo?.baseAddress}
       />
       <ModalBuyToken
         visible={visibleModalBuyToken}
@@ -431,7 +442,7 @@ export default function HomePage() {
         title="Waitlist Joined"
       >
         <div className="px-6 py-4">
-          <p className="text-sm text-[#222222]">
+          <p className="text-sm text-foreground">
             You have successfully joined the waitlist. We&apos;ll inform you if the property becomes
             available.
           </p>
@@ -439,7 +450,7 @@ export default function HomePage() {
             <button
               type="button"
               onClick={handleCloseWaitlistModal}
-              className="rounded-md bg-[#00272C] px-4 py-2 text-sm font-semibold text-white hover:bg-[#00272C]/90"
+              className="rounded-md bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary/90"
             >
               Close
             </button>

@@ -27,7 +27,7 @@ const ProposalCard = ({ proposal }: { proposal: Proposal }) => {
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'Ongoing':
-        return 'text-[#222222]'; // Warna kuning untuk Ongoing
+        return 'text-foreground'; // Warna kuning untuk Ongoing
       case 'Approved':
         return 'text-[#22C55E]'; // Warna hijau untuk Approved
       case 'Rejected':
@@ -45,19 +45,19 @@ const ProposalCard = ({ proposal }: { proposal: Proposal }) => {
   return (
     <div
       onClick={() => router.push(`/proposal/${proposal.id}`)}
-      className="bg-white px-4 py-3 shadow-md rounded-xl mb-4 border border-[#D9DFDF] cursor-pointer"
+      className="bg-white px-4 py-3 shadow-md rounded-xl mb-4 border border-border cursor-pointer"
     >
       {/* Header */}
       <div className="w-full flex justify-between items-center max-md:flex-col max-md:items-start">
         <div className='flex flex-row gap-2 max-md:mb-4 max-md:w-full max-md:justify-between'>
           <div>
-            <p className="text-xs text-[#6D6D6D] mb-1">Proposal by {proposal.user.name}</p>
+            <p className="text-xs text-secondary mb-1">Proposal by {proposal.user.name}</p>
             {/* Title */}
-            <h3 className="font-openSans font-semibold text-sm text-[#222222]">{proposal.title}</h3>
+            <h3 className="font-openSans font-semibold text-sm text-foreground">{proposal.title}</h3>
           </div>
           {/* End Date */}
           <div className='text-right max-md:text-left md:hidden'>
-            <p className="text-xs text-[#6D6D6D] text-right">
+            <p className="text-xs text-secondary text-right">
               {proposal.status === 'Rejected' ? 'Ended' : 'Ending'} {formatDate(proposal.endDate)}
             </p>
             <span className={`text-sm font-openSans font-semibold text-right ${getStatusColor(proposal.status)}`}>
@@ -69,7 +69,7 @@ const ProposalCard = ({ proposal }: { proposal: Proposal }) => {
         <div className='flex items-center gap-12 max-md:flex-col max-md:gap-4 max-md:items-start max-md:w-full'>
           {/* End Date */}
           <div className='text-right max-md:text-left max-md:hidden'>
-            <p className="text-xs text-[#6D6D6D] text-right">
+            <p className="text-xs text-secondary text-right">
               {proposal.status === 'Rejected' ? 'Ended' : 'Ending'} {formatDate(proposal.endDate)}
             </p>
             <span className={`text-sm font-openSans font-semibold text-right ${getStatusColor(proposal.status)}`}>
@@ -82,7 +82,7 @@ const ProposalCard = ({ proposal }: { proposal: Proposal }) => {
               {/* Vote Bar */}
               <div className={`flex items-center justify-between w-[260px] max-md:w-full`}>
                 {/* Votes For */}
-                <span className="text-xs text-[#222222] font-openSans font-semibold flex gap-1">
+                <span className="text-xs text-foreground font-openSans font-semibold flex gap-1">
                   <div className='w-4 h-4'>
                     <IconChecked />
                   </div>
@@ -90,10 +90,10 @@ const ProposalCard = ({ proposal }: { proposal: Proposal }) => {
                 </span>
 
                 {/* Separator */}
-                <span className="text-xs text-[#222222]">—</span>
+                <span className="text-xs text-foreground">—</span>
 
                 {/* Votes Against */}
-                <span className="text-xs text-[#222222] font-openSans font-semibold flex gap-1">
+                <span className="text-xs text-foreground font-openSans font-semibold flex gap-1">
                   <div className='w-4 h-4'>
                     <IconCross />
                   </div>
@@ -102,7 +102,7 @@ const ProposalCard = ({ proposal }: { proposal: Proposal }) => {
 
                 {/* Separator */}
                 {proposal.abstainLabel && (
-                  <span className="text-xs text-[#222222]">—</span>
+                  <span className="text-xs text-foreground">—</span>
                 )}
 
                 {/* Votes Abstain */}

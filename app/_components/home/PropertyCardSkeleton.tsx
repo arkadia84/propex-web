@@ -32,7 +32,7 @@ const PropertyCardSkeleton = () => {
             <div className="h-4 bg-gray-200 rounded w-1/2 mb-1" />
             <div className="h-3 bg-gray-100 rounded w-1/3" />
           </div>
-          <div className="flex flex-col border border-[#D9DFDF] rounded-lg py-[5px] px-[6px] pr-4 items-center w-full">
+          <div className="flex flex-col border border-border rounded-lg py-[5px] px-[6px] pr-4 items-center w-full">
             <div className="h-3 bg-gray-200 rounded w-1/2 mb-1" />
             <div className="h-4 bg-gray-100 rounded w-2/3" />
           </div>
