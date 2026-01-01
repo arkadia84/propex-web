@@ -102,6 +102,8 @@ async function getLocationDetails(
         country: country,
         region: region || "",
         subdistrict: subdistrict || "",
+        countryId: form.countryId,
+        provinceId: form.provinceId,
       };
     }
   } catch (error) {}
@@ -136,6 +138,8 @@ export default function EditListingPage() {
   const [form, setForm] = useState<EditPropertyOwnerListingForm>({
     ...state.listingForm,
     photos: state.listingForm?.photos ?? Array(7).fill(null),
+    countryId: state.listingForm?.countryId ?? 0,
+    provinceId: state.listingForm?.provinceId ?? 0,
     location: {
       lat: state.listingForm?.location?.lat ?? DEFAULT_LAT,
       lng: state.listingForm?.location?.lng ?? DEFAULT_LNG,
@@ -408,7 +412,7 @@ export default function EditListingPage() {
 
       // Use pre-set IDs from SectionAboutProperty's CITIES_MAP
       const countryId = updatedForm.countryId;
-      const subdistrictId = updatedForm.subdistrictId;
+      const cityId = updatedForm.cityId;
 
       const formData = new FormData();
 
@@ -427,8 +431,8 @@ export default function EditListingPage() {
       }
       formData.append("address", updatedForm.address);
       formData.append("countryId", String(countryId));
-      if (subdistrictId) {
-        formData.append("subdistrictId", String(subdistrictId));
+      if (cityId) {
+        formData.append("cityId", String(cityId));
       }
       formData.append("latitude", String(updatedForm.location.lat));
       formData.append("longitude", String(updatedForm.location.lng));
@@ -620,6 +624,8 @@ export default function EditListingPage() {
 
       // Add basic property information (only if filled)
       if (form.propertyName) formData.append("name", form.propertyName);
+      if (form.countryId) formData.append("countryId", String(form.countryId));
+      if (form.cityId) formData.append("cityId", String(form.cityId));
       if (form.description) formData.append("description", form.description);
       if (form.propertyType) formData.append("type", String(form.propertyType));
       if (form.leaseType) formData.append("leaseType", form.leaseType === "leasehold" ? "2" : "1");
