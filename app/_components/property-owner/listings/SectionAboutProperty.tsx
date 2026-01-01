@@ -48,7 +48,7 @@ export const INDONESIA_CITIES_MAP: Record<
     label: string;
   }
 > = {
-  "5171": {
+  "51": {
     countryId: 102,
     provinceId: 51,
     cityId: 5171,
@@ -71,7 +71,7 @@ export const THAILAND_CITIES_MAP: Record<
     label: string;
   }
 > = {
-  "9701": {
+  "97": {
     countryId: 215,
     provinceId: 97,
     cityId: 9701,
@@ -80,7 +80,7 @@ export const THAILAND_CITIES_MAP: Record<
     lng: 100.5018,
     label: "Bangkok, Thailand",
   },
-  "9801": {
+  "98": {
     countryId: 215,
     provinceId: 98,
     cityId: 9801,
@@ -89,7 +89,7 @@ export const THAILAND_CITIES_MAP: Record<
     lng: 100.8825,
     label: "Pattaya, Thailand",
   },
-  "9901": {
+  "99": {
     countryId: 215,
     provinceId: 99,
     cityId: 9901,
@@ -98,7 +98,7 @@ export const THAILAND_CITIES_MAP: Record<
     lng: 98.3923,
     label: "Phuket, Thailand",
   },
-  "10001": {
+  "100": {
     countryId: 215,
     provinceId: 100,
     cityId: 10001,
@@ -107,7 +107,7 @@ export const THAILAND_CITIES_MAP: Record<
     lng: 101.2816,
     label: "Rayong, Thailand",
   },
-  "10101": {
+  "101": {
     countryId: 215,
     provinceId: 101,
     cityId: 10101,
@@ -116,7 +116,7 @@ export const THAILAND_CITIES_MAP: Record<
     lng: 99.9577,
     label: "Hua Hin, Thailand",
   },
-  "10201": {
+  "102": {
     countryId: 215,
     provinceId: 102,
     cityId: 10201,
@@ -466,10 +466,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
                         setForm({
                           ...form,
                           countryId: newCountryId,
-                          cityId: 0,
-                          provinceId: undefined,
-                          subdistrictId: undefined,
-                          city: "",
+                          provinceId: 0,
                         });
                         setErrors((prev) => ({ ...prev, countryId: "" }));
                       }
@@ -490,14 +487,14 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
 
         <div>
           <div
-            className={`rounded-lg border px-4 py-2 ${errors.cityId ? "border-red-500" : "border-border"} relative flex w-full items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
+            className={`rounded-lg border px-4 py-2 ${errors.provinceId ? "border-red-500" : "border-border"} relative flex w-full items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
           >
             <div className="w-full flex-1">
-              <Label className="text-secondary text-xs" htmlFor="cityId">
+              <Label className="text-secondary text-xs" htmlFor="provinceId">
                 City <span className="text-red-500">*</span>
               </Label>
               <Select
-                value={form.cityId ? String(form.cityId) : undefined}
+                value={form.provinceId ? String(form.provinceId) : undefined}
                 onChange={
                   disabledProps
                     ? () => {}
@@ -521,7 +518,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
                             },
                           });
                         }
-                        setErrors((prev) => ({ ...prev, cityId: "" }));
+                        setErrors((prev) => ({ ...prev, provinceId: "" }));
                       }
                 }
                 options={
@@ -537,14 +534,14 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
                         }))
                       : []
                 }
-                placeholder={form.countryId ? "Select City" : "Select Country First"}
+                placeholder={form.provinceId ? "Select City" : "Select Country First"}
                 classNameSelect="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-tertiary h-auto bg-transparent text-base"
                 className="w-full"
-                disabled={disabledProps || !form.countryId}
+                disabled={disabledProps || !form.provinceId}
               />
             </div>
           </div>
-          {errors.cityId && <p className="mt-1 text-sm text-red-500">{errors.cityId}</p>}
+          {errors.provinceId && <p className="mt-1 text-sm text-red-500">{errors.provinceId}</p>}
         </div>
       </div>
 

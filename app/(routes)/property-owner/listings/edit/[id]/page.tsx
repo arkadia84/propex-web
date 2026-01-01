@@ -103,7 +103,7 @@ async function getLocationDetails(
         region: region || "",
         subdistrict: subdistrict || "",
         countryId: form.countryId,
-        cityId: form.cityId,
+        provinceId: form.provinceId,
       };
     }
   } catch (error) {}
@@ -139,7 +139,7 @@ export default function EditListingPage() {
     ...state.listingForm,
     photos: state.listingForm?.photos ?? Array(7).fill(null),
     countryId: state.listingForm?.countryId ?? 0,
-    cityId: state.listingForm?.cityId ?? 0,
+    provinceId: state.listingForm?.provinceId ?? 0,
     location: {
       lat: state.listingForm?.location?.lat ?? DEFAULT_LAT,
       lng: state.listingForm?.location?.lng ?? DEFAULT_LNG,

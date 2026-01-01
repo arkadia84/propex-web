@@ -8,8 +8,20 @@ export const aboutPropertySchema = z.object({
   //   if (val === 'leasehold') return val.length > 0;
   //   return true;
   // }, 'Lease Duration is required for leasehold properties'),
-  countryId: z.number().min(1, "Country is required"),
-  cityId: z.number().min(1, "City is required"),
+  countryId: z.union([
+    z.number().min(1, "Country is required"),
+    z.null(),
+    z.undefined(),
+  ]).refine((val) => val !== null && val !== undefined && val >= 1, {
+    message: "Country is required",
+  }),
+  cityId: z.union([
+    z.number().min(1, "City is required"),
+    z.null(),
+    z.undefined(),
+  ]).refine((val) => val !== null && val !== undefined && val >= 1, {
+    message: "City is required",
+  }),
   airbnbLink: z
     .string()
     .nullable()
@@ -124,12 +136,6 @@ export const perksSchema = z.object({
 
 export const validateAboutProperty = (form: any) => {
   try {
-    // if (!form.countryId) {
-    //   return { success: false, errors: { countryId: "Please select a country" } };
-    // }
-    // if (!form.cityId) {
-    //   return { success: false, errors: { cityId: "Please select a city" } };
-    // }
     aboutPropertySchema.parse(form);
     return { success: true, errors: {} };
   } catch (error) {
