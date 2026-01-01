@@ -15,7 +15,7 @@ export const aboutPropertySchema = z.object({
   ]).refine((val) => val !== null && val !== undefined && val >= 1, {
     message: "Country is required",
   }),
-  cityId: z.union([
+  provinceId: z.union([
     z.number().min(1, "City is required"),
     z.null(),
     z.undefined(),
