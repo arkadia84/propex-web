@@ -412,7 +412,7 @@ export default function EditListingPage() {
 
       // Use pre-set IDs from SectionAboutProperty's CITIES_MAP
       const countryId = updatedForm.countryId;
-      const subdistrictId = updatedForm.subdistrictId;
+      const cityId = updatedForm.cityId;
 
       const formData = new FormData();
 
@@ -431,8 +431,8 @@ export default function EditListingPage() {
       }
       formData.append("address", updatedForm.address);
       formData.append("countryId", String(countryId));
-      if (subdistrictId) {
-        formData.append("subdistrictId", String(subdistrictId));
+      if (cityId) {
+        formData.append("cityId", String(cityId));
       }
       formData.append("latitude", String(updatedForm.location.lat));
       formData.append("longitude", String(updatedForm.location.lng));

@@ -178,3 +178,12 @@ export const getPropertyType = (type: number) => {
   }
   return type;
 };
+
+export const isValidWebsiteLink = (url: string) => {
+  try {
+    new URL(url);
+    return true;
+  } catch {
+    return false;
+  }
+};

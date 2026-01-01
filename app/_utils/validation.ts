@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isValidWebsiteLink } from "../_helpers";
 
 export const aboutPropertySchema = z.object({
   propertyType: z.number().min(1, "Property Type is required"),
@@ -7,6 +8,16 @@ export const aboutPropertySchema = z.object({
   //   if (val === 'leasehold') return val.length > 0;
   //   return true;
   // }, 'Lease Duration is required for leasehold properties'),
+  countryId: z.number().min(1, "Country is required"),
+  cityId: z.number().min(1, "City is required"),
+  airbnbLink: z
+    .string()
+    .nullable()
+    .optional()
+    .refine(
+      (val) => !val || val.trim() === "" || isValidWebsiteLink(val),
+      "Please enter a valid link"
+    ),
   propertyName: z.string().min(1, "Property Name is required"),
   description: z.string().refine((val) => {
     // Handle both plain text and Quill JSON content
@@ -113,12 +124,12 @@ export const perksSchema = z.object({
 
 export const validateAboutProperty = (form: any) => {
   try {
-    if (!form.countryId) {
-      return { success: false, errors: { countryId: "Please select a country" } };
-    }
-    if (!form.cityId) {
-      return { success: false, errors: { cityId: "Please select a city" } };
-    }
+    // if (!form.countryId) {
+    //   return { success: false, errors: { countryId: "Please select a country" } };
+    // }
+    // if (!form.cityId) {
+    //   return { success: false, errors: { cityId: "Please select a city" } };
+    // }
     aboutPropertySchema.parse(form);
     return { success: true, errors: {} };
   } catch (error) {
