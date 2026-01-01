@@ -28,9 +28,9 @@ export interface PropertyOwnerListingForm {
   country: string;
   subdistrict: string;
   region: string;
-  countryId?: number;
+  countryId: number;
   provinceId?: number;
-  cityId?: number;
+  cityId: number;
   subdistrictId?: number;
   minPurchase: number;
   minimumRaise: number;

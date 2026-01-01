@@ -113,6 +113,12 @@ export const perksSchema = z.object({
 
 export const validateAboutProperty = (form: any) => {
   try {
+    if (!form.countryId) {
+      return { success: false, errors: { countryId: "Please select a country" } };
+    }
+    if (!form.cityId) {
+      return { success: false, errors: { cityId: "Please select a city" } };
+    }
     aboutPropertySchema.parse(form);
     return { success: true, errors: {} };
   } catch (error) {

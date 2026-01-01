@@ -102,6 +102,8 @@ async function getLocationDetails(
         country: country,
         region: region || "",
         subdistrict: subdistrict || "",
+        countryId: form.countryId,
+        cityId: form.cityId,
       };
     }
   } catch (error) {}
@@ -136,6 +138,8 @@ export default function EditListingPage() {
   const [form, setForm] = useState<EditPropertyOwnerListingForm>({
     ...state.listingForm,
     photos: state.listingForm?.photos ?? Array(7).fill(null),
+    countryId: state.listingForm?.countryId ?? 0,
+    cityId: state.listingForm?.cityId ?? 0,
     location: {
       lat: state.listingForm?.location?.lat ?? DEFAULT_LAT,
       lng: state.listingForm?.location?.lng ?? DEFAULT_LNG,
@@ -620,6 +624,8 @@ export default function EditListingPage() {
 
       // Add basic property information (only if filled)
       if (form.propertyName) formData.append("name", form.propertyName);
+      if (form.countryId) formData.append("countryId", String(form.countryId));
+      if (form.cityId) formData.append("cityId", String(form.cityId));
       if (form.description) formData.append("description", form.description);
       if (form.propertyType) formData.append("type", String(form.propertyType));
       if (form.leaseType) formData.append("leaseType", form.leaseType === "leasehold" ? "2" : "1");

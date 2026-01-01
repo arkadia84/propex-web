@@ -465,7 +465,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
                           setForm({
                             ...form,
                             countryId: newCountryId,
-                            cityId: undefined,
+                            cityId: 0,
                             provinceId: undefined,
                             subdistrictId: undefined,
                             city: "",
