@@ -1,22 +1,19 @@
 "use client";
 import React, { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import Image from "next/image";
-import {
-  MdKeyboardDoubleArrowDown,
-  MdKeyboardDoubleArrowLeft,
-  MdKeyboardDoubleArrowRight,
-  MdKeyboardDoubleArrowUp,
-} from "react-icons/md";
+import { useRouter } from "next/navigation";
+import { motion } from "framer-motion";
+import toast from "react-hot-toast";
+
 import PropertyCard from "../../_components/home/PropertyCard";
 import FilterTabs from "../../_components/home/FilterTabs";
 import IconSellingFast from "@/app/_assets/svg/IconSellingFast";
 import FilterModal from "@/app/_components/home/FilterModal";
-import dynamic from "next/dynamic";
 import { getDetailProperty, getProperty } from "../../_services/property";
 import { DataProperty, IDataBuyToken, PropertyParams } from "../../_types/property";
 import PropertyCardSkeleton from "../../_components/home/PropertyCardSkeleton";
 import { formatNumber, getPropertyType } from "@/app/_helpers";
-import { motion } from "framer-motion";
 import { PropertyStatus as PropertyStatusType } from "@/app/_types/property";
 import Modal from "@/app/_components/ui/Modal";
 import ModalBuyToken from "@/app/_components/property/ModalBuyToken";
@@ -27,10 +24,9 @@ import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
 import ModalNotif from "@/app/_components/property/ModalNotif";
 import { postVerifiedStatus } from "@/app/_services/auth";
 import { getInfo } from "@/app/_services/auth";
-import toast from "react-hot-toast";
-import { useRouter } from "next/navigation";
 import { useUser } from "@/app/_providers/UserProvider";
 import ModalAddFunds from "@/app/_components/property/ModalAddFunds";
+import { DoubleArrowRight } from "@/app/_components/ui/Icons";
 
 const PropertyMap = dynamic(() => import("@/app/_components/home/PropertyMap"), { ssr: false });
 
@@ -233,7 +229,7 @@ export default function HomePage() {
 
         {/* Bottom Sheet */}
         <motion.div
-          animate={{ height: isMobileExpanded ? "85vh" : "50vh" }}
+          animate={{ height: isMobileExpanded ? "80vh" : "50vh" }}
           transition={{ duration: 0.3, ease: "easeInOut" }}
           className={`fixed right-0 bottom-0 left-0 z-10 transform rounded-t-[32px] bg-white ${isHidePropList ? "hidden" : "block"}`}
         >
@@ -244,9 +240,9 @@ export default function HomePage() {
               className={`absolute -top-5 right-5 z-20 cursor-pointer rounded-full bg-accent p-3`}
             >
               {isMobileExpanded ? (
-                <MdKeyboardDoubleArrowDown size={24} />
+                <DoubleArrowRight className="w-6 h-6 rotate-90 transition-transform duration-300" />
               ) : (
-                <MdKeyboardDoubleArrowUp size={24} />
+                <DoubleArrowRight className="w-6 h-6 rotate-270 transition-transform duration-300" />
               )}
             </button>
 
@@ -311,9 +307,9 @@ export default function HomePage() {
             className={`absolute top-0 ${isMinimized ? "-right-[24px]" : "-right-[24px]"} z-20 cursor-pointer rounded-full bg-accent p-3 shadow-md`}
           >
             {isMinimized ? (
-              <MdKeyboardDoubleArrowRight size={24} />
+              <DoubleArrowRight className="w-6 h-6 transition-transform duration-300" />
             ) : (
-              <MdKeyboardDoubleArrowLeft size={24} />
+              <DoubleArrowRight className="w-6 h-6 rotate-180 transition-transform duration-300" />
             )}
           </button>
 
