@@ -1,13 +1,11 @@
 import { Button } from "@/app/_components/ui/NewButton";
 import { RadioGroup, RadioGroupItem } from "@/app/_components/ui/RadioGroup";
 import { Label } from "@/app/_components/ui/Label";
-import { postSelectRole, setReferrer, updateProfile } from "@/app/_services/auth";
+import { setReferrer, updateProfile } from "@/app/_services/auth";
 import { FcGoogle } from "react-icons/fc";
 import { MdOutlineMailOutline } from "react-icons/md";
 import { FaWhatsapp } from "react-icons/fa";
 import { toast } from "react-hot-toast";
-import { AxiosError } from "axios";
-import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useUser } from "@/app/_providers/UserProvider";
 type FormData = {
@@ -25,62 +23,10 @@ interface SelectRoleProps {
 
 export function SelectRole({ formData, updateFormData, onNext, onPrevious }: SelectRoleProps) {
   const { data: session } = useSession();
-  const router = useRouter();
   const { user, refetchUser } = useUser();
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (formData.role) {
-      try {
-        // Safely get values from localStorage
-        const firstName =
-          typeof window !== "undefined" ? localStorage.getItem("firstName") || "" : "";
-        const lastName =
-          typeof window !== "undefined" ? localStorage.getItem("lastName") || "" : "";
-        const fullName = `${firstName} ${lastName}`.trim() || "";
-        const referralCode =
-          typeof window !== "undefined" ? localStorage.getItem("referralCode") || "" : "";
-
-        if (user?.role) {
-          await updateProfile({
-            name: fullName,
-            role: formData.role === "property-owner" ? 2 : 1,
-          });
-        } else {
-          await postSelectRole({
-            accessToken: session?.accessToken || "",
-            role: formData.role === "property-owner" ? 2 : 1,
-          });
-        }
-
-        await updateProfile({
-          name: fullName,
-          role: formData.role === "property-owner" ? 2 : 1,
-        });
-
-        if (referralCode) {
-          if (user?.refererId) return onNext();
-          await setReferrer({
-            referralCode: referralCode,
-          });
-        }
-
-        // Refetch user data and WAIT for it to complete before proceeding
-        await refetchUser();
-
-        onNext();
-      } catch (error) {
-        if (error instanceof AxiosError) {
-          toast.error(error.response?.data.message);
-        } else {
-          toast.error("Failed to select role, please try again");
-        }
-      }
-    }
-  };
-
   return (
-    <form onSubmit={handleSubmit} className="mx-auto max-w-[800px]">
+    <div className="mx-auto max-w-[800px]">
       {/* Telegram Connection Status */}
       <div className="mb-8 flex items-center gap-3 rounded-xl bg-background-200 px-6 py-2">
         <div className="h-6 w-6">
@@ -182,11 +128,20 @@ export function SelectRole({ formData, updateFormData, onNext, onPrevious }: Sel
               const lastName =
                 typeof window !== "undefined" ? localStorage.getItem("lastName") || "" : "";
               const fullName = `${firstName} ${lastName}`.trim() || "";
+              const referralCode =
+                typeof window !== "undefined" ? localStorage.getItem("referralCode") || "" : "";
 
               await updateProfile({
                 name: fullName,
                 role: formData.role === "property-owner" ? 2 : 1,
               });
+
+              if (referralCode) {
+                if (user?.refererId) return onNext();
+                await setReferrer({
+                  referralCode: referralCode,
+                });
+              }
 
               // Clean up localStorage (client-side only)
               if (typeof window !== "undefined") {
@@ -216,6 +171,6 @@ export function SelectRole({ formData, updateFormData, onNext, onPrevious }: Sel
           Finish Registration
         </Button>
       </div>
-    </form>
+    </div>
   );
 }
