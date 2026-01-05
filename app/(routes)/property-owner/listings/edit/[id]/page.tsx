@@ -137,7 +137,7 @@ export default function EditListingPage() {
     ...state.listingForm,
     photos: state.listingForm?.photos ?? Array(7).fill(null),
     countryId: state.listingForm?.countryId ?? 0,
-    provinceId: state.listingForm?.provinceId ?? (state.listingForm?.countryId === 102 ? INDONESIA_CITIES_MAP[state.listingForm?.cityId ?? "51"].provinceId : THAILAND_CITIES_MAP[state.listingForm?.cityId ?? "97"].provinceId),
+    provinceId: state.listingForm?.provinceId ?? (state.listingForm?.countryId === 102 ? Object.values(INDONESIA_CITIES_MAP).find((c) => c.cityId === state.listingForm?.cityId)?.provinceId : Object.values(THAILAND_CITIES_MAP).find((c) => c.cityId === state.listingForm?.cityId)?.provinceId),
     location: {
       lat: state.listingForm?.location?.lat ?? DEFAULT_LAT,
       lng: state.listingForm?.location?.lng ?? DEFAULT_LNG,
@@ -187,6 +187,8 @@ export default function EditListingPage() {
             return "";
           };
 
+          const provinceId = d.countryId === 102 ? Object.values(INDONESIA_CITIES_MAP).find((c) => c.cityId === d.cityId)?.provinceId : Object.values(THAILAND_CITIES_MAP).find((c) => c.cityId === d.cityId)?.provinceId;
+
           const transformedData: PropertyOwnerListingForm = {
             airbnbLink: d.airbnbListingLink,
             propertyName: d.name,
@@ -200,7 +202,7 @@ export default function EditListingPage() {
             city: getCityLabel(d.countryId, d.cityId), // Store the city label
             subdistrict: d.subdistrict?.name ?? "",
             countryId: d.countryId,
-            provinceId: d.countryId === 102 ? INDONESIA_CITIES_MAP[d.cityId ?? "51"].provinceId : THAILAND_CITIES_MAP[d.cityId ?? "97"].provinceId,
+            provinceId: provinceId,
             cityId: d.cityId,
             subdistrictId: d.subdistrictId,
             location: {
