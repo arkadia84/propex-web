@@ -92,6 +92,21 @@ const PropexAIChatDetail = () => {
     window.open("https://wa.me/6588431019", "_blank");
   };
 
+  // Convert **text** to <strong>text</strong>
+  const renderBoldText = (text: string) => {
+    // Split by **text** pattern (non-greedy match), keeping the delimiters
+    const parts = text.split(/(\*\*[^*]+?\*\*)/g);
+    return parts.map((part, index) => {
+      // Check if this part is a bold marker (starts and ends with **)
+      if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+        const boldText = part.slice(2, -2);
+        return <strong key={index}>{boldText}</strong>;
+      }
+      // Return regular text (preserves newlines due to whitespace-pre-line class)
+      return <React.Fragment key={index}>{part}</React.Fragment>;
+    });
+  };
+
 
   return (
     <div className="max-w-[1088px] mx-auto h-[calc(100vh-140px)] flex flex-col mt-16">
@@ -166,7 +181,7 @@ const PropexAIChatDetail = () => {
                     // Display mode - show text with edit icon on hover for user messages
                     <div className="relative">
                       <p className={`whitespace-pre-line rounded-[14px] px-5 ${message.role === 'assistant' ? 'text-sm leading-6 box-shadow-detail-propex-ai py-6' : 'py-4'}`}>
-                        {message.content}
+                        {renderBoldText(message.content)}
 
                         {message.role === 'assistant' && (
                           <button
