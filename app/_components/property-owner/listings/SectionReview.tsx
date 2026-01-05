@@ -182,31 +182,43 @@ const SectionReview = ({
               ))}
             </div>
             {/* About Section */}
-            <div ref={aboutRef} className="mb-6 border-b border-border pb-6">
-              <h2 className="mb-4 text-lg font-semibold">About the property</h2>
-              <div
-                className={`${!showFullDescription && needsViewMore ? "max-h-[60px] overflow-hidden" : ""}`}
-              >
-                <QuillReadOnlyRenderer
-                  value={form?.description || ""}
-                  className="mb-4 text-sm text-foreground"
-                />
-              </div>
-              {needsViewMore && (
-                <button
-                  className="mt-4 flex cursor-pointer items-center gap-2 text-sm font-semibold text-primary"
-                  onClick={() => setShowFullDescription((prev) => !prev)}
+            <div ref={aboutRef} className="border-border mb-6 scroll-mt-32 border-b pb-6 relative">
+                <h2 className="mb-4 text-lg font-semibold">About the property</h2>
+                <motion.div
+                  initial={false}
+                  animate={{
+                    maxHeight: !showFullDescription && needsViewMore ? "88px" : "2000px",
+                  }}
+                  transition={{ duration: 0.3, ease: "easeInOut" }}
+                  className="overflow-hidden"
                 >
-                  {showFullDescription ? "View less" : "View more"}{" "}
-                  <IoIosArrowDown
-                    style={{
-                      transform: showFullDescription ? "rotate(180deg)" : "none",
-                      transition: "transform 0.2s",
-                    }}
+                  <QuillReadOnlyRenderer
+                    value={form?.description || ""}
+                    className="text-foreground mb-4 text-sm"
                   />
-                </button>
-              )}
-            </div>
+                </motion.div>
+                {needsViewMore && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 10 }}
+                    transition={{ duration: 0.3 }}
+                    className="absolute bottom-0 left-0 right-0 text-primary pt-10 pb-4 flex w-full cursor-pointer items-center justify-center gap-2 text-sm font-semibold"
+                    style={{
+                        background: !showFullDescription ? `linear-gradient(180deg,rgba(0, 0, 0, 0) 0%, rgba(255, 255, 255, 1) 50%)` : "transparent",
+                      }}
+                    onClick={() => setShowFullDescription((prev) => !prev)}
+                  >
+                    {showFullDescription ? "View less" : "View more"}
+                    <IoIosArrowDown
+                      style={{
+                        transform: showFullDescription ? "rotate(180deg)" : "none",
+                        transition: "transform 0.2s",
+                      }}
+                    />
+                  </motion.div>
+                )}
+              </div>
             {/* Location Section */}
             <div ref={locationRef} className="mb-4">
               <h2 className="mb-4 text-lg font-semibold">Location</h2>
