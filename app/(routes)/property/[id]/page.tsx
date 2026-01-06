@@ -366,7 +366,7 @@ const PropertyPage = () => {
             <div className="w-full lg:col-span-2">
               {/* Title & Info */}
               <h1 className="mb-1 text-2xl font-bold">{property?.name}</h1>
-              <div className="mb-3 text-sm text-secondary">
+              <div className="text-secondary mb-3 text-sm">
                 {getPropertyType(property?.type || 0)} in{" "}
                 {toTitleCaseLocation(property?.city?.name || "")},{" "}
                 {toTitleCaseLocation(property?.country?.name || "")} |{" "}
@@ -375,17 +375,17 @@ const PropertyPage = () => {
               {/* Property Info Badges */}
               <div className="mb-6 flex flex-wrap items-end justify-between gap-2">
                 <div className="flex flex-wrap gap-2">
-                  <span className="flex h-8 items-center gap-2 rounded-lg bg-background-100 px-3 py-1 text-xs">
+                  <span className="bg-background-100 flex h-8 items-center gap-2 rounded-lg px-3 py-1 text-xs">
                     <FaBed className="text-primary" />{" "}
                     {formatNumber(parseFormattedNumber(String(property?.bedroomCount || 0)))}{" "}
                     Bedroom
                   </span>
-                  <span className="flex h-8 items-center gap-2 rounded-lg bg-background-100 px-3 py-1 text-xs">
+                  <span className="bg-background-100 flex h-8 items-center gap-2 rounded-lg px-3 py-1 text-xs">
                     <FaBath className="text-primary" />{" "}
                     {formatNumber(parseFormattedNumber(String(property?.bathroomCount || 0)))}{" "}
                     Bathroom
                   </span>
-                  <span className="flex h-8 items-center gap-2 rounded-lg bg-background-100 px-3 py-1 text-xs">
+                  <span className="bg-background-100 flex h-8 items-center gap-2 rounded-lg px-3 py-1 text-xs">
                     <PiRuler className="text-primary" />{" "}
                     {formatNumber(parseFormattedNumber(String(property?.landArea || 0)))} m²
                   </span>
@@ -429,7 +429,7 @@ const PropertyPage = () => {
                       <Link
                         href={property?.airbnbListingLink || ""}
                         target="_blank"
-                        className="font-openSans flex items-center gap-2 rounded-xl border border-border px-4 py-[9px] text-sm font-semibold"
+                        className="font-openSans border-border flex items-center gap-2 rounded-xl border px-4 py-[9px] text-sm font-semibold"
                       >
                         <FaGlobe /> Website Link <FiExternalLink />
                       </Link>
@@ -438,14 +438,14 @@ const PropertyPage = () => {
                 </div>
               </div>
               {/* Tabs */}
-              <div className="mb-6 flex w-full max-w-full gap-6 overflow-x-auto border-b border-border-200 text-sm font-semibold">
+              <div className="border-border-200 mb-6 flex w-full max-w-full gap-6 overflow-x-auto border-b text-sm font-semibold">
                 {TAB_LIST.map((tab) => (
                   <button
                     key={tab.key}
                     className={
                       activeTab === tab.key
-                        ? "cursor-pointer border-b-2 border-primary pb-2 text-primary"
-                        : "cursor-pointer pb-2 text-secondary"
+                        ? "border-primary text-primary cursor-pointer border-b-2 pb-2"
+                        : "text-secondary cursor-pointer pb-2"
                     }
                     onClick={() => handleTabClick(tab.key)}
                   >
@@ -454,19 +454,31 @@ const PropertyPage = () => {
                 ))}
               </div>
               {/* About Section */}
-              <div ref={aboutRef} className="mb-6 scroll-mt-32 border-b border-border pb-6">
+              <div ref={aboutRef} className="border-border mb-6 scroll-mt-32 border-b pb-6 relative">
                 <h2 className="mb-4 text-lg font-semibold">About the property</h2>
-                <div
-                  className={`${!showFullDescription && needsViewMore ? "max-h-[60px] overflow-hidden" : ""}`}
+                <motion.div
+                  initial={false}
+                  animate={{
+                    maxHeight: !showFullDescription && needsViewMore ? "88px" : "2000px",
+                  }}
+                  transition={{ duration: 0.3, ease: "easeInOut" }}
+                  className="overflow-hidden"
                 >
                   <QuillReadOnlyRenderer
                     value={property?.description || ""}
-                    className="mb-4 text-sm text-foreground"
+                    className="text-foreground mb-4 text-sm"
                   />
-                </div>
+                </motion.div>
                 {needsViewMore && (
-                  <button
-                    className="mt-4 flex cursor-pointer items-center gap-2 text-sm font-semibold text-primary"
+                  <motion.div
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 10 }}
+                    transition={{ duration: 0.3 }}
+                    className="absolute bottom-0 left-0 right-0 text-primary pt-10 pb-4 flex w-full cursor-pointer items-center justify-center gap-2 text-sm font-semibold"
+                    style={{
+                        background: !showFullDescription ? `linear-gradient(180deg,rgba(0, 0, 0, 0) 0%, rgba(255, 255, 255, 1) 50%)` : "transparent",
+                      }}
                     onClick={() => setShowFullDescription((prev) => !prev)}
                   >
                     {showFullDescription ? "View less" : "View more"}
@@ -476,13 +488,13 @@ const PropertyPage = () => {
                         transition: "transform 0.2s",
                       }}
                     />
-                  </button>
+                  </motion.div>
                 )}
               </div>
               {/* Purchase card mobile */}
-              <div className="mb-6 w-full flex-shrink-0 border-b border-border pb-6 lg:hidden">
+              <div className="border-border mb-6 w-full flex-shrink-0 border-b pb-6 lg:hidden">
                 <div className="relative rounded-xl border border-[#F2F2F280] bg-white p-6 shadow-md">
-                  <div className="mb-2 flex items-center justify-between text-sm text-secondary">
+                  <div className="text-secondary mb-2 flex items-center justify-between text-sm">
                     <span>Ownership Token Price</span>
                   </div>
                   <div className="mb-4 flex items-center gap-2">
@@ -503,12 +515,12 @@ const PropertyPage = () => {
                       USDC
                     </span>
                   </div>
-                  <div className="mb-4 flex justify-between text-xs text-secondary">
+                  <div className="text-secondary mb-4 flex justify-between text-xs">
                     <div className="flex flex-col gap-1">
                       <div className="flex items-center gap-1">
                         <span>Value</span>
                       </div>
-                      <div className="flex items-center gap-1 text-sm font-semibold text-foreground">
+                      <div className="text-foreground flex items-center gap-1 text-sm font-semibold">
                         <AiOutlineTag size={14} />${formatNumber(property?.value || 0)}
                       </div>
                     </div>
@@ -516,7 +528,7 @@ const PropertyPage = () => {
                       <div className="flex items-center gap-1">
                         <span>Members</span>
                       </div>
-                      <div className="flex items-center gap-1 text-sm font-semibold text-foreground">
+                      <div className="text-foreground flex items-center gap-1 text-sm font-semibold">
                         <FiUsers />
                         {property?.ownerships.length || 0}
                       </div>
@@ -524,33 +536,33 @@ const PropertyPage = () => {
                   </div>
                   {/* Progress Bar */}
                   <div className="mb-4">
-                    <div className="mb-2 flex justify-between text-xs text-secondary">
+                    <div className="text-secondary mb-2 flex justify-between text-xs">
                       <span>Total Raised</span>
                       <span>
                         {safePercent(property?.tokenPurchased || 0, property?.tokenTotal || 0)}%
                       </span>
                     </div>
-                    <div className="h-2 w-full overflow-hidden rounded-full bg-border-200">
+                    <div className="bg-border-200 h-2 w-full overflow-hidden rounded-full">
                       <div
-                        className="h-2 rounded-full bg-primary"
+                        className="bg-primary h-2 rounded-full"
                         style={{
                           width: `${safePercent(property?.tokenPurchased || 0, property?.tokenTotal || 0)}%`,
                         }}
                       ></div>
                     </div>
                   </div>
-                  <div className="mb-4 flex flex-col gap-3 rounded-lg bg-background-200 p-3">
+                  <div className="bg-background-200 mb-4 flex flex-col gap-3 rounded-lg p-3">
                     <div className="flex justify-between text-xs">
-                      <div className="flex items-center gap-2 text-foreground">
+                      <div className="text-foreground flex items-center gap-2">
                         Minimum Raised <InfoMinimumRaised />
                       </div>
-                      <span className="font-semibold text-foreground">
+                      <span className="text-foreground font-semibold">
                         ${formatNumber(parseFormattedNumber(String(property?.minimumRaise || 0)))}
                       </span>
                     </div>
                     <div className="flex justify-between text-xs">
                       <span className="text-foreground">End Date</span>
-                      <span className="font-semibold text-foreground">
+                      <span className="text-foreground font-semibold">
                         {property?.publishedAt && property?.financingDuration
                           ? new Date(
                               new Date(property?.publishedAt).getTime() +
@@ -565,18 +577,18 @@ const PropertyPage = () => {
                     </div>
                     <div className="flex justify-between text-xs">
                       <span className="text-foreground">Remaining</span>
-                      <span className="font-semibold text-foreground">
+                      <span className="text-foreground font-semibold">
                         {property?.tokenPurchased}/{property?.tokenTotal} Token
                       </span>
                     </div>
                     <div className="flex justify-between text-xs">
                       <span className="text-foreground">Min. Purchase</span>
-                      <span className="font-semibold text-foreground">
+                      <span className="text-foreground font-semibold">
                         {property?.minPurchase} Token
                       </span>
                     </div>
                   </div>
-                  <div className="mb-4 rounded-lg bg-background-200 p-3 text-center text-xs text-foreground">
+                  <div className="bg-background-200 text-foreground mb-4 rounded-lg p-3 text-center text-xs">
                     {property?.isComingSoon
                       ? "Join the waitlist today for early access to property co-ownership."
                       : "Co-own this property and enjoy access rights like personal stays or voting on usage"}
@@ -595,7 +607,7 @@ const PropertyPage = () => {
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
                     disabled={property?.isSoldOut || (property?.isComingSoon && isInWaitingList)}
-                    className="mb-4 w-full cursor-pointer rounded-lg bg-primary py-3 text-sm font-semibold text-white hover:bg-[#003740] disabled:cursor-not-allowed disabled:opacity-50"
+                    className="bg-primary mb-4 w-full cursor-pointer rounded-lg py-3 text-sm font-semibold text-white hover:bg-[#003740] disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {property?.isComingSoon ? (
                       <span className="flex items-center justify-center gap-2">
@@ -631,7 +643,7 @@ const PropertyPage = () => {
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
                     onClick={handleContactUs}
-                    className="w-full cursor-pointer rounded-lg border border-border py-3 text-sm font-semibold text-primary hover:bg-border disabled:cursor-not-allowed disabled:opacity-50"
+                    className="border-border text-primary hover:bg-border w-full cursor-pointer rounded-lg border py-3 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     Contact Us
                   </motion.button>
@@ -640,19 +652,19 @@ const PropertyPage = () => {
               {/* Location Section */}
               <div ref={locationRef} className="mb-4 scroll-mt-32">
                 <h2 className="mb-4 text-lg font-semibold">Location</h2>
-                <div className="mb-4 h-[240px] w-full overflow-hidden rounded-xl border border-border-200">
+                <div className="border-border-200 mb-4 h-[240px] w-full overflow-hidden rounded-xl border">
                   <MapBoxLocation lng={property?.longitude || 0} lat={property?.latitude || 0} />
                 </div>
-                <div className="text-sm text-secondary">{property?.address}</div>
+                <div className="text-secondary text-sm">{property?.address}</div>
               </div>
 
-              <hr className="my-6 border-border-200" />
+              <hr className="border-border-200 my-6" />
 
               <div ref={perksRef} className="scroll-mt-32">
                 <SectionPerks perks={property?.perks || []} />
               </div>
 
-              <hr className="my-6 border-border-200" />
+              <hr className="border-border-200 my-6" />
 
               <div ref={performanceRef} className="scroll-mt-32">
                 <SectionPropertyPerformance
@@ -667,7 +679,7 @@ const PropertyPage = () => {
                 />
               </div>
 
-              <hr className="my-6 border-border-200" />
+              <hr className="border-border-200 my-6" />
 
               <div ref={contactsRef} className="scroll-mt-32">
                 <SectionContacts
@@ -677,13 +689,13 @@ const PropertyPage = () => {
                 />
               </div>
 
-              <hr id="documents" className="my-6 border-border-200" />
+              <hr id="documents" className="border-border-200 my-6" />
 
               <div ref={documentsRef} className="scroll-mt-32">
                 <SectionDocuments documents={property?.documents || []} />
               </div>
 
-              <hr className="my-6 border-border-200" />
+              <hr className="border-border-200 my-6" />
 
               <div ref={linksRef} className="scroll-mt-32">
                 <PropertyExtraContent
@@ -692,24 +704,24 @@ const PropertyPage = () => {
                 />
               </div>
 
-              <hr className="my-6 border-border-200" />
+              <hr className="border-border-200 my-6" />
 
               <SectionTimeline timeline={property?.timeline} />
 
-              <hr className="my-6 border-border-200" />
+              <hr className="border-border-200 my-6" />
 
               <div ref={recommendationRef} className="scroll-mt-32">
                 <SectionRecommendation propertyId={id as string} />
               </div>
 
-              <hr className="my-6 border-border-200" />
+              <hr className="border-border-200 my-6" />
 
               <SectionFaq />
             </div>
             {/* Right/Sidebar */}
             <div className="w-full max-lg:hidden">
               <div className="sticky top-8 z-10 rounded-xl border border-[#F2F2F280] bg-white p-6 shadow-md">
-                <div className="mb-2 flex items-center justify-between text-sm text-secondary">
+                <div className="text-secondary mb-2 flex items-center justify-between text-sm">
                   <span>Ownership Token Price</span>
                 </div>
                 <div className="mb-4 flex items-center gap-2">
@@ -729,12 +741,12 @@ const PropertyPage = () => {
                     USDC
                   </span>
                 </div>
-                <div className="mb-4 flex justify-between text-xs text-secondary">
+                <div className="text-secondary mb-4 flex justify-between text-xs">
                   <div className="flex flex-col gap-1">
                     <div className="flex items-center gap-1">
                       <span>Value</span>
                     </div>
-                    <div className="flex items-center gap-1 text-sm font-semibold text-foreground">
+                    <div className="text-foreground flex items-center gap-1 text-sm font-semibold">
                       <AiOutlineTag size={14} />${formatNumber(property?.value || 0)}
                     </div>
                   </div>
@@ -742,7 +754,7 @@ const PropertyPage = () => {
                     <div className="flex items-center gap-1">
                       <span>Members</span>
                     </div>
-                    <div className="flex items-center gap-1 text-sm font-semibold text-foreground">
+                    <div className="text-foreground flex items-center gap-1 text-sm font-semibold">
                       <FiUsers />
                       {property?.ownerships.length || 0}
                     </div>
@@ -750,27 +762,27 @@ const PropertyPage = () => {
                 </div>
                 {/* Progress Bar */}
                 <div className="mb-4">
-                  <div className="mb-2 flex justify-between text-xs text-secondary">
+                  <div className="text-secondary mb-2 flex justify-between text-xs">
                     <span>Total Raised</span>
                     <span>
                       {safePercent(property?.tokenPurchased || 0, property?.tokenTotal || 0)}%
                     </span>
                   </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-border-200">
+                  <div className="bg-border-200 h-2 w-full overflow-hidden rounded-full">
                     <div
-                      className="h-2 rounded-full bg-primary"
+                      className="bg-primary h-2 rounded-full"
                       style={{
                         width: `${safePercent(property?.tokenPurchased || 0, property?.tokenTotal || 0)}%`,
                       }}
                     ></div>
                   </div>
                 </div>
-                <div className="mb-4 flex flex-col gap-3 rounded-lg bg-background-200 p-3">
+                <div className="bg-background-200 mb-4 flex flex-col gap-3 rounded-lg p-3">
                   <div className="flex justify-between text-xs">
-                    <div className="flex items-center gap-2 text-foreground">
+                    <div className="text-foreground flex items-center gap-2">
                       Minimum Raised <InfoMinimumRaised />
                     </div>
-                    <span className="font-semibold text-foreground">
+                    <span className="text-foreground font-semibold">
                       {property?.status === PropertyStatusType.PAID && property?.isComingSoon
                         ? "TBD"
                         : property?.minimumRaise
@@ -780,7 +792,7 @@ const PropertyPage = () => {
                   </div>
                   <div className="flex justify-between text-xs">
                     <span className="text-foreground">End Date</span>
-                    <span className="font-semibold text-foreground">
+                    <span className="text-foreground font-semibold">
                       {property?.publishedAt && property?.financingDuration
                         ? new Date(
                             new Date(property?.publishedAt).getTime() +
@@ -795,19 +807,19 @@ const PropertyPage = () => {
                   </div>
                   <div className="flex justify-between text-xs">
                     <span className="text-foreground">Remaining</span>
-                    <span className="font-semibold text-foreground">
+                    <span className="text-foreground font-semibold">
                       {formatNumber(parseFormattedNumber(String(property?.tokenPurchased || 0)))}/
                       {formatNumber(parseFormattedNumber(String(property?.tokenTotal || 0)))} Token
                     </span>
                   </div>
                   <div className="flex justify-between text-xs">
                     <span className="text-foreground">Min. Purchase</span>
-                    <span className="font-semibold text-foreground">
+                    <span className="text-foreground font-semibold">
                       {formatNumber(parseFormattedNumber(String(property?.minPurchase || 0)))} Token
                     </span>
                   </div>
                 </div>
-                <div className="mb-4 rounded-lg bg-background-200 p-3 text-center text-xs text-foreground">
+                <div className="bg-background-200 text-foreground mb-4 rounded-lg p-3 text-center text-xs">
                   {property?.isComingSoon
                     ? "Join the waitlist today for early access to property co-ownership."
                     : "Co-own this property and enjoy access rights like personal stays or voting on usage"}
@@ -826,7 +838,7 @@ const PropertyPage = () => {
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   disabled={property?.isSoldOut || (property?.isComingSoon && isInWaitingList)}
-                  className="mb-4 w-full cursor-pointer rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-white hover:bg-[#003740] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="bg-primary mb-4 w-full cursor-pointer rounded-lg px-5 py-3 text-sm font-semibold text-white hover:bg-[#003740] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {property?.isComingSoon ? (
                     <span className="flex items-center justify-center gap-2">
@@ -861,7 +873,7 @@ const PropertyPage = () => {
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   onClick={handleContactUs}
-                  className="w-full cursor-pointer rounded-lg border border-border py-3 text-sm font-semibold text-primary hover:bg-border disabled:cursor-not-allowed disabled:opacity-50"
+                  className="border-border text-primary hover:bg-border w-full cursor-pointer rounded-lg border py-3 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Contact Us
                 </motion.button>
@@ -916,7 +928,7 @@ const PropertyPage = () => {
           title="Waitlist Joined"
         >
           <div className="px-6 py-4">
-            <p className="text-sm text-foreground">
+            <p className="text-foreground text-sm">
               You have successfully joined the waitlist. We&apos;ll inform you if the property
               becomes available.
             </p>
@@ -924,7 +936,7 @@ const PropertyPage = () => {
               <button
                 type="button"
                 onClick={handleCloseWaitlistModal}
-                className="rounded-md bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary/90"
+                className="bg-primary hover:bg-primary/90 rounded-md px-4 py-2 text-sm font-semibold text-white"
               >
                 Close
               </button>
@@ -947,7 +959,7 @@ const BackButton = () => {
   return (
     <button
       onClick={() => router.push("/home")}
-      className="mb-4 flex w-fit cursor-pointer items-center rounded-xl border border-border bg-white px-[15px] py-[6.5px] text-sm text-black transition-all duration-300 hover:bg-gray-100"
+      className="border-border mb-4 flex w-fit cursor-pointer items-center rounded-xl border bg-white px-[15px] py-[6.5px] text-sm text-black transition-all duration-300 hover:bg-gray-100"
     >
       <FaArrowLeft />
       <span className="ml-2.25">Back</span>
@@ -961,7 +973,7 @@ function InfoMinimumRaised() {
   useClickOutside(infoRef, () => setIsOpen(false));
   return (
     <div className="relative flex items-center justify-center">
-      <button className="cursor-pointer text-foreground" onClick={() => setIsOpen(!isOpen)}>
+      <button className="text-foreground cursor-pointer" onClick={() => setIsOpen(!isOpen)}>
         <IconInfo />
       </button>
       <AnimatePresence>
@@ -972,7 +984,7 @@ function InfoMinimumRaised() {
             exit={{ opacity: 0, y: -10, scale: 0.8 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
             ref={infoRef}
-            className="absolute top-full mt-2 w-[247px] max-w-[247px] rounded-lg border border-[#E4E4E4] bg-background-100 px-3 py-2"
+            className="bg-background-100 absolute top-full mt-2 w-[247px] max-w-[247px] rounded-lg border border-[#E4E4E4] px-3 py-2"
           >
             <svg
               width="12"
@@ -988,9 +1000,9 @@ function InfoMinimumRaised() {
                 stroke="#E4E4E4"
               />
             </svg>
-            <div className="absolute bottom-full left-1/2 z-10 -mb-px w-[8.5px] -translate-x-1/2 rotate-180 border-b-2 border-background-100" />
+            <div className="border-background-100 absolute bottom-full left-1/2 z-10 -mb-px w-[8.5px] -translate-x-1/2 rotate-180 border-b-2" />
 
-            <p className="font-openSans font-regular text-center text-[10px] leading-[135%] text-foreground">
+            <p className="font-openSans font-regular text-foreground text-center text-[10px] leading-[135%]">
               Minimum Target: is the minimum amount of funds required for the sale to be valid. If
               this amount isn&apos;t met before the deadline, all contributors will be refunded
             </p>

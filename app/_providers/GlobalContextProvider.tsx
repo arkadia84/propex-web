@@ -39,6 +39,9 @@ export const DEFAULT_LNG = 115.1667;
 export const initialGlobalState: GlobalState = {
   isModalOpen: false,
   listingForm: {
+    countryId: 0,
+    cityId: 0,
+    provinceId: 0,
     propertyType: 0,
     leaseType: "",
     leaseDuration: "",
@@ -111,6 +114,9 @@ export const initialGlobalState: GlobalState = {
 
 export const initialListingForm: PropertyOwnerListingForm = {
   propertyType: 0,
+  countryId: 0,
+  cityId: 0,
+  provinceId: 0,
   leaseType: "",
   leaseDuration: "",
   propertyName: "",

@@ -1,9 +1,7 @@
 "use client";
 import React, { useEffect, useState, useRef } from "react";
-import SectionAboutProperty, {
-  INDONESIA_CITIES_MAP,
-  THAILAND_CITIES_MAP,
-} from "@/app/_components/property-owner/listings/SectionAboutProperty";
+import SectionAboutProperty from "@/app/_components/property-owner/listings/SectionAboutProperty";
+import { INDONESIA_CITIES_MAP, THAILAND_CITIES_MAP } from "@/app/_constants/countries";
 import {
   ImperativeRef,
   PerkProperty,
@@ -102,6 +100,8 @@ async function getLocationDetails(
         country: country,
         region: region || "",
         subdistrict: subdistrict || "",
+        countryId: form.countryId,
+        provinceId: form.provinceId,
       };
     }
   } catch (error) {}
@@ -136,6 +136,8 @@ export default function EditListingPage() {
   const [form, setForm] = useState<EditPropertyOwnerListingForm>({
     ...state.listingForm,
     photos: state.listingForm?.photos ?? Array(7).fill(null),
+    countryId: state.listingForm?.countryId ?? 0,
+    provinceId: state.listingForm?.provinceId ?? (state.listingForm?.countryId === 102 ? Object.values(INDONESIA_CITIES_MAP).find((c) => c.cityId === state.listingForm?.cityId)?.provinceId : Object.values(THAILAND_CITIES_MAP).find((c) => c.cityId === state.listingForm?.cityId)?.provinceId),
     location: {
       lat: state.listingForm?.location?.lat ?? DEFAULT_LAT,
       lng: state.listingForm?.location?.lng ?? DEFAULT_LNG,
@@ -185,6 +187,8 @@ export default function EditListingPage() {
             return "";
           };
 
+          const provinceId = d.countryId === 102 ? Object.values(INDONESIA_CITIES_MAP).find((c) => c.cityId === d.cityId)?.provinceId : Object.values(THAILAND_CITIES_MAP).find((c) => c.cityId === d.cityId)?.provinceId;
+
           const transformedData: PropertyOwnerListingForm = {
             airbnbLink: d.airbnbListingLink,
             propertyName: d.name,
@@ -198,7 +202,7 @@ export default function EditListingPage() {
             city: getCityLabel(d.countryId, d.cityId), // Store the city label
             subdistrict: d.subdistrict?.name ?? "",
             countryId: d.countryId,
-            provinceId: d.provinceId,
+            provinceId: provinceId,
             cityId: d.cityId,
             subdistrictId: d.subdistrictId,
             location: {
@@ -408,7 +412,8 @@ export default function EditListingPage() {
 
       // Use pre-set IDs from SectionAboutProperty's CITIES_MAP
       const countryId = updatedForm.countryId;
-      const subdistrictId = updatedForm.subdistrictId;
+      const cityId = updatedForm.cityId;
+      const provinceId = updatedForm.provinceId;
 
       const formData = new FormData();
 
@@ -427,8 +432,11 @@ export default function EditListingPage() {
       }
       formData.append("address", updatedForm.address);
       formData.append("countryId", String(countryId));
-      if (subdistrictId) {
-        formData.append("subdistrictId", String(subdistrictId));
+      if (cityId) {
+        formData.append("cityId", String(cityId));
+      }
+      if (provinceId) {
+        formData.append("provinceId", String(provinceId));
       }
       formData.append("latitude", String(updatedForm.location.lat));
       formData.append("longitude", String(updatedForm.location.lng));
@@ -620,6 +628,8 @@ export default function EditListingPage() {
 
       // Add basic property information (only if filled)
       if (form.propertyName) formData.append("name", form.propertyName);
+      if (form.countryId) formData.append("countryId", String(form.countryId));
+      if (form.cityId) formData.append("cityId", String(form.cityId));
       if (form.description) formData.append("description", form.description);
       if (form.propertyType) formData.append("type", String(form.propertyType));
       if (form.leaseType) formData.append("leaseType", form.leaseType === "leasehold" ? "2" : "1");
@@ -935,8 +945,7 @@ export default function EditListingPage() {
               disabledProps={
                 status === PropertyStatus.APPROVED ||
                 status === PropertyStatus.PAID ||
-                status === PropertyStatus.PUBLISHED ||
-                status === PropertyStatus.REJECTED
+                status === PropertyStatus.PUBLISHED
               }
               handleSaveAsDraft={handleSaveAsDraft}
               isDraft={isDraft}

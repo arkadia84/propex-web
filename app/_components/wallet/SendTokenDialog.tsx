@@ -145,6 +145,14 @@ export default function SendTokenDialog({
     }
   };
 
+  useEffect(() => {
+    if (open) {
+      setAmount("");
+      setAddress("");
+      setSelectedToken(token[0]);
+    }
+  }, [open]);
+
   const handleClose = () => {
     setStep("input");
     setAmount("");
