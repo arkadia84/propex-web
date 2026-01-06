@@ -19,7 +19,7 @@ const SectionPerks: FC<ISectionPerks> = ({ perks }) => {
               <div className="mb-1 font-semibold">
                 {formatNumber(Number(perk?.minToken))}% - {formatNumber(Number(perk?.maxToken))}%
               </div>
-              <div className="text-sm text-[#6D6D6D]">{perk.description}</div>
+              <div className="text-sm text-secondary">{perk.description}</div>
             </div>
           );
         })}

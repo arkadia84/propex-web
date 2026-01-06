@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { WalletProps } from "../wallets/useWallets";
 import { GoogleAuthResponse } from "@/app/_types/auth";
 import { usePathname } from "next/navigation";
-import { LoadingState } from "@/app/_components/LoadingState";
+import { LoadingState } from "@/app/_components/ui/LoadingState";
 
 export const InjectedWalletItem = ({
   wallet,
@@ -12,7 +12,7 @@ export const InjectedWalletItem = ({
 } & React.ButtonHTMLAttributes<HTMLButtonElement>) => {
   return (
     <button
-      className="flex size-10 cursor-pointer items-center justify-center rounded-md border-[1px] border-[#D9DFDF] p-2"
+      className="flex size-10 cursor-pointer items-center justify-center rounded-md border-[1px] border-border p-2"
       {...props}
     >
       {wallet.icon}
@@ -36,7 +36,6 @@ export const GoogleWalletItem = ({
         setLoading(true);
         await callback(response);
       } catch (error) {
-        console.error(error);
       } finally {
         if (pathname === "/login") {
           setLoading(true);

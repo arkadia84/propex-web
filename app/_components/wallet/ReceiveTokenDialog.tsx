@@ -1,9 +1,9 @@
 "use client";
 
 import { Copy, X } from "lucide-react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/app/_components/Dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/app/_components/ui/Dialog";
 // import { useToast } from '@/hooks/use-toast';
-import { Button } from "../Button";
+import { Button } from "../ui/NewButton";
 import { useUnifiedAuth } from "@/app/_providers/UnifiedAuthProvider";
 import QRCode from "react-qr-code";
 import React, { useState } from "react";
@@ -36,7 +36,7 @@ export default function ReceiveTokenDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="bg-white sm:max-w-[425px]">
-        <div className="relative flex w-full items-center justify-center border-b border-b-[#D9DFDF] py-4">
+        <div className="relative flex w-full items-center justify-center border-b border-b-border py-4">
           <button
             onClick={() => onOpenChange(false)}
             className="absolute left-4 cursor-pointer rounded-sm opacity-70 transition-opacity hover:opacity-100"
@@ -72,16 +72,16 @@ export default function ReceiveTokenDialog({
             </div>
           </div>
           <div className="w-full space-y-4">
-            <div className="rounded-lg bg-[#F7F9FB] p-4 text-center">
+            <div className="rounded-lg bg-background-200 p-4 text-center">
               <p className="mb-1 text-sm text-gray-500">Your Address</p>
               <p className="text-sm font-medium break-all">{addressToCopy}</p>
             </div>
           </div>
         </div>
-        <div className="relative flex w-full items-center justify-center border-t border-t-[#D9DFDF] py-4">
+        <div className="relative flex w-full items-center justify-center border-t border-t-border py-4">
           <Button
             onClick={handleCopyAddress}
-            className="mx-6 w-full cursor-pointer rounded-xl bg-[#00272C] text-white hover:bg-emerald-700"
+            className="mx-6 w-full cursor-pointer rounded-xl bg-primary text-white hover:bg-emerald-700"
             disabled={copied}
           >
             <Copy className="mx-2 h-4 w-4" />

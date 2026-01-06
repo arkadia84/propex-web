@@ -1,24 +1,21 @@
 "use client";
 import React, { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import Image from "next/image";
-import {
-  MdKeyboardDoubleArrowDown,
-  MdKeyboardDoubleArrowLeft,
-  MdKeyboardDoubleArrowRight,
-  MdKeyboardDoubleArrowUp,
-} from "react-icons/md";
+import { useRouter } from "next/navigation";
+import { motion } from "framer-motion";
+import toast from "react-hot-toast";
+
 import PropertyCard from "../../_components/home/PropertyCard";
 import FilterTabs from "../../_components/home/FilterTabs";
 import IconSellingFast from "@/app/_assets/svg/IconSellingFast";
 import FilterModal from "@/app/_components/home/FilterModal";
-import dynamic from "next/dynamic";
 import { getDetailProperty, getProperty } from "../../_services/property";
 import { DataProperty, IDataBuyToken, PropertyParams } from "../../_types/property";
 import PropertyCardSkeleton from "../../_components/home/PropertyCardSkeleton";
 import { formatNumber, getPropertyType } from "@/app/_helpers";
-import { motion } from "framer-motion";
 import { PropertyStatus as PropertyStatusType } from "@/app/_types/property";
-import Modal from "@/app/_components/Modal";
+import Modal from "@/app/_components/ui/Modal";
 import ModalBuyToken from "@/app/_components/property/ModalBuyToken";
 import ModalProceedPayment from "@/app/_components/property/ModalProceedPayment";
 import KYCDialog from "@/app/_components/register/KYCDialog";
@@ -27,9 +24,9 @@ import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
 import ModalNotif from "@/app/_components/property/ModalNotif";
 import { postVerifiedStatus } from "@/app/_services/auth";
 import { getInfo } from "@/app/_services/auth";
-import toast from "react-hot-toast";
-import { useRouter } from "next/navigation";
 import { useUser } from "@/app/_providers/UserProvider";
+import ModalAddFunds from "@/app/_components/property/ModalAddFunds";
+import { DoubleArrowRight } from "@/app/_components/ui/Icons";
 
 const PropertyMap = dynamic(() => import("@/app/_components/home/PropertyMap"), { ssr: false });
 
@@ -72,7 +69,6 @@ interface Property {
 
 export default function HomePage() {
   const router = useRouter();
-
   const [isMinimized, setIsMinimized] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedPropertyId, setSelectedPropertyId] = useState<number | undefined>(undefined);
@@ -87,6 +83,7 @@ export default function HomePage() {
   const [visibleModalProceedPayment, setVisibleModalProceedPayment] = useState(false);
   const [visibleModalNotif, setVisibleModalNotif] = useState(false);
   const [visibleModalWaitlistSuccess, setVisibleModalWaitlistSuccess] = useState(false);
+  const [visibleModalAddFunds, setVisibleModalAddFunds] = useState(false);
   const [dataNotif, setDataNotif] = useState<IModalNotif>({
     type: "success",
     title: "Success",
@@ -111,6 +108,8 @@ export default function HomePage() {
     page: 1,
     limit: 25,
   });
+  const isAllCountries = !params.filterKeys.split(",").filter(Boolean).includes("countryId");
+
   const getData = async (currentParams: PropertyParams) => {
     try {
       setIsLoading(true);
@@ -162,7 +161,6 @@ export default function HomePage() {
       })) as Property[];
       setProperties(mappedProperties);
     } catch (error) {
-      console.error("Error fetching properties:", error);
     } finally {
       setIsLoading(false);
     }
@@ -195,7 +193,6 @@ export default function HomePage() {
 
         router.refresh();
       } catch (error: any) {
-        console.error("Error updating verification status:", error);
         toast.error(error?.response?.data?.message || "Failed to update verification status");
       }
     }
@@ -226,12 +223,13 @@ export default function HomePage() {
             onPropertySelect={(id) => setSelectedPropertyId(id)}
             isMinimized={false}
             setIsHidePropList={setIsHidePropList}
+            fitToAll={isAllCountries}
           />
         </div>
 
         {/* Bottom Sheet */}
         <motion.div
-          animate={{ height: isMobileExpanded ? "85vh" : "50vh" }}
+          animate={{ height: isMobileExpanded ? "80vh" : "50vh" }}
           transition={{ duration: 0.3, ease: "easeInOut" }}
           className={`fixed right-0 bottom-0 left-0 z-10 transform rounded-t-[32px] bg-white ${isHidePropList ? "hidden" : "block"}`}
         >
@@ -239,12 +237,12 @@ export default function HomePage() {
             {/* Handle */}
             <button
               onClick={toggleMobileExpand}
-              className={`absolute -top-5 right-5 z-20 cursor-pointer rounded-full bg-[#F6FFDC] p-3`}
+              className={`absolute -top-5 right-5 z-20 cursor-pointer rounded-full bg-accent p-3`}
             >
               {isMobileExpanded ? (
-                <MdKeyboardDoubleArrowDown size={24} />
+                <DoubleArrowRight className="w-6 h-6 rotate-90 transition-transform duration-300" />
               ) : (
-                <MdKeyboardDoubleArrowUp size={24} />
+                <DoubleArrowRight className="w-6 h-6 rotate-270 transition-transform duration-300" />
               )}
             </button>
 
@@ -252,7 +250,7 @@ export default function HomePage() {
               {/* Content */}
               <div className="h-full flex-1 overflow-y-auto px-4">
                 <div className="mt-4 mb-4">
-                  <p className="text-xs font-semibold text-[#222222]">
+                  <p className="text-xs font-semibold text-foreground">
                     Showing {formatNumber(properties.length || 0)} Properties
                   </p>
                 </div>
@@ -282,9 +280,7 @@ export default function HomePage() {
                             .then((res) => {
                               setProperty(res.data);
                             })
-                            .catch((err) => {
-                              console.log(err);
-                            });
+                            .catch((err) => {});
                           setVisibleModalBuyToken(true);
                         }
                       }}
@@ -308,12 +304,12 @@ export default function HomePage() {
         <div className={`relative w-full px-4 ${isMinimized ? "mt-6" : "mt-6"} mb-4`}>
           <button
             onClick={() => setIsMinimized(!isMinimized)}
-            className={`absolute top-0 ${isMinimized ? "-right-[24px]" : "-right-[24px]"} z-20 cursor-pointer rounded-full bg-[#F6FFDC] p-3 shadow-md`}
+            className={`absolute top-0 ${isMinimized ? "-right-[24px]" : "-right-[24px]"} z-20 cursor-pointer rounded-full bg-accent p-3 shadow-md`}
           >
             {isMinimized ? (
-              <MdKeyboardDoubleArrowRight size={24} />
+              <DoubleArrowRight className="w-6 h-6 transition-transform duration-300" />
             ) : (
-              <MdKeyboardDoubleArrowLeft size={24} />
+              <DoubleArrowRight className="w-6 h-6 rotate-180 transition-transform duration-300" />
             )}
           </button>
 
@@ -352,9 +348,7 @@ export default function HomePage() {
                         .then((res) => {
                           setProperty(res.data);
                         })
-                        .catch((err) => {
-                          console.log(err);
-                        });
+                        .catch((err) => {});
                       setVisibleModalBuyToken(true);
                     }
                   }}
@@ -385,6 +379,7 @@ export default function HomePage() {
             selectedPropertyId={selectedPropertyId}
             onPropertySelect={(id) => setSelectedPropertyId(id)}
             isMinimized={isMinimized}
+            fitToAll={isAllCountries}
           />
         </div>
       </div>
@@ -407,6 +402,16 @@ export default function HomePage() {
         balance={Number(
           state?.user?.wallets?.find((wallet: any) => wallet.symbol === "USDC")?.balance || 0
         )}
+        onOpenAddFunds={() => {
+          setVisibleModalNotif(false);
+          setVisibleModalAddFunds(true);
+        }}
+      />
+      <ModalAddFunds
+        isOpen={visibleModalAddFunds}
+        onClose={() => setVisibleModalAddFunds(false)}
+        onShowNotif={() => setVisibleModalNotif(true)}
+        address={userInfo?.baseAddress}
       />
       <ModalBuyToken
         visible={visibleModalBuyToken}
@@ -433,7 +438,7 @@ export default function HomePage() {
         title="Waitlist Joined"
       >
         <div className="px-6 py-4">
-          <p className="text-sm text-[#222222]">
+          <p className="text-sm text-foreground">
             You have successfully joined the waitlist. We&apos;ll inform you if the property becomes
             available.
           </p>
@@ -441,7 +446,7 @@ export default function HomePage() {
             <button
               type="button"
               onClick={handleCloseWaitlistModal}
-              className="rounded-md bg-[#00272C] px-4 py-2 text-sm font-semibold text-white hover:bg-[#00272C]/90"
+              className="rounded-md bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary/90"
             >
               Close
             </button>

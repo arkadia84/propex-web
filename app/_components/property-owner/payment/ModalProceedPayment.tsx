@@ -1,6 +1,6 @@
 import Image from "next/image";
 import React from "react";
-import Modal from "@/app/_components/Modal";
+import Modal from "@/app/_components/ui/Modal";
 import { FaCheck } from "react-icons/fa";
 
 interface ModalProceedPaymentProps {
@@ -33,9 +33,9 @@ const ModalProceedPayment: React.FC<ModalProceedPaymentProps> = ({
         </div>
         {/* Payment Amount Box */}
         <div className="mb-4 w-full px-[20px]">
-          <div className="flex items-center gap-4 rounded-lg bg-[#F7F9FB] p-4">
+          <div className="flex items-center gap-4 rounded-lg bg-background-200 p-4">
             <div className="flex-1">
-              <div className="text-xs text-[#222]">Amount Due</div>
+              <div className="text-xs text-foreground">Amount Due</div>
             </div>
             <div className="flex items-center gap-1">
               <Image
@@ -45,7 +45,7 @@ const ModalProceedPayment: React.FC<ModalProceedPaymentProps> = ({
                 height={16}
                 className="h-4 w-4"
               />
-              <div className="text-xs font-semibold text-[#222]">
+              <div className="text-xs font-semibold text-foreground">
                 {amount.toLocaleString()} USDC
               </div>
             </div>
@@ -61,14 +61,14 @@ const ModalProceedPayment: React.FC<ModalProceedPaymentProps> = ({
           <button
             onClick={onClose}
             disabled={isLoading}
-            className="cursor-pointer rounded-xl border-2 border-[#00272C] bg-white px-4 py-[11px] text-sm font-semibold text-[#00272C] transition hover:bg-[#F7F9FB]"
+            className="cursor-pointer rounded-xl border-2 border-primary bg-white px-4 py-[11px] text-sm font-semibold text-primary transition hover:bg-background-200"
           >
             Cancel
           </button>
           <button
             onClick={onProceed}
             disabled={isLoading}
-            className="flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#00272C] px-4 py-[11px] text-sm font-semibold text-white transition hover:bg-[#00363d] disabled:opacity-60"
+            className="flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary px-4 py-[11px] text-sm font-semibold text-white transition hover:bg-[#00363d] disabled:opacity-60"
           >
             {isLoading ? (
               <>

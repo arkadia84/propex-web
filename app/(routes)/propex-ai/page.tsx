@@ -84,7 +84,7 @@ export default function PropexAIPage() {
       <div className="flex flex-col items-center">
         <div className="mb-2 flex items-center gap-2">
           {/* Ganti dengan logo SVG Anda jika ada */}
-          <h1 className="font-openSans flex items-center gap-2 text-4xl font-bold text-[#222] max-md:flex-col md:text-5xl">
+          <h1 className="font-openSans flex items-center gap-2 text-4xl font-bold text-foreground max-md:flex-col md:text-5xl">
             Welcome to{" "}
             <div className="h-[54px] w-[54px] max-md:hidden">
               <IconThreeStars />
@@ -92,7 +92,7 @@ export default function PropexAIPage() {
             <SparklesText className="inline-block align-middle">Propex AI</SparklesText>
           </h1>
         </div>
-        <p className="mt-2 mb-8 text-center text-lg text-[#222]">
+        <p className="mt-2 mb-8 text-center text-lg text-foreground">
           Empowering You to Make Confident Property Decisions
         </p>
       </div>
@@ -107,11 +107,11 @@ export default function PropexAIPage() {
         {features.map((f, i) => (
           <div
             key={i}
-            className="rounded-xl border border-[#E7E7E7] bg-[#F7F9FB] p-6 text-center shadow-sm"
+            className="rounded-xl border border-border-200 bg-background-200 p-6 text-center shadow-sm"
           >
             {f.icon}
-            <h3 className="mb-2 text-lg font-semibold text-[#222]">{f.title}</h3>
-            <p className="text-sm text-[#6D6D6D]">{f.desc}</p>
+            <h3 className="mb-2 text-lg font-semibold text-foreground">{f.title}</h3>
+            <p className="text-sm text-secondary">{f.desc}</p>
           </div>
         ))}
       </div>

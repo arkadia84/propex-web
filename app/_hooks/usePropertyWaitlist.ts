@@ -19,7 +19,6 @@ export function usePropertyWaitlist(propertyId?: number, isComingSoon?: boolean)
       const res = await checkWaitlist({ id: propertyId });
       setIsInWaitingList(res.data);
     } catch (e) {
-      console.log("Failed to fetch waitlist:", e);
     } finally {
       setLoading(false);
     }
@@ -42,9 +41,7 @@ export function usePropertyWaitlist(propertyId?: number, isComingSoon?: boolean)
         toast.success("Joined waitlist");
         setIsInWaitingList(res.data);
       }
-    } catch (e) {
-      console.log("Waitlist toggle error:", e);
-    }
+    } catch (e) {}
   };
 
   return {

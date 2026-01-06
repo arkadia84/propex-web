@@ -17,7 +17,7 @@ export const propexAPI = axios.create({
 propexAPI.interceptors.request.use(
   async (config) => {
     const session = await getSession();
-    
+
     if (session?.accessToken) {
       config.headers.Authorization = `Bearer ${session.accessToken}`;
     } else {
@@ -28,7 +28,6 @@ propexAPI.interceptors.request.use(
     return config;
   },
   (error) => {
-    console.error("❌ Axios interceptor error:", error);
     return Promise.reject(error);
   }
 );
@@ -38,7 +37,6 @@ propexAPI.interceptors.response.use(
   (response) => response,
   async (error) => {
     if (error.response?.status === 401) {
-      console.error("❌ Axios: 401 Unauthorized - Token may be invalid");
       // Don't automatically sign out - let the component handle it
     }
     return Promise.reject(error);

@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import Modal from "@/app/_components/Modal";
+import Modal from "@/app/_components/ui/Modal";
 import { KYCVerification } from "@/app/_components/register/KYCVerification";
 
 interface KYCDialogProps {

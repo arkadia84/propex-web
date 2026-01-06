@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { FC } from "react";
-import Modal from "@/app/_components/Modal";
+import Modal from "@/app/_components/ui/Modal";
 import { IModalNotif } from "@/app/_types/modalNotif";
 import { PropertyOwnerListingForm } from "@/app/_types/property-owner-listing";
 import { FaCheck } from "react-icons/fa6";
@@ -87,7 +87,7 @@ const ModalSubmitListing: FC<IModalSubmitListingProps> = ({
           <div className="flex flex-col">
             <div className="mb-2">
               <h2 className="mb-1 font-semibold">{form.propertyName}</h2>
-              <p className="text-xs text-[#6D6D6D]">
+              <p className="text-xs text-secondary">
                 {getPropertyType(form.propertyType)} in {form.city}, {form.country} |{" "}
                 {form.leaseType === "freehold"
                   ? "Freehold"
@@ -96,17 +96,17 @@ const ModalSubmitListing: FC<IModalSubmitListingProps> = ({
             </div>
 
             <div className="flex items-end justify-between">
-              <div className={`flex gap-3 rounded-lg bg-[#F7F9FB] px-3 py-2`}>
+              <div className={`flex gap-3 rounded-lg bg-background-200 px-3 py-2`}>
                 {/* Value */}
-                <div className="border-r border-[#D9DFDF] pr-3">
-                  <p className="text-sm font-semibold text-[#222222]">
+                <div className="border-r border-border pr-3">
+                  <p className="text-sm font-semibold text-foreground">
                     {updateValuePrice(form?.totalAmountNeeded)}
                   </p>
                 </div>
 
                 {/* Fundraising Duration */}
                 <div>
-                  <p className="text-sm font-semibold text-[#222222]">
+                  <p className="text-sm font-semibold text-foreground">
                     {formatNumber(form.financingDuration)} Days
                   </p>
                 </div>
@@ -127,14 +127,14 @@ const ModalSubmitListing: FC<IModalSubmitListingProps> = ({
       <div className="box-shadow-footer-modal-buy-token flex w-full flex-row justify-end gap-3 px-5 py-4">
         <button
           onClick={() => setVisible(false)}
-          className="flex cursor-pointer items-center gap-2 rounded-xl border border-[#00272C] bg-white px-4 py-[9.5px] text-sm font-semibold text-black transition-colors disabled:opacity-60"
+          className="flex cursor-pointer items-center gap-2 rounded-xl border border-primary bg-white px-4 py-[9.5px] text-sm font-semibold text-black transition-colors disabled:opacity-60"
         >
           Cancel
         </button>
         <button
           onClick={() => handleSubmit()}
           disabled={isLoading}
-          className="flex cursor-pointer items-center gap-2 rounded-xl bg-[#00272C] px-4 py-[9.5px] text-sm font-semibold text-white transition-colors disabled:opacity-60"
+          className="flex cursor-pointer items-center gap-2 rounded-xl bg-primary px-4 py-[9.5px] text-sm font-semibold text-white transition-colors disabled:opacity-60"
         >
           {isLoading ? (
             <>

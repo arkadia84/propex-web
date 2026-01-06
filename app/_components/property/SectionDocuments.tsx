@@ -103,36 +103,36 @@ export default function SectionDocuments({ documents }: SectionDocumentsProps) {
   return (
     <section>
       <h2 className="mb-4 text-lg font-semibold">Documents</h2>
-      <div className="flex flex-wrap items-center gap-4">
+      <div className="grid grid-cols-2 gap-4 md:flex md:flex-row md:items-center">
         {docInfos.map((doc, i) => (
-          <div key={i}>
+          <div key={i} className="w-full">
             {doc.isValidUrl ? (
               <Link
                 href={doc.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex max-w-[144px] min-w-[132px] flex-col items-start rounded-xl border border-[#E7E7E7] bg-white px-3 py-3 shadow-sm transition-shadow hover:shadow-md"
+                className="flex w-full flex-col items-start rounded-xl border border-border-200 bg-white px-3 py-3 shadow-sm transition-shadow hover:shadow-md md:max-w-[144px] md:min-w-[132px]"
               >
-                <div className="mb-4 rounded-lg bg-[#00272C] p-2">
+                <div className="mb-4 rounded-lg bg-primary p-2">
                   <FiFileText className="text-white" size={24} />
                 </div>
-                <div className="mb-1 max-w-[120px] truncate text-sm font-semibold text-[#222]">
+                <div className="mb-1 w-full truncate text-sm font-semibold text-foreground md:max-w-[120px]">
                   {doc.title}
                 </div>
                 <div className="w-full">
-                  <div className="line-clamp-1 text-xs text-[#6D6D6D]">{doc.type}</div>
+                  <div className="line-clamp-1 text-xs text-secondary">{doc.type}</div>
                 </div>
               </Link>
             ) : (
-              <div className="flex max-w-[144px] min-w-[132px] flex-col items-start rounded-xl border border-[#E7E7E7] bg-gray-50 px-3 py-3 opacity-50">
+              <div className="flex w-full flex-col items-start rounded-xl border border-border-200 bg-gray-50 px-3 py-3 opacity-50 md:max-w-[144px] md:min-w-[132px]">
                 <div className="mb-4 rounded-lg bg-gray-400 p-2">
                   <FiFileText className="text-white" size={24} />
                 </div>
-                <div className="mb-1 max-w-[120px] truncate text-sm font-semibold text-[#222]">
+                <div className="mb-1 w-full truncate text-sm font-semibold text-foreground md:max-w-[120px]">
                   {doc.title}
                 </div>
                 <div className="w-full">
-                  <div className="line-clamp-1 text-xs text-[#6D6D6D]">{doc.type}</div>
+                  <div className="line-clamp-1 text-xs text-secondary">{doc.type}</div>
                 </div>
               </div>
             )}

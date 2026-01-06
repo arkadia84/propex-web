@@ -7,8 +7,12 @@ import PendingSendTokenDialog from "@/app/_components/wallet/PendingSendTokenDia
 import TabNavigation from "@/app/_components/wallet/TabNavigation";
 import TokenCard from "@/app/_components/wallet/TokenCard";
 import TransactionCard from "@/app/_components/wallet/TransactionCard";
-import { Pagination } from '@/app/_components/ui/pagination';
-import { getMultiSigWallet, getPropertyOwnerById, getListNFTMultiSig } from "@/app/_services/property";
+import { Pagination } from "@/app/_components/ui/pagination";
+import {
+  getMultiSigWallet,
+  getPropertyOwnerById,
+  getListNFTMultiSig,
+} from "@/app/_services/property";
 import { getHistoryTransaction } from "@/app/_services/wallet";
 import { DataPropertyOwner, IMultiSigWallet } from "@/app/_types/property";
 import { IResponseGetListNFTMultiSig, ISafeTransaction } from "@/app/_types/wallet";
@@ -32,9 +36,11 @@ const Wallet = () => {
   const [nfts, setNfts] = useState<IResponseGetListNFTMultiSig[] | undefined>();
 
   const [transactions, setTransactions] = useState<ISafeTransaction[]>([]);
-  const [pagination, setPagination] = useState<{ page: number; limit: number; total: number }>(
-    { page: 1, limit: 3, total: 0 }
-  );
+  const [pagination, setPagination] = useState<{ page: number; limit: number; total: number }>({
+    page: 1,
+    limit: 3,
+    total: 0,
+  });
   const [isLoadingTransactions, setIsLoadingTransactions] = useState(false);
 
   const [showSendDialog, setShowSendDialog] = useState(false);
@@ -52,33 +58,33 @@ const Wallet = () => {
       const nftRes = await getListNFTMultiSig(id);
       if (nftRes.data) setNfts(nftRes.data.data);
     } catch (error) {
-      console.error("Error fetching base wallet data:", error);
     } finally {
       setIsLoading(false);
     }
   };
-  
+
   const fetchTransactions = async (page = 1) => {
     try {
       setIsLoadingTransactions(true);
       const res = await getHistoryTransaction(id, { limit: pagination.limit, page });
       if (res.data) {
         // res.data.data is already an array of ISafeTransaction
-        const txs = Array.isArray(res.data.data) ? (res.data.data as unknown as ISafeTransaction[]) : [];
+        const txs = Array.isArray(res.data.data)
+          ? (res.data.data as unknown as ISafeTransaction[])
+          : [];
         setTransactions(txs);
         setPagination({
           page: res.data.page || page,
           limit: res.data.limit || pagination.limit,
-          total: res.data.total || txs.length
+          total: res.data.total || txs.length,
         });
       }
     } catch (error) {
-      console.error('Error fetching transactions:', error);
     } finally {
       setIsLoadingTransactions(false);
     }
   };
-  
+
   useEffect(() => {
     fetchBaseData();
   }, [id]);
@@ -94,7 +100,7 @@ const Wallet = () => {
   };
 
   return (
-    <div className="bg-[#F8F8F7] min-h-screen">
+    <div className="min-h-screen bg-border-300">
       <div className="mx-auto max-w-[1120px] p-6 max-md:px-4">
         <div className="space-y-4">
           <div className="flex flex-col items-center">
@@ -121,10 +127,10 @@ const Wallet = () => {
                 />
                 <div className="mt-6">
                   {activeTab === TABS.TOKEN && (
-                     <div className="space-y-4">
+                    <div className="space-y-4">
                       {isLoading ? (
                         <div className="flex items-center justify-center py-16">
-                          <div className="h-12 w-12 animate-spin rounded-full border-b-2 border-[#00272C]"></div>
+                          <div className="h-12 w-12 animate-spin rounded-full border-b-2 border-primary"></div>
                         </div>
                       ) : wallets && wallets.length > 0 ? (
                         <div className="flex flex-col gap-4">
@@ -145,7 +151,7 @@ const Wallet = () => {
                     <div className="space-y-4">
                       {isLoading ? (
                         <div className="flex items-center justify-center py-16">
-                          <div className="h-12 w-12 animate-spin rounded-full border-b-2 border-[#00272C]"></div>
+                          <div className="h-12 w-12 animate-spin rounded-full border-b-2 border-primary"></div>
                         </div>
                       ) : nfts && nfts.length > 0 ? (
                         <div className="flex flex-col gap-4">
@@ -157,7 +163,10 @@ const Wallet = () => {
                                 name: nft.property.name,
                                 image: nft.property.medias?.[0]?.url || "/images/placeholder.png",
                                 code: nft.type === 1 ? "ERC-721" : "ERC-1155",
-                                leasehold: nft.property.leaseType === 1 ? "Freehold" : `Leasehold ${nft.property.leaseDuration ? `(${nft.property.leaseDuration} Years)` : ""}`,
+                                leasehold:
+                                  nft.property.leaseType === 1
+                                    ? "Freehold"
+                                    : `Leasehold ${nft.property.leaseDuration ? `(${nft.property.leaseDuration} Years)` : ""}`,
                                 location: `${getPropertyType(nft.property.type)} in ${toTitleCaseLocation(nft.property.city?.name || "")}, ${toTitleCaseLocation(nft.property.country?.name || "")}`,
                                 value: nft.property.tokenPrice,
                                 tokensOwned: nft.amount,
@@ -179,7 +188,9 @@ const Wallet = () => {
                     <div className="space-y-6">
                       <div>
                         {isLoadingTransactions ? (
-                          <div className="flex items-center justify-center py-8"><div className="h-8 w-8 animate-spin rounded-full border-b-2 border-[#00272C]"></div></div>
+                          <div className="flex items-center justify-center py-8">
+                            <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-primary"></div>
+                          </div>
                         ) : transactions.length > 0 ? (
                           <div className="space-y-4">
                             {transactions.map((transaction, index) => (
@@ -197,7 +208,7 @@ const Wallet = () => {
                             />
                           </div>
                         ) : (
-                          <div className="text-center py-8 text-gray-500">
+                          <div className="py-8 text-center text-gray-500">
                             <p>No transaction history</p>
                           </div>
                         )}
@@ -210,7 +221,7 @@ const Wallet = () => {
           </div>
         </div>
       </div>
-       <PendingSendTokenDialog
+      <PendingSendTokenDialog
         open={showSendDialog}
         onOpenChange={setShowSendDialog}
         token={wallets || []}

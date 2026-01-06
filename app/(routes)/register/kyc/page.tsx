@@ -11,7 +11,7 @@ const KYCPage = () => {
   const currentStep = 3;
   const params = useSearchParams();
   const referralCode = params.get("ref");
-  
+
   const handleNext = () => {
     // Check user role and redirect accordingly
     const userRole = localStorage.getItem("userRole"); // This should come from your auth state
@@ -33,12 +33,8 @@ const KYCPage = () => {
   useEffect(() => {
     if (session?.accessToken) {
       getInfo()
-        .then((res) => {
-          console.log(res);
-        })
-        .catch((err) => {
-          console.log(err);
-        });
+        .then((res) => {})
+        .catch((err) => {});
     }
   }, [session]);
 

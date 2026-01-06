@@ -21,7 +21,6 @@ export const shortenAddress = (address: string, startChars = 4, endChars = 4) =>
   try {
     return `${address.slice(0, startChars)}...${address.slice(-endChars)}`;
   } catch (error) {
-    console.log(error);
     return address;
   }
 };

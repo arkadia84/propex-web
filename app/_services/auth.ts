@@ -95,7 +95,6 @@ export const handleGoogleCallback = async (code: string) => {
     const response = await propexPublicAPI.post("/auth/google/callback", { code });
     return response.data;
   } catch (error) {
-    console.error("Google callback error:", error);
     throw error;
   }
 };

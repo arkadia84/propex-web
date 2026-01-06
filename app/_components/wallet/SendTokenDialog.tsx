@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
-import { Button } from "../Button";
-import { Input } from "../Input";
-import { Label } from "../Label";
-import { DialogHeader, DialogTitle, Dialog, DialogContent } from "../Dialog";
+import { Button } from "../ui/NewButton";
+import { Input } from "../ui/Input";
+import { Label } from "../ui/Label";
+import { DialogHeader, DialogTitle, Dialog, DialogContent } from "../ui/Dialog";
 import Image from "next/image";
 import { IWallet } from "@/app/_types/wallet";
 import SuccessModal from "@/public/images/success-modal.png";
@@ -91,10 +91,8 @@ export default function SendTokenDialog({
         toast.error(res.message || "Transfer failed");
       }
     } catch (error: any) {
-      console.error("Error submitting property:", error);
       if (error?.response?.data?.message) {
         if (error.response.data.message.toLowerCase().includes("invalid address")) {
-          console.log("Invalid address");
           toast.error("Invalid address");
           setLoading(false);
           return;
@@ -132,7 +130,6 @@ export default function SendTokenDialog({
         toast.error(res.message || "Transfer failed");
       }
     } catch (error: any) {
-      console.error("Error submitting property:", error);
       if (error?.response?.data?.message) {
         if (error.response.data.message.toLowerCase().includes("invalid address")) {
           toast.error("Invalid address");
@@ -147,6 +144,14 @@ export default function SendTokenDialog({
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (open) {
+      setAmount("");
+      setAddress("");
+      setSelectedToken(token[0]);
+    }
+  }, [open]);
 
   const handleClose = () => {
     setStep("input");
@@ -173,7 +178,7 @@ export default function SendTokenDialog({
             <div className="space-y-6 px-5 max-md:px-0">
               <div className="space-y-2">
                 <Label className="text-base font-semibold">Send</Label>
-                <div className="relative flex flex-col gap-4 rounded-lg border border-[#D9E1EC] p-4">
+                <div className="relative flex flex-col gap-4 rounded-lg border border-border-100 p-4">
                   <div className="flex flex-row justify-between">
                     <input
                       type="number"
@@ -273,7 +278,7 @@ export default function SendTokenDialog({
                         return (
                           <button
                             key={percent}
-                            className="cursor-pointer rounded-lg border border-[#D9E1EC] px-3 py-1 text-xs transition-colors hover:bg-gray-200"
+                            className="cursor-pointer rounded-lg border border-border-100 px-3 py-1 text-xs transition-colors hover:bg-gray-200"
                             onClick={() => setAmount(value.toString())}
                           >
                             {percent}
@@ -284,7 +289,7 @@ export default function SendTokenDialog({
                   </div>
                 </div>
               </div>
-              <div className="relative flex flex-col rounded-lg border border-[#D9E1EC] px-4 py-2">
+              <div className="relative flex flex-col rounded-lg border border-border-100 px-4 py-2">
                 <Label className="text-xs">To</Label>
                 <Input
                   value={address}
@@ -294,10 +299,10 @@ export default function SendTokenDialog({
                 />
               </div>
             </div>
-            <div className="flex justify-end border-t border-t-[#D9E1EC] p-5">
+            <div className="flex justify-end border-t border-t-border-100 p-5">
               <Button
                 onClick={handleSend}
-                className="cursor-pointer rounded-xl bg-[#00272C] text-white hover:bg-emerald-700"
+                className="cursor-pointer rounded-xl bg-primary text-white hover:bg-emerald-700"
               >
                 Send Token
               </Button>
@@ -310,7 +315,7 @@ export default function SendTokenDialog({
           <>
             <div className="px-5 max-md:px-0">
               <div className="space-y-4">
-                <div className="space-y-3 rounded-xl bg-[#F7F9FB] p-4 text-xs max-md:px-2">
+                <div className="space-y-3 rounded-xl bg-background-200 p-4 text-xs max-md:px-2">
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-gray-600">You send</span>
                     <div className="flex items-center">
@@ -355,7 +360,7 @@ export default function SendTokenDialog({
                 </p>
               </div>
             </div>
-            <div className="flex justify-end space-x-3 border-t border-t-[#D9E1EC] p-5">
+            <div className="flex justify-end space-x-3 border-t border-t-border-100 p-5">
               <Button
                 variant="outline"
                 className="cursor-pointer rounded-xl"
@@ -365,7 +370,7 @@ export default function SendTokenDialog({
               </Button>
               <Button
                 onClick={isMultiSig ? handleConfirmMultiSig : handleConfirm}
-                className="cursor-pointer rounded-xl bg-[#00272C] text-white hover:bg-emerald-700"
+                className="cursor-pointer rounded-xl bg-primary text-white hover:bg-emerald-700"
                 disabled={loading}
               >
                 {loading ? "Processing..." : "Send Token"}
@@ -391,7 +396,7 @@ export default function SendTokenDialog({
                 <h3 className="mb-2 text-xl font-semibold">Send Token Success</h3>
                 <p className="text-sm text-gray-500">Your transaction has been completed</p>
               </div>
-              <div className="w-full space-y-3 rounded-xl bg-[#F7F9FB] p-4 text-xs max-md:px-2">
+              <div className="w-full space-y-3 rounded-xl bg-background-200 p-4 text-xs max-md:px-2">
                 <div className="flex items-center justify-between">
                   <span className="text-gray-600">You send</span>
                   <div className="flex items-center">
@@ -429,10 +434,10 @@ export default function SendTokenDialog({
                 </div>
               </div>
             </div>
-            <div className="flex justify-end border-t border-t-[#D9E1EC] px-5 py-4">
+            <div className="flex justify-end border-t border-t-border-100 px-5 py-4">
               <Button
                 onClick={handleClose}
-                className="cursor-pointer rounded-xl bg-[#00272C] px-4 py-[9.5px] text-sm text-white hover:bg-emerald-700"
+                className="cursor-pointer rounded-xl bg-primary px-4 py-[9.5px] text-sm text-white hover:bg-emerald-700"
               >
                 Close
               </Button>
@@ -446,7 +451,7 @@ export default function SendTokenDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="bg-white sm:max-w-[425px]">
         {step !== "success" && (
-          <div className="relative flex w-full items-center justify-center border-b border-b-[#D9DFDF] py-4">
+          <div className="relative flex w-full items-center justify-center border-b border-b-border py-4">
             <button
               onClick={() => onOpenChange(false)}
               className="absolute left-4 cursor-pointer rounded-sm opacity-70 transition-opacity hover:opacity-100"

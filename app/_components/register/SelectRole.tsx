@@ -1,13 +1,11 @@
-import { Button } from "@/app/_components/Button";
-import { RadioGroup, RadioGroupItem } from "@/app/_components/RadioGroup";
-import { Label } from "@/app/_components/Label";
-import { postSelectRole, setReferrer, updateProfile } from "@/app/_services/auth";
+import { Button } from "@/app/_components/ui/NewButton";
+import { RadioGroup, RadioGroupItem } from "@/app/_components/ui/RadioGroup";
+import { Label } from "@/app/_components/ui/Label";
+import { setReferrer, updateProfile } from "@/app/_services/auth";
 import { FcGoogle } from "react-icons/fc";
 import { MdOutlineMailOutline } from "react-icons/md";
 import { FaWhatsapp } from "react-icons/fa";
 import { toast } from "react-hot-toast";
-import { AxiosError } from "axios";
-import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useUser } from "@/app/_providers/UserProvider";
 type FormData = {
@@ -25,66 +23,12 @@ interface SelectRoleProps {
 
 export function SelectRole({ formData, updateFormData, onNext, onPrevious }: SelectRoleProps) {
   const { data: session } = useSession();
-  const router = useRouter();
   const { user, refetchUser } = useUser();
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    console.log("formData", formData);
-    if (formData.role) {
-      try {
-        // Safely get values from localStorage
-        const firstName =
-          typeof window !== "undefined" ? localStorage.getItem("firstName") || "" : "";
-        const lastName =
-          typeof window !== "undefined" ? localStorage.getItem("lastName") || "" : "";
-        const fullName = `${firstName} ${lastName}`.trim() || "";
-        const referralCode =
-          typeof window !== "undefined" ? localStorage.getItem("referralCode") || "" : "";
-
-        if (user?.role) {
-          await updateProfile({
-            name: fullName,
-            role: formData.role === "property-owner" ? 2 : 1,
-          });
-        } else {
-          await postSelectRole({
-            accessToken: session?.accessToken || "",
-            role: formData.role === "property-owner" ? 2 : 1,
-          });
-        }
-
-        await updateProfile({
-          name: fullName,
-          role: formData.role === "property-owner" ? 2 : 1,
-        });
-
-        if (referralCode) {
-          if (user?.refererId) return onNext();
-          await setReferrer({
-            referralCode: referralCode,
-          });
-        }
-
-        // Refetch user data and WAIT for it to complete before proceeding
-        await refetchUser();
-
-        onNext();
-      } catch (error) {
-        console.log(error);
-        if (error instanceof AxiosError) {
-          toast.error(error.response?.data.message);
-        } else {
-          toast.error("Failed to select role, please try again");
-        }
-      }
-    }
-  };
-
   return (
-    <form onSubmit={handleSubmit} className="mx-auto max-w-[800px]">
+    <div className="mx-auto max-w-[800px]">
       {/* Telegram Connection Status */}
-      <div className="mb-8 flex items-center gap-3 rounded-xl bg-[#F7F9FB] px-6 py-2">
+      <div className="mb-8 flex items-center gap-3 rounded-xl bg-background-200 px-6 py-2">
         <div className="h-6 w-6">
           {session?.provider === "email" ? (
             <MdOutlineMailOutline size={24} />
@@ -95,13 +39,13 @@ export function SelectRole({ formData, updateFormData, onNext, onPrevious }: Sel
           ) : null}
         </div>
         <div className="flex flex-col">
-          <span className="font-semibold text-[#222222]">Connected with {session?.provider}</span>
-          <span className="text-xs text-[#6D6D6D]">{formData.email}</span>
+          <span className="font-semibold text-foreground">Connected with {session?.provider}</span>
+          <span className="text-xs text-secondary">{formData.email}</span>
         </div>
       </div>
 
       <div className="mb-6">
-        <p className="text-base text-[#6D6D6D]">Register as</p>
+        <p className="text-base text-secondary">Register as</p>
       </div>
 
       <RadioGroup
@@ -113,11 +57,11 @@ export function SelectRole({ formData, updateFormData, onNext, onPrevious }: Sel
           <RadioGroupItem value="property-owner" id="property-owner" className="peer sr-only" />
           <Label
             htmlFor="property-owner"
-            className="flex h-full cursor-pointer items-center gap-4 rounded-xl border border-[#E7E7E7] bg-white px-4 py-3 transition-all peer-data-[state=checked]:border-1 peer-data-[state=checked]:border-[#222222] hover:bg-[#F7F9FB]"
+            className="flex h-full cursor-pointer items-center gap-4 rounded-xl border border-border-200 bg-white px-4 py-3 transition-all peer-data-[state=checked]:border-1 peer-data-[state=checked]:border-foreground hover:bg-background-200"
           >
             <div className="mt-1 flex-shrink-0">
               <div
-                className={`h-5 w-5 rounded-full border ${formData.role === "property-owner" ? "border-[#00272C] bg-[#00272C]" : "border-[#999999]"} flex items-center justify-center`}
+                className={`h-5 w-5 rounded-full border ${formData.role === "property-owner" ? "border-primary bg-primary" : "border-[#999999]"} flex items-center justify-center`}
               >
                 {formData.role === "property-owner" && (
                   <div className="h-2 w-2 rounded-full bg-white" />
@@ -125,8 +69,8 @@ export function SelectRole({ formData, updateFormData, onNext, onPrevious }: Sel
               </div>
             </div>
             <div>
-              <p className="mb-1 text-sm font-semibold text-[#222222]">Property Owner</p>
-              <p className="text-xs text-[#6D6D6D]">
+              <p className="mb-1 text-sm font-semibold text-foreground">Property Owner</p>
+              <p className="text-xs text-secondary">
                 I want to list my property and raise capital from global buyers
               </p>
             </div>
@@ -137,18 +81,18 @@ export function SelectRole({ formData, updateFormData, onNext, onPrevious }: Sel
           <RadioGroupItem value="buyer" id="buyer" className="peer sr-only" />
           <Label
             htmlFor="buyer"
-            className="flex h-full cursor-pointer items-center gap-4 rounded-xl border border-[#E7E7E7] bg-white px-4 py-3 transition-all peer-data-[state=checked]:border-1 peer-data-[state=checked]:border-[#222222] hover:bg-[#F7F9FB]"
+            className="flex h-full cursor-pointer items-center gap-4 rounded-xl border border-border-200 bg-white px-4 py-3 transition-all peer-data-[state=checked]:border-1 peer-data-[state=checked]:border-foreground hover:bg-background-200"
           >
             <div className="mt-1 flex-shrink-0">
               <div
-                className={`h-5 w-5 rounded-full border ${formData.role === "buyer" ? "border-[#00272C] bg-[#00272C]" : "border-[#999999]"} flex items-center justify-center`}
+                className={`h-5 w-5 rounded-full border ${formData.role === "buyer" ? "border-primary bg-primary" : "border-[#999999]"} flex items-center justify-center`}
               >
                 {formData.role === "buyer" && <div className="h-2 w-2 rounded-full bg-white" />}
               </div>
             </div>
             <div>
-              <p className="mb-1 text-sm font-semibold text-[#222222]">Buyer</p>
-              <p className="text-xs text-[#6D6D6D]">
+              <p className="mb-1 text-sm font-semibold text-foreground">Buyer</p>
+              <p className="text-xs text-secondary">
                 I want to buy properties from around the world through fractionalized asset
               </p>
             </div>
@@ -156,7 +100,7 @@ export function SelectRole({ formData, updateFormData, onNext, onPrevious }: Sel
         </div>
       </RadioGroup>
 
-      <hr className="border-t border-[#D9DFDF]" />
+      <hr className="border-t border-border" />
 
       <div className="mt-6 flex flex-col gap-2 md:flex-row md:justify-between">
         <Button
@@ -170,7 +114,7 @@ export function SelectRole({ formData, updateFormData, onNext, onPrevious }: Sel
         {/* <Button
           type="submit"
           disabled={!formData.role}
-          className="bg-[#00272C] text-white hover:bg-[#00272C]/90 md:w-[200px]"
+          className="bg-primary text-white hover:bg-primary/90 md:w-[200px]"
         >
           Next: KYC
         </Button> */}
@@ -184,11 +128,20 @@ export function SelectRole({ formData, updateFormData, onNext, onPrevious }: Sel
               const lastName =
                 typeof window !== "undefined" ? localStorage.getItem("lastName") || "" : "";
               const fullName = `${firstName} ${lastName}`.trim() || "";
+              const referralCode =
+                typeof window !== "undefined" ? localStorage.getItem("referralCode") || "" : "";
 
               await updateProfile({
                 name: fullName,
                 role: formData.role === "property-owner" ? 2 : 1,
               });
+
+              if (referralCode) {
+                if (user?.refererId) return onNext();
+                await setReferrer({
+                  referralCode: referralCode,
+                });
+              }
 
               // Clean up localStorage (client-side only)
               if (typeof window !== "undefined") {
@@ -218,6 +171,6 @@ export function SelectRole({ formData, updateFormData, onNext, onPrevious }: Sel
           Finish Registration
         </Button>
       </div>
-    </form>
+    </div>
   );
 }
