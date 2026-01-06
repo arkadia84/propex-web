@@ -376,17 +376,17 @@ const PropertyPage = () => {
               <div className="mb-6 flex flex-wrap items-end justify-between gap-2">
                 <div className="flex flex-wrap gap-2">
                   <span className="bg-background-100 flex h-8 items-center gap-2 rounded-lg px-3 py-1 text-xs">
-                    <FaBed className="text-primary" />{" "}
+                    <FaBed className="text-foreground" />{" "}
                     {formatNumber(parseFormattedNumber(String(property?.bedroomCount || 0)))}{" "}
                     Bedroom
                   </span>
                   <span className="bg-background-100 flex h-8 items-center gap-2 rounded-lg px-3 py-1 text-xs">
-                    <FaBath className="text-primary" />{" "}
+                    <FaBath className="text-foreground" />{" "}
                     {formatNumber(parseFormattedNumber(String(property?.bathroomCount || 0)))}{" "}
                     Bathroom
                   </span>
                   <span className="bg-background-100 flex h-8 items-center gap-2 rounded-lg px-3 py-1 text-xs">
-                    <PiRuler className="text-primary" />{" "}
+                    <PiRuler className="text-foreground" />{" "}
                     {formatNumber(parseFormattedNumber(String(property?.landArea || 0)))} m²
                   </span>
 
@@ -444,7 +444,7 @@ const PropertyPage = () => {
                     key={tab.key}
                     className={
                       activeTab === tab.key
-                        ? "border-primary text-primary cursor-pointer border-b-2 pb-2"
+                        ? "border-foreground text-foreground cursor-pointer border-b-2 pb-2"
                         : "text-secondary cursor-pointer pb-2"
                     }
                     onClick={() => handleTabClick(tab.key)}
@@ -838,7 +838,7 @@ const PropertyPage = () => {
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   disabled={property?.isSoldOut || (property?.isComingSoon && isInWaitingList)}
-                  className="bg-primary mb-4 w-full cursor-pointer rounded-lg px-5 py-3 text-sm font-semibold text-white hover:bg-[#003740] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="bg-primary mb-4 w-full cursor-pointer rounded-lg px-5 py-3 text-sm font-semibold text-white hover:bg-[#AB9564] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {property?.isComingSoon ? (
                     <span className="flex items-center justify-center gap-2">

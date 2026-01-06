@@ -45,7 +45,6 @@ import { LuPen } from "react-icons/lu";
 import WalletIcon from "@/app/_assets/svg/wallet-icon.svg";
 import ModalFractionalizeProperty from "@/app/_components/property-owner/payment/ModalFractionalizeProperty";
 import ModalNotifFractionalize from "@/app/_components/property-owner/payment/ModalNotif";
-import ModalTermsAndConditions from "@/app/_components/register/ModalTermsAndConditions";
 import { QuillReadOnlyRenderer } from "@/app/_components/quill/QuillReadOnlyRenderer";
 import { quillContentToText } from "@/app/_utils/quillDeltaParser";
 import SectionPropertyPerformance from "@/app/_components/property/SectionPropertyPerformance";
@@ -428,7 +427,7 @@ const PropertyPage = () => {
                   key={tab.key}
                   className={
                     activeTab === tab.key
-                      ? "border-primary text-primary cursor-pointer border-b-2 pb-2"
+                      ? "border-foreground text-foreground cursor-pointer border-b-2 pb-2"
                       : "text-secondary cursor-pointer pb-2"
                   }
                   onClick={() => handleTabClick(tab.key)}

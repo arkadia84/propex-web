@@ -47,9 +47,7 @@ interface Property {
 
 const PropertyCard = ({
   property,
-  onShowKYC,
   onShowBuy,
-  onWaitlistSuccess,
 }: {
   property: Property;
   onShowKYC?: () => void;
@@ -164,7 +162,7 @@ const PropertyCard = ({
     return (
       <Button
         type="button"
-        className="relative z-40 w-full cursor-pointer rounded-lg bg-primary text-white hover:bg-[#1E293B]"
+        className="relative z-40 w-full cursor-pointer rounded-lg bg-primary text-white hover:bg-[#AB9564]"
         onClick={(e) => {
           e.stopPropagation();
           if (onShowBuy) onShowBuy();

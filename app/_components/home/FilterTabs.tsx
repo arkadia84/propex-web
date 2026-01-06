@@ -174,7 +174,7 @@ const FilterTabs: FC<IFilterTabsProps> = ({
           <span className="max-md:hidden">Filters</span>
         </motion.button>
         <motion.div
-          className={`font-openSans flex gap-3 rounded-full border border-border bg-border-300 p-1 font-semibold ${isMinimized ? "hidden" : ""} scrollbar-hide max-w-[306px] overflow-x-auto max-md:max-w-[280px]`}
+          className={`font-openSans flex gap-3 rounded-full border border-accent bg-background-200 p-1 font-semibold ${isMinimized ? "hidden" : ""} scrollbar-hide max-w-[306px] overflow-x-auto max-md:max-w-[280px]`}
           variants={containerVariants}
           initial="hidden"
           animate="visible"
@@ -202,7 +202,7 @@ const FilterTabs: FC<IFilterTabsProps> = ({
                   }}
                   whileTap={{ scale: 0.95 }}
                   onClick={() => handleLocationChange(location)}
-                  className={`px-4 py-2 ${location === selectedLocation ? "border border-border bg-white text-primary" : "border border-transparent !px-2 text-secondary"} max-w-[250px] cursor-pointer rounded-full text-xs`}
+                  className={`px-4 py-2 ${location === selectedLocation ? "border border-border bg-white text-foreground" : "border border-transparent !px-2 text-secondary"} max-w-[250px] cursor-pointer rounded-full text-xs`}
                 >
                   <motion.p
                     className={`line-clamp-1 ${location.length >= 10 ? "w-[80px]" : ""}`}

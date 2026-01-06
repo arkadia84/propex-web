@@ -237,7 +237,7 @@ export default function HomePage() {
             {/* Handle */}
             <button
               onClick={toggleMobileExpand}
-              className={`absolute -top-5 right-5 z-20 cursor-pointer rounded-full bg-accent p-3`}
+              className={`absolute -top-5 right-5 z-20 cursor-pointer rounded-full bg-accent border border-[#E2DCC5] p-3`}
             >
               {isMobileExpanded ? (
                 <DoubleArrowRight className="w-6 h-6 rotate-90 transition-transform duration-300" />
@@ -304,7 +304,7 @@ export default function HomePage() {
         <div className={`relative w-full px-4 ${isMinimized ? "mt-6" : "mt-6"} mb-4`}>
           <button
             onClick={() => setIsMinimized(!isMinimized)}
-            className={`absolute top-0 ${isMinimized ? "-right-[24px]" : "-right-[24px]"} z-20 cursor-pointer rounded-full bg-accent p-3 shadow-md`}
+            className={`absolute top-0 ${isMinimized ? "-right-[24px]" : "-right-[24px]"} z-20 cursor-pointer rounded-full  bg-accent border border-[#E2DCC5] p-3 shadow-md`}
           >
             {isMinimized ? (
               <DoubleArrowRight className="w-6 h-6 transition-transform duration-300" />

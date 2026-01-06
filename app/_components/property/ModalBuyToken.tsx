@@ -205,7 +205,7 @@ const PropertyCard: FC<{ property: DataProperty; soldPercentage: string }> = ({
         {property?.leaseType === LeaseType.LEASEHOLD ? "Leasehold" : "Freehold"}
       </div>
       <div className="mt-1 flex items-center gap-2 text-sm">
-        <span className="flex items-center gap-1 text-base font-bold text-primary">
+        <span className="flex items-center gap-1 text-base font-bold text-foreground">
           <Image
             src="https://assets.coingecko.com/coins/images/6319/standard/usdc.png?1696506694"
             alt="usdc"
@@ -265,7 +265,7 @@ const TokenCounter: FC<{
     <button
       onClick={onIncrement}
       disabled={tokenCount >= maxAvailable}
-      className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-border text-primary hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-60"
+      className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-border text-foreground hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-60"
     >
       <FiPlus size={20} />
     </button>
@@ -297,7 +297,6 @@ const TokenSlider: FC<{
         value={isFinite(sliderValue) && !isNaN(sliderValue) ? sliderValue : 0}
         onChange={onChange}
         className="h-[14px] w-full accent-primary"
-        style={{ accentColor: "#00272C" }}
       />
     </div>
   </>
@@ -309,7 +308,7 @@ const PriceSummary: FC<{
   ownershipPercentage: string;
   balance: number | string;
 }> = ({ totalPrice, ownershipPercentage, balance }) => (
-  <div className="flex flex-col gap-2 rounded-lg bg-background-100 px-5 py-4">
+  <div className="flex flex-col gap-2 rounded-lg bg-background-200 px-5 py-4">
     <div className="flex items-center justify-between text-xs">
       <span className="text-foreground">Balance</span>
       <span className="flex items-center gap-1 font-semibold text-foreground">

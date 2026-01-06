@@ -137,7 +137,7 @@ const Header = () => {
                 onClick={() => {
                   if (!menu.isDisabled) router.push(menu.href);
                 }}
-                className={`flex cursor-pointer items-center rounded-lg px-4 py-[10px] text-sm text-gray-700 hover:bg-background-200 hover:text-gray-900 ${pathname === menu.href ? "font-openSans bg-background-200 font-semibold text-primary" : ""} ${menu.isDisabled ? "!hover:text-[#999999] !cursor-not-allowed !text-[#999999] opacity-50 hover:bg-transparent" : ""}`}
+                  className={`flex cursor-pointer items-center rounded-lg px-4 py-[10px] text-sm text-gray-700 hover:bg-background-200 hover:text-gray-900 ${pathname === menu.href ? "font-openSans bg-background-200 font-semibold text-[#31251B]" : ""} ${menu.isDisabled ? "!hover:text-[#999999] !cursor-not-allowed !text-[#999999] opacity-50 hover:bg-transparent" : ""}`}
                 key={menu.title}
               >
                 <div className="mr-3 h-5 w-5">{menu.icon}</div>
@@ -155,7 +155,7 @@ const Header = () => {
               className="hidden cursor-pointer items-center gap-2 rounded-lg border border-border bg-white px-2 py-2 text-sm text-foreground transition hover:bg-background-200 sm:flex"
               onClick={() => router.push("/wallet")}
             >
-              <PiWalletLight size={18} className="text-primary" />
+              <PiWalletLight size={18} />
               <span className="text-sm">{shortenAddress(userInfo?.baseAddress || "")}</span>
             </button>
           )}
