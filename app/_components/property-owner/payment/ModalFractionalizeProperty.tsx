@@ -59,7 +59,6 @@ const ModalFractionalizeProperty: React.FC<ModalFractionalizePropertyProps> = ({
         </div>
         {/* Ownership Token Price Card */}
         <div className="bg-background-200 rounded-lg px-4 py-3 mx-[20px] mb-6">
-          <div className="text-secondary mb-1">Ownership Token Price</div>
           <div className="flex items-center gap-3 mb-2">
             <Image src="https://assets.coingecko.com/coins/images/6319/standard/usdc.png?1696506694" alt="USDC" width={28} height={28} className="w-7 h-7" />
             <div className="text-foreground text-lg font-bold">{formatNumber(newPrice)} USDC</div>

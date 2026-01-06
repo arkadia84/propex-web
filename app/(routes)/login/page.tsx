@@ -308,15 +308,7 @@ export default function AuthPage() {
                     {isLoading ? "Loading..." : "Continue"}
                   </button>
 
-                  <p className="mb-4 text-center text-sm text-gray-500">
-                    <button
-                      type="button"
-                      onClick={() => setLoginMethod("whatsapp")}
-                      className="cursor-pointer text-[#004851] hover:underline"
-                    >
-                      Login with WhatsApp
-                    </button>
-                  </p>
+                  
                 </form>
               ) : (
                 // WhatsApp Input Form
@@ -426,8 +418,8 @@ export default function AuthPage() {
           <div className="max-w-4xl-2xl w-full overflow-hidden pl-[83px]">
             <div className="relative flex h-[600px] w-full items-center justify-center">
               <Image
-                src="/images/propex-marketplace-preview.jpg"
-                alt="Propex Marketplace Preview"
+                src="/images/century21-marketplace-preview.png"
+                alt="Century21 Marketplace Preview"
                 fill
                 className="rounded-tl-2xl object-cover"
                 priority

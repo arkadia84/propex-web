@@ -42,8 +42,8 @@ export function Steps({ steps, onStepClick }: StepsProps) {
                 <span className={
                   `text-sm
                   ${step.status === "complete" ? "text-primary" : ""}
-                  ${step.status === "current" ? "text-primary font-medium" : ""}
-                  ${step.status === "upcoming" ? "text-secondary" : ""}`
+                  ${step.status === "current" ? "text-foreground font-semibold" : ""}
+                  ${step.status === "upcoming" ? "text-foreground" : ""}`
                 }>
                   {step.name}
                 </span>

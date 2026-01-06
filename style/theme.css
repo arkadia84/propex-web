@@ -2,7 +2,7 @@
   /* Colors */
   --color-background: #fafafa;
   --color-background-100: #f5f5f4;
-  --color-background-200: #f7f9fb;
+  --color-background-200: #F9F8F4;
   --color-background-300: #f8f8f7;
   --color-background-400: #d9e0ec;
   --color-background-500: #d9dfe0;
@@ -10,7 +10,7 @@
 
   --color-foreground: #222222;
   --color-foreground-100: #373737;
-  --color-primary: #00272c;
+  --color-primary: #C2AF82;
   --color-secondary: #6d6d6d;
   --color-tertiary: #D9D9D9;
   --color-muted: #a1a7c4;

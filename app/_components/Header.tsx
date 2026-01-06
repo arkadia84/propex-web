@@ -3,7 +3,6 @@ import Image from "next/image";
 import React, { useEffect, useRef, useState } from "react";
 import IconHome from "../_assets/svg/IconHome";
 import IconPortfolio from "../_assets/svg/IconPortfolio";
-import IconPropexAI from "../_assets/svg/IconPropexAI";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import IconMarketplace from "../_assets/svg/IconMarketplace";
 import { PiWalletLight } from "react-icons/pi";
@@ -35,12 +34,6 @@ const listMenu = [
     title: "My Portfolio",
     href: "/portfolio",
     icon: <IconPortfolio />,
-    isDisabled: false,
-  },
-  {
-    title: "Propex AI",
-    href: "/propex-ai",
-    icon: <IconPropexAI />,
     isDisabled: false,
   },
   {
@@ -123,9 +116,9 @@ const Header = () => {
         >
           <Image
             width={120}
-            height={32}
-            src="/images/LogoPropex.png"
-            alt="Propex Logo"
+            height={24}
+            src="/images/LogoCentury21.png"
+            alt="Century21 Logo"
             className="h-6 w-auto"
           />
           {userInfo?.role === 2 && (
