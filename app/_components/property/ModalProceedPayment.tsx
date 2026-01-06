@@ -84,7 +84,7 @@ const ModalProceedPayment: FC<IModalProceedPaymentProps> = ({
               {property?.leaseType === LeaseType.LEASEHOLD ? "Leasehold" : "Freehold"}
             </div>
             <div className="mt-1 flex items-center gap-2 text-sm">
-              <span className="flex items-center gap-1 text-base font-bold text-primary">
+              <span className="flex items-center gap-1 text-base font-bold text-foreground">
                 <Image
                   src="https://assets.coingecko.com/coins/images/6319/standard/usdc.png?1696506694"
                   alt="usdc"
@@ -120,7 +120,7 @@ const ModalProceedPayment: FC<IModalProceedPaymentProps> = ({
         </div>
 
         {/* Price & Ownership */}
-        <div className="flex flex-col gap-2 rounded-lg bg-background-100 px-5 py-4">
+        <div className="flex flex-col gap-2 rounded-lg bg-background-200 px-5 py-4">
           <div className="flex items-center justify-between text-xs">
             <span className="text-foreground">Number of Token</span>
             <span className="flex items-center gap-1 font-semibold text-foreground">
@@ -161,14 +161,14 @@ const ModalProceedPayment: FC<IModalProceedPaymentProps> = ({
         <button
           onClick={() => setVisible(false)}
           disabled={isLoading}
-          className="flex cursor-pointer items-center gap-2 rounded-xl border border-primary bg-white px-4 py-[9.5px] text-sm font-semibold text-black transition-colors disabled:opacity-60"
+          className="flex cursor-pointer items-center gap-2 rounded-xl border border-primary bg-white px-4 py-[9.5px] text-sm font-semibold text-black transition-colors disabled:opacity-60 hover:bg-[#F1EFE2]"
         >
           Cancel
         </button>
         <button
           onClick={() => handleConfirmPayment()}
           disabled={isLoading}
-          className="flex cursor-pointer items-center gap-2 rounded-xl bg-primary px-4 py-[9.5px] text-sm font-semibold text-white transition-colors disabled:opacity-60"
+          className="flex cursor-pointer items-center gap-2 rounded-xl bg-primary px-4 py-[9.5px] text-sm font-semibold text-white transition-colors disabled:opacity-60 hover:bg-[#AB9564]"
         >
           {isLoading ? (
             <>
