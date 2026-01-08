@@ -168,7 +168,7 @@ const ModalProceedPayment: FC<IModalProceedPaymentProps> = ({
         <button
           onClick={() => handleConfirmPayment()}
           disabled={isLoading}
-          className="flex cursor-pointer items-center gap-2 rounded-xl bg-primary px-4 py-[9.5px] text-sm font-semibold text-white transition-colors disabled:opacity-60 hover:bg-[#AB9564]"
+          className="flex cursor-pointer items-center gap-2 rounded-xl bg-primary px-4 py-[9.5px] text-sm font-semibold text-white transition-colors disabled:opacity-60 hover:bg-primary-hover"
         >
           {isLoading ? (
             <>

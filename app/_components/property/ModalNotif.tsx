@@ -205,7 +205,7 @@ const ModalNotif: React.FC<ModalNotifProps> = ({
                   onOpenAddFunds?.();
                 }
               }}
-              className={`cursor-pointer rounded-xl text-sm ${data.type === "success" ? "bg-primary hover:bg-[#001a1e]" : "border border-primary bg-white !text-black hover:opacity-50"} px-4 py-[9.5px] font-semibold text-white`}
+              className={`cursor-pointer rounded-xl text-sm ${data.type === "success" ? "bg-primary hover:bg-primary-hover" : "border border-primary bg-white !text-black hover:opacity-50"} px-4 py-[9.5px] font-semibold text-white`}
             >
               {data.type === "success" ? "View Portfolio" : "Add Funds"}
             </button>
@@ -213,7 +213,7 @@ const ModalNotif: React.FC<ModalNotifProps> = ({
               <button
                 onClick={handleRetry}
                 disabled={isLoading}
-                className={`cursor-pointer rounded-xl bg-primary px-4 py-[9.5px] text-sm font-semibold text-white hover:bg-[#001a1e] disabled:opacity-50`}
+                className={`cursor-pointer rounded-xl bg-primary px-4 py-[9.5px] text-sm font-semibold text-white hover:bg-primary-hover disabled:opacity-50`}
               >
                 {isLoading ? "Processing..." : "Retry"}
               </button>

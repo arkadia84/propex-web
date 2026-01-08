@@ -441,7 +441,7 @@ const FooterActions: FC<{
     <motion.button
       whileHover={{ scale: 1.05 }}
       whileTap={{ scale: 0.95 }}
-      className="cursor-pointer rounded-lg bg-primary px-8 py-3 text-base font-semibold text-white transition-colors hover:bg-[#AB9564] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-primary"
+      className="cursor-pointer rounded-lg bg-primary px-8 py-3 text-base font-semibold text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-primary"
       disabled={!agreedTermsAndConditions || !agreedPurchaseAgreement || tokenCount <= 0}
       onClick={onBuyClick}
     >

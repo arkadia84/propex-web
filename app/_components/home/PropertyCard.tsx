@@ -162,7 +162,7 @@ const PropertyCard = ({
     return (
       <Button
         type="button"
-        className="relative z-40 w-full cursor-pointer rounded-lg bg-primary text-white hover:bg-[#AB9564]"
+        className="relative z-40 w-full cursor-pointer rounded-lg bg-primary text-white hover:bg-primary-hover"
         onClick={(e) => {
           e.stopPropagation();
           if (onShowBuy) onShowBuy();

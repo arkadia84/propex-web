@@ -58,7 +58,7 @@ const ModalAccountCreated: React.FC<ModalAccountCreatedProps> = ({ isOpen, onClo
                   router.push("/home");
                 }
               }}
-              className={`cursor-pointer rounded-lg bg-primary px-6 py-2 font-semibold text-white hover:bg-[#001a1e]`}
+              className={`cursor-pointer rounded-lg bg-primary px-6 py-2 font-semibold text-white hover:bg-primary-hover`}
             >
               Start
             </button>
