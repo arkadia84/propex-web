@@ -146,13 +146,13 @@ const SectionReview = ({
             <div className="mb-6 flex flex-wrap items-end justify-between gap-2">
               <div className="flex gap-2">
                 <span className="flex h-8 items-center gap-2 rounded-lg bg-background-100 px-3 py-1 text-xs">
-                  <FaBed className="text-primary" /> {formatNumber(form?.bedroom)} Bedroom
+                  <FaBed className="text-foreground" /> {formatNumber(form?.bedroom)} Bedroom
                 </span>
                 <span className="flex h-8 items-center gap-2 rounded-lg bg-background-100 px-3 py-1 text-xs">
-                  <FaBath className="text-primary" /> {formatNumber(form?.bathroom)} Bathroom
+                  <FaBath className="text-foreground" /> {formatNumber(form?.bathroom)} Bathroom
                 </span>
                 <span className="flex h-8 items-center gap-2 rounded-lg bg-background-100 px-3 py-1 text-xs">
-                  <PiRuler className="text-primary" /> {formatNumber(form?.area)} m²
+                  <PiRuler className="text-foreground" /> {formatNumber(form?.area)} m²
                 </span>
               </div>
               {form?.airbnbLink && (
@@ -172,7 +172,7 @@ const SectionReview = ({
                   key={tab.key}
                   className={
                     activeTab === tab.key
-                      ? "border-b-2 border-primary pb-2 text-primary"
+                      ? "border-b-2 border-foreground pb-2 text-foreground"
                       : "pb-2 text-secondary"
                   }
                   onClick={() => handleTabClick(tab.key)}

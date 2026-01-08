@@ -393,16 +393,16 @@ const PropertyPage = () => {
             <div className="mb-6 flex flex-wrap items-end justify-between gap-2">
               <div className="flex gap-2">
                 <span className="bg-background-100 flex h-8 items-center gap-2 rounded-lg px-3 py-1 text-xs">
-                  <FaBed className="text-primary" />{" "}
+                  <FaBed className="text-foreground" />{" "}
                   {formatNumber(parseFormattedNumber(String(property?.bedroomCount || 0)))} Bedroom
                 </span>
                 <span className="bg-background-100 flex h-8 items-center gap-2 rounded-lg px-3 py-1 text-xs">
-                  <FaBath className="text-primary" />{" "}
+                  <FaBath className="text-foreground" />{" "}
                   {formatNumber(parseFormattedNumber(String(property?.bathroomCount || 0)))}{" "}
                   Bathroom
                 </span>
                 <span className="bg-background-100 flex h-8 items-center gap-2 rounded-lg px-3 py-1 text-xs">
-                  <PiRuler className="text-primary" />{" "}
+                  <PiRuler className="text-foreground" />{" "}
                   {formatNumber(parseFormattedNumber(String(property?.landArea || 0)))} m²
                 </span>
               </div>
