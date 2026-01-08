@@ -96,7 +96,7 @@ const ModalFractionalizeProperty: React.FC<ModalFractionalizePropertyProps> = ({
               onFractionalize(selected)
             }}
             disabled={isLoading}
-            className="flex items-center justify-center gap-2 bg-primary disabled:opacity-60 text-white py-[11px] px-4 rounded-xl font-semibold text-sm hover:bg-[#00363d] transition cursor-pointer"
+            className="flex items-center justify-center gap-2 bg-primary disabled:opacity-60 text-white py-[11px] px-4 rounded-xl font-semibold text-sm hover:bg-primary-hover transition cursor-pointer"
           >
             {isLoading ? (
               <>

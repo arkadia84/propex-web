@@ -432,7 +432,7 @@ export default function PaymentPage() {
           </div>
           <button
             onClick={handleProceedPayment}
-            className="mt-2 w-full cursor-pointer rounded-xl bg-primary py-[10px] text-base font-semibold text-white transition hover:bg-[#00363d]"
+            className="mt-2 w-full cursor-pointer rounded-xl bg-primary py-[10px] text-base font-semibold text-white transition hover:bg-primary-hover"
           >
             Proceed Payment
           </button>
