@@ -302,7 +302,7 @@ export default function AuthPage() {
 
                   <button
                     type="submit"
-                    className="mb-4 flex w-full cursor-pointer items-center justify-center rounded-lg bg-primary py-3 text-base font-semibold text-white transition hover:bg-[#004851] disabled:cursor-not-allowed disabled:opacity-50"
+                    className="mb-4 flex w-full cursor-pointer items-center justify-center rounded-lg bg-primary py-3 text-base font-semibold text-white transition hover:bg-primary/80 disabled:cursor-not-allowed disabled:opacity-50"
                     disabled={isLoading}
                   >
                     {isLoading ? "Loading..." : "Continue"}
@@ -332,7 +332,7 @@ export default function AuthPage() {
 
                   <button
                     type="submit"
-                    className="mb-4 flex w-full cursor-pointer items-center justify-center rounded-lg bg-primary py-3 text-base font-semibold text-white transition hover:bg-[#004851] disabled:cursor-not-allowed disabled:opacity-50"
+                    className="mb-4 flex w-full cursor-pointer items-center justify-center rounded-lg bg-primary py-3 text-base font-semibold text-white transition hover:bg-primary/80 disabled:cursor-not-allowed disabled:opacity-50"
                     disabled={isLoading}
                   >
                     {isLoading ? "Loading..." : "Continue"}
@@ -342,7 +342,7 @@ export default function AuthPage() {
                     <button
                       type="button"
                       onClick={() => setLoginMethod("email")}
-                      className="cursor-pointer text-[#004851] hover:underline"
+                      className="cursor-pointer text-primary/80 hover:underline"
                     >
                       Login with Email
                     </button>
@@ -398,7 +398,7 @@ export default function AuthPage() {
 
                 <button
                   type="submit"
-                  className="mb-4 flex w-full cursor-pointer items-center justify-center rounded-lg bg-primary py-3 text-base font-semibold text-white transition hover:bg-[#004851] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="mb-4 flex w-full cursor-pointer items-center justify-center rounded-lg bg-primary py-3 text-base font-semibold text-white transition hover:bg-primary/80 disabled:cursor-not-allowed disabled:opacity-50"
                   disabled={isLoading}
                 >
                   {isLoading ? "Loading..." : "Verify OTP"}
