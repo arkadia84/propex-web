@@ -115,8 +115,8 @@ const Header = () => {
           }}
         >
           <Image
-            width={120}
-            height={24}
+            width={400}
+            height={144}
             src="/images/LogoCentury21.png"
             alt="Century21 Logo"
             className="h-6 w-auto"
