@@ -33,7 +33,6 @@ export const COUNTRIES_MAP: Record<
     name: string;
   }
 > = {
-  "1": { id: 102, name: "Indonesia" },
   "2": { id: 215, name: "Thailand" },
 };
 
@@ -382,7 +381,6 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
                       }
                 }
                 options={[
-                  { value: "102", label: "Indonesia" },
                   { value: "215", label: "Thailand" },
                 ]}
                 placeholder="Select Country"
@@ -432,12 +430,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
                       }
                 }
                 options={
-                  form.countryId === 102
-                    ? Object.entries(INDONESIA_CITIES_MAP).map(([key, city]) => ({
-                        value: key,
-                        label: city.label.replace(", Indonesia", ""),
-                      }))
-                    : form.countryId === 215
+                  form.countryId === 215
                       ? Object.entries(THAILAND_CITIES_MAP).map(([key, city]) => ({
                           value: key,
                           label: city.label.replace(", Thailand", ""),

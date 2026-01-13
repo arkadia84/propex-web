@@ -65,8 +65,8 @@ interface PropertyMapProps {
   fitToAll?: boolean;
 }
 const ALL_COUNTRIES_BOUNDS: [[number, number], [number, number]] = [
-  [94.0, -11.5], // SW: west Thailand, south Indonesia
-  [141.0, 22.5], // NE: east Indonesia, north Thailand
+  [100.0, 5.0], // SW: west Thailand, south Indonesia
+  [105.0, 10.0], // NE: east Indonesia, north Thailand
 ];
 
 const PropertyMap: React.FC<PropertyMapProps> = ({
@@ -383,6 +383,20 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
     }
   }, [notifications]);
 
+  // Effect untuk resize map ketika isMinimized berubah
+  useEffect(() => {
+    if (!map) return;
+    
+    // Delay untuk memastikan transition selesai (500ms sesuai dengan duration transition)
+    const timeoutId = setTimeout(() => {
+      if (map) {
+        map.resize();
+      }
+    }, 550);
+
+    return () => clearTimeout(timeoutId);
+  }, [isMinimized, map]);
+
   // ResizeObserver untuk auto-resize mapbox
   useEffect(() => {
     if (!map || !containerRef.current) return;
@@ -413,7 +427,7 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
   return (
     <div
       ref={containerRef}
-      className={`container-map-box relative w-full h-full${isMinimized ? "is-minimized" : ""}`}
+      className={`container-map-box relative w-full h-full ${isMinimized ? "is-minimized" : ""}`}
     >
       {/* Notifikasi Pembelian */}
       {notifications.length > 0 && (

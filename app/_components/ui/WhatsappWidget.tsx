@@ -7,7 +7,7 @@ import { cn } from "../../_libs/utils";
 export default function WhatsappWidget() {
   const [isHover, setIsHover] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
-  const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "62881037958692";
+  const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "66640616608";
 
   return (
     <motion.button
