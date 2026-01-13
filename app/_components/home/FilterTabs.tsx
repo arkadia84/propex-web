@@ -32,7 +32,6 @@ const FilterTabs: FC<IFilterTabsProps> = ({
         const response = await getListCountries();
         const filteredCountries = response?.data?.filter(
           (country) =>
-            country.name.toLocaleLowerCase() === "indonesia" ||
             country.name.toLocaleLowerCase() === "malaysia" ||
             country.name.toLocaleLowerCase() === "thailand"
         );

@@ -175,11 +175,7 @@ export default function EditListingPage() {
 
           // Get city label from the appropriate map
           const getCityLabel = (countryId: number, cityId: number): string => {
-            if (countryId === 102) {
-              // Indonesia
-              const cityData = Object.values(INDONESIA_CITIES_MAP).find((c) => c.cityId === cityId);
-              return cityData?.label ?? "";
-            } else if (countryId === 215) {
+            if (countryId === 215) {
               // Thailand
               const cityData = Object.values(THAILAND_CITIES_MAP).find((c) => c.cityId === cityId);
               return cityData?.label ?? "";
