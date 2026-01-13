@@ -270,9 +270,9 @@ export default function AuthPage() {
   return (
     <>
       {/* <LoadingState isLoading={true} /> */}
-      <div className="flex min-h-screen w-full flex-col bg-white lg:flex-row">
-        {/* SECTION KIRI */}
-        <div className="flex min-h-screen w-full flex-col items-center justify-center bg-white px-4 py-8 lg:w-1/2">
+      <div className="flex max-h-[calc(100vh-72px)] w-full flex-col bg-white lg:flex-row">
+        {/* LEFT SECTION */}
+        <div className="flex max-h-[calc(100vh-72px)] w-full flex-col items-center justify-center bg-white px-4 py-8 lg:w-1/2">
           <div className="w-full max-w-md">
             {/* Title & Subtitle */}
             <h1 className="mb-2 text-3xl font-bold">Sign in / Register</h1>
@@ -413,15 +413,16 @@ export default function AuthPage() {
           </div>
         </div>
 
-        {/* SECTION KANAN */}
-        <div className="hidden min-h-screen w-1/2 items-end justify-end rounded-tl-2xl bg-[url(/images/login-right-section.jpg)] bg-cover lg:flex">
-          <div className="max-w-4xl-2xl w-full overflow-hidden pl-[83px]">
-            <div className="relative flex h-[600px] w-full items-center justify-center">
+        {/* RIGHT SECTION */}
+        <div className="hidden max-h-[calc(100vh-72px)] w-1/2 items-center justify-end rounded-tl-2xl bg-[url(/images/login-right-section.png)] bg-cover lg:flex">
+          <div className="relative flex h-[96vh] w-full items-center justify-end pl-32 pt-24 pb-16">
+            <div className="relative h-full w-full max-w-5xl">
               <Image
                 src="/images/century21-marketplace-preview.png"
                 alt="Century21 Marketplace Preview"
-                fill
-                className="rounded-tl-2xl object-cover"
+                width={1920}
+                height={1080}
+                className="h-full w-full object-fill"
                 priority
               />
             </div>
