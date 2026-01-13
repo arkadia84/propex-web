@@ -323,8 +323,9 @@ const PropertyPage = () => {
   if (!isMounted) return null;
 
   return (
-    <div className="min-h-screen bg-white w-full">
-      <div className="mx-auto max-w-[1120px] rounded-lg bg-[#FFFFFF33] md:p-6">
+    <div className="min-h-screen bg-white w-full relative">
+      {/* Content */}
+      <div className="mx-auto max-w-[1120px] rounded-lg bg-[#FFFFFF33] md:p-6 z-0 md:pb-28">
         {/* Header */}
         <div className="hidden pt-6 md:block">
           <BackButton />
@@ -378,9 +379,9 @@ const PropertyPage = () => {
           </div>
         </section>
 
-        <div className="relative z-30 mx-auto -mt-4 grid max-w-6xl grid-cols-1 gap-8 rounded-2xl bg-white p-6 lg:mt-6 lg:max-w-6xl lg:grid-cols-3 lg:bg-[#FFFFFF33] lg:p-0">
+        <div className="relative mx-auto -mt-4 grid max-w-6xl grid-cols-1 gap-8 rounded-2xl bg-white p-6 lg:mt-6 lg:max-w-6xl lg:grid-cols-3 lg:bg-[#FFFFFF33] lg:p-0">
           {/* Left/Main Content */}
-          <div className="max-w-[614px] flex-1">
+          <div className="w-full lg:col-span-2">
             {/* Title & Info */}
             <h1 className="mb-1 text-2xl font-bold">{property?.name}</h1>
             <div className="text-secondary mb-3 text-sm">
@@ -598,7 +599,7 @@ const PropertyPage = () => {
             <SectionFaq />
           </div>
           {/* Right/Sidebar */}
-          <div className="w-full flex-shrink-0 max-lg:hidden md:w-[340px]">
+          <div className="w-full max-lg:hidden">
             {property?.status === PropertyStatus.PUBLISHED && (
               <div className="relative top-8 z-10 rounded-xl border border-[#F2F2F280] bg-white px-3 py-4 shadow-md">
                 <div className="text-secondary mb-2 text-sm">Ownership Token Price</div>
@@ -657,7 +658,8 @@ const PropertyPage = () => {
           </div>
         </div>
       </div>
-      <div className="border-border-200 text-secondary fixed bottom-0 z-20 mx-auto flex w-full justify-between gap-4 border-t bg-white px-6 py-4 text-center text-sm">
+      {/* Footer */}
+      <div className="border-border-200 text-secondary fixed bottom-0 z-10 mx-auto flex w-full justify-between gap-4 border-t bg-white px-6 py-4 text-center text-sm">
         <div className="flex w-full justify-between">
           <div className="flex flex-col gap-2 text-left">
             <span>

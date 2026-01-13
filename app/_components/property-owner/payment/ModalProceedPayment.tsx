@@ -68,7 +68,7 @@ const ModalProceedPayment: React.FC<ModalProceedPaymentProps> = ({
           <button
             onClick={onProceed}
             disabled={isLoading}
-            className="flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary px-4 py-[11px] text-sm font-semibold text-white transition hover:bg-[#00363d] disabled:opacity-60"
+            className="flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary px-4 py-[11px] text-sm font-semibold text-white transition hover:bg-primary-hover disabled:opacity-60"
           >
             {isLoading ? (
               <>

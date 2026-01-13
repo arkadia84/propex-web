@@ -838,7 +838,7 @@ const PropertyPage = () => {
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   disabled={property?.isSoldOut || (property?.isComingSoon && isInWaitingList)}
-                  className="bg-primary mb-4 w-full cursor-pointer rounded-lg px-5 py-3 text-sm font-semibold text-white hover:bg-[#AB9564] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="bg-primary mb-4 w-full cursor-pointer rounded-lg px-5 py-3 text-sm font-semibold text-white hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {property?.isComingSoon ? (
                     <span className="flex items-center justify-center gap-2">

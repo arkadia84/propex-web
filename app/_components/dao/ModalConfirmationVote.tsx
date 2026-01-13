@@ -103,7 +103,7 @@ const ModalConfirmationVote: React.FC<ModalConfirmationVoteProps> = ({
           <button
             onClick={handleSubmit}
             disabled={isLoading}
-            className="flex items-center justify-center gap-[10px] bg-primary text-white py-[9.5px] px-4 rounded-xl font-semibold text-sm hover:bg-[#00363d] transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+            className="flex items-center justify-center gap-[10px] bg-primary text-white py-[9.5px] px-4 rounded-xl font-semibold text-sm hover:bg-primary-hover transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
           >
             {!isLoading ? <FaCheck size={16} /> : null}
             {isLoading ? (

@@ -171,7 +171,7 @@ const PropexAIChatDetail = () => {
                         </button>
                         <button
                           onClick={saveEdit}
-                          className='py-2 px-6 text-sm text-white rounded-lg bg-primary cursor-pointer font-semibold font-openSans hover:bg-[#001a1e] transition-colors'
+                          className='py-2 px-6 text-sm text-white rounded-lg bg-primary cursor-pointer font-semibold font-openSans hover:bg-primary-hover transition-colors'
                         >
                           Send
                         </button>

@@ -185,7 +185,7 @@ const ModalTermsAndConditions: React.FC<ModalTermsAndConditionsProps> = ({
               onClick={handleCreateProfile}
               disabled={!agreed}
               className={`cursor-pointer rounded-lg px-6 py-2 font-semibold text-white ${
-                agreed ? "bg-primary hover:bg-[#001a1e]" : "cursor-not-allowed bg-gray-400"
+                agreed ? "bg-primary hover:bg-primary-hover" : "cursor-not-allowed bg-gray-400"
               }`}
             >
               Create Profile

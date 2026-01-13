@@ -173,7 +173,7 @@ const ModalNotif: React.FC<ModalNotifProps> = ({
           <div className="w-full flex gap-4 justify-end">
             <button
               onClick={handleButtonClick}
-              className={`text-sm px-4 py-[9.5px] rounded-xl text-white font-semibold bg-primary hover:bg-[#001a1e] cursor-pointer`}
+              className={`text-sm px-4 py-[9.5px] rounded-xl text-white font-semibold bg-primary hover:bg-primary-hover cursor-pointer`}
             >
               {data.type === "success" ? "Go to My Portfolio" : "Contact Us"}
             </button>

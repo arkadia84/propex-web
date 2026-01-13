@@ -153,7 +153,7 @@ const MyPortfolio = () => {
                       <motion.button
                         whileHover={{ scale: 1.05 }}
                         whileTap={{ scale: 0.95 }}
-                        className="font-openSans cursor-pointer rounded-xl bg-primary px-6 py-[9.5px] text-sm font-semibold whitespace-nowrap text-white hover:bg-[#AB9564]"
+                        className="font-openSans cursor-pointer rounded-xl bg-primary px-6 py-[9.5px] text-sm font-semibold whitespace-nowrap text-white hover:bg-primary-hover"
                         onClick={() => router.push(`/property/${property.id}#documents`)}
                       >
                         View Documents
