@@ -1,0 +1,30 @@
+@import "tailwindcss";
+@import "./landing-theme.css";
+@plugin "tailwindcss-animate";
+
+@layer base {
+  html {
+    @apply antialiased text-foreground bg-background scroll-smooth font-openSans-regular;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+.bg-propex-for-investor {
+  background: radial-gradient(50% 50% at 50% 50%, #5f8489 0%, #00272c 100%);
+}
+
+.card-propex-for-investor {
+  background: #ffffff80;
+  border: 1.5px solid #e0def766;
+  box-shadow: 0px 0px 50px 0px #7065f033;
+  backdrop-filter: blur(20px);
+}
+
+.card-propex-property-owners {
+  box-shadow: 0px 0px 50px 0px #7065f033;
+  backdrop-filter: blur(20px);
+  border: 1.5px solid #e0def766;
+}
