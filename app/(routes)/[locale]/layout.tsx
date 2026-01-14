@@ -5,6 +5,7 @@ import Header from '@/app/_components/landing/Header';
 import Footer from '@/app/_components/landing/Footer';
 import Script from 'next/script';
 import '@/style/landing-index.css';
+import '@/style/fonts.css';
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
