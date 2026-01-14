@@ -45,3 +45,11 @@ propexAPI.interceptors.response.use(
 
 // Legacy instance for backwards compatibility
 export const instanceApi = propexPublicAPI;
+
+export const beehiivAPI = axios.create({
+  baseURL: `${process.env.NEXT_PUBLIC_BEEHIIV_PUBLIC_API_URL}/${process.env.NEXT_PUBLIC_BEEHIIV_PUBLICATION_ID}`,
+  headers: {
+    Authorization: `Bearer ${process.env.NEXT_PUBLIC_BEEHIIV_API_KEY}`,
+    "Content-Type": "application/json",
+  },
+});
