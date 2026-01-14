@@ -1,26 +1,4 @@
-
-export const INDONESIA_CITIES_MAP: Record<
-  string,
-  {
-    countryId: number;
-    provinceId: number;
-    cityId: number;
-    subdistrictId: number;
-    lat: number;
-    lng: number;
-    label: string;
-  }
-> = {
-  "51": {
-    countryId: 102,
-    provinceId: 51,
-    cityId: 5171,
-    subdistrictId: 517101,
-    lat: -8.7333,
-    lng: 115.1667,
-    label: "Bali, Indonesia",
-  },
-};
+export type CityMap = typeof THAILAND_CITIES_MAP;
 
 export const THAILAND_CITIES_MAP: Record<
   string,
@@ -41,7 +19,7 @@ export const THAILAND_CITIES_MAP: Record<
     subdistrictId: 970101,
     lat: 13.7563,
     lng: 100.5018,
-    label: "Bangkok, Thailand",
+    label: "Bangkok",
   },
   "98": {
     countryId: 215,
@@ -50,7 +28,7 @@ export const THAILAND_CITIES_MAP: Record<
     subdistrictId: 980101,
     lat: 12.9236,
     lng: 100.8825,
-    label: "Pattaya, Thailand",
+    label: "Pattaya",
   },
   "99": {
     countryId: 215,
@@ -59,7 +37,7 @@ export const THAILAND_CITIES_MAP: Record<
     subdistrictId: 990101,
     lat: 7.8804,
     lng: 98.3923,
-    label: "Phuket, Thailand",
+    label: "Phuket",
   },
   "100": {
     countryId: 215,
@@ -68,7 +46,7 @@ export const THAILAND_CITIES_MAP: Record<
     subdistrictId: 1000101,
     lat: 12.6814,
     lng: 101.2816,
-    label: "Rayong, Thailand",
+    label: "Rayong",
   },
   "101": {
     countryId: 215,
@@ -77,7 +55,7 @@ export const THAILAND_CITIES_MAP: Record<
     subdistrictId: 1010101,
     lat: 12.5684,
     lng: 99.9577,
-    label: "Hua Hin, Thailand",
+    label: "Hua Hin",
   },
   "102": {
     countryId: 215,
@@ -86,6 +64,6 @@ export const THAILAND_CITIES_MAP: Record<
     subdistrictId: 1020101,
     lat: 18.7944,
     lng: 98.9687,
-    label: "Chiang Mai, Thailand",
+    label: "Chiang Mai",
   },
 };

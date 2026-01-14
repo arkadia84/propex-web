@@ -20,7 +20,7 @@ import { SectionAboutPropertyProps } from "@/app/_types/property-owner-listing";
 import { photoStorage } from "@/app/_utils/photoStorage";
 import { hasQuillContent } from "@/app/_utils/quillUtils";
 import { validateAboutProperty } from "@/app/_utils/validation";
-import { INDONESIA_CITIES_MAP, THAILAND_CITIES_MAP } from "@/app/_constants/countries";
+import { THAILAND_CITIES_MAP } from "@/app/_constants/countries";
 
 const Select = dynamic(() => import("@/app/_components/ui/Select"), { ssr: false });
 
@@ -409,8 +409,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
                     : (value: string | number) => {
                         const cityKey = String(value);
                         // Get city data from the appropriate map based on selected country
-                        const citiesMap =
-                          form.countryId === 102 ? INDONESIA_CITIES_MAP : THAILAND_CITIES_MAP;
+                        const citiesMap = THAILAND_CITIES_MAP;
                         const cityData = citiesMap[cityKey];
                         if (cityData) {
                           setForm({
