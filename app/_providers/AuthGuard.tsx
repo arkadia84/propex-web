@@ -40,6 +40,8 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
 
     // Allow access to base path without redirect
     if (isBasePath) {
+      hasRedirected.current = true;
+      window.location.href = process.env.NEXT_PUBLIC_LANDING_URL || "";
       return;
     }
 
