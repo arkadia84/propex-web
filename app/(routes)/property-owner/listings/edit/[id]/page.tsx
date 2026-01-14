@@ -1,7 +1,7 @@
 "use client";
 import React, { useEffect, useState, useRef } from "react";
 import SectionAboutProperty from "@/app/_components/property-owner/listings/SectionAboutProperty";
-import { INDONESIA_CITIES_MAP, THAILAND_CITIES_MAP } from "@/app/_constants/countries";
+import { THAILAND_CITIES_MAP } from "@/app/_constants/countries";
 import {
   ImperativeRef,
   PerkProperty,
@@ -137,7 +137,7 @@ export default function EditListingPage() {
     ...state.listingForm,
     photos: state.listingForm?.photos ?? Array(7).fill(null),
     countryId: state.listingForm?.countryId ?? 0,
-    provinceId: state.listingForm?.provinceId ?? (state.listingForm?.countryId === 102 ? Object.values(INDONESIA_CITIES_MAP).find((c) => c.cityId === state.listingForm?.cityId)?.provinceId : Object.values(THAILAND_CITIES_MAP).find((c) => c.cityId === state.listingForm?.cityId)?.provinceId),
+    provinceId: state.listingForm?.provinceId ?? Object.values(THAILAND_CITIES_MAP).find((c) => c.cityId === state.listingForm?.cityId)?.provinceId,
     location: {
       lat: state.listingForm?.location?.lat ?? DEFAULT_LAT,
       lng: state.listingForm?.location?.lng ?? DEFAULT_LNG,
@@ -183,7 +183,7 @@ export default function EditListingPage() {
             return "";
           };
 
-          const provinceId = d.countryId === 102 ? Object.values(INDONESIA_CITIES_MAP).find((c) => c.cityId === d.cityId)?.provinceId : Object.values(THAILAND_CITIES_MAP).find((c) => c.cityId === d.cityId)?.provinceId;
+          const provinceId = Object.values(THAILAND_CITIES_MAP).find((c) => c.cityId === d.cityId)?.provinceId;
 
           const transformedData: PropertyOwnerListingForm = {
             airbnbLink: d.airbnbListingLink,
