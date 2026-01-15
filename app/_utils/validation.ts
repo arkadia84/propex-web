@@ -2,12 +2,8 @@ import { z } from "zod";
 import { isValidWebsiteLink } from "../_helpers";
 
 export const aboutPropertySchema = z.object({
-  propertyType: z.number().min(1, "Property Type is required"),
-  leaseType: z.string().min(1, "Lease Type is required"),
-  // leaseDuration: z.string().refine((val) => {
-  //   if (val === 'leasehold') return val.length > 0;
-  //   return true;
-  // }, 'Lease Duration is required for leasehold properties'),
+  propertyType: z.number().optional(),
+  leaseType: z.string().optional(),
   countryId: z.union([
     z.number().min(1, "Country is required"),
     z.null(),
@@ -15,7 +11,8 @@ export const aboutPropertySchema = z.object({
   ]).refine((val) => val !== null && val !== undefined && val >= 1, {
     message: "Country is required",
   }),
-  provinceId: z.union([
+  provinceId: z.union([z.number(), z.null(), z.undefined()]).optional(),
+  cityId: z.union([
     z.number().min(1, "City is required"),
     z.null(),
     z.undefined(),
@@ -31,107 +28,54 @@ export const aboutPropertySchema = z.object({
       "Please enter a valid link"
     ),
   propertyName: z.string().min(1, "Property Name is required"),
-  description: z.string().refine((val) => {
-    // Handle both plain text and Quill JSON content
-    if (!val || val.trim() === "") return false;
-
-    // If it's Quill JSON content, check if it has actual content
-    try {
-      const parsed = JSON.parse(val);
-      if (parsed.ops && Array.isArray(parsed.ops)) {
-        // Check if any operation has actual text content
-        return parsed.ops.some((op: { insert?: string }) => {
-          if (op.insert && typeof op.insert === "string") {
-            return op.insert.trim() !== "" && op.insert !== "\n";
-          }
-          return false;
-        });
-      }
-    } catch {
-      // If not valid JSON, treat as plain text
-      return val.trim() !== "";
-    }
-
-    return val.trim() !== "";
-  }, "Description is required"),
-  // bedroom: z.number().min(1, 'Bedrooms is required'),
-  // bathroom: z.number().min(1, 'Bathrooms is required'),
-  area: z.number().min(1, "Property Area is required"),
-  photos: z.array(z.any()).refine((photos) => {
-    return photos.slice(0, 3).every((photo) => photo !== null && photo !== "");
-  }, "Main Photo, Photo 2 and Photo 3 are required"),
+  description: z.string().optional(),
+  area: z.number().optional(),
+  photos: z.array(z.any()).optional(),
 });
 
 export const contactsSchema = z.object({
-  propertyManager: z.string().min(1, "Property Manager is required"),
-  notary: z.string().min(1, "Notary is required"),
-  realtor: z.string().min(1, "Property Owner is required"),
+  propertyManager: z.string().optional(),
+  notary: z.string().optional(),
+  realtor: z.string().optional(),
 });
 
 export const documentsSchema = z.object({
   documents: z
     .array(
+      z.object({
+        title: z.string().optional(),
+        url: z.string().optional(),
+        file: z.any().optional(),
+        id: z.union([z.string(), z.number()]).optional(),
+      })
+    )
+    .optional(),
+});
+
+export const perksSchema = z.object({
+  perks: z
+    .array(
       z
         .object({
-          title: z.string().min(1, "Document title is required"),
-          url: z.string().optional(),
-          file: z.any().optional(),
-          id: z.union([z.string(), z.number()]).optional(),
+          minToken: z.union([z.string(), z.number()]).optional(),
+          maxToken: z.union([z.string(), z.number()]).optional(),
+          description: z.string().optional(),
         })
-        .superRefine((doc, ctx) => {
-          // Document must have either a file (new upload) or URL (existing document)
-          if (!doc.file && (!doc.url || doc.url.trim() === "")) {
+        .superRefine((perk, ctx) => {
+          if (
+            perk.maxToken !== undefined &&
+            perk.minToken !== undefined &&
+            Number(perk.maxToken) < Number(perk.minToken)
+          ) {
             ctx.addIssue({
               code: z.ZodIssueCode.custom,
-              message: "Document file is required",
-              path: ["file"],
+              message: "Maximum token must be greater than minimum token",
+              path: ["maxToken"],
             });
           }
         })
     )
-    .min(1, "At least one document is required"),
-});
-
-export const perksSchema = z.object({
-  perks: z.array(
-    z
-      .object({
-        minToken: z.union([z.string(), z.number()]).refine(
-          (val) => {
-            if (typeof val === "string") {
-              return val.trim() !== "";
-            }
-            if (typeof val === "number") {
-              return !isNaN(val);
-            }
-            return false;
-          },
-          { message: "Minimum token is required" }
-        ),
-        maxToken: z.union([z.string(), z.number()]).refine(
-          (val) => {
-            if (typeof val === "string") {
-              return val.trim() !== "";
-            }
-            if (typeof val === "number") {
-              return !isNaN(val);
-            }
-            return false;
-          },
-          { message: "Maximum token is required" }
-        ),
-        description: z.string().min(1, "Description is required"),
-      })
-      .superRefine((perk, ctx) => {
-        if (Number(perk.maxToken) < Number(perk.minToken)) {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            message: "Maximum token must be greater than minimum token",
-            path: ["maxToken"],
-          });
-        }
-      })
-  ),
+    .optional(),
 });
 
 export const validateAboutProperty = (form: any) => {
@@ -222,47 +166,41 @@ export const validatePerks = (form: any) => {
 };
 
 export const propertyListingSchema = z.object({
-  propertyType: z.number().min(1, "Property Type is required"),
-  leaseType: z.string().min(1, "Lease Type is required"),
-  // leaseDuration: z.string().refine((val) => {
-  //   if (val === 'leasehold') {
-  //     return val.length > 0;
-  //   }
-  //   return true;
-  // }, 'Lease Duration is required for leasehold properties'),
+  propertyType: z.number().optional(),
+  leaseType: z.string().optional(),
   propertyName: z.string().min(1, "Property Name is required"),
-  description: z.string().min(1, "Description is required"),
-  // bedroom: z.number().min(1, 'Bedrooms is required'),
-  // bathroom: z.number().min(1, 'Bathrooms is required'),
-  area: z.number().min(1, "Property Area is required"),
-  propertyManager: z.string().min(1, "Property Manager is required"),
-  notary: z.string().min(1, "Notary is required"),
-  realtor: z.string().min(1, "Property Owner is required"),
-  photos: z.array(z.any()).refine((photos) => {
-    return photos.slice(0, 3).every((photo) => photo !== null && photo !== "");
-  }, "Main Photo, Photo 2 and Photo 3 are required"),
+  countryId: z.union([
+    z.number().min(1, "Country is required"),
+    z.null(),
+    z.undefined(),
+  ]).refine((val) => val !== null && val !== undefined && val >= 1, {
+    message: "Country is required",
+  }),
+  cityId: z.union([
+    z.number().min(1, "City is required"),
+    z.null(),
+    z.undefined(),
+  ]).refine((val) => val !== null && val !== undefined && val >= 1, {
+    message: "City is required",
+  }),
+  totalAmountNeeded: z.number().min(1, "Total amount needed is required and must be greater than 0"),
+  minimumRaise: z.number().min(1, "Minimum raised is required and must be greater than 0"),
+  description: z.string().optional(),
+  area: z.number().optional(),
+  propertyManager: z.string().optional(),
+  notary: z.string().optional(),
+  realtor: z.string().optional(),
+  photos: z.array(z.any()).optional(),
   documents: z
     .array(
-      z
-        .object({
-          title: z.string().min(1, "Document title is required"),
-          url: z.string().optional(),
-          file: z.any().optional(),
-          id: z.union([z.string(), z.number()]).optional(),
-        })
-        .superRefine((doc, ctx) => {
-          // Document must have either a file (new upload) or URL (existing document)
-          if (!doc.file && (!doc.url || doc.url.trim() === "")) {
-            ctx.addIssue({
-              code: z.ZodIssueCode.custom,
-              message: "Document file is required",
-              path: ["file"],
-            });
-          }
-        })
+      z.object({
+        title: z.string().optional(),
+        url: z.string().optional(),
+        file: z.any().optional(),
+        id: z.union([z.string(), z.number()]).optional(),
+      })
     )
-    .min(1, "At least one document is required"),
-  // Add other fields as needed
+    .optional(),
 });
 
 export type PropertyListingFormData = z.infer<typeof propertyListingSchema>;
@@ -291,13 +229,9 @@ export const validatePropertyListing = (form: any) => {
 
 export const listingInfoSchema = z
   .object({
-    totalAmountNeeded: z
-      .number()
-      .min(1, "Total amount needed is required and must be greater than 0"),
+    totalAmountNeeded: z.number().min(1, "Total amount needed is required and must be greater than 0"),
     minimumRaise: z.number().min(1, "Minimum raised is required and must be greater than 0"),
-    financingDuration: z
-      .number()
-      .min(1, "Financing duration is required and must be at least 1 day"),
+    financingDuration: z.number().optional(),
   })
   .superRefine((data, ctx) => {
     if (data.minimumRaise >= data.totalAmountNeeded) {
@@ -332,16 +266,12 @@ export const validateListingInfo = (form: unknown) => {
 };
 
 export const performanceSchema = z.object({
-  averageDailyRate: z.number().min(1, "Average daily rate is required and must be greater than 0"),
-  occupanceRate: z.number().min(1, "Occupance rate is required and must be greater than 0"),
-  pastAPY: z.number().min(1, "Past APY is required and must be greater than 0"),
-  grossRentalIncome: z
-    .number()
-    .min(1, "Gross rental income is required and must be greater than 0"),
-  netOperatingIncome: z
-    .number()
-    .min(1, "Net operating income is required and must be greater than 0"),
-  expensesAnnual: z.number().min(1, "Expenses annual is required and must be greater than 0"),
+  averageDailyRate: z.number().optional(),
+  occupanceRate: z.number().optional(),
+  pastAPY: z.number().optional(),
+  grossRentalIncome: z.number().optional(),
+  netOperatingIncome: z.number().optional(),
+  expensesAnnual: z.number().optional(),
 });
 
 export const validatePerformance = (form: { performance: unknown }) => {

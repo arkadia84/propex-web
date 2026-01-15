@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Image from "next/image";
 import React, { useEffect, useImperativeHandle, useState } from "react";
 import { useDropzone } from "react-dropzone";
 import { FaRegTrashAlt } from "react-icons/fa";
@@ -125,9 +126,11 @@ const PhotoDropzone = ({
           className={`flex h-full w-full cursor-pointer flex-col items-center justify-center ${disabled ? "cursor-not-allowed" : ""}`}
         >
           {photoUrl ? (
-            <img
+            <Image
               src={photoUrl ?? photo}
               alt={`Photo ${idx + 1}`}
+              width={196}
+              height={196}
               className="h-full w-full rounded-lg object-cover"
             />
           ) : (
@@ -136,7 +139,7 @@ const PhotoDropzone = ({
               <span className="text-xs text-gray-400">
                 {idx === 0 ? "Main Photo" : `Photo ${idx + 1}`}
               </span>
-              <span className="text-xs text-gray-400">{idx < 3 ? "(Required)" : ""}</span>
+              <span className="text-xs text-gray-400"></span>
               <span className="mt-1 text-[8px] text-gray-400 max-md:text-center">
                 Max file size: 10MB
               </span>
@@ -145,11 +148,6 @@ const PhotoDropzone = ({
         </label>
       </div>
       {fileSizeError && <span className="mt-1 text-xs text-red-500">{fileSizeError}</span>}
-      {showError && idx < 3 && (
-        <span className="mt-1 text-xs text-red-500">
-          <span>{idx === 0 ? "Main Photo" : `Photo ${idx + 1}`}</span> is required
-        </span>
-      )}
     </div>
   );
 };
@@ -454,7 +452,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
           >
             <div className="w-full flex-1">
               <Label className="text-secondary text-xs" htmlFor="leaseType">
-                Lease Type <span className="text-red-500">*</span>
+                Lease Type
               </Label>
               <Select
                 value={form.leaseType}
@@ -489,7 +487,6 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
             <div className="w-full flex-1">
               <Label className="text-secondary text-xs whitespace-nowrap" htmlFor="leaseDuration">
                 Lease Duration (Years){" "}
-                {form.leaseType === "leasehold" ? <span className="text-red-500">*</span> : ""}
               </Label>
               <InputNumber
                 id="leaseDuration"
@@ -538,7 +535,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
           >
             <div className="w-full flex-1">
               <Label className="text-secondary text-xs" htmlFor="description">
-                Description <span className="text-red-500">*</span>
+                Description
               </Label>
               <QuillTextEditor
                 value={form.description}
@@ -615,7 +612,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
             </div>
             <div className="w-full flex-1">
               <Label className="text-secondary text-xs whitespace-nowrap" htmlFor="area">
-                Area (m²) <span className="text-red-500">*</span>
+                Area (m²)
               </Label>
               <InputNumber
                 id="area"

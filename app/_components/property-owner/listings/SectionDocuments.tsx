@@ -368,7 +368,7 @@ export default function SectionDocuments({
                 {/* Header with label and delete button */}
                 <div className="mb-4 flex items-center justify-between">
                   <Label className="text-xs font-semibold text-foreground">
-                    {`Document ${idx + 1}`} <span className="text-red-500">*</span>
+                    {`Document ${idx + 1}`}
                   </Label>
                   {docInfo.name !== "LLC Agreement" && (
                     <button
@@ -573,7 +573,7 @@ const DocumentDropzone = ({
           <span className="px-2 text-center text-xs text-gray-400">
             {isDragActive ? "Drop file here" : "Drop file here or click to upload"}
           </span>
-          <span className="text-xs text-gray-400">{idx < 3 ? "(Required)" : "(Optional)"}</span>
+          <span className="text-xs text-gray-400">(Optional)</span>
           <span className="mt-1 px-2 text-[8px] text-gray-400 max-md:text-center">
             Supported: PDF, JPEG, PNG, DOCX, DOC (Max 10MB)
           </span>
@@ -581,9 +581,6 @@ const DocumentDropzone = ({
       </div>
 
       {fileSizeError && <span className="text-xs text-red-500">{fileSizeError}</span>}
-      {showError && !fileSizeError && (
-        <span className="text-xs text-red-500">Document is required</span>
-      )}
     </div>
   );
 };
