@@ -1,21 +1,21 @@
 "use client";
 
-import ProfileCard from '@/app/_components/wallet/ProfileCard';
-import PropertyCard from '@/app/_components/wallet/PropertyCard';
-import ReceiveTokenDialog from '@/app/_components/wallet/ReceiveTokenDialog';
-import SendTokenDialog from '@/app/_components/wallet/SendTokenDialog';
-import TabNavigation from '@/app/_components/wallet/TabNavigation';
-import TokenCard from '@/app/_components/wallet/TokenCard';
-import { RegularTransactionCard } from '@/app/_components/wallet/TransactionCard';
-import { getPropertyType, toTitleCaseLocation } from '@/app/_helpers';
-import { getTransaction, getWallet, getListNFT, getWalletRefresh } from '@/app/_services/wallet';
-import { ITransaction, IWallet, IResponseGetListNFT } from '@/app/_types/wallet';
-import React, { useEffect, useState, useMemo } from 'react';
-import { useUser } from '@/app/_providers/UserProvider';
+import ProfileCard from "@/app/_components/wallet/ProfileCard";
+import PropertyCard from "@/app/_components/wallet/PropertyCard";
+import ReceiveTokenDialog from "@/app/_components/wallet/ReceiveTokenDialog";
+import SendTokenDialog from "@/app/_components/wallet/SendTokenDialog";
+import TabNavigation from "@/app/_components/wallet/TabNavigation";
+import TokenCard from "@/app/_components/wallet/TokenCard";
+import { RegularTransactionCard } from "@/app/_components/wallet/TransactionCard";
+import { getPropertyType, toTitleCaseLocation } from "@/app/_helpers";
+import { getTransaction, getWallet, getListNFT, getWalletRefresh } from "@/app/_services/wallet";
+import { ITransaction, IWallet, IResponseGetListNFT } from "@/app/_types/wallet";
+import React, { useEffect, useState, useMemo } from "react";
+import { useUser } from "@/app/_providers/UserProvider";
 
 const Wallet = () => {
-  const [activeTab, setActiveTab] = useState<'token' | 'nft' | 'transactions'>('token');
-  
+  const [activeTab, setActiveTab] = useState<"token" | "nft" | "transactions">("token");
+
   // Separate loading states for each section
   const [isWalletLoading, setIsWalletLoading] = useState(true);
   const [isNftLoading, setIsNftLoading] = useState(true);
@@ -24,8 +24,8 @@ const Wallet = () => {
   // Use optimized user hook to avoid multiple API calls
   const { user: userInfo } = useUser();
 
-  const [wallets, setWallets] = useState<IWallet[] | undefined>()
-  const [transactions, setTransactions] = useState<ITransaction[] | undefined>()
+  const [wallets, setWallets] = useState<IWallet[] | undefined>();
+  const [transactions, setTransactions] = useState<ITransaction[] | undefined>();
   const [nfts, setNfts] = useState<IResponseGetListNFT[] | undefined>();
 
   const [showSendDialog, setShowSendDialog] = useState(false);
@@ -33,7 +33,7 @@ const Wallet = () => {
 
   // Memoize balance calculation to avoid re-computing
   const balance = useMemo(() => {
-    const usdcWallet = wallets?.find(wallet => wallet.symbol === "USDC");
+    const usdcWallet = wallets?.find((wallet) => wallet.symbol === "USDC");
     return Number(usdcWallet?.balance || 0);
   }, [wallets]);
 
@@ -44,11 +44,11 @@ const Wallet = () => {
       setIsWalletLoading(true);
       setIsNftLoading(true);
       setIsTransactionLoading(true);
-      
+
       try {
         // Step 1: Refresh wallet data on backend (must complete first)
         await getWalletRefresh();
-        
+
         // Step 2: Fetch all data in parallel with individual error handling
         const [walletsResult, transactionsResult, nftsResult] = await Promise.allSettled([
           getWallet(),
@@ -57,31 +57,26 @@ const Wallet = () => {
         ]);
 
         // Handle wallet response
-        if (walletsResult.status === 'fulfilled' && walletsResult.value.data) {
+        if (walletsResult.status === "fulfilled" && walletsResult.value.data) {
           setWallets(walletsResult.value.data);
-        } else if (walletsResult.status === 'rejected') {
-          console.error("❌ Error fetching wallet:", walletsResult.reason);
+        } else if (walletsResult.status === "rejected") {
         }
         setIsWalletLoading(false);
 
         // Handle transactions response
-        if (transactionsResult.status === 'fulfilled' && transactionsResult.value.data) {
+        if (transactionsResult.status === "fulfilled" && transactionsResult.value.data) {
           setTransactions(transactionsResult.value.data.data);
-        } else if (transactionsResult.status === 'rejected') {
-          console.error("❌ Error fetching transactions:", transactionsResult.reason);
+        } else if (transactionsResult.status === "rejected") {
         }
         setIsTransactionLoading(false);
 
         // Handle NFTs response
-        if (nftsResult.status === 'fulfilled' && nftsResult.value.data?.data) {
+        if (nftsResult.status === "fulfilled" && nftsResult.value.data?.data) {
           setNfts(nftsResult.value.data.data);
-        } else if (nftsResult.status === 'rejected') {
-          console.error("❌ Error fetching NFTs:", nftsResult.reason);
+        } else if (nftsResult.status === "rejected") {
         }
         setIsNftLoading(false);
-        
       } catch (error) {
-        console.error("❌ Wallet: Error during data fetch:", error);
         // Ensure all loading states are reset even on error
         setIsWalletLoading(false);
         setIsNftLoading(false);
@@ -96,54 +91,60 @@ const Wallet = () => {
   }, [userInfo?.id]); // Only re-fetch if user changes
 
   return (
-    <div className="bg-[#F8F8F7] min-h-screen">
-      <div className="max-w-[1120px] mx-auto p-6 max-md:px-4">
+    <div className="min-h-screen bg-border-300">
+      <div className="mx-auto max-w-[1120px] p-6 max-md:px-4">
         {/* Property List */}
         <div className="space-y-4">
           <div className="flex flex-col items-center">
-            <div className="w-full max-w-lg mt-4">
-              {userInfo && (<ProfileCard user={userInfo} amount={balance} onSendClick={() => setShowSendDialog(true)} onReceiveClick={() => setShowReceiveDialog(true)} image="/images/bg-profile-card.png" />)}
+            <div className="mt-4 w-full max-w-lg">
+              {userInfo && (
+                <ProfileCard
+                  user={userInfo}
+                  amount={balance}
+                  onSendClick={() => setShowSendDialog(true)}
+                  onReceiveClick={() => setShowReceiveDialog(true)}
+                  image="/images/bg-profile-card.png"
+                />
+              )}
               <div className="mt-8">
-                <TabNavigation 
-                  activeTab={activeTab} 
+                <TabNavigation
+                  activeTab={activeTab}
                   setActiveTab={setActiveTab}
                   tabs={[
-                    { key: 'token', label: 'Token' },
-                    { key: 'nft', label: 'NFT' },
-                    { key: 'transactions', label: 'Transactions' },
+                    { key: "token", label: "Token" },
+                    { key: "nft", label: "NFT" },
+                    { key: "transactions", label: "Transactions" },
                   ]}
                 />
                 <div className="mt-6">
-                  {activeTab === 'token' && (
+                  {activeTab === "token" && (
                     <div className="space-y-4">
                       {isWalletLoading ? (
-                        <div className="flex justify-center items-center py-16">
-                          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#00272C]"></div>
+                        <div className="flex items-center justify-center py-16">
+                          <div className="h-12 w-12 animate-spin rounded-full border-b-2 border-primary"></div>
                         </div>
                       ) : wallets && wallets.length > 0 ? (
                         <div className="flex flex-col gap-4">
                           {wallets.map((wallet, index) => (
-                            <TokenCard
-                              key={wallet.id}
-                              token={wallet}
-                              index={index}
-                            />
+                            <TokenCard key={wallet.id} token={wallet} index={index} />
                           ))}
                         </div>
                       ) : (
                         // Empty State
                         <div className="flex flex-col items-center justify-center py-8">
-                          <h3 className="text-sm mb-1 text-gray-500">You don{"'"}t have any tokens.</h3>
+                          <h3 className="mb-1 text-sm text-gray-500">
+                            You don{"'"}t have any tokens.
+                          </h3>
                         </div>
                       )}
                     </div>
                   )}
-                  {activeTab === 'nft' &&
+                  {activeTab === "nft" && (
                     <div className="space-y-4">
                       <div className="space-y-4">
                         {isNftLoading ? (
-                          <div className="flex justify-center items-center py-16">
-                            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#00272C]"></div>
+                          <div className="flex items-center justify-center py-16">
+                            <div className="h-12 w-12 animate-spin rounded-full border-b-2 border-primary"></div>
                           </div>
                         ) : nfts && nfts.length > 0 ? (
                           <div className="flex flex-col gap-4">
@@ -155,10 +156,16 @@ const Wallet = () => {
                                   property={{
                                     id: property.id,
                                     name: property.name,
-                                    image: property.medias && property.medias.length > 0 ? property.medias[0].url : '/images/placeholder.png',
-                                    code: nft.nftType === 1 ? 'ERC-721' : 'ERC-1155',
-                                    leasehold: property.leaseType === 1 ? 'Freehold' : `Leasehold ${property.leaseDuration ? `(${property.leaseDuration} Years)` : ''}`,
-                                    location: `${getPropertyType(property.type)} in ${toTitleCaseLocation(property.city?.name || '')}, ${toTitleCaseLocation(property.country?.name || '')}`,
+                                    image:
+                                      property.medias && property.medias.length > 0
+                                        ? property.medias[0].url
+                                        : "/images/placeholder.png",
+                                    code: nft.nftType === 1 ? "ERC-721" : "ERC-1155",
+                                    leasehold:
+                                      property.leaseType === 1
+                                        ? "Freehold"
+                                        : `Leasehold ${property.leaseDuration ? `(${property.leaseDuration} Years)` : ""}`,
+                                    location: `${getPropertyType(property.type)} in ${toTitleCaseLocation(property.city?.name || "")}, ${toTitleCaseLocation(property.country?.name || "")}`,
                                     value: property.tokenPrice,
                                     tokensOwned: nft.amount,
                                   }}
@@ -170,16 +177,19 @@ const Wallet = () => {
                         ) : (
                           // Empty State
                           <div className="flex flex-col items-center justify-center py-8">
-                            <h3 className="text-sm mb-1 text-gray-500">You don{"'"}t have any NFTs.</h3>
+                            <h3 className="mb-1 text-sm text-gray-500">
+                              You don{"'"}t have any NFTs.
+                            </h3>
                           </div>
                         )}
                       </div>
-                    </div>}
-                  {activeTab === 'transactions' && (
+                    </div>
+                  )}
+                  {activeTab === "transactions" && (
                     <div className="space-y-4">
                       {isTransactionLoading ? (
-                        <div className="flex justify-center items-center py-16">
-                          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#00272C]"></div>
+                        <div className="flex items-center justify-center py-16">
+                          <div className="h-12 w-12 animate-spin rounded-full border-b-2 border-primary"></div>
                         </div>
                       ) : transactions && transactions.length > 0 ? (
                         <div className="flex flex-col gap-4">
@@ -193,7 +203,9 @@ const Wallet = () => {
                       ) : (
                         // Empty State
                         <div className="flex flex-col items-center justify-center py-8">
-                          <h3 className="text-sm mb-1 text-gray-500">You don{"'"}t have any transactions.</h3>
+                          <h3 className="mb-1 text-sm text-gray-500">
+                            You don{"'"}t have any transactions.
+                          </h3>
                         </div>
                       )}
                     </div>
@@ -209,10 +221,7 @@ const Wallet = () => {
         onOpenChange={setShowSendDialog}
         token={wallets || []}
       />
-      <ReceiveTokenDialog
-        open={showReceiveDialog}
-        onOpenChange={setShowReceiveDialog}
-      />
+      <ReceiveTokenDialog open={showReceiveDialog} onOpenChange={setShowReceiveDialog} />
     </div>
   );
 };

@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import Image from "next/image";
 import { FC, useEffect, useState } from "react";
 import { FiMinus, FiPlus, FiCheck } from "react-icons/fi";
-import Modal from "../Modal";
+import Modal from "../ui/Modal";
 import { DataProperty, IDataBuyToken, LeaseType } from "@/app/_types/property";
 import { formatNumber, safePercent } from "@/app/_helpers";
 import { useUser } from "@/app/_providers/UserProvider";
@@ -134,7 +134,7 @@ const ModalBuyToken: FC<IModalBuyTokenProps> = ({
 
         {/* Buy Ownership Token */}
         <div className="mb-4">
-          <div className="mb-2 font-semibold text-[#222]">Buy Ownership Token</div>
+          <div className="mb-2 font-semibold text-foreground">Buy Ownership Token</div>
 
           {/* Token Counter */}
           <TokenCounter
@@ -199,13 +199,13 @@ const PropertyCard: FC<{ property: DataProperty; soldPercentage: string }> = ({
       />
     </div>
     <div className="flex-1">
-      <div className="text-base font-bold text-[#222]">{property?.name}</div>
-      <div className="text-[10px] text-[#6D6D6D]">
+      <div className="text-base font-bold text-foreground">{property?.name}</div>
+      <div className="text-[10px] text-secondary">
         {property?.address} <span className="mx-1">|</span>{" "}
         {property?.leaseType === LeaseType.LEASEHOLD ? "Leasehold" : "Freehold"}
       </div>
       <div className="mt-1 flex items-center gap-2 text-sm">
-        <span className="flex items-center gap-1 text-base font-bold text-[#00272C]">
+        <span className="flex items-center gap-1 text-base font-bold text-primary">
           <Image
             src="https://assets.coingecko.com/coins/images/6319/standard/usdc.png?1696506694"
             alt="usdc"
@@ -214,22 +214,22 @@ const PropertyCard: FC<{ property: DataProperty; soldPercentage: string }> = ({
           />
           {formatNumber(property?.tokenPrice)} USDC
         </span>
-        <span className="text-[#6D6D6D]">/Token</span>
-        <span className="mx-2 text-[#6D6D6D]">•</span>
-        <span className="text-[#6D6D6D]">Minimum {property?.minPurchase} Token</span>
+        <span className="text-secondary">/Token</span>
+        <span className="mx-2 text-secondary">•</span>
+        <span className="text-secondary">Minimum {property?.minPurchase} Token</span>
       </div>
 
       {/* Progress Bar */}
       <div className="mt-2">
-        <div className="flex items-center justify-between text-xs text-[#6D6D6D]">
+        <div className="flex items-center justify-between text-xs text-secondary">
           <span>{soldPercentage}%</span>
           <span>
             {property?.tokenPurchased}/{property?.tokenTotal} Token
           </span>
         </div>
-        <div className="mt-1 h-2 w-full rounded-full bg-[#E7E7E7]">
+        <div className="mt-1 h-2 w-full rounded-full bg-border-200">
           <div
-            className="h-2 rounded-full bg-[#00272C]"
+            className="h-2 rounded-full bg-primary"
             style={{ width: `${soldPercentage}%` }}
           ></div>
         </div>
@@ -247,11 +247,11 @@ const TokenCounter: FC<{
   maxAvailable: number;
   minPurchase: number;
 }> = ({ tokenCount, onDecrement, onIncrement, onChange, maxAvailable, minPurchase }) => (
-  <div className="mb-4 flex items-center justify-center gap-12 rounded-xl border border-[#D9DFDF] bg-white px-6 py-4">
+  <div className="mb-4 flex items-center justify-center gap-12 rounded-xl border border-border bg-white px-6 py-4">
     <button
       onClick={onDecrement}
       disabled={minPurchase === tokenCount}
-      className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#D9DFDF] text-[#00272C] hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-60"
+      className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-border text-primary hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-60"
     >
       <FiMinus size={20} />
     </button>
@@ -265,7 +265,7 @@ const TokenCounter: FC<{
     <button
       onClick={onIncrement}
       disabled={tokenCount >= maxAvailable}
-      className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#D9DFDF] text-[#00272C] hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-60"
+      className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-border text-primary hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-60"
     >
       <FiPlus size={20} />
     </button>
@@ -282,11 +282,11 @@ const TokenSlider: FC<{
 }> = ({ sliderValue, onChange, maxAvailable, minPurchase, soldPercentage }) => (
   <>
     <div className="mb-2 flex items-center justify-between text-xs">
-      <span className="text-[#6D6D6D]">Min {safePercent(minPurchase, maxAvailable)}%</span>
-      <span className="rounded-full border border-[#D9DFDF] bg-white px-3 py-1 text-sm font-semibold text-[#222] shadow">
+      <span className="text-secondary">Min {safePercent(minPurchase, maxAvailable)}%</span>
+      <span className="rounded-full border border-border bg-white px-3 py-1 text-sm font-semibold text-foreground shadow">
         {isFinite(sliderValue) && !isNaN(sliderValue) ? sliderValue.toFixed(2) : "0.00"}%
       </span>
-      <span className="text-[#6D6D6D]">Max {(100 - Number(soldPercentage)).toFixed(2)}%</span>
+      <span className="text-secondary">Max {(100 - Number(soldPercentage)).toFixed(2)}%</span>
     </div>
     <div className="flex w-full items-center">
       <input
@@ -296,7 +296,7 @@ const TokenSlider: FC<{
         step={0.01}
         value={isFinite(sliderValue) && !isNaN(sliderValue) ? sliderValue : 0}
         onChange={onChange}
-        className="h-[14px] w-full accent-[#00272C]"
+        className="h-[14px] w-full accent-primary"
         style={{ accentColor: "#00272C" }}
       />
     </div>
@@ -309,10 +309,10 @@ const PriceSummary: FC<{
   ownershipPercentage: string;
   balance: number | string;
 }> = ({ totalPrice, ownershipPercentage, balance }) => (
-  <div className="flex flex-col gap-2 rounded-lg bg-[#F5F5F4] px-5 py-4">
+  <div className="flex flex-col gap-2 rounded-lg bg-background-100 px-5 py-4">
     <div className="flex items-center justify-between text-xs">
-      <span className="text-[#222222]">Balance</span>
-      <span className="flex items-center gap-1 font-semibold text-[#222222]">
+      <span className="text-foreground">Balance</span>
+      <span className="flex items-center gap-1 font-semibold text-foreground">
         <Image
           src="https://assets.coingecko.com/coins/images/6319/standard/usdc.png?1696506694"
           alt="usdc"
@@ -323,8 +323,8 @@ const PriceSummary: FC<{
       </span>
     </div>
     <div className="flex items-center justify-between text-xs">
-      <span className="text-[#222222]">Amount to Pay</span>
-      <span className="flex items-center gap-1 font-semibold text-[#222222]">
+      <span className="text-foreground">Amount to Pay</span>
+      <span className="flex items-center gap-1 font-semibold text-foreground">
         <Image
           src="https://assets.coingecko.com/coins/images/6319/standard/usdc.png?1696506694"
           alt="usdc"
@@ -335,8 +335,8 @@ const PriceSummary: FC<{
       </span>
     </div>
     <div className="flex items-center justify-between text-xs">
-      <span className="text-[#222222]">Ownership</span>
-      <span className="font-semibold text-[#222222]">
+      <span className="text-foreground">Ownership</span>
+      <span className="font-semibold text-foreground">
         {isFinite(Number(ownershipPercentage)) && !isNaN(Number(ownershipPercentage))
           ? ownershipPercentage
           : "0.00"}
@@ -367,18 +367,18 @@ const FooterActions: FC<{
     <div className="flex flex-col gap-2">
       <label className="flex cursor-pointer items-center gap-2 select-none">
         <span
-          className={`flex h-5 w-5 items-center justify-center rounded border-2 ${agreedTermsAndConditions ? "border-[#00272C] bg-[#00272C]" : "border-[#D9DFDF] bg-white"}`}
+          className={`flex h-5 w-5 items-center justify-center rounded border-2 ${agreedTermsAndConditions ? "border-primary bg-primary" : "border-border bg-white"}`}
         >
           {agreedTermsAndConditions && <FiCheck className="text-white" size={16} />}
         </span>
-        <span className="text-sm text-[#222]">
+        <span className="text-sm text-foreground">
           I have agreed to{" "}
           <a
             href="#"
-            className="text-[#00272C] underline"
+            className="text-primary underline"
             onClick={(e) => {
               e.preventDefault();
-              window.open("/doc/PropexTOS.pdf", "_blank");
+              window.open("/documents/PropexTOS.pdf", "_blank");
             }}
           >
             Terms of Service
@@ -394,17 +394,17 @@ const FooterActions: FC<{
 
       <label className="flex cursor-pointer items-center gap-2 select-none">
         <span
-          className={`flex h-5 w-5 items-center justify-center rounded border-2 ${agreedPurchaseAgreement ? "border-[#00272C] bg-[#00272C]" : "border-[#D9DFDF] bg-white"}`}
+          className={`flex h-5 w-5 items-center justify-center rounded border-2 ${agreedPurchaseAgreement ? "border-primary bg-primary" : "border-border bg-white"}`}
         >
           {agreedPurchaseAgreement && <FiCheck className="text-white" size={16} />}
         </span>
-        <span className="text-sm text-[#222]">
+        <span className="text-sm text-foreground">
           I have agreed to{" "}
           <a
             href="/documents/Token%20Purchase%20Agreement.pdf"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-[#00272C] underline"
+            className="text-primary underline"
           >
             Purchase Agreement
           </a>
@@ -420,7 +420,7 @@ const FooterActions: FC<{
     <motion.button
       whileHover={{ scale: 1.05 }}
       whileTap={{ scale: 0.95 }}
-      className="cursor-pointer rounded-lg bg-[#00272C] px-8 py-3 text-base font-semibold text-white transition-colors hover:bg-[#003740] disabled:cursor-not-allowed disabled:opacity-60"
+      className="cursor-pointer rounded-lg bg-primary px-8 py-3 text-base font-semibold text-white transition-colors hover:bg-[#003740] disabled:cursor-not-allowed disabled:opacity-60"
       disabled={!agreedTermsAndConditions || !agreedPurchaseAgreement || tokenCount <= 0}
       onClick={onBuyClick}
     >

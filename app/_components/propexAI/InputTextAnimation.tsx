@@ -80,7 +80,7 @@ export default function InputTextAnimation() {
           className={cn(
             "w-full rounded-xl p-4 text-white/70",
             "focus:ring-2 focus:ring-emerald-400/50 focus:outline-none",
-            "border border-[#D9E1EC] text-black transition-all duration-300 ease-out",
+            "border border-border-100 text-black transition-all duration-300 ease-out",
             animating && "text-transparent"
           )}
           onKeyDown={handleKeyDown}
@@ -110,7 +110,7 @@ export default function InputTextAnimation() {
           disabled={!value || animating}
           className={cn(
             "absolute top-1/2 right-2 -translate-y-1/2",
-            "h-10 w-10 rounded-lg bg-[#00272C]",
+            "h-10 w-10 rounded-lg bg-primary",
             "flex items-center justify-center",
             "disabled:cursor-not-allowed disabled:opacity-50",
             "cursor-pointer transition-all duration-300 ease-out"

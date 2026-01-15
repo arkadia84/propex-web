@@ -1,9 +1,7 @@
 "use client";
 import React, { useEffect, useState, useRef } from "react";
-import SectionAboutProperty, {
-  INDONESIA_CITIES_MAP,
-  THAILAND_CITIES_MAP,
-} from "@/app/_components/property-owner/listings/SectionAboutProperty";
+import SectionAboutProperty from "@/app/_components/property-owner/listings/SectionAboutProperty";
+import { INDONESIA_CITIES_MAP, THAILAND_CITIES_MAP } from "@/app/_constants/countries";
 import {
   ImperativeRef,
   PerkProperty,
@@ -102,11 +100,11 @@ async function getLocationDetails(
         country: country,
         region: region || "",
         subdistrict: subdistrict || "",
+        countryId: form.countryId,
+        provinceId: form.provinceId,
       };
     }
-  } catch (error) {
-    console.error("Error fetching location details:", error);
-  }
+  } catch (error) {}
   return form;
 }
 
@@ -138,6 +136,8 @@ export default function EditListingPage() {
   const [form, setForm] = useState<EditPropertyOwnerListingForm>({
     ...state.listingForm,
     photos: state.listingForm?.photos ?? Array(7).fill(null),
+    countryId: state.listingForm?.countryId ?? 0,
+    provinceId: state.listingForm?.provinceId ?? (state.listingForm?.countryId === 102 ? Object.values(INDONESIA_CITIES_MAP).find((c) => c.cityId === state.listingForm?.cityId)?.provinceId : Object.values(THAILAND_CITIES_MAP).find((c) => c.cityId === state.listingForm?.cityId)?.provinceId),
     location: {
       lat: state.listingForm?.location?.lat ?? DEFAULT_LAT,
       lng: state.listingForm?.location?.lng ?? DEFAULT_LNG,
@@ -177,15 +177,17 @@ export default function EditListingPage() {
           const getCityLabel = (countryId: number, cityId: number): string => {
             if (countryId === 102) {
               // Indonesia
-              const cityData = Object.values(INDONESIA_CITIES_MAP).find(c => c.cityId === cityId);
+              const cityData = Object.values(INDONESIA_CITIES_MAP).find((c) => c.cityId === cityId);
               return cityData?.label ?? "";
             } else if (countryId === 215) {
               // Thailand
-              const cityData = Object.values(THAILAND_CITIES_MAP).find(c => c.cityId === cityId);
+              const cityData = Object.values(THAILAND_CITIES_MAP).find((c) => c.cityId === cityId);
               return cityData?.label ?? "";
             }
             return "";
           };
+
+          const provinceId = d.countryId === 102 ? Object.values(INDONESIA_CITIES_MAP).find((c) => c.cityId === d.cityId)?.provinceId : Object.values(THAILAND_CITIES_MAP).find((c) => c.cityId === d.cityId)?.provinceId;
 
           const transformedData: PropertyOwnerListingForm = {
             airbnbLink: d.airbnbListingLink,
@@ -200,7 +202,7 @@ export default function EditListingPage() {
             city: getCityLabel(d.countryId, d.cityId), // Store the city label
             subdistrict: d.subdistrict?.name ?? "",
             countryId: d.countryId,
-            provinceId: d.provinceId,
+            provinceId: provinceId,
             cityId: d.cityId,
             subdistrictId: d.subdistrictId,
             location: {
@@ -253,7 +255,6 @@ export default function EditListingPage() {
           setForm(transformedData);
         }
       } catch (error) {
-        console.error("Error fetching property:", error);
         toast.error("Failed to fetch property data. Please try again.");
       } finally {
         setIsLoading(false);
@@ -408,10 +409,11 @@ export default function EditListingPage() {
 
     try {
       setIsLoadingSubmit(true);
-      
+
       // Use pre-set IDs from SectionAboutProperty's CITIES_MAP
       const countryId = updatedForm.countryId;
-      const subdistrictId = updatedForm.subdistrictId;
+      const cityId = updatedForm.cityId;
+      const provinceId = updatedForm.provinceId;
 
       const formData = new FormData();
 
@@ -430,8 +432,11 @@ export default function EditListingPage() {
       }
       formData.append("address", updatedForm.address);
       formData.append("countryId", String(countryId));
-      if (subdistrictId) {
-        formData.append("subdistrictId", String(subdistrictId));
+      if (cityId) {
+        formData.append("cityId", String(cityId));
+      }
+      if (provinceId) {
+        formData.append("provinceId", String(provinceId));
       }
       formData.append("latitude", String(updatedForm.location.lat));
       formData.append("longitude", String(updatedForm.location.lng));
@@ -523,7 +528,6 @@ export default function EditListingPage() {
                 const file = new File([blob], `photo_${index}.jpg`, { type: "image/jpeg" });
                 formData.append(`photos.${index}`, file);
               } catch (e) {
-                console.error("Invalid base64 photo at index", index, e);
                 return;
               }
             }
@@ -531,12 +535,8 @@ export default function EditListingPage() {
         }
       );
       if (deletedMediaIds.length > 0) {
-        console.log(deletedMediaIds, "deletedMediaIds");
         formData.append("deletedMediaId", getCommaSeparatedIds(deletedMediaIds));
       }
-      formData.forEach((value, key) => {
-        console.log(key, value, "key, value");
-      });
 
       const response = await updatePropertyOwnerListing(formData);
       if (response) {
@@ -561,7 +561,6 @@ export default function EditListingPage() {
       }
       documentStorage.completeCleanup();
     } catch (error: any) {
-      console.error("Error submitting property:", error);
       if (error?.response?.data?.message) {
         if (error.response.data.message.includes("perks")) {
           toast.error("Perks must be between 0% and 100%");
@@ -629,6 +628,8 @@ export default function EditListingPage() {
 
       // Add basic property information (only if filled)
       if (form.propertyName) formData.append("name", form.propertyName);
+      if (form.countryId) formData.append("countryId", String(form.countryId));
+      if (form.cityId) formData.append("cityId", String(form.cityId));
       if (form.description) formData.append("description", form.description);
       if (form.propertyType) formData.append("type", String(form.propertyType));
       if (form.leaseType) formData.append("leaseType", form.leaseType === "leasehold" ? "2" : "1");
@@ -765,7 +766,6 @@ export default function EditListingPage() {
                   });
                   formData.append(`photos.${index}`, file);
                 } catch (e) {
-                  console.error("Invalid base64 photo at index", index, e);
                   return;
                 }
               }
@@ -784,7 +784,6 @@ export default function EditListingPage() {
       }
 
       if (deletedMediaIds.length > 0) {
-        console.log(deletedMediaIds, "deletedMediaIds");
         formData.append("deletedMediaId", getCommaSeparatedIds(deletedMediaIds));
       }
 
@@ -803,8 +802,6 @@ export default function EditListingPage() {
 
       documentStorage.completeCleanup();
     } catch (error: unknown) {
-      console.error("Error saving draft:", error);
-
       const errorMessage =
         error && typeof error === "object" && "response" in error
           ? (error.response as { data?: { message?: string } })?.data?.message
@@ -835,7 +832,7 @@ export default function EditListingPage() {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <div className="flex flex-col items-center text-center">
-          <div className="mb-4 h-12 w-12 animate-spin rounded-full border-4 border-t-4 border-gray-200 border-t-[#00272C]"></div>
+          <div className="mb-4 h-12 w-12 animate-spin rounded-full border-4 border-t-4 border-gray-200 border-t-primary"></div>
           <p className="text-gray-600">Loading property data...</p>
         </div>
       </div>
@@ -846,7 +843,7 @@ export default function EditListingPage() {
     <div className="container mx-auto px-4 py-8 md:px-16">
       <button
         onClick={handleBack}
-        className="mb-4 flex cursor-pointer items-center rounded-xl border border-[#D9DFDF] px-[15px] py-[6.5px] text-sm text-black max-md:ml-0"
+        className="mb-4 flex cursor-pointer items-center rounded-xl border border-border px-[15px] py-[6.5px] text-sm text-black max-md:ml-0"
       >
         <FaArrowLeft />
         <span className="ml-2.25">Back</span>
@@ -948,8 +945,7 @@ export default function EditListingPage() {
               disabledProps={
                 status === PropertyStatus.APPROVED ||
                 status === PropertyStatus.PAID ||
-                status === PropertyStatus.PUBLISHED ||
-                status === PropertyStatus.REJECTED
+                status === PropertyStatus.PUBLISHED
               }
               handleSaveAsDraft={handleSaveAsDraft}
               isDraft={isDraft}

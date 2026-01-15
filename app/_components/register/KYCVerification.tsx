@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
-import { Button } from "@/app/_components/Button";
+import { Button } from "@/app/_components/ui/NewButton";
 import Image from "next/image";
 import { postVerifiedStatus } from "@/app/_services/auth";
 import { useRouter } from "next/navigation";
@@ -55,10 +55,6 @@ export function KYCVerification({ formData, updateFormData, onClose }: KYCVerifi
       }
     };
 
-    script.onerror = () => {
-      console.error("Failed to load Blockpass script.");
-    };
-
     return () => {
       document.body.removeChild(script);
     };
@@ -71,8 +67,6 @@ export function KYCVerification({ formData, updateFormData, onClose }: KYCVerifi
       blockpassInstance.current.on("KYCConnectSuccess", () => {
         updateFormData({ isVerified: true });
       });
-    } else {
-      console.error("Blockpass is not loaded yet.");
     }
   };
 
@@ -93,7 +87,7 @@ export function KYCVerification({ formData, updateFormData, onClose }: KYCVerifi
           <h3 className="text-lg font-medium">Complete KYC Process</h3>
           <button
             className={`text-xs font-semibold ${
-              formData.isVerified ? "bg-[#CCFFD0] text-[#006609]" : "bg-[#F6FFDC] text-[#454D10]"
+              formData.isVerified ? "bg-[#CCFFD0] text-[#006609]" : "bg-accent text-[#454D10]"
             } rounded-full px-3 py-1`}
           >
             {formData.isVerified ? "ACCOUNT VERIFIED" : "PENDING VERIFICATION"}
@@ -127,7 +121,7 @@ export function KYCVerification({ formData, updateFormData, onClose }: KYCVerifi
               }
             }
           }}
-          className="cursor-pointer rounded-lg border border-[#D9DFDF] bg-white py-3 text-sm font-semibold text-[#00272C] hover:bg-[#D9DFDF] disabled:cursor-not-allowed disabled:opacity-50 md:w-[200px]"
+          className="cursor-pointer rounded-lg border border-border bg-white py-3 text-sm font-semibold text-primary hover:bg-border disabled:cursor-not-allowed disabled:opacity-50 md:w-[200px]"
         >
           Skip KYC
         </Button>

@@ -31,10 +31,8 @@ export const authOptions: NextAuthOptions = {
             };
           }
 
-          console.error("Google One Tap: No token in response");
           return null;
         } catch (error) {
-          console.error("Google One Tap auth error:", error);
           return null;
         }
       },
@@ -73,7 +71,6 @@ export const authOptions: NextAuthOptions = {
 
           return null;
         } catch (error) {
-          console.error("Wallet auth error:", error);
           return null;
         }
       },
@@ -108,7 +105,6 @@ export const authOptions: NextAuthOptions = {
 
           return null;
         } catch (error) {
-          console.error("Email auth error:", error);
           return null;
         }
       },
@@ -143,7 +139,6 @@ export const authOptions: NextAuthOptions = {
 
           return null;
         } catch (error) {
-          console.error("WhatsApp auth error:", error);
           return null;
         }
       },
@@ -157,7 +152,6 @@ export const authOptions: NextAuthOptions = {
     async jwt({ token, user, account }) {
       // Initial sign in
       if (user) {
-        console.log("🔑 JWT callback: Storing user data in token");
         token.accessToken = user.accessToken;
         token.provider = user.provider;
         token.newUser = user.newUser;

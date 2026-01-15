@@ -12,7 +12,7 @@ import { FiExternalLink } from "react-icons/fi";
 
 // Conditional Mapping
 const statusColors: Record<TimelineStatus, string> = {
-  [TimelineStatus.MINTED]: "bg-[#F6FFDC] text-[#454D10]",
+  [TimelineStatus.MINTED]: "bg-accent text-[#454D10]",
   [TimelineStatus.LISTED]: "bg-[#CCEEFF] text-[#004B66]",
   [TimelineStatus.PURCHASED]: "bg-[#CCFFD0] text-[#006609]",
   [TimelineStatus.SOLD]: "bg-[#FFD9D9] text-[#990000]",
@@ -32,9 +32,9 @@ const icons: Record<TimelineStatus, React.ReactNode> = {
 
 const Dots: React.FC = () => (
   <div className="flex flex-col space-y-2">
-    <span className="w-1.5 h-1.5 bg-[#D9D9D9] rounded-full"></span>
-    <span className="w-1.5 h-1.5 bg-[#D9D9D9] rounded-full"></span>
-    <span className="w-1.5 h-1.5 bg-[#D9D9D9] rounded-full"></span>
+    <span className="w-1.5 h-1.5 bg-tertiary rounded-full"></span>
+    <span className="w-1.5 h-1.5 bg-tertiary rounded-full"></span>
+    <span className="w-1.5 h-1.5 bg-tertiary rounded-full"></span>
   </div>
 );
 
@@ -57,7 +57,7 @@ const TimelineCard: React.FC<{ item: PropertyTimeline }> = ({item}) => {
 
   return (
     <div
-      className="border border-[#D9DFDF] rounded-lg p-4 shadow-sm bg-white space-y-3"
+      className="border border-border rounded-lg p-4 shadow-sm bg-white space-y-3"
     >
       {/* Row 1: title + status */}
       <div className="flex justify-between items-center">
@@ -75,7 +75,7 @@ const TimelineCard: React.FC<{ item: PropertyTimeline }> = ({item}) => {
       </div>
 
       {/* Row 2: description + timestamp */}
-      <div className="flex justify-between items-center px-3 py-2 rounded-lg text-sm text-gray-500 bg-[#F7F9FB]">
+      <div className="flex justify-between items-center px-3 py-2 rounded-lg text-sm text-gray-500 bg-background-200">
         <span
           onClick={handleExploreBlockchain}
           className={

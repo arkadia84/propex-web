@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from './button';
+import { Button } from './NewButton';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 interface PaginationProps {
@@ -78,7 +78,7 @@ export function Pagination({ currentPage, totalPages, onPageChange, className = 
                 variant={currentPage === page ? "default" : "outline"}
                 size="sm"
                 onClick={() => onPageChange(page as number)}
-                className={`w-8 h-8 p-0 ${currentPage === page ? "bg-[#00272C] text-white" : ""}`}
+                className={`w-8 h-8 p-0 ${currentPage === page ? "bg-primary text-white" : ""}`}
               >
                 {page}
               </Button>

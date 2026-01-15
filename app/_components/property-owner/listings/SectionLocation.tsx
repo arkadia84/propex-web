@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { FiMapPin } from "react-icons/fi";
 import { Label } from "@radix-ui/react-label";
-import { Input } from "../../Input";
+import { Input } from "../../ui/Input";
 import dynamic from "next/dynamic";
 import { SubmitButton } from "@/app/_components/property-owner/listings/SubmitButton";
 import { SectionLocationProps } from "@/app/_types/property-owner-listing";
@@ -61,7 +61,7 @@ const SectionLocation: React.FC<SectionLocationProps> = ({
   // Update lat/lng when user clicks on map or searches
   const handleMapChange = ({ lat, lng }: { lat: number; lng: number }) => {
     if (disabledProps) return;
-    setForm(prev => ({ ...prev, location: { lat, lng } }));
+    setForm((prev) => ({ ...prev, location: { lat, lng } }));
   };
 
   // Handle address update from map
@@ -162,7 +162,7 @@ const SectionLocation: React.FC<SectionLocationProps> = ({
     const detail = await fetchSuggestionDetail(suggestion);
     if (detail && detail.geometry && detail.geometry.coordinates) {
       const [lng, lat] = detail.geometry.coordinates;
-      setForm(prev => ({ ...prev, location: { lat, lng } }));
+      setForm((prev) => ({ ...prev, location: { lat, lng } }));
     }
   };
 
@@ -186,9 +186,11 @@ const SectionLocation: React.FC<SectionLocationProps> = ({
         const region = data.features.find(
           (f) => f.place_type.includes("region") || f.place_type.includes("state")
         )?.text;
-        const addressParts = [mainFeature.text, subdistrict, cityName, region, country].filter(Boolean);
+        const addressParts = [mainFeature.text, subdistrict, cityName, region, country].filter(
+          Boolean
+        );
         const address = addressParts.join(", ");
-        
+
         // Preserve the city ID and location IDs from the form (set in SectionAboutProperty)
         // Only update the address details from Mapbox reverse geocoding
         const updatedForm = {
@@ -198,12 +200,10 @@ const SectionLocation: React.FC<SectionLocationProps> = ({
           subdistrict: subdistrict || "",
           // Keep the existing city, countryId, provinceId, cityId, subdistrictId from form
         };
-        setForm(prev => ({ ...prev, ...updatedForm }));
+        setForm((prev) => ({ ...prev, ...updatedForm }));
         onNext();
       }
-    } catch (error) {
-      console.error("Error fetching location details:", error);
-    }
+    } catch (error) {}
   };
 
   const handleNext = () => {
@@ -223,14 +223,14 @@ const SectionLocation: React.FC<SectionLocationProps> = ({
       <div>
         <form
           onSubmit={handleSearch}
-          className={`relative mb-4 flex items-center gap-4 rounded-lg border border-[#D9DFDF] bg-white px-4 py-2 ${disabledProps ? "opacity-60" : ""}`}
+          className={`relative mb-4 flex items-center gap-4 rounded-lg border border-border bg-white px-4 py-2 ${disabledProps ? "opacity-60" : ""}`}
         >
           <div className="h-5 w-5">
-            <FiMapPin className="text-[#6D6D6D]" size={20} />
+            <FiMapPin className="text-secondary" size={20} />
           </div>
           <div className="flex w-full flex-1 items-center gap-2">
             <div className="flex-1">
-              <Label className="text-xs text-[#6D6D6D]" htmlFor="selectLocation">
+              <Label className="text-xs text-secondary" htmlFor="selectLocation">
                 Select Location
               </Label>
               <Input
@@ -247,7 +247,7 @@ const SectionLocation: React.FC<SectionLocationProps> = ({
                         setShowSuggestions(true);
                       }
                 }
-                className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                className="h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-tertiary"
                 onKeyDown={
                   disabledProps
                     ? undefined
@@ -263,7 +263,7 @@ const SectionLocation: React.FC<SectionLocationProps> = ({
           {/* Suggestion dropdown */}
           {showSuggestions && suggestions.length > 0 && !disabledProps && (
             <div
-              className="absolute right-0 bottom-0 left-0 z-30 mt-1 max-h-60 translate-y-full overflow-y-auto rounded-lg border border-[#D9DFDF] bg-white shadow-lg"
+              className="absolute right-0 bottom-0 left-0 z-30 mt-1 max-h-60 translate-y-full overflow-y-auto rounded-lg border border-border bg-white shadow-lg"
               ref={wrapperRef}
             >
               {suggestions.map((suggestion, idx) => (
@@ -284,10 +284,10 @@ const SectionLocation: React.FC<SectionLocationProps> = ({
           )}
         </form>
         <div
-          className={`overflow-hidden rounded-xl border border-[#D9DFDF] bg-white ${disabledProps ? "pointer-events-none opacity-60" : ""}`}
-          style={{ width: '100%' }}
+          className={`overflow-hidden rounded-xl border border-border bg-white ${disabledProps ? "pointer-events-none opacity-60" : ""}`}
+          style={{ width: "100%" }}
         >
-          <div className="relative w-full" style={{ height: '400px', width: '100%' }}>
+          <div className="relative w-full" style={{ height: "400px", width: "100%" }}>
             <MapBoxLocation
               lat={form.location.lat}
               lng={form.location.lng}
@@ -298,7 +298,7 @@ const SectionLocation: React.FC<SectionLocationProps> = ({
           </div>
         </div>
       </div>
-      <hr className="my-6 border-[#D9DFDF]" />
+      <hr className="my-6 border-border" />
       <SubmitButton
         isDraft={!!isDraft}
         isLoading={isLoading}

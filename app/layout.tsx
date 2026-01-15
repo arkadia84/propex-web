@@ -1,12 +1,8 @@
 import { openSans, poppins } from "@/app/_helpers/font";
 import type { Metadata } from "next";
-import "../style/index.css";
+import "@/style/index.css";
 import "quill/dist/quill.snow.css";
-import { Toaster } from "react-hot-toast";
-import Header from "./_components/Header";
 import { appConfig } from "./_libs/config";
-import { Providers } from "./providers";
-import WhatsappWidget from "./_components/WhatsappWidget";
 
 const favicon = "/favicon-dev.ico";
 export function generateMetadata(): Metadata {
@@ -45,13 +41,8 @@ export default function RootLayout({
       </head>
       <body suppressHydrationWarning>
         {/* <Web3Provider> */}
-        <Providers>
-          <Header />
-          {children}
-          <Toaster />
-          <WhatsappWidget />
-          {/* <HelpCrunchWidget /> */}
-        </Providers>
+        {children}
+        
         {/* </Web3Provider> */}
 
         {/* HelpCrunch Settings */}

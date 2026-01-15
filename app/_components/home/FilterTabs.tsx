@@ -38,7 +38,6 @@ const FilterTabs: FC<IFilterTabsProps> = ({
         );
         setCountries(Array.isArray(filteredCountries) ? filteredCountries : []);
       } catch (error) {
-        console.error("Error fetching countries:", error);
       } finally {
         setIsLoading(false);
       }
@@ -164,7 +163,7 @@ const FilterTabs: FC<IFilterTabsProps> = ({
           whileTap={{ scale: 0.98 }}
           transition={{ type: "spring", stiffness: 400, damping: 17 }}
           onClick={() => setIsModalOpen(true)}
-          className="font-openSans flex cursor-pointer items-center gap-[10px] rounded-xl border border-[#D9DFDF] bg-white px-[15px] py-3 text-sm font-semibold text-black hover:bg-[#F7F9FB]"
+          className="font-openSans flex cursor-pointer items-center gap-[10px] rounded-xl border border-border bg-white px-[15px] py-3 text-sm font-semibold text-black hover:bg-background-200"
         >
           <motion.div
             whileHover={{ rotate: 15 }}
@@ -175,7 +174,7 @@ const FilterTabs: FC<IFilterTabsProps> = ({
           <span className="max-md:hidden">Filters</span>
         </motion.button>
         <motion.div
-          className={`font-openSans flex gap-3 rounded-full border border-[#D9DFDF] bg-[#F8F8F7] p-1 font-semibold ${isMinimized ? "hidden" : ""} scrollbar-hide max-w-[306px] overflow-x-auto max-md:max-w-[280px]`}
+          className={`font-openSans flex gap-3 rounded-full border border-border bg-border-300 p-1 font-semibold ${isMinimized ? "hidden" : ""} scrollbar-hide max-w-[306px] overflow-x-auto max-md:max-w-[280px]`}
           variants={containerVariants}
           initial="hidden"
           animate="visible"
@@ -191,19 +190,10 @@ const FilterTabs: FC<IFilterTabsProps> = ({
           ) : (
             <AnimatePresence mode="wait">
               {locations.map((location) => (
-                <motion.button
+                <button
                   key={location}
-                  variants={itemVariants}
-                  initial="hidden"
-                  animate="visible"
-                  exit="exit"
-                  whileHover={{
-                    scale: 1.05,
-                    boxShadow: "0 2px 4px rgba(0,0,0,0.1)",
-                  }}
-                  whileTap={{ scale: 0.95 }}
                   onClick={() => handleLocationChange(location)}
-                  className={`px-4 py-2 ${location === selectedLocation ? "border border-[#D9DFDF] bg-white text-[#00272C]" : "border border-transparent !px-2 text-[#6D6D6D]"} max-w-[250px] cursor-pointer rounded-full text-xs`}
+                  className={`px-4 py-2 ${location === selectedLocation ? "border border-border bg-white text-primary" : "border border-transparent !px-2 text-secondary"} max-w-[250px] cursor-pointer rounded-full text-xs`}
                 >
                   <motion.p
                     className={`line-clamp-1 ${location.length >= 10 ? "w-[80px]" : ""}`}
@@ -211,7 +201,7 @@ const FilterTabs: FC<IFilterTabsProps> = ({
                   >
                     {location}
                   </motion.p>
-                </motion.button>
+                </button>
               ))}
             </AnimatePresence>
           )}
@@ -222,7 +212,7 @@ const FilterTabs: FC<IFilterTabsProps> = ({
         animate={{ opacity: 1 }}
         transition={{ delay: 0.3 }}
         whileHover={{ scale: 1.02, color: "#00272C" }}
-        className={`font-openSans text-xs font-semibold text-[#222222] ${isMinimized ? "mr-8" : "mr-4 max-sm:mr-0"} cursor-default max-md:hidden`}
+        className={`font-openSans text-xs font-semibold text-foreground ${isMinimized ? "mr-8" : "mr-4 max-sm:mr-0"} cursor-default max-md:hidden`}
       >
         <span>{isMinimized ? "" : "Showing"}</span> {countProperties || 0} Properties
       </motion.p>

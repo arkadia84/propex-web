@@ -1,17 +1,5 @@
 "use client";
-import IconArea from "@/app/_assets/svg/IconArea";
-import IconHouse from "@/app/_assets/svg/IconHouse";
-import IconLink from "@/app/_assets/svg/IconLink";
-import { Input } from "@/app/_components/Input";
-import { InputNumber } from "@/app/_components/InputNumber";
-import { Label } from "@/app/_components/Label";
-import { SubmitButton } from "@/app/_components/property-owner/listings/SubmitButton";
-import { QuillTextEditor } from "@/app/_components/quill/QuillTextEditor";
-import { formatNumber, parseFormattedNumber } from "@/app/_helpers";
-import { SectionAboutPropertyProps } from "@/app/_types/property-owner-listing";
-import { photoStorage } from "@/app/_utils/photoStorage";
-import { hasQuillContent } from "@/app/_utils/quillUtils";
-import { validateAboutProperty } from "@/app/_utils/validation";
+
 import dynamic from "next/dynamic";
 import React, { useEffect, useImperativeHandle, useState } from "react";
 import { useDropzone } from "react-dropzone";
@@ -19,7 +7,22 @@ import { FaRegTrashAlt } from "react-icons/fa";
 import { IoBedOutline } from "react-icons/io5";
 import { LuBath, LuImagePlus } from "react-icons/lu";
 
-const Select = dynamic(() => import("@/app/_components/Select"), { ssr: false });
+import IconArea from "@/app/_assets/svg/IconArea";
+import IconHouse from "@/app/_assets/svg/IconHouse";
+import IconLink from "@/app/_assets/svg/IconLink";
+import { Input } from "@/app/_components/ui/Input";
+import { InputNumber } from "@/app/_components/ui/InputNumber";
+import { Label } from "@/app/_components/ui/Label";
+import { SubmitButton } from "@/app/_components/property-owner/listings/SubmitButton";
+import { QuillTextEditor } from "@/app/_components/quill/QuillTextEditor";
+import { formatNumber, parseFormattedNumber } from "@/app/_helpers";
+import { SectionAboutPropertyProps } from "@/app/_types/property-owner-listing";
+import { photoStorage } from "@/app/_utils/photoStorage";
+import { hasQuillContent } from "@/app/_utils/quillUtils";
+import { validateAboutProperty } from "@/app/_utils/validation";
+import { INDONESIA_CITIES_MAP, THAILAND_CITIES_MAP } from "@/app/_constants/countries";
+
+const Select = dynamic(() => import("@/app/_components/ui/Select"), { ssr: false });
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
 
@@ -32,97 +35,6 @@ export const COUNTRIES_MAP: Record<
 > = {
   "1": { id: 102, name: "Indonesia" },
   "2": { id: 215, name: "Thailand" },
-};
-
-export const INDONESIA_CITIES_MAP: Record<
-  string,
-  {
-    countryId: number;
-    provinceId: number;
-    cityId: number;
-    subdistrictId: number;
-    lat: number;
-    lng: number;
-    label: string;
-  }
-> = {
-  "5171": {
-    countryId: 102,
-    provinceId: 51,
-    cityId: 5171,
-    subdistrictId: 517101,
-    lat: -8.7333,
-    lng: 115.1667,
-    label: "Bali, Indonesia",
-  },
-};
-
-export const THAILAND_CITIES_MAP: Record<
-  string,
-  {
-    countryId: number;
-    provinceId: number;
-    cityId: number;
-    subdistrictId: number;
-    lat: number;
-    lng: number;
-    label: string;
-  }
-> = {
-  "9701": {
-    countryId: 215,
-    provinceId: 97,
-    cityId: 9701,
-    subdistrictId: 970101,
-    lat: 13.7563,
-    lng: 100.5018,
-    label: "Bangkok, Thailand",
-  },
-  "9801": {
-    countryId: 215,
-    provinceId: 98,
-    cityId: 9801,
-    subdistrictId: 980101,
-    lat: 12.9236,
-    lng: 100.8825,
-    label: "Pattaya, Thailand",
-  },
-  "9901": {
-    countryId: 215,
-    provinceId: 99,
-    cityId: 9901,
-    subdistrictId: 990101,
-    lat: 7.8804,
-    lng: 98.3923,
-    label: "Phuket, Thailand",
-  },
-  "10001": {
-    countryId: 215,
-    provinceId: 100,
-    cityId: 10001,
-    subdistrictId: 1000101,
-    lat: 12.6814,
-    lng: 101.2816,
-    label: "Rayong, Thailand",
-  },
-  "10101": {
-    countryId: 215,
-    provinceId: 101,
-    cityId: 10101,
-    subdistrictId: 1010101,
-    lat: 12.5684,
-    lng: 99.9577,
-    label: "Hua Hin, Thailand",
-  },
-  "10201": {
-    countryId: 215,
-    provinceId: 102,
-    cityId: 10201,
-    subdistrictId: 1020101,
-    lat: 18.7944,
-    lng: 98.9687,
-    label: "Chiang Mai, Thailand",
-  },
 };
 
 const PhotoDropzone = ({
@@ -185,7 +97,6 @@ const PhotoDropzone = ({
       try {
         return URL.createObjectURL(photo);
       } catch (error) {
-        console.error("Error creating object URL:", error);
         return null;
       }
     }
@@ -222,7 +133,7 @@ const PhotoDropzone = ({
             />
           ) : (
             <>
-              <LuImagePlus className="text-[#6D6D6D]" size={24} />
+              <LuImagePlus className="text-secondary" size={24} />
               <span className="text-xs text-gray-400">
                 {idx === 0 ? "Main Photo" : `Photo ${idx + 1}`}
               </span>
@@ -294,7 +205,6 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
         newPhotos[idx] = file;
         setForm({ ...form, photos: newPhotos });
       } catch (error) {
-        console.error("Error saving photo:", error);
         // Optionally show error toast
       }
     } else {
@@ -303,9 +213,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
         await photoStorage.deletePhotoWithFallback(`property_photo_${idx}`);
         newPhotos[idx] = null;
         setForm({ ...form, photos: newPhotos });
-      } catch (error) {
-        console.error("Error deleting photo:", error);
-      }
+      } catch (error) {}
     }
   };
 
@@ -318,7 +226,6 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
   const handleRemovePhoto = (idx: number) => {
     if (disabledProps) return;
     const photoToRemove = form.photos[idx];
-    console.log(photoToRemove, "photoToRemove");
     const newPhotos = [...form.photos];
     newPhotos[idx] = null;
     setForm({ ...form, photos: newPhotos });
@@ -328,7 +235,6 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
       typeof (photoToRemove as { id: string | number; url: string }).id !== "undefined"
     ) {
       const id = (photoToRemove as { id: string | number; url: string }).id;
-      console.log(id, "id");
       onRemovePhotoWithId(id);
     }
   };
@@ -387,9 +293,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
           // JANGAN fetch dan konversi ke File, cukup simpan string URL
           loadedPhotos[i] = form.photos[i];
         }
-      } catch (error) {
-        console.error(`Error loading photo ${i}:`, error);
-      }
+      } catch (error) {}
     }
     setForm({ ...form, photos: loadedPhotos });
   };
@@ -412,13 +316,13 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
       <h2 className="mb-4 text-xl font-semibold">About the property</h2>
       <div>
         <div
-          className={`rounded-lg border px-4 py-2 ${errors.propertyType ? "border-red-500" : "border-[#D9DFDF]"} relative flex w-full items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
+          className={`rounded-lg border px-4 py-2 ${errors.propertyType ? "border-red-500" : "border-border"} relative flex w-full items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
         >
           <div className="h-5 w-5">
             <IconHouse color="#6D6D6D" />
           </div>
           <div className="w-full flex-1">
-            <Label className="text-xs text-[#6D6D6D]" htmlFor="propertyType">
+            <Label className="text-secondary text-xs" htmlFor="propertyType">
               Property Type <span className="text-red-500">*</span>
             </Label>
             <Select
@@ -443,7 +347,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
                 { value: "4", label: "Yacht (Coming soon)", disabled: true },
               ]}
               placeholder="Select Property Type"
-              classNameSelect="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
+              classNameSelect="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-tertiary h-auto bg-transparent text-base"
               className="w-full"
               disabled={disabledProps}
             />
@@ -454,117 +358,110 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <div>
-            <div
-              className={`rounded-lg border px-4 py-2 ${errors.countryId ? "border-red-500" : "border-[#D9DFDF]"} relative flex w-full items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
-            >
-              <div className="w-full flex-1">
-                <Label className="text-xs text-[#6D6D6D]" htmlFor="countryId">
-                  Country <span className="text-red-500">*</span>
-                </Label>
-                <Select
-                  value={form.countryId ? String(form.countryId) : undefined}
-                  onChange={
-                    disabledProps
-                      ? () => {}
-                      : (value: string | number) => {
-                          const newCountryId = Number(value);
-                          // Reset city-related fields when country changes
-                          setForm({
-                            ...form,
-                            countryId: newCountryId,
-                            cityId: undefined,
-                            provinceId: undefined,
-                            subdistrictId: undefined,
-                            city: "",
-                          });
-                          setErrors((prev) => ({ ...prev, countryId: "" }));
-                        }
-                  }
-                  options={[
-                    { value: "102", label: "Indonesia" },
-                    { value: "215", label: "Thailand" },
-                  ]}
-                  placeholder="Select Country"
-                  classNameSelect="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
-                  className="w-full"
-                  disabled={disabledProps}
-                />
-              </div>
+          <div
+            className={`rounded-lg border px-4 py-2 ${errors.countryId ? "border-red-500" : "border-border"} relative flex w-full items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
+          >
+            <div className="w-full flex-1">
+              <Label className="text-secondary text-xs" htmlFor="countryId">
+                Country <span className="text-red-500">*</span>
+              </Label>
+              <Select
+                value={form.countryId ? String(form.countryId) : undefined}
+                onChange={
+                  disabledProps
+                    ? () => {}
+                    : (value: string | number) => {
+                        const newCountryId = Number(value);
+                        // Reset city-related fields when country changes
+                        setForm({
+                          ...form,
+                          countryId: newCountryId,
+                          provinceId: 0,
+                        });
+                        setErrors((prev) => ({ ...prev, countryId: "" }));
+                      }
+                }
+                options={[
+                  { value: "102", label: "Indonesia" },
+                  { value: "215", label: "Thailand" },
+                ]}
+                placeholder="Select Country"
+                classNameSelect="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-tertiary h-auto bg-transparent text-base"
+                className="w-full"
+                disabled={disabledProps}
+              />
             </div>
-            {errors.countryId && <p className="mt-1 text-sm text-red-500">{errors.countryId}</p>}
           </div>
+          {errors.countryId && <p className="mt-1 text-sm text-red-500">{errors.countryId}</p>}
         </div>
 
         <div>
-          <div>
-            <div
-              className={`rounded-lg border px-4 py-2 ${errors.cityId ? "border-red-500" : "border-[#D9DFDF]"} relative flex w-full items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
-            >
-              <div className="w-full flex-1">
-                <Label className="text-xs text-[#6D6D6D]" htmlFor="cityId">
-                  City <span className="text-red-500">*</span>
-                </Label>
-                <Select
-                  value={form.cityId ? String(form.cityId) : undefined}
-                  onChange={
-                    disabledProps
-                      ? () => {}
-                      : (value: string | number) => {
-                          const cityKey = String(value);
-                          // Get city data from the appropriate map based on selected country
-                          const citiesMap =
-                            form.countryId === 102 ? INDONESIA_CITIES_MAP : THAILAND_CITIES_MAP;
-                          const cityData = citiesMap[cityKey];
-                          if (cityData) {
-                            setForm({
-                              ...form,
-                              city: cityData.label,
-                              countryId: cityData.countryId,
-                              provinceId: cityData.provinceId,
-                              cityId: cityData.cityId,
-                              subdistrictId: cityData.subdistrictId,
-                              location: {
-                                lat: cityData.lat,
-                                lng: cityData.lng,
-                              },
-                            });
-                          }
-                          setErrors((prev) => ({ ...prev, cityId: "" }));
+          <div
+            className={`rounded-lg border px-4 py-2 ${errors.provinceId ? "border-red-500" : "border-border"} relative flex w-full items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
+          >
+            <div className="w-full flex-1">
+              <Label className="text-secondary text-xs" htmlFor="provinceId">
+                City <span className="text-red-500">*</span>
+              </Label>
+              <Select
+                value={form.provinceId ? String(form.provinceId) : undefined}
+                onChange={
+                  disabledProps
+                    ? () => {}
+                    : (value: string | number) => {
+                        const cityKey = String(value);
+                        // Get city data from the appropriate map based on selected country
+                        const citiesMap =
+                          form.countryId === 102 ? INDONESIA_CITIES_MAP : THAILAND_CITIES_MAP;
+                        const cityData = citiesMap[cityKey];
+                        if (cityData) {
+                          setForm({
+                            ...form,
+                            city: cityData.label,
+                            countryId: cityData.countryId,
+                            provinceId: cityData.provinceId,
+                            cityId: cityData.cityId,
+                            subdistrictId: cityData.subdistrictId,
+                            location: {
+                              lat: cityData.lat,
+                              lng: cityData.lng,
+                            },
+                          });
                         }
-                  }
-                  options={
-                    form.countryId === 102
-                      ? Object.entries(INDONESIA_CITIES_MAP).map(([key, city]) => ({
+                        setErrors((prev) => ({ ...prev, provinceId: "" }));
+                      }
+                }
+                options={
+                  form.countryId === 102
+                    ? Object.entries(INDONESIA_CITIES_MAP).map(([key, city]) => ({
+                        value: key,
+                        label: city.label.replace(", Indonesia", ""),
+                      }))
+                    : form.countryId === 215
+                      ? Object.entries(THAILAND_CITIES_MAP).map(([key, city]) => ({
                           value: key,
-                          label: city.label.replace(", Indonesia", ""),
+                          label: city.label.replace(", Thailand", ""),
                         }))
-                      : form.countryId === 215
-                        ? Object.entries(THAILAND_CITIES_MAP).map(([key, city]) => ({
-                            value: key,
-                            label: city.label.replace(", Thailand", ""),
-                          }))
-                        : []
-                  }
-                  placeholder={form.countryId ? "Select City" : "Select Country First"}
-                  classNameSelect="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
-                  className="w-full"
-                  disabled={disabledProps || !form.countryId}
-                />
-              </div>
+                      : []
+                }
+                placeholder={form.countryId ? "Select City" : "Select Country First"}
+                classNameSelect="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-tertiary h-auto bg-transparent text-base"
+                className="w-full"
+                disabled={disabledProps || !form.countryId}
+              />
             </div>
-            {errors.cityId && <p className="mt-1 text-sm text-red-500">{errors.cityId}</p>}
           </div>
+          {errors.provinceId && <p className="mt-1 text-sm text-red-500">{errors.provinceId}</p>}
         </div>
       </div>
 
       <div className="grid grid-cols-2 gap-4">
         <div>
           <div
-            className={`rounded-lg border px-4 py-2 ${errors.leaseType ? "border-red-500" : "border-[#D9DFDF]"} relative flex w-full items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
+            className={`rounded-lg border px-4 py-2 ${errors.leaseType ? "border-red-500" : "border-border"} relative flex w-full items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
           >
             <div className="w-full flex-1">
-              <Label className="text-xs text-[#6D6D6D]" htmlFor="leaseType">
+              <Label className="text-secondary text-xs" htmlFor="leaseType">
                 Lease Type <span className="text-red-500">*</span>
               </Label>
               <Select
@@ -585,7 +482,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
                   { value: "leasehold", label: "Leasehold" },
                 ]}
                 placeholder="Select Lease Type"
-                classNameSelect="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-[#D9D9D9] h-auto bg-transparent text-base"
+                classNameSelect="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-tertiary h-auto bg-transparent text-base"
                 className="w-full"
                 disabled={disabledProps}
               />
@@ -595,10 +492,10 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
         </div>
         <div>
           <div
-            className={`rounded-lg border px-4 py-2 ${errors.leaseDuration ? "border-red-500" : "border-[#D9DFDF]"} flex items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
+            className={`rounded-lg border px-4 py-2 ${errors.leaseDuration ? "border-red-500" : "border-border"} flex items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
           >
             <div className="w-full flex-1">
-              <Label className="text-xs whitespace-nowrap text-[#6D6D6D]" htmlFor="leaseDuration">
+              <Label className="text-secondary text-xs whitespace-nowrap" htmlFor="leaseDuration">
                 Lease Duration (Years){" "}
                 {form.leaseType === "leasehold" ? <span className="text-red-500">*</span> : ""}
               </Label>
@@ -609,7 +506,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
                 value={form.leaseDuration}
                 onChange={handleInputChange}
                 min={0}
-                className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                className="placeholder:text-tertiary h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none"
                 disabled={disabledProps}
               />
             </div>
@@ -622,10 +519,10 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
         </div>
         <div className="col-span-2">
           <div
-            className={`rounded-lg border px-4 py-2 ${errors.propertyName ? "border-red-500" : "border-[#D9DFDF]"} flex items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
+            className={`rounded-lg border px-4 py-2 ${errors.propertyName ? "border-red-500" : "border-border"} flex items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
           >
             <div className="w-full flex-1">
-              <Label className="text-xs text-[#6D6D6D]" htmlFor="propertyName">
+              <Label className="text-secondary text-xs" htmlFor="propertyName">
                 Property Name <span className="text-red-500">*</span>
               </Label>
               <Input
@@ -634,7 +531,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
                 placeholder="Input Property Name"
                 value={form.propertyName}
                 onChange={handleInputChange}
-                className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                className="placeholder:text-tertiary h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none"
                 disabled={disabledProps}
               />
             </div>
@@ -645,17 +542,17 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
         </div>
         <div className="col-span-2">
           <div
-            className={`rounded-lg border px-4 py-2 ${errors.description ? "border-red-500" : "border-[#D9DFDF]"} flex items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
+            className={`rounded-lg border px-4 py-2 ${errors.description ? "border-red-500" : "border-border"} flex items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
           >
             <div className="w-full flex-1">
-              <Label className="text-xs text-[#6D6D6D]" htmlFor="description">
+              <Label className="text-secondary text-xs" htmlFor="description">
                 Description <span className="text-red-500">*</span>
               </Label>
               <QuillTextEditor
                 value={form.description}
                 onChange={handleDescriptionChange}
                 placeholder="Input Property Description"
-                className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                className="placeholder:text-tertiary h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none"
                 disabled={disabledProps}
                 error={!!errors.description}
               />
@@ -668,13 +565,13 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
         <div className="col-span-3 grid w-full grid-cols-2 gap-4 md:col-span-2">
           <div className="w-full">
             <div
-              className={`w-full rounded-lg border px-4 py-2 ${errors.bedroom ? "border-red-500" : "border-[#D9DFDF]"} flex items-center gap-4 bg-white max-lg:gap-1 ${disabledProps ? "opacity-60" : ""}`}
+              className={`w-full rounded-lg border px-4 py-2 ${errors.bedroom ? "border-red-500" : "border-border"} flex items-center gap-4 bg-white max-lg:gap-1 ${disabledProps ? "opacity-60" : ""}`}
             >
               <div className="h-5 w-5">
                 <IoBedOutline color="#6D6D6D" size={18} />
               </div>
               <div className="w-full flex-1">
-                <Label className="text-xs text-[#6D6D6D]" htmlFor="bedroom">
+                <Label className="text-secondary text-xs" htmlFor="bedroom">
                   Bedroom
                 </Label>
                 <InputNumber
@@ -684,7 +581,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
                   value={formatNumber(parseFormattedNumber(String(form.bedroom || 0)))}
                   onChange={handleInputChange}
                   min={0}
-                  className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                  className="placeholder:text-tertiary h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none"
                   disabled={disabledProps}
                 />
               </div>
@@ -693,13 +590,13 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
           </div>
           <div className="w-full">
             <div
-              className={`w-full rounded-lg border px-4 py-2 ${errors.bathroom ? "border-red-500" : "border-[#D9DFDF]"} flex items-center gap-4 bg-white max-lg:gap-1 ${disabledProps ? "opacity-60" : ""}`}
+              className={`w-full rounded-lg border px-4 py-2 ${errors.bathroom ? "border-red-500" : "border-border"} flex items-center gap-4 bg-white max-lg:gap-1 ${disabledProps ? "opacity-60" : ""}`}
             >
               <div className="h-5 w-5">
                 <LuBath color="#6D6D6D" size={18} />
               </div>
               <div className="w-full flex-1">
-                <Label className="text-xs text-[#6D6D6D]" htmlFor="bathroom">
+                <Label className="text-secondary text-xs" htmlFor="bathroom">
                   Bathroom
                 </Label>
                 <InputNumber
@@ -709,7 +606,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
                   value={formatNumber(parseFormattedNumber(String(form.bathroom || 0)))}
                   onChange={handleInputChange}
                   min={0}
-                  className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                  className="placeholder:text-tertiary h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none"
                   disabled={disabledProps}
                 />
               </div>
@@ -719,13 +616,13 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
         </div>
         <div className="col-span-3 w-full md:col-span-1">
           <div
-            className={`rounded-lg border px-4 py-2 ${errors.area ? "border-red-500" : "border-[#D9DFDF]"} flex items-center gap-4 bg-white max-lg:gap-1 ${disabledProps ? "opacity-60" : ""}`}
+            className={`rounded-lg border px-4 py-2 ${errors.area ? "border-red-500" : "border-border"} flex items-center gap-4 bg-white max-lg:gap-1 ${disabledProps ? "opacity-60" : ""}`}
           >
             <div className="h-5 w-5">
               <IconArea />
             </div>
             <div className="w-full flex-1">
-              <Label className="text-xs whitespace-nowrap text-[#6D6D6D]" htmlFor="area">
+              <Label className="text-secondary text-xs whitespace-nowrap" htmlFor="area">
                 Area (m²) <span className="text-red-500">*</span>
               </Label>
               <InputNumber
@@ -735,36 +632,39 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
                 value={formatNumber(parseFormattedNumber(String(form.area || 0)))}
                 onChange={handleInputChange}
                 min={0}
-                className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                className="placeholder:text-tertiary h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none"
                 disabled={disabledProps}
               />
             </div>
           </div>
           {errors.area && <p className="mt-1 text-sm text-red-500">{errors.area}</p>}
         </div>
-        <div
-          className={`col-span-3 flex items-center gap-4 rounded-lg border border-[#D9DFDF] bg-white px-4 py-2 ${disabledProps ? "opacity-60" : ""}`}
-        >
-          <div className="h-5 w-5">
-            <IconLink />
+        <div className="col-span-3">
+          <div
+            className={`${errors.airbnbLink ? "border-red-500" : "border-border"} col-span-3 flex items-center gap-4 rounded-lg border bg-white px-4 py-2 ${disabledProps ? "opacity-60" : ""}`}
+          >
+            <div className="h-5 w-5">
+              <IconLink />
+            </div>
+            <div className="w-full flex-1">
+              <Label className="text-secondary text-xs" htmlFor="airbnbLink">
+                Website Link
+              </Label>
+              <Input
+                id="airbnbLink"
+                name="airbnbLink"
+                placeholder="Input Website Link"
+                value={form.airbnbLink}
+                onChange={handleInputChange}
+                className="placeholder:text-tertiary h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none"
+                disabled={disabledProps}
+              />
+            </div>
           </div>
-          <div className="w-full flex-1">
-            <Label className="text-xs text-[#6D6D6D]" htmlFor="airbnbLink">
-              Website Link
-            </Label>
-            <Input
-              id="airbnbLink"
-              name="airbnbLink"
-              placeholder="Input Website Link"
-              value={form.airbnbLink}
-              onChange={handleInputChange}
-              className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
-              disabled={disabledProps}
-            />
-          </div>
+          {errors.airbnbLink && <p className="mt-1 text-sm text-red-500">{errors.airbnbLink}</p>}
         </div>
       </div>
-      <hr className="my-6 border-[#D9DFDF]" />
+      <hr className="border-border my-6" />
       <div>
         <label className="mb-2 block text-sm font-medium">Photo</label>
         <div className="space-y-4">
@@ -774,7 +674,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
               <div key={idx} className="relative">
                 <button
                   type="button"
-                  className={`absolute top-3 right-3 z-20 cursor-pointer rounded-lg bg-white p-2 transition-all duration-300 hover:bg-[#D9D9D9] ${disabledProps ? "cursor-not-allowed opacity-60" : ""} ${form.photos[idx] ? "block" : "hidden"}`}
+                  className={`hover:bg-tertiary absolute top-3 right-3 z-20 cursor-pointer rounded-lg bg-white p-2 transition-all duration-300 ${disabledProps ? "cursor-not-allowed opacity-60" : ""} ${form.photos[idx] ? "block" : "hidden"}`}
                   onClick={disabledProps ? undefined : () => handleRemovePhoto(idx)}
                   disabled={disabledProps}
                 >
@@ -800,7 +700,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
               <div key={idx} className="relative">
                 <button
                   type="button"
-                  className={`absolute top-3 right-3 z-20 cursor-pointer rounded-lg bg-white p-2 transition-all duration-300 hover:bg-[#D9D9D9] ${disabledProps ? "cursor-not-allowed opacity-60" : ""} ${form.photos[idx] ? "block" : "hidden"}`}
+                  className={`hover:bg-tertiary absolute top-3 right-3 z-20 cursor-pointer rounded-lg bg-white p-2 transition-all duration-300 ${disabledProps ? "cursor-not-allowed opacity-60" : ""} ${form.photos[idx] ? "block" : "hidden"}`}
                   onClick={disabledProps ? undefined : () => handleRemovePhoto(idx)}
                   disabled={disabledProps}
                 >
@@ -821,7 +721,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
           </div>
         </div>
       </div>
-      <hr className="my-6 border-[#D9DFDF]" />
+      <hr className="border-border my-6" />
       <SubmitButton
         isDraft={!!isDraft}
         isLoading={isLoading}
@@ -834,4 +734,3 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
 };
 
 export default SectionAboutProperty;
-

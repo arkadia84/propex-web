@@ -89,7 +89,7 @@ export default function SectionFaq() {
         {faqs.map((faq, idx) => (
           <div key={idx}>
             <button
-              className={`font-openSans flex w-full cursor-pointer items-center justify-between px-8 py-5 text-left text-sm font-semibold text-[#222] focus:outline-none`}
+              className={`font-openSans flex w-full cursor-pointer items-center justify-between px-8 py-5 text-left text-sm font-semibold text-foreground focus:outline-none`}
               onClick={() => toggleAccordion(idx)}
               aria-expanded={!!openState[idx]}
               aria-controls={`faq-panel-${idx}`}
@@ -97,9 +97,9 @@ export default function SectionFaq() {
               {faq.question}
               <span className="ml-4 flex-shrink-0 transition-transform duration-300">
                 {openState[idx] ? (
-                  <IoIosRemove size={28} className="text-[#222]" />
+                  <IoIosRemove size={28} className="text-foreground" />
                 ) : (
-                  <IoIosAdd size={28} className="text-[#222]" />
+                  <IoIosAdd size={28} className="text-foreground" />
                 )}
               </span>
             </button>
@@ -115,19 +115,19 @@ export default function SectionFaq() {
                 <div className="px-8 pb-4">
                   {faq.answer &&
                     (typeof faq.answer === "string" ? (
-                      <p className="text-xs text-[#6D6D6D]">{faq.answer}</p>
+                      <p className="text-xs text-secondary">{faq.answer}</p>
                     ) : (
-                      <div className="text-xs text-[#6D6D6D]">{faq.answer}</div>
+                      <div className="text-xs text-secondary">{faq.answer}</div>
                     ))}
                 </div>
               </div>
             </div>
 
-            {idx !== faqs.length - 1 && <div className="mx-8 border-t border-[#E7E7E7]" />}
+            {idx !== faqs.length - 1 && <div className="mx-8 border-t border-border-200" />}
           </div>
         ))}
         <motion.button
-          className="mx-8 mt-4 mb-8 flex cursor-pointer items-center gap-2 rounded-lg bg-[#00272C] px-[35px] py-3 text-sm font-semibold text-white shadow-lg transition-all hover:bg-[#003740]"
+          className="mx-8 mt-4 mb-8 flex cursor-pointer items-center gap-2 rounded-lg bg-primary px-[35px] py-3 text-sm font-semibold text-white shadow-lg transition-all hover:bg-[#003740]"
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
           onClick={() => window.open(process.env.NEXT_PUBLIC_LINK_FAQ, "_blank")}

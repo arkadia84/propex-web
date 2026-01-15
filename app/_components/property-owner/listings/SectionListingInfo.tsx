@@ -4,8 +4,8 @@ import { ImperativeRef, PropertyOwnerListingForm } from "@/app/_types/property-o
 import { validateListingInfo } from "@/app/_utils/validation";
 import { AnimatePresence, motion } from "framer-motion";
 import React, { useImperativeHandle, useState } from "react";
-import { InputNumber } from "../../InputNumber";
-import { Label } from "../../Label";
+import { InputNumber } from "../../ui/InputNumber";
+import { Label } from "../../ui/Label";
 import { SubmitButton } from "@/app/_components/property-owner/listings/SubmitButton";
 
 interface SectionListingInfoProps {
@@ -92,10 +92,10 @@ export default function SectionListingInfo({
         <div className="flex items-center gap-4">
           <div className="w-full">
             <div
-              className={`rounded-lg border px-4 py-2 ${errors.totalAmountNeeded ? "border-red-500" : "border-[#D9DFDF]"} flex items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
+              className={`rounded-lg border px-4 py-2 ${errors.totalAmountNeeded ? "border-red-500" : "border-border"} flex items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
             >
               <div className="w-full flex-1">
-                <Label className="text-xs text-[#6D6D6D]" htmlFor="totalAmountNeeded">
+                <Label className="text-xs text-secondary" htmlFor="totalAmountNeeded">
                   Sell Price (USD) <InfoSellPrice /> <span className="text-red-500">*</span>
                 </Label>
                 <InputNumber
@@ -105,7 +105,7 @@ export default function SectionListingInfo({
                   value={formatNumber(parseFormattedNumber(String(form.totalAmountNeeded))) || 0}
                   onChange={handleInputChange}
                   min={0}
-                  className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                  className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-tertiary"
                   disabled={disabledProps}
                 />
               </div>
@@ -116,11 +116,11 @@ export default function SectionListingInfo({
           </div>
           <div className="w-full">
             <div
-              className={`rounded-lg border px-4 py-2 ${errors.minimumRaise ? "border-red-500" : "border-[#D9DFDF]"} flex items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
+              className={`rounded-lg border px-4 py-2 ${errors.minimumRaise ? "border-red-500" : "border-border"} flex items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
             >
               <div className="w-full flex-1">
                 <Label
-                  className="flex items-center gap-2 text-xs text-[#6D6D6D]"
+                  className="flex items-center gap-2 text-xs text-secondary"
                   htmlFor="minimumRaise"
                 >
                   Minimum Raised (USD) <InfoMinimumRaised /> <span className="text-red-500">*</span>
@@ -132,7 +132,7 @@ export default function SectionListingInfo({
                   value={formatNumber(parseFormattedNumber(String(form.minimumRaise))) || 0}
                   onChange={handleInputChange}
                   min={0}
-                  className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                  className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-tertiary"
                   disabled={disabledProps && minimumRaise !== 0}
                 />
               </div>
@@ -144,10 +144,10 @@ export default function SectionListingInfo({
         </div>
         <div>
           <div
-            className={`rounded-lg border px-4 py-2 ${errors.financingDuration ? "border-red-500" : "border-[#D9DFDF]"} flex items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
+            className={`rounded-lg border px-4 py-2 ${errors.financingDuration ? "border-red-500" : "border-border"} flex items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
           >
             <div className="w-full flex-1">
-              <Label className="text-xs text-[#6D6D6D]" htmlFor="financingDuration">
+              <Label className="text-xs text-secondary" htmlFor="financingDuration">
                 Financing Duration (Days) <span className="text-red-500">*</span>
               </Label>
               <InputNumber
@@ -157,7 +157,7 @@ export default function SectionListingInfo({
                 value={formatNumber(parseFormattedNumber(String(form.financingDuration || 0)))}
                 onChange={handleInputChange}
                 min={0}
-                className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-tertiary"
                 disabled={disabledProps}
               />
             </div>
@@ -167,7 +167,7 @@ export default function SectionListingInfo({
           )}
         </div>
       </div>
-      <hr className="my-6 border-[#D9DFDF]" />
+      <hr className="my-6 border-border" />
       <SubmitButton
         isDraft={!!isDraft}
         isLoading={isLoading}
@@ -186,7 +186,7 @@ function InfoSellPrice() {
     <div className="relative flex items-center justify-center">
       <button 
         type="button" 
-        className="cursor-pointer text-[#222222]" 
+        className="cursor-pointer text-foreground" 
         onMouseEnter={() => setIsOpen(true)}
         onMouseLeave={() => setIsOpen(false)}
       >
@@ -199,7 +199,7 @@ function InfoSellPrice() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.8 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
-            className="absolute bottom-full mb-2 w-[300px] max-w-[300px] rounded-lg border border-[#E4E4E4] bg-[#F5F5F4] px-3 py-2"
+            className="absolute bottom-full mb-2 w-[300px] max-w-[300px] rounded-lg border border-[#E4E4E4] bg-background-100 px-3 py-2"
             onMouseEnter={() => setIsOpen(true)}
             onMouseLeave={() => setIsOpen(false)}
           >
@@ -217,9 +217,9 @@ function InfoSellPrice() {
                 stroke="#E4E4E4"
               />
             </svg>
-            <div className="absolute top-full left-1/2 z-10 -mt-px w-[8.5px] -translate-x-1/2 border-b-2 border-[#f5f5f4]" />
+            <div className="absolute top-full left-1/2 z-10 -mt-px w-[8.5px] -translate-x-1/2 border-b-2 border-background-100" />
 
-            <p className="font-openSans font-regular text-center text-[10px] leading-[135%] text-[#222222]">
+            <p className="font-openSans font-regular text-center text-[10px] leading-[135%] text-foreground">
               {"Propex charges a 2.5% transaction fee on each sale. If your property is listed at $100,000, you'll receive $97,500 after the fee is deducted."}
             </p>
           </motion.div>
@@ -235,7 +235,7 @@ function InfoMinimumRaised() {
     <div className="relative flex items-center justify-center">
       <button
         type="button"
-        className="cursor-pointer text-[#222222]"
+        className="cursor-pointer text-foreground"
         onMouseEnter={() => setIsOpen(true)}
         onMouseLeave={() => setIsOpen(false)}
       >
@@ -248,7 +248,7 @@ function InfoMinimumRaised() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.8 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
-            className="absolute bottom-full mb-2 w-[247px] max-w-[247px] rounded-lg border border-[#E4E4E4] bg-[#F5F5F4] px-3 py-2"
+            className="absolute bottom-full mb-2 w-[247px] max-w-[247px] rounded-lg border border-[#E4E4E4] bg-background-100 px-3 py-2"
             onMouseEnter={() => setIsOpen(true)}
             onMouseLeave={() => setIsOpen(false)}
           >
@@ -266,9 +266,9 @@ function InfoMinimumRaised() {
                 stroke="#E4E4E4"
               />
             </svg>
-            <div className="absolute top-full left-1/2 z-10 -mt-px w-[8.5px] -translate-x-1/2 border-b-2 border-[#f5f5f4]" />
+            <div className="absolute top-full left-1/2 z-10 -mt-px w-[8.5px] -translate-x-1/2 border-b-2 border-background-100" />
 
-            <p className="font-openSans font-regular text-center text-[10px] leading-[135%] text-[#222222]">
+            <p className="font-openSans font-regular text-center text-[10px] leading-[135%] text-foreground">
               Minimum Target: is the minimum amount of funds required for the sale to be valid. If
               this amount isn&apos;t met before the deadline, all contributors will be refunded
             </p>

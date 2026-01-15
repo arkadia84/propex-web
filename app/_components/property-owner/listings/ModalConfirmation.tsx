@@ -59,7 +59,7 @@ export default function ModalConfirmation({
           </button>
           <button
             onClick={onConfirm}
-            className="text-sm font-semibold px-4 py-[9.5px] bg-[#00272C] text-white rounded-xl hover:bg-[#001A1D] cursor-pointer transition-colors duration-200"
+            className="text-sm font-semibold px-4 py-[9.5px] bg-primary text-white rounded-xl hover:bg-[#001A1D] cursor-pointer transition-colors duration-200"
           >
             Confirm
           </button>

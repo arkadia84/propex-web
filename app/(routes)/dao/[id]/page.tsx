@@ -52,7 +52,6 @@ const PropertyPage = () => {
         const res = await getDetailProperty(params.id as string);
         setPropertyInfo(res.data);
       } catch (error) {
-        console.error("Failed to fetch property:", error);
         setPropertyInfo(null);
       } finally {
         setLoadingProperty(false);
@@ -130,7 +129,7 @@ const PropertyPage = () => {
         {/* Header */}
         <button
           onClick={() => router.back()}
-          className="mb-4 flex cursor-pointer items-center rounded-xl border border-[#D9DFDF] px-[15px] py-[6.5px] text-sm text-black hover:bg-gray-100"
+          className="mb-4 flex cursor-pointer items-center rounded-xl border border-border px-[15px] py-[6.5px] text-sm text-black hover:bg-gray-100"
         >
           <FaArrowLeft />
           <span className="ml-2.25">Back</span>
@@ -150,14 +149,14 @@ const PropertyPage = () => {
           ) : (
             <h1 className="font-openSans text-2xl font-semibold">{propertyInfo?.name || ""}</h1>
           )}
-          <p className="font-openSans text-[#6D6D6D]">
+          <p className="font-openSans text-secondary">
             Add new proposal and vote for the improvement of {propertyInfo?.name || ""}
           </p>
         </div>
 
         <div className="mt-8 flex w-full items-center gap-6 max-md:flex-col max-md:items-start">
           <div className="flex w-full items-center justify-between rounded-xl bg-gray-100 px-4 py-3">
-            <p className="text-sm text-[#222222]">You Own</p>
+            <p className="text-sm text-foreground">You Own</p>
             {loadingPortfolio ? (
               <div className="h-6 w-24 animate-pulse rounded bg-gray-200" />
             ) : portfolioItem ? (
@@ -175,7 +174,7 @@ const PropertyPage = () => {
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
             onClick={() => router.push(`/dao/${params.id}/create`)}
-            className="font-openSans flex cursor-pointer items-center gap-2.25 rounded-xl bg-[#00272C] px-6 py-[14px] text-sm font-semibold whitespace-nowrap text-white hover:bg-[#003740] disabled:cursor-not-allowed disabled:opacity-50"
+            className="font-openSans flex cursor-pointer items-center gap-2.25 rounded-xl bg-primary px-6 py-[14px] text-sm font-semibold whitespace-nowrap text-white hover:bg-[#003740] disabled:cursor-not-allowed disabled:opacity-50"
             disabled={!portfolioItem?.amount}
           >
             <FiPlusCircle size={20} />
@@ -196,7 +195,7 @@ const PropertyPage = () => {
               <input
                 type="text"
                 placeholder="Search Proposal"
-                className="w-full rounded-xl border border-[#D9E1EC] py-[10px] pr-[15px] pl-[40px] text-sm placeholder:text-[#A1A7C4]"
+                className="w-full rounded-xl border border-border-100 py-[10px] pr-[15px] pl-[40px] text-sm placeholder:text-[#A1A7C4]"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />

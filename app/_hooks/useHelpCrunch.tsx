@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useCallback, useState } from 'react';
+import { useEffect, useCallback, useState } from "react";
 
 interface HelpCrunchHook {
   openWidget: () => void;
@@ -18,7 +18,11 @@ export const useHelpCrunch = (): HelpCrunchHook => {
 
   useEffect(() => {
     const checkHelpCrunch = () => {
-      if (typeof window !== 'undefined' && window.HelpCrunch && typeof window.HelpCrunch === 'function') {
+      if (
+        typeof window !== "undefined" &&
+        window.HelpCrunch &&
+        typeof window.HelpCrunch === "function"
+      ) {
         setIsLoaded(true);
       } else {
         // Retry after a short delay
@@ -30,64 +34,48 @@ export const useHelpCrunch = (): HelpCrunchHook => {
   }, []);
 
   const openWidget = useCallback(() => {
-    if (typeof window !== 'undefined' && window.HelpCrunch) {
-      window.HelpCrunch('openWidget');
-      console.log('HelpCrunch: Opening widget');
-    } else {
-      console.warn('HelpCrunch is not loaded. Cannot open widget.');
+    if (typeof window !== "undefined" && window.HelpCrunch) {
+      window.HelpCrunch("openWidget");
     }
   }, []);
 
   const closeWidget = useCallback(() => {
-    if (typeof window !== 'undefined' && window.HelpCrunch) {
-      window.HelpCrunch('closeWidget');
-      console.log('HelpCrunch: Closing widget');
-    } else {
-      console.warn('HelpCrunch is not loaded. Cannot close widget.');
+    if (typeof window !== "undefined" && window.HelpCrunch) {
+      window.HelpCrunch("closeWidget");
     }
   }, []);
 
   const showWidget = useCallback(() => {
-    if (typeof window !== 'undefined' && window.HelpCrunch) {
-      window.HelpCrunch('showWidget');
-      console.log('HelpCrunch: Showing widget');
-    } else {
-      console.warn('HelpCrunch is not loaded. Cannot show widget.');
+    if (typeof window !== "undefined" && window.HelpCrunch) {
+      window.HelpCrunch("showWidget");
     }
   }, []);
 
   const hideWidget = useCallback(() => {
-    if (typeof window !== 'undefined' && window.HelpCrunch) {
-      window.HelpCrunch('hideWidget');
-      console.log('HelpCrunch: Hiding widget');
-    } else {
-      console.warn('HelpCrunch is not loaded. Cannot hide widget.');
+    if (typeof window !== "undefined" && window.HelpCrunch) {
+      window.HelpCrunch("hideWidget");
     }
   }, []);
 
   const isWidgetOpen = useCallback((): boolean => {
-    if (typeof window !== 'undefined' && window.HelpCrunch) {
-      const result = window.HelpCrunch('isWidgetOpen');
-      return typeof result === 'boolean' ? result : false;
+    if (typeof window !== "undefined" && window.HelpCrunch) {
+      const result = window.HelpCrunch("isWidgetOpen");
+      return typeof result === "boolean" ? result : false;
     }
     return false;
   }, []);
 
   const setUser = useCallback((user: { email?: string; name?: string; [key: string]: any }) => {
-    if (typeof window !== 'undefined' && window.HelpCrunch) {
-      window.HelpCrunch('setUser', user);
-      console.log('HelpCrunch: User set', user);
+    if (typeof window !== "undefined" && window.HelpCrunch) {
+      window.HelpCrunch("setUser", user);
     } else {
-      console.warn('HelpCrunch is not loaded. Cannot set user.');
     }
   }, []);
 
   const clearUser = useCallback(() => {
-    if (typeof window !== 'undefined' && window.HelpCrunch) {
-      window.HelpCrunch('clearUser');
-      console.log('HelpCrunch: User cleared');
+    if (typeof window !== "undefined" && window.HelpCrunch) {
+      window.HelpCrunch("clearUser");
     } else {
-      console.warn('HelpCrunch is not loaded. Cannot clear user.');
     }
   }, []);
 

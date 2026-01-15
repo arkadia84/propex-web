@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isValidWebsiteLink } from "../_helpers";
 
 export const aboutPropertySchema = z.object({
   propertyType: z.number().min(1, "Property Type is required"),
@@ -7,6 +8,28 @@ export const aboutPropertySchema = z.object({
   //   if (val === 'leasehold') return val.length > 0;
   //   return true;
   // }, 'Lease Duration is required for leasehold properties'),
+  countryId: z.union([
+    z.number().min(1, "Country is required"),
+    z.null(),
+    z.undefined(),
+  ]).refine((val) => val !== null && val !== undefined && val >= 1, {
+    message: "Country is required",
+  }),
+  provinceId: z.union([
+    z.number().min(1, "City is required"),
+    z.null(),
+    z.undefined(),
+  ]).refine((val) => val !== null && val !== undefined && val >= 1, {
+    message: "City is required",
+  }),
+  airbnbLink: z
+    .string()
+    .nullable()
+    .optional()
+    .refine(
+      (val) => !val || val.trim() === "" || isValidWebsiteLink(val),
+      "Please enter a valid link"
+    ),
   propertyName: z.string().min(1, "Property Name is required"),
   description: z.string().refine((val) => {
     // Handle both plain text and Quill JSON content
@@ -250,7 +273,6 @@ export const validatePropertyListing = (form: any) => {
     return { success: true, errors: {} };
   } catch (error) {
     if (error instanceof z.ZodError) {
-      console.log(error, "error");
       const errors: Record<string, string> = {};
       error.errors.forEach((err) => {
         if (err.path) {

@@ -16,21 +16,21 @@ interface QuillDelta {
  */
 export function deltaToHtml(delta: QuillDelta): string {
   if (!delta.ops || !Array.isArray(delta.ops)) {
-    return '';
+    return "";
   }
 
-  let html = '';
-  let currentText = '';
+  let html = "";
+  let currentText = "";
   let inList = false;
-  let listType = '';
+  let listType = "";
   let currentHeaderLevel = 0;
-  let currentAlignment = '';
+  let currentAlignment = "";
   let pendingIndent = 0;
 
   // Process each operation
   for (let i = 0; i < delta.ops.length; i++) {
     const op = delta.ops[i];
-    if (!op.insert || typeof op.insert !== 'string') {
+    if (!op.insert || typeof op.insert !== "string") {
       continue;
     }
 
@@ -38,81 +38,81 @@ export function deltaToHtml(delta: QuillDelta): string {
     const attributes = op.attributes || {};
 
     // Handle tab characters for indentation
-    if (text === '\t') {
+    if (text === "\t") {
       pendingIndent++;
       continue;
     }
 
     // Handle newlines
-    if (text === '\n') {
+    if (text === "\n") {
       // Check for header on this newline
-      if (attributes.header && typeof attributes.header === 'number') {
+      if (attributes.header && typeof attributes.header === "number") {
         // Close any existing header
         if (currentHeaderLevel > 0) {
           html += `</h${currentHeaderLevel}>`;
           currentHeaderLevel = 0;
         }
-        
+
         // Apply header to the current text
         if (currentText.trim()) {
           html += `<h${attributes.header}>${currentText}</h${attributes.header}>`;
-          currentText = '';
+          currentText = "";
         }
         pendingIndent = 0; // Reset indent for headers
       }
       // Check for list on this newline
       else if (attributes.list) {
         const newListType = attributes.list as string;
-        
+
         // If we're starting a new list or changing list type
-        if (!inList || listType !== (newListType === 'ordered' ? 'ol' : 'ul')) {
+        if (!inList || listType !== (newListType === "ordered" ? "ol" : "ul")) {
           // Close previous list if exists
           if (inList) {
-            html += '</li></' + listType + '>';
+            html += "</li></" + listType + ">";
           }
-          
+
           // Start new list
           inList = true;
-          listType = newListType === 'ordered' ? 'ol' : 'ul';
+          listType = newListType === "ordered" ? "ol" : "ul";
           html += `<${listType}><li>${currentText}`;
         } else {
           // Continue same list
-          html += '</li><li>' + currentText;
+          html += "</li><li>" + currentText;
         }
-        currentText = '';
+        currentText = "";
         pendingIndent = 0; // Reset indent for lists
       }
       // Check for alignment on this newline
       else if (attributes.align) {
         const alignment = attributes.align as string;
         if (currentAlignment) {
-          html += '</div>';
+          html += "</div>";
         }
         currentAlignment = alignment;
         html += `<div style="text-align: ${alignment}">${currentText}`;
-        currentText = '';
+        currentText = "";
         pendingIndent = 0; // Reset indent for alignment
       }
       // Regular newline
       else {
         // Close any open list
         if (inList) {
-          html += currentText + '</li></' + listType + '>';
+          html += currentText + "</li></" + listType + ">";
           inList = false;
-          listType = '';
-          currentText = '';
+          listType = "";
+          currentText = "";
         }
         // Close any open header
         else if (currentHeaderLevel > 0) {
           html += currentText + `</h${currentHeaderLevel}>`;
           currentHeaderLevel = 0;
-          currentText = '';
+          currentText = "";
         }
         // Close any open alignment
         else if (currentAlignment) {
-          html += currentText + '</div>';
-          currentAlignment = '';
-          currentText = '';
+          html += currentText + "</div>";
+          currentAlignment = "";
+          currentText = "";
         }
         // Regular line break with indentation
         else {
@@ -128,7 +128,7 @@ export function deltaToHtml(delta: QuillDelta): string {
             // Add extra spacing between paragraphs
             html += '<div style="margin-bottom: 1em;"></div>';
           }
-          currentText = '';
+          currentText = "";
           pendingIndent = 0; // Reset pending indent
         }
       }
@@ -175,11 +175,11 @@ export function deltaToHtml(delta: QuillDelta): string {
   // Handle any remaining text
   if (currentText) {
     if (inList) {
-      html += currentText + '</li></' + listType + '>';
+      html += currentText + "</li></" + listType + ">";
     } else if (currentHeaderLevel > 0) {
       html += currentText + `</h${currentHeaderLevel}>`;
     } else if (currentAlignment) {
-      html += currentText + '</div>';
+      html += currentText + "</div>";
     } else {
       // Apply indentation if needed
       if (pendingIndent > 0) {
@@ -198,13 +198,12 @@ export function deltaToHtml(delta: QuillDelta): string {
  * Convert Quill content string to HTML
  */
 export function quillContentToHtml(content: string): string {
-  if (!content) return '';
+  if (!content) return "";
 
   try {
     const delta = JSON.parse(content) as QuillDelta;
     return deltaToHtml(delta);
   } catch (error) {
-    console.error('Error parsing Quill content:', error);
     return content; // Return original content as fallback
   }
 }
@@ -214,12 +213,12 @@ export function quillContentToHtml(content: string): string {
  */
 export function deltaToText(delta: QuillDelta): string {
   if (!delta.ops || !Array.isArray(delta.ops)) {
-    return '';
+    return "";
   }
 
-  let text = '';
+  let text = "";
   delta.ops.forEach((op) => {
-    if (op.insert && typeof op.insert === 'string') {
+    if (op.insert && typeof op.insert === "string") {
       text += op.insert;
     }
   });
@@ -231,10 +230,10 @@ export function deltaToText(delta: QuillDelta): string {
  * Convert Quill content string to plain text
  */
 export function quillContentToText(content: string): string {
-  if (!content) return '';
+  if (!content) return "";
 
   // If content is already a plain string, return it
-  if (typeof content === 'string' && !content.trim().startsWith('{')) {
+  if (typeof content === "string" && !content.trim().startsWith("{")) {
     return content.trim();
   }
 
@@ -245,4 +244,4 @@ export function quillContentToText(content: string): string {
     // If not valid JSON, return the original content as plain text
     return content.trim();
   }
-} 
+}

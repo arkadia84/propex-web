@@ -12,8 +12,8 @@ import { FaRegTrashAlt } from "react-icons/fa";
 import { FiPlus } from "react-icons/fi";
 import { IoDocumentTextOutline } from "react-icons/io5";
 import { MdTitle } from "react-icons/md";
-import { Input } from "../../Input";
-import { Label } from "../../Label";
+import { Input } from "../../ui/Input";
+import { Label } from "../../ui/Label";
 import { SubmitButton } from "@/app/_components/property-owner/listings/SubmitButton";
 
 interface DocumentInfo {
@@ -204,7 +204,6 @@ export default function SectionDocuments({
       setForm({ ...form, documents: newDocs });
       setDocInfos(newDocInfos);
     } catch (error) {
-      console.error("Error saving document:", error);
       setErrors((prev) => ({
         ...prev,
         perDoc: { ...prev.perDoc, [idx]: "Failed to save document" },
@@ -367,11 +366,11 @@ export default function SectionDocuments({
                 className={`rounded-lg bg-[#F2F2F280] p-3 ${disabledProps ? "opacity-60" : ""}`}
               >
                 {/* Header with label and delete button */}
-                <div className="flex mb-4 items-center justify-between">
-                  <Label className="text-xs font-semibold text-[#222222]">
+                <div className="mb-4 flex items-center justify-between">
+                  <Label className="text-xs font-semibold text-foreground">
                     {`Document ${idx + 1}`} <span className="text-red-500">*</span>
                   </Label>
-                  {docInfo.name !== 'LLC Agreement' && (
+                  {docInfo.name !== "LLC Agreement" && (
                     <button
                       type="button"
                       className={`cursor-pointer ${disabledProps ? "cursor-not-allowed opacity-60" : ""}`}
@@ -381,18 +380,17 @@ export default function SectionDocuments({
                       <FaRegTrashAlt className="text-sm text-[#FF4C0D]" size={14} />
                     </button>
                   )}
-                  
                 </div>
 
                 {/* Title input */}
                 <div
-                  className={`rounded-lg border px-4 py-2 ${errors.perDoc?.[idx] ? "border-red-500" : "border-[#D9DFDF]"} col-span-2 mb-4 flex items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
+                  className={`rounded-lg border px-4 py-2 ${errors.perDoc?.[idx] ? "border-red-500" : "border-border"} col-span-2 mb-4 flex items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
                 >
                   <div className="h-5 w-5">
                     <MdTitle size={20} />
                   </div>
                   <div className="w-full flex-1">
-                    <Label className="text-xs text-[#6D6D6D]" htmlFor={`document-title-${idx}`}>
+                    <Label className="text-xs text-secondary" htmlFor={`document-title-${idx}`}>
                       Title
                     </Label>
                     <Input
@@ -403,7 +401,7 @@ export default function SectionDocuments({
                       onChange={
                         disabledProps ? () => {} : (e) => handleTitleChange(idx, e.target.value)
                       }
-                      className="h-auto border-none bg-transparent !px-0 !py-0 py-1 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-[#D9D9D9]"
+                      className="h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-tertiary"
                       disabled={disabledProps}
                     />
                   </div>
@@ -411,9 +409,9 @@ export default function SectionDocuments({
 
                 {/* Document source section */}
                 <div
-                  className={`rounded-lg border px-4 py-4 ${errors.perDoc?.[idx] ? "border-red-500" : "border-[#D9DFDF]"} space-y-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
+                  className={`rounded-lg border px-4 py-4 ${errors.perDoc?.[idx] ? "border-red-500" : "border-border"} space-y-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
                 >
-                  <Label className="mb-2 block text-xs text-[#6D6D6D]">Document Source</Label>
+                  <Label className="mb-2 block text-xs text-secondary">Document Source</Label>
 
                   {/* Show uploaded file info */}
                   {docInfo.isUploaded || doc.url ? (
@@ -429,7 +427,7 @@ export default function SectionDocuments({
                           </p>
                         </div>
                       </div>
-                      {docInfo.name !== 'LLC Agreement' && (
+                      {docInfo.name !== "LLC Agreement" && (
                         <button
                           type="button"
                           onClick={() => {
@@ -442,7 +440,6 @@ export default function SectionDocuments({
                           <FaRegTrashAlt className="text-sm text-[#FF4C0D]" size={14} />
                         </button>
                       )}
-                      
                     </div>
                   ) : (
                     <>
@@ -459,14 +456,14 @@ export default function SectionDocuments({
 
                 {/* {!docInfo.isUploaded && docInfo.url && docInfo.name && (
                   <div
-                    className={`mt-2 flex items-center gap-[12px] rounded-lg border border-[#D9DFDF] bg-white px-4 py-2 ${disabledProps ? "opacity-60" : ""}`}
+                    className={`mt-2 flex items-center gap-[12px] rounded-lg border border-border bg-white px-4 py-2 ${disabledProps ? "opacity-60" : ""}`}
                   >
-                    <div className="h-[30px] w-[30px] rounded-lg bg-[#00272C] p-2">
+                    <div className="h-[30px] w-[30px] rounded-lg bg-primary p-2">
                       <FaRegFolder className="text-white" size={14} />
                     </div>
                     <div className="w-full flex-1">
-                      <Label className="text-xs font-semibold text-[#222222]">{docInfo.name}</Label>
-                      <Label className="text-[10px] text-[#6D6D6D]">{docInfo.type}</Label>
+                      <Label className="text-xs font-semibold text-foreground">{docInfo.name}</Label>
+                      <Label className="text-[10px] text-secondary">{docInfo.type}</Label>
                     </div>
                   </div>
                 )} */}
@@ -485,7 +482,7 @@ export default function SectionDocuments({
       <div className="flex">
         <button
           type="button"
-          className={`flex w-auto cursor-pointer items-center gap-2 rounded-lg border border-[#00272C] px-4 py-2 text-sm font-semibold text-[#00272C] disabled:cursor-not-allowed disabled:opacity-60 max-md:text-xs`}
+          className={`flex w-auto cursor-pointer items-center gap-2 rounded-lg border border-primary px-4 py-2 text-sm font-semibold text-primary disabled:cursor-not-allowed disabled:opacity-60 max-md:text-xs`}
           onClick={disabledProps ? undefined : handleAddDocument}
           disabled={disabledProps}
         >
@@ -494,7 +491,7 @@ export default function SectionDocuments({
         </button>
       </div>
 
-      <hr className="my-6 border-[#D9DFDF]" />
+      <hr className="my-6 border-border" />
 
       {/* Navigation buttons */}
       <SubmitButton
@@ -572,7 +569,7 @@ const DocumentDropzone = ({
         <div
           className={`flex h-full w-full cursor-pointer flex-col items-center justify-center ${disabled ? "cursor-not-allowed" : ""}`}
         >
-          <IoDocumentTextOutline className="mb-2 text-[#6D6D6D]" size={24} />
+          <IoDocumentTextOutline className="mb-2 text-secondary" size={24} />
           <span className="px-2 text-center text-xs text-gray-400">
             {isDragActive ? "Drop file here" : "Drop file here or click to upload"}
           </span>

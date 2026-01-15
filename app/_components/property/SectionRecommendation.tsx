@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from "react";
-import Carousel from "../Carousel";
+import Carousel from "../ui/Carousel";
 import PropertyCard from "../home/PropertyCard";
 import { getRecommendationProperty } from "@/app/_services/property";
-import { DataProperty } from "@/app/_types/property";
+import { DataProperty, IDataBuyToken } from "@/app/_types/property";
 import IconSellingFast from "@/app/_assets/svg/IconSellingFast";
 import { getPropertyType } from "@/app/_helpers";
+import ModalBuyToken from "@/app/_components/property/ModalBuyToken";
+import { getDetailProperty } from "@/app/_services/property";
 
 interface PropertyStatus {
   title: string;
@@ -48,6 +50,14 @@ export default function SectionRecommendation({ propertyId }: SectionRecommendat
   const [recommendations, setRecommendations] = useState<Property[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [visibleModalBuyToken, setVisibleModalBuyToken] = useState(false);
+  const [visibleModalProceedPayment, setVisibleModalProceedPayment] = useState(false);
+  const [activeProperty, setActiveProperty] = useState<DataProperty | undefined>();
+  const [dataBuyToken, setDataBuyToken] = useState<IDataBuyToken | undefined>({
+    tokenCount: 0,
+    price: 0,
+    shares: 0,
+  });
 
   function getPropertyId(slug: string) {
     const newSlug = slug.split("-");
@@ -107,7 +117,6 @@ export default function SectionRecommendation({ propertyId }: SectionRecommendat
         setRecommendations(mappedProperties);
         setError(null);
       } catch (err) {
-        console.error("Error fetching recommendations:", err);
         setError("Failed to load recommendations");
       } finally {
         setIsLoading(false);
@@ -117,7 +126,14 @@ export default function SectionRecommendation({ propertyId }: SectionRecommendat
     fetchRecommendations();
   }, [propertyId]);
 
-  const renderLinkItem = (item: Property) => <PropertyCard property={item} />;
+  const renderLinkItem = (item: Property) => <PropertyCard property={item} onShowBuy={() => {
+    getDetailProperty(item.id.toString())
+      .then((res) => {
+        setActiveProperty(res.data);
+      })
+      .catch((err) => {});
+    setVisibleModalBuyToken(true);
+  }} />;
 
   if (isLoading) {
     return (
@@ -153,6 +169,13 @@ export default function SectionRecommendation({ propertyId }: SectionRecommendat
         renderItem={renderLinkItem}
         title="Products you might like"
       />
+    <ModalBuyToken
+      visible={visibleModalBuyToken}
+      setVisible={setVisibleModalBuyToken}
+      setVisibleModalProceedPayment={setVisibleModalProceedPayment}
+      property={activeProperty as DataProperty}
+      setDataBuyToken={setDataBuyToken}
+    />
     </section>
   );
 }
