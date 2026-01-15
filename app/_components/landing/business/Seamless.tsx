@@ -66,7 +66,7 @@ export default function Seamless() {
             transition: { duration: 0.4, delay: 0.3 },
           }}
           viewport={{ once: true }}
-          className="text-center text-secondary max-w-[516px] mx-auto"
+          className="text-center text-secondary-landing max-w-[516px] mx-auto"
         >
           Discover innovative solutions to reach global investors, and get financing in days not months.
         </motion.p>
@@ -154,16 +154,16 @@ function Card({
           boxShadow:
             "0px 10px 15px -3px rgba(0, 0, 0, 0.1), 0px 4px 6px -4px rgba(0, 0, 0, 0.1)",
         }}
-        className="absolute bottom-full right-full translate-x-1/2 translate-y-1/2 size-8 rounded-full bg-accent flex items-center justify-center"
+        className="absolute bottom-full right-full translate-x-1/2 translate-y-1/2 size-8 rounded-full bg-accent-landing flex items-center justify-center"
       >
-        <p className="text-sm text-foreground font-openSans-bold">{number}</p>
+        <p className="text-sm text-foreground-landing font-openSans-bold">{number}</p>
       </div>
-      <div className="h-16 w-16 min-w-16 border border-primary/10 bg-accent rounded-full flex items-center justify-center">
+      <div className="h-16 w-16 min-w-16 border border-primary-landing/10 bg-accent-landing rounded-full flex items-center justify-center">
         {icon}
       </div>
       <div className="space-y-0.5">
         <h2 className="font-openSans-semibold text-xl">{title}</h2>
-        <p className="text-sm text-foreground-100">{description}</p>
+        <p className="text-sm text-foreground-landing-100">{description}</p>
       </div>
     </motion.div>
   );

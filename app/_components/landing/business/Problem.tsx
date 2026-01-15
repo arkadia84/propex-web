@@ -64,7 +64,7 @@ export default function Problem() {
       <div className="grid lg:grid-cols-3 gap-6 relative z-10">
         <div className="space-y-6 lg:pr-10">
           <motion.p
-            className="text-foreground-100"
+            className="text-foreground-landing-100"
             initial={{ opacity: 0, y: "4rem" }}
             whileInView={{
               opacity: 1,
@@ -83,7 +83,7 @@ export default function Problem() {
               transition: { duration: 0.4, delay: 0.5 },
             }}
             viewport={{ once: true }}
-            className="text-foreground-100 text-lg font-openSans-semibold"
+            className="text-foreground-landing-100 text-lg font-openSans-semibold"
           >
             Get to know how we solve this problem
           </motion.p>
@@ -151,7 +151,7 @@ function Card({
       </div>
       <div>
         <h1 className="text-xl font-openSans-semibold">{title}</h1>
-        <p className="text-primary-100 text-sm">{description}</p>
+        <p className="text-primary-landing-100 text-sm">{description}</p>
       </div>
     </div>
   );

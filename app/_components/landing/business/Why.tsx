@@ -30,7 +30,7 @@ export default function Why() {
             transition: { duration: 0.4, delay: 0.2 },
           }}
           viewport={{ once: true }}
-          className="text-[28px] text-primary text-center font-openSans-semibold"
+          className="text-[28px] text-primary-landing text-center font-openSans-semibold"
         >
           Why leading developers and brokers choose Propex?
         </motion.h1>
@@ -42,7 +42,7 @@ export default function Why() {
             transition: { duration: 0.4, delay: 0.3 },
           }}
           viewport={{ once: true }}
-          className="text-center text-secondary"
+          className="text-center text-secondary-landing"
         >
           Zero upfront cost. Pay only when you succeed.
         </motion.p>
@@ -116,14 +116,14 @@ function DeveloperCard() {
         "px-4 lg:px-12 pt-12 pb-[75px] space-y-12 rounded-2xl relative h-full"
       }
     >
-      <div className="h-16 w-16 min-w-16 border absolute left-1/2 -translate-x-1/2 -top-8 border-primary/10 bg-accent rounded-full flex items-center justify-center">
+      <div className="h-16 w-16 min-w-16 border absolute left-1/2 -translate-x-1/2 -top-8 border-primary-landing/10 bg-accent-landing rounded-full flex items-center justify-center">
         <CoinBoxIcon />
       </div>
       <div className="space-y-1">
         <h2 className="font-openSans-semibold text-xl text-white text-center">
           For Developers
         </h2>
-        <p className="text-sm text-muted-100 text-center">
+        <p className="text-sm text-muted-landing-100 text-center">
           Developer signing contract on tablet
         </p>
       </div>
@@ -141,7 +141,7 @@ function DeveloperCard() {
             </div>
             <div className="space-y-1 leading-[28px]">
               <h2 className="text-white">{item.title}</h2>
-              <p className="text-xs text-muted-100">{item.description}</p>
+              <p className="text-xs text-muted-landing-100">{item.description}</p>
             </div>
           </div>
         ))}
@@ -186,14 +186,14 @@ function BuyerCard() {
         "px-4 lg:px-12 pt-12 pb-[75px] space-y-12  rounded-2xl relative h-full"
       }
     >
-      <div className="h-16 w-16 min-w-16 border absolute left-1/2 -translate-x-1/2 -top-8 border-primary/10 bg-accent rounded-full flex items-center justify-center">
+      <div className="h-16 w-16 min-w-16 border absolute left-1/2 -translate-x-1/2 -top-8 border-primary-landing/10 bg-accent-landing rounded-full flex items-center justify-center">
         <CoinBoxIcon />
       </div>
       <div className="space-y-1">
-        <h2 className="font-openSans-semibold text-xl text-primary text-center">
+        <h2 className="font-openSans-semibold text-xl text-primary-landing text-center">
           For Buyers
         </h2>
-        <p className="text-sm text-muted-200 text-center">
+        <p className="text-sm text-muted-landing-200 text-center">
           Buyer signing contract on tablet
         </p>
       </div>
@@ -204,8 +204,8 @@ function BuyerCard() {
               {item.icon}
             </div>
             <div className="space-y-1 leading-[28px]">
-              <h2 className="text-primary">{item.title}</h2>
-              <p className="text-xs text-muted-200">{item.description}</p>
+              <h2 className="text-primary-landing">{item.title}</h2>
+              <p className="text-xs text-muted-landing-200">{item.description}</p>
             </div>
           </div>
         ))}

@@ -16,7 +16,7 @@ export default function Story() {
             transition: { duration: 0.4, delay: 0.2 },
           }}
           viewport={{ once: true }}
-          className="text-[28px] text-primary lg:text-center font-openSans-semibold"
+          className="text-[28px] text-primary-landing lg:text-center font-openSans-semibold"
         >
           From project to online sales in 1 week
         </motion.h1>
@@ -28,7 +28,7 @@ export default function Story() {
             transition: { duration: 0.4, delay: 0.3 },
           }}
           viewport={{ once: true }}
-          className="lg:text-center text-secondary"
+          className="lg:text-center text-secondary-landing"
         >
           Partners like Clearview Real Estate show how tokenization brings speed and liquidity.
         </motion.p>
@@ -157,7 +157,7 @@ export default function Story() {
                 height={100}
                 className={"h-10 w-auto object-contain"}
               />
-              <p className="text-sm text-muted-300">Clearview Real Estate</p>
+              <p className="text-sm text-muted-landing-300">Clearview Real Estate</p>
             </motion.div>
           </div>
           <motion.div
@@ -172,14 +172,14 @@ export default function Story() {
           >
             <div className="flex items-center gap-3">
               <CalendarIcon />
-              <p className="text-muted-300">
+              <p className="text-muted-landing-300">
                 Launch time:{" "}
                 <span className="font-openSans-bold text-black">7 days</span>
               </p>
             </div>
             <div className="flex items-center gap-3">
               <CheckCircleIcon />
-              <p className="text-muted-300">
+              <p className="text-muted-landing-300">
                 Global buyer reach:{" "}
                 <span className="font-openSans-bold text-black">
                   15+ countries
@@ -188,7 +188,7 @@ export default function Story() {
             </div>
             <div className="flex items-center gap-3">
               <CheckCircleIcon />
-              <p className="text-muted-300">
+              <p className="text-muted-landing-300">
                 Liquidity improvement:{" "}
                 <span className="font-openSans-bold text-black">300%</span>
               </p>

@@ -114,7 +114,7 @@ export default function ForBusiness() {
           />
 
           {/* MIDDLE: divider */}
-          <div className="w-0.5 h-[52px] bg-tertiary rounded-full" />
+          <div className="w-0.5 h-[52px] bg-tertiary-landing rounded-full" />
 
           {/* RIGHT: TEXT — FIXED WIDTH TO BALANCE VISUALLY */}
           <div className=" flex justify-center">

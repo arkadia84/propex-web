@@ -40,7 +40,7 @@ const heroImageAnim = {
 
 export default function Hero() {
   return (
-    <section className="bg-background-600 relative min-h-screen overflow-hidden flex items-center lg:items-end py-32 lg:pb-0 lg:pt-50 text-white w-full">
+    <section className="bg-background-landing-600 relative min-h-screen overflow-hidden flex items-center lg:items-end py-32 lg:pb-0 lg:pt-50 text-white w-full">
       {/* Glow right */}
       <motion.div
         {...glowAnim(0.2)}
@@ -64,7 +64,7 @@ export default function Hero() {
       />
 
       {/* Bottom gradient */}
-      <div className="from-background-600 to-transparent bg-gradient-to-t absolute h-20 bottom-0 w-full left-0 z-20" />
+      <div className="from-background-landing-600 to-transparent bg-gradient-to-t absolute h-20 bottom-0 w-full left-0 z-20" />
 
       <div className="max-w-[1200px] w-full h-full justify-end flex mx-auto px-4 flex-col gap-12 lg:gap-19 relative z-10">
         {/* Text */}
@@ -80,7 +80,7 @@ export default function Hero() {
             {...fadeUp(0.4)}
             className="flex items-center flex-col justify-center gap-8"
           >
-            <p className="text-muted-100 text-center text-sm leading-[135%]">
+            <p className="text-muted-landing-100 text-center text-sm leading-[135%]">
               Sell real estate online, onboard global buyers, and transfer ownership with a click
             </p>
 

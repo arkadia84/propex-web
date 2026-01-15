@@ -38,7 +38,7 @@ export default function FooterCTA() {
         {/* Text + CTA */}
         <m.div {...fadeIn} className="space-y-8 relative z-10 max-w-[590px]">
           <div className="space-y-3">
-            <h1 className="text-3xl lg:text-[32px] text-primary lg:text-center font-openSans-semibold">
+            <h1 className="text-3xl lg:text-[32px] text-primary-landing lg:text-center font-openSans-semibold">
               Ready to launch your storefront?
             </h1>
             <p className="lg:text-2xl lg:text-center text-xl text-[#1e1e1e]">
@@ -60,17 +60,17 @@ export default function FooterCTA() {
                   "_blank"
                 )
               }
-              className="border-0 font-openSans-bold hover:bg-transparent text-primary hover:text-primary/50"
+              className="border-0 font-openSans-bold hover:bg-transparent text-primary-landing hover:text-primary-landing/50"
             >
               Learn More
             </OutlineButton>
           </div>
 
-          <div className="pt-8 space-y-4 border-t border-primary">
-            <p className="lg:text-center text-primary/70">
+          <div className="pt-8 space-y-4 border-t border-primary-landing">
+            <p className="lg:text-center text-primary-landing/70">
               Trusted by leading developers worldwide
             </p>
-            <div className="flex max-lg:flex-col lg:items-center justify-center gap-4 lg:gap-8 text-sm text-primary/60">
+            <div className="flex max-lg:flex-col lg:items-center justify-center gap-4 lg:gap-8 text-sm text-primary-landing/60">
               <p>✓ Enterprise Security</p>
               <p>✓ 24/7 Support</p>
               <p>✓ Global Compliance</p>
