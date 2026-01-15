@@ -10,10 +10,8 @@ import {
   WalletIcon,
 } from "../Icons";
 import { motion } from "motion/react";
-import { useTranslations } from "next-intl";
 
 export default function Why() {
-  const t = useTranslations("why");
   return (
     <section
       id="why-us"
@@ -34,7 +32,7 @@ export default function Why() {
           viewport={{ once: true }}
           className="text-[28px] text-primary text-center font-openSans-semibold"
         >
-          {t("title")}
+          Why leading developers and brokers choose Propex?
         </motion.h1>
         <motion.p
           initial={{ opacity: 0, y: "4rem" }}
@@ -46,7 +44,7 @@ export default function Why() {
           viewport={{ once: true }}
           className="text-center text-secondary"
         >
-          {t("description")}
+          Zero upfront cost. Pay only when you succeed.
         </motion.p>
       </div>
       <div className="relative max-w-[1200px] mx-auto">
@@ -85,21 +83,20 @@ export default function Why() {
 }
 
 function DeveloperCard() {
-  const t = useTranslations("why");
   const DEVELOPER_CARDS = [
     {
-      title: t("card_1_title_1"),
-      description: t("card_1_description_1"),
+      title: "Launch in days, not months",
+      description: "Get to market faster than traditional platforms",
       icon: <RocketIcon />,
     },
     {
-      title: t("card_1_title_2"),
-      description: t("card_1_description_2"),
+      title: "1% fees vs. 5-10% brokers",
+      description: "Significantly lower costs than traditional real estate",
       icon: <PercentageIcon />,
     },
     {
-      title: t("card_1_title_3"),
-      description: t("card_1_description_3"),
+      title: "Global crypto buyer pool",
+      description: "Access international investors instantly",
       icon: <GlobeIcon />,
     },
   ];
@@ -124,10 +121,10 @@ function DeveloperCard() {
       </div>
       <div className="space-y-1">
         <h2 className="font-openSans-semibold text-xl text-white text-center">
-          {t("card_1_title")}
+          For Developers
         </h2>
         <p className="text-sm text-muted-100 text-center">
-          {t("card_1_description")}
+          Developer signing contract on tablet
         </p>
       </div>
       <div className="space-y-6">
@@ -154,22 +151,20 @@ function DeveloperCard() {
 }
 
 function BuyerCard() {
-  const t = useTranslations("why");
-
   const BUYER_CARDS = [
     {
-      title: t("card_2_title_1"),
-      description: t("card_2_description_1"),
+      title: "Real property rights, not just bookings",
+      description: "Actual ownership backed by legal frameworks",
       icon: <GuardIcon />,
     },
     {
-      title: t("card_2_title_2"),
-      description: t("card_2_description_2"),
+      title: "Flexible installments in crypto or Fiat",
+      description: "Pay over time using your preferred cryptocurrency",
       icon: <WalletIcon />,
     },
     {
-      title: t("card_2_title_3"),
-      description: t("card_2_description_3"),
+      title: "Transparent, secure, on-chain",
+      description: "All transactions visible and verifiable on blockchain",
       icon: <EyeIcon />,
     },
   ];
@@ -196,10 +191,10 @@ function BuyerCard() {
       </div>
       <div className="space-y-1">
         <h2 className="font-openSans-semibold text-xl text-primary text-center">
-          {t("card_2_title")}
+          For Buyers
         </h2>
         <p className="text-sm text-muted-200 text-center">
-          {t("card_2_description")}
+          Buyer signing contract on tablet
         </p>
       </div>
       <div className="space-y-6">

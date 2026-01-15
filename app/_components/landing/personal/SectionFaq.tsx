@@ -3,14 +3,12 @@ import { LINK_FAQ } from "@/app/_config/appConfig";
 import { motion } from "framer-motion";
 import Image from "next/image";
 import { useState } from "react";
-import { useTranslations } from "next-intl";
 import { IoIosAdd, IoIosRemove } from "react-icons/io";
 import { HiOutlineExternalLink } from "react-icons/hi";
 
 export default function SectionFaq() {
   // Track open state using array instead of object
   const [openState, setOpenState] = useState([true, false, false, false]);
-  const t = useTranslations("faq");
   // Toggle individual accordion item
   const toggleAccordion = (idx: number) => {
     setOpenState((prev) => {
@@ -22,25 +20,25 @@ export default function SectionFaq() {
 
   const faqs = [
     {
-      questionKey: "question_1",
-      answerKey: "answer_1",
+      question: "What is Propex?",
+      answer: "Propex is a real estate tokenization platform that allows property owners to digitize and fractionalize real estate assets using blockchain technology. Buyers can purchase property by acquiring full or partial ownership of a company (LLC), which owns property rights, this is making real estate ownership more accessible, liquid, and efficient.",
     },
     {
-      questionKey: "question_2",
-      answerKey: "answer_2",
+      question: "What is real estate tokenization?",
+      answer: "Tokenization is the process of converting ownership rights of a real-world asset, such as real estate, into digital tokens on a blockchain. These tokens represent ownership in the asset, allowing for fractional ownership and seamless transfers.",
     },
     {
-      questionKey: "question_3",
-      answerKey: "answer_3",
+      question: "What is fractional ownership?",
+      answer: "Fractional ownership allows multiple investors to collectively own a portion of a property. Instead of buying an entire property, investors can purchase digital tokens representing a share of the asset.",
     },
     {
-      questionKey: "question_4",
-      answerKey: "answer_4",
+      question: "What do I own when I invest in Propex?",
+      answer: "When you invest through the Propex platform, you acquire digital tokens that represent ownership in a legal entity (such as an LLC) that holds the real estate asset. This structure ensures compliance and provides investors with rights to rental income and potential appreciation.",
     },
     {
-      questionKey: "question_5",
-      answerKey: "answer_5",
-      isComplex: true, // Flag to indicate this needs special rendering
+      question: "Why does Propex use LLCs in Wyoming?",
+      answer: "Wyoming LLCs offer strong legal protections, favorable business regulations, and clear blockchain-friendly laws. This structure ensures a secure and transparent framework for real estate tokenization and investor rights. More over, Wyoming has established a special regulatory framework allowing DAOs to register as LLCs. A DAO LLC can be member-managed (like a traditional LLC) or governed by smart contracts (like a classical DAO). This structure limits members' personal liability for the LLC's debts. For each tokenized real estate property:",
+      isComplex: true,
     },
   ];
 
@@ -55,7 +53,7 @@ export default function SectionFaq() {
       />
       <section className="max-w-[1088px] mx-auto flex flex-col z-10 relative">
         <h2 className="text-3xl text-center font-openSans-bold mb-12">
-          {t("title")}
+          Frequently Asked Questions
         </h2>
         <div className="w-full bg-white rounded-2xl shadow-[0_4px_24px_0px_rgba(0,0,0,0.06)] p-0">
           {faqs.map((faq, idx) => (
@@ -66,7 +64,7 @@ export default function SectionFaq() {
                 aria-expanded={!!openState[idx]}
                 aria-controls={`faq-panel-${idx}`}
               >
-                {t(faq.questionKey)}
+                {faq.question}
                 <span className="ml-4 flex-shrink-0 transition-transform duration-300">
                   {openState[idx] ? (
                     <IoIosRemove size={28} className="text-[#222]" />
@@ -87,29 +85,29 @@ export default function SectionFaq() {
                   <div className="px-8 pb-4">
                     {faq.isComplex ? (
                       <div className="text-[#6D6D6D] text-xs font-openSans">
-                        {t(faq.answerKey)}
+                        {faq.answer}
                         <br />
                         <br />
                         <ul className="list-decimal pl-4">
                           <li>
-                            <b>{t("answer_5_1_title")}</b> - {t("answer_5_1")}
+                            <b>Formation</b> - A new LLC (or series LLC) is registered in Wyoming, benefiting from a streamlined process with minimal paperwork. Governance is defined by a smart contract, articles of organization, and an operating agreement. Ownership is represented by digital tokens.
                           </li>
                           <li>
-                            <b>{t("answer_5_2_title")}</b> - {t("answer_5_2")}
+                            <b>Capital Distribution</b> - The LLC is represented by a NFT (ERC721) that can be sold or fractionalized by its owner. Issued tokens, typically named after the property, can be purchased by the LLC members which grant them with voting rights and ownership representation. Once they acquired tokens, token holders must ensure active governance in the companies they invest and comply with the jurisdictional regulations.
                           </li>
                           <li>
-                            <b>{t("answer_5_3_title")}</b> - {t("answer_5_3")}
+                            <b>Property Acquisition</b> - The LLC purchases the property, making token holders fractional owners.
                           </li>
                           <li>
-                            <b>{t("answer_5_4_title")}</b> - {t("answer_5_4")}
+                            <b>Governance & Earnings</b> - If the LLC asset generate revenue, members must actively vote in order to receive pro-rata income and capital gains after deductions for operational costs.
                           </li>
                         </ul>
                         <br />
-                        {t("token_values_fluctuate")}
+                        Token values fluctuate over time based on market dynamics and property performance.
                       </div>
                     ) : (
                       <div className="text-[#6D6D6D] text-xs font-openSans">
-                        {t(faq.answerKey)}
+                        {faq.answer}
                       </div>
                     )}
                   </div>
@@ -127,7 +125,7 @@ export default function SectionFaq() {
             whileTap={{ scale: 0.95 }}
             onClick={() => window.open(LINK_FAQ, "_blank")}
           >
-            {t("read_more")} <HiOutlineExternalLink size={16} />
+            Read More <HiOutlineExternalLink size={16} />
           </motion.button>
         </div>
       </section>

@@ -3,10 +3,8 @@ import Image from "next/image";
 import { SecondaryButton } from "../ui/Button";
 import { CalendarIcon, CheckCircleIcon } from "../Icons";
 import { motion } from "motion/react";
-import { useTranslations } from "next-intl";
 
 export default function Story() {
-  const t = useTranslations("story");
   return (
     <section className="pt-[77px] bg-white pb-16 px-4 space-y-12 rounded-3xl relative overflow-hidden">
       <div className="space-y-4 relative z-10">
@@ -20,7 +18,7 @@ export default function Story() {
           viewport={{ once: true }}
           className="text-[28px] text-primary lg:text-center font-openSans-semibold"
         >
-          {t("title")}
+          From project to online sales in 1 week
         </motion.h1>
         <motion.p
           initial={{ opacity: 0, y: "4rem" }}
@@ -32,7 +30,7 @@ export default function Story() {
           viewport={{ once: true }}
           className="lg:text-center text-secondary"
         >
-          {t("description")}
+          Partners like Clearview Real Estate show how tokenization brings speed and liquidity.
         </motion.p>
       </div>
       <div
@@ -128,7 +126,7 @@ export default function Story() {
               viewport={{ once: true }}
               className="h-8 flex items-center justify-center px-4 rounded-full border border-border-300 text-xs font-openSans-semibold w-fit uppercase"
             >
-              {t("success_story")}
+              Success Story
             </motion.div>
             <motion.h2
               initial={{ opacity: 0, y: "4rem" }}
@@ -140,7 +138,7 @@ export default function Story() {
               viewport={{ once: true }}
               className="text-2xl font-openSans-semibold"
             >
-              “{t("testimony")}”
+              "Propex made presales effortless. We launched our premium development project with global buyers in just one week."
             </motion.h2>
             <motion.div
               initial={{ opacity: 0, y: "4rem" }}
@@ -159,7 +157,7 @@ export default function Story() {
                 height={100}
                 className={"h-10 w-auto object-contain"}
               />
-              <p className="text-sm text-muted-300">{t("testimony_author")}</p>
+              <p className="text-sm text-muted-300">Clearview Real Estate</p>
             </motion.div>
           </div>
           <motion.div
@@ -175,24 +173,24 @@ export default function Story() {
             <div className="flex items-center gap-3">
               <CalendarIcon />
               <p className="text-muted-300">
-                {t("launch_time")}:{" "}
-                <span className="font-openSans-bold text-black">{t("launch_time_value")}</span>
+                Launch time:{" "}
+                <span className="font-openSans-bold text-black">7 days</span>
               </p>
             </div>
             <div className="flex items-center gap-3">
               <CheckCircleIcon />
               <p className="text-muted-300">
-                {t("global_buyer_reach")}:{" "}
+                Global buyer reach:{" "}
                 <span className="font-openSans-bold text-black">
-                  {t("global_buyer_reach_value")}
+                  15+ countries
                 </span>
               </p>
             </div>
             <div className="flex items-center gap-3">
               <CheckCircleIcon />
               <p className="text-muted-300">
-                {t("liquidity_improvement")}:{" "}
-                <span className="font-openSans-bold text-black">{t("liquidity_improvement_value")}</span>
+                Liquidity improvement:{" "}
+                <span className="font-openSans-bold text-black">300%</span>
               </p>
             </div>
           </motion.div>
@@ -213,7 +211,7 @@ export default function Story() {
                 )
               }
             >
-              {t("read_full_story")}
+              Read Full Story
             </SecondaryButton>
           </motion.div>
         </div>

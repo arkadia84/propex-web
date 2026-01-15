@@ -5,38 +5,35 @@ import { motion } from "motion/react";
 import Image from "next/image";
 import { ApartmentIcon, CoinBoxIcon, HomeCheckIcon } from "../Icons";
 import { SecondaryButton } from "../ui/Button";
-import { useTranslations } from "next-intl";
 
 export default function Seamless() {
-  const t = useTranslations("seamless");
-
   const CARDS = [
     {
-      title: t("card_1_title"),
-      description: t("card_1_description"),
+      title: "List your project",
+      description: "Upload property details, tokenization parameters, and launch your branded storefront",
       icon: <HomeCheckIcon />,
       number: 1,
       className:
         "lg:translate-x-[30%] lg:max-w-[362px] lg:right-full top-8 max-lg:left-0",
     },
     {
-      title: t("card_2_title"),
-      description: t("card_2_description"),
+      title: "Buyers purchase tokens in USDC or Fiat",
+      description: "Global investors can buy property tokens using cryptocurrency with flexible payment options",
       icon: <ApartmentIcon />,
       number: 2,
       className:
         "lg:translate-x-[40%] lg:right-full -bottom-11.5 max-lg:left-0",
     },
     {
-      title: t("card_3_title"),
-      description: t("card_3_description"),
+      title: "Installments & ownership tracked on-chain",
+      description: "All payments, ownership records, and transfer history maintained transparently on blockchain",
       icon: <ApartmentIcon />,
       number: 3,
       className: "lg:-translate-x-[45%] lg:left-full -bottom-6 max-lg:right-0",
     },
     {
-      title: t("card_4_title"),
-      description: t("card_4_description"),
+      title: "Ownership rights transfer instantly",
+      description: "Smart contracts automatically execute ownership transfers to a LLC upon payment completion",
       icon: <CoinBoxIcon />,
       number: 4,
       className: "lg:-translate-x-[15%] lg:left-full top-4.5 max-lg:right-0",
@@ -59,7 +56,7 @@ export default function Seamless() {
           viewport={{ once: true }}
           className="text-3xl lg:text-[32px] text-center font-openSans-semibold"
         >
-          {t("title")}
+          Seamless process
         </motion.h1>
         <motion.p
           initial={{ opacity: 0, y: "4rem" }}
@@ -71,7 +68,7 @@ export default function Seamless() {
           viewport={{ once: true }}
           className="text-center text-secondary max-w-[516px] mx-auto"
         >
-          {t("description")}
+          Discover innovative solutions to reach global investors, and get financing in days not months.
         </motion.p>
         <motion.div
           initial={{ opacity: 0, y: "4rem" }}
@@ -84,7 +81,7 @@ export default function Seamless() {
           className="flex justify-center"
         >
           <SecondaryButton onClick={() => window.open(BOOK_DEMO_URL, "_blank")}>
-            {t("book_demo_button")}
+            Book a Demo
           </SecondaryButton>
         </motion.div>
       </div>

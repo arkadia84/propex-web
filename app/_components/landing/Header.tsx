@@ -1,10 +1,9 @@
 "use client";
 import Image from "next/image";
 import React, { useState } from "react";
-import { usePathname, useRouter } from "@/i18n/routing";
+import { usePathname, useRouter } from "next/navigation";
 import { FiMenu, FiX } from "react-icons/fi";
 import { HiOutlineExternalLink } from "react-icons/hi";
-import { useTranslations } from "next-intl";
 
 import { LINK_PROPEX_APP, LINK_BLOG } from "@/app/_config/appConfig";
 import { OutlineButton, OutlineButtonSecondary } from "./ui/Button";
@@ -12,6 +11,22 @@ import { cn } from "@/app/_libs/utils";
 import { useMediaQuery } from "@/app/_hooks/useMediaQuery";
 import { motion } from "motion/react";
 import { ArrowLeft } from "lucide-react";
+
+const MENU_TITLES: Record<string, string> = {
+  about_us: "About Us",
+  for_investors: "For Investors",
+  for_owners: "For Owners",
+  propex_ai: "Propex AI",
+  blog: "Blog",
+  background: "Background",
+  for_business: "For Business",
+  our_process: "Our Process",
+  why_us: "Why Us?",
+  contact: "Contact",
+  personal: "Personal",
+  business: "Business",
+  launch_app: "Launch App",
+};
 
 const listMenu = [
   { title: "about_us", href: "#about" },
@@ -31,7 +46,6 @@ const listMenuBusiness = [
 ];
 
 const Header = () => {
-  const t = useTranslations("header");
   const router = useRouter();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const pathname = usePathname();
@@ -112,8 +126,8 @@ const Header = () => {
                 className={`text-base flex font-openSans-regular items-center gap-1 cursor-pointer transition-all duration-300 ${pathname === "/business" ? "text-white hover:text-white/70" : "text-black hover:text-gray-700"}`}
                 key={menu.title}
               >
-                {t(menu.title)}
-                {menu.title === "Blog" ? (
+                {MENU_TITLES[menu.title] || menu.title}
+                {menu.title === "blog" ? (
                   <HiOutlineExternalLink className="size-4" />
                 ) : null}
               </button>
@@ -124,14 +138,14 @@ const Header = () => {
                 onClick={() => window.open(LINK_PROPEX_APP)}
                 className="max-lg:hidden w-fit"
               >
-                {t("launch_app")}
+                Launch App
               </OutlineButtonSecondary>
             ) : (
               <OutlineButton
                 onClick={() => window.open(LINK_PROPEX_APP)}
                 className="max-lg:hidden w-fit"
               >
-                {t("launch_app")}
+                Launch App
               </OutlineButton>
             )}
           </nav>
@@ -199,8 +213,8 @@ const Header = () => {
                 className={`text-base flex font-openSans-regular items-center gap-1 text-black hover:text-gray-700 cursor-pointer`}
                 key={menu.title}
               >
-                {t(menu.title)}
-                {menu.title === "Blog" ? (
+                {MENU_TITLES[menu.title] || menu.title}
+                {menu.title === "blog" ? (
                   <HiOutlineExternalLink className="size-4" />
                 ) : null}
               </button>
@@ -209,7 +223,7 @@ const Header = () => {
               onClick={() => window.open(LINK_PROPEX_APP)}
               className="w-fit"
             >
-              {t("launch_app")}
+              Launch App
             </OutlineButton>
           </nav>
         </aside>
@@ -219,7 +233,6 @@ const Header = () => {
 };
 
 function Tab({ className }: { className?: string }) {
-  const t = useTranslations("header");
   const pathname = usePathname();
   const router = useRouter();
   const isMobile = useMediaQuery("(max-width: 768px)");
@@ -243,7 +256,7 @@ function Tab({ className }: { className?: string }) {
           }}
           className={`px-2.5 cursor-pointer h-[27px] flex items-center justify-center text-sm font-openSans-semibold rounded-full transition-all duration-300 ${pathname === tab.href ? "bg-accent text-primary" : pathname === "/business" ? "text-muted-100 hover:text-primary" : "text-muted-100 hover:text-primary"}`}
         >
-          {t(tab.label)}
+          {MENU_TITLES[tab.label] || tab.label}
         </button>
       ))}
     </div>
