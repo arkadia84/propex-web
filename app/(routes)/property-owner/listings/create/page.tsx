@@ -161,7 +161,7 @@ export default function CreateListingPage() {
 
   const handleSubmit = async () => {
     handleValidateForm();
-    // Validasi semua section sebelum submit
+    // Validate required fields before submit
     const sectionValidators = [
       validateAboutProperty,
       () => {
@@ -191,28 +191,12 @@ export default function CreateListingPage() {
           .forEach((error) => toast.error(error));
         return;
       }
-
-      if (i === sectionValidators.length - 1) {
-        if (form.leaseType === "leasehold") {
-          if (
-            form.leaseDuration === 0 ||
-            form.leaseDuration === null ||
-            form.leaseDuration === undefined ||
-            form.leaseDuration === ""
-          ) {
-            toast.error("Lease duration is required.");
-            setActiveStep(0);
-            setErrorLeaseDuration("Lease duration is required.");
-            return;
-          }
-        }
-      }
     }
-    // Jika semua valid, lanjut submit
-    // setVisibleModalSubmitListing(false)
+    // Validate final form
     const resultValidate = validatePropertyListing(form);
     if (!resultValidate.success) {
       Object.values(resultValidate.errors).forEach((error) => toast.error(error));
+      setVisibleModalSubmitListing(false);
       return;
     }
 
@@ -230,8 +214,8 @@ export default function CreateListingPage() {
       const formData = new FormData();
 
       // Add basic property information
-      formData.append("name", form.propertyName);
-      formData.append("description", form.description);
+      formData.append("name", form.propertyName || "");
+      formData.append("description", form.description || "");
       formData.append("type", String(form.propertyType));
       formData.append("leaseType", form.leaseType === "leasehold" ? "2" : "1");
       if (form.leaseDuration) {
@@ -258,14 +242,14 @@ export default function CreateListingPage() {
       formData.append("longitude", String(form.location.lng));
       formData.append("bedroomCount", String(form.bedroom ? form.bedroom : 0));
       formData.append("bathroomCount", String(form.bathroom ? form.bathroom : 0));
-      formData.append("landArea", String(form.area));
-      formData.append("propertyManagerContact", form.propertyManager);
-      formData.append("notaryContact", form.notary);
-      formData.append("realtorContact", form.realtor);
-      formData.append("value", String(form.totalAmountNeeded));
-      formData.append("financingDuration", String(form.financingDuration));
+      formData.append("landArea", String(form.area || 0));
+      formData.append("propertyManagerContact", form.propertyManager || "");
+      formData.append("notaryContact", form.notary || "");
+      formData.append("realtorContact", form.realtor || "");
+      formData.append("value", String(form.totalAmountNeeded || 0));
+      formData.append("financingDuration", String(form.financingDuration || 0));
       formData.append("minPurchase", String(1));
-      formData.append("minimumRaise", String(form.minimumRaise));
+      formData.append("minimumRaise", String(form.minimumRaise || 0));
       formData.append("isDraft", "false");
 
       // Add documents

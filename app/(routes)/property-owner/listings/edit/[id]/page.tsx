@@ -20,6 +20,7 @@ import {
   validatePerks,
   validateListingInfo,
   validatePerformance,
+  validatePropertyListing,
 } from "@/app/_utils/validation";
 import { toast } from "react-hot-toast";
 import SectionLocation from "@/app/_components/property-owner/listings/SectionLocation";
@@ -350,13 +351,19 @@ export default function EditListingPage() {
 
   const handleSubmit = async () => {
     handleValidateForm();
+    // Validate required fields before submit
     const sectionValidators = [
       validateAboutProperty,
-      () => ({ success: true, errors: {} }), // Location (skip for now)
+      () => {
+        return {
+          success: true,
+          errors: {},
+        };
+      },
+      // validateLocation,
       validateContacts,
       validateDocuments,
       validatePerks,
-      validatePerformance,
       validateListingInfo,
     ];
     for (let i = 0; i < sectionValidators.length; i++) {
@@ -364,7 +371,6 @@ export default function EditListingPage() {
       const result = sectionValidators[i](form);
       if (!result.success) {
         setActiveStep(i);
-
         toast.error("Please fill in all required fields.");
         setVisibleModalSubmitListing(false);
         Object.values(result.errors)
@@ -372,22 +378,13 @@ export default function EditListingPage() {
           .forEach((error) => toast.error(error));
         return;
       }
-
-      if (i === sectionValidators.length - 1) {
-        if (form.leaseType === "leasehold") {
-          if (
-            form.leaseDuration === 0 ||
-            form.leaseDuration === null ||
-            form.leaseDuration === undefined ||
-            form.leaseDuration === ""
-          ) {
-            toast.error("Lease duration is required.");
-            setActiveStep(0);
-            setErrorLeaseDuration("Lease duration is required.");
-            return;
-          }
-        }
-      }
+    }
+    // Validate final form
+    const resultValidate = validatePropertyListing(form);
+    if (!resultValidate.success) {
+      Object.values(resultValidate.errors).forEach((error) => toast.error(error));
+      setVisibleModalSubmitListing(false);
+      return;
     }
     // Ambil data lokasi terbaru dari Mapbox
     const updatedFormRaw = await getLocationDetails(form);
