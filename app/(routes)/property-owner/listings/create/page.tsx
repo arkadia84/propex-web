@@ -252,20 +252,22 @@ export default function CreateListingPage() {
       formData.append("minimumRaise", String(form.minimumRaise || 0));
       formData.append("isDraft", "false");
 
-      // Add documents
-      (form.documents as DocumentType[]).forEach((document: DocumentType, index: number) => {
-        formData.append(`documents.${index}.title`, document.title);
-        if (document.file) {
-          formData.append(`documents.${index}.file`, document.file);
-        } else {
-          // Create a placeholder file for documents without files (API requirement)
-          const placeholderBlob = new Blob([""], { type: "application/octet-stream" });
-          const placeholderFile = new File([placeholderBlob], "placeholder.txt", {
-            type: "text/plain",
-          });
-          formData.append(`documents.${index}.file`, placeholderFile);
-        }
-      });
+      // Add documents (only if there are valid documents)
+      if (form.documents && form.documents.length > 0) {
+        let documentIndex = 0;
+        (form.documents as DocumentType[]).forEach((document: DocumentType) => {
+          // Only add documents that have a title and either a file or url
+          if (document.title && (document.file || (document.url && document.url.trim() !== ""))) {
+            formData.append(`documents.${documentIndex}.title`, document.title);
+            if (document.file) {
+              formData.append(`documents.${documentIndex}.file`, document.file);
+            } else if (document.url) {
+              formData.append(`documents.${documentIndex}.url`, document.url);
+            }
+            documentIndex++;
+          }
+        });
+      }
 
       // Add perks
       form.perks.forEach(
@@ -291,33 +293,45 @@ export default function CreateListingPage() {
       formData.append("netOperatingIncome", String(form.performance.netOperatingIncome));
       formData.append("expensesAnnual", String(form.performance.expensesAnnual));
 
-      // Add photos
-      form.photos.forEach(
-        (photo: string | File | { id: string | number; url: string } | null, index: number) => {
-          if (!photo) return;
-          if (photo instanceof File) {
-            formData.append(`photos.${index}`, photo);
-          } else if (typeof photo === "string") {
-            // If photo is a base64 string from localStorage
-            const base64Data = photo.split(",")[1];
-            if (!base64Data) return; // skip if not valid base64
-            try {
-              const byteCharacters = atob(base64Data);
-              const byteArrays = [];
-              for (let i = 0; i < byteCharacters.length; i++) {
-                byteArrays.push(byteCharacters.charCodeAt(i));
+      // Add photos (only if there are valid photos)
+      if (form.photos && form.photos.length > 0) {
+        let photoIndex = 0;
+        form.photos.forEach(
+          (photo: string | File | { id: string | number; url: string } | null) => {
+            if (!photo) return;
+            if (photo instanceof File) {
+              formData.append(`photos.${photoIndex}`, photo);
+              photoIndex++;
+            } else if (typeof photo === "string" && photo.trim() !== "") {
+              // If photo is a base64 string from localStorage
+              const base64Data = photo.split(",")[1];
+              if (!base64Data) return; // skip if not valid base64
+              try {
+                const byteCharacters = atob(base64Data);
+                const byteArrays = [];
+                for (let i = 0; i < byteCharacters.length; i++) {
+                  byteArrays.push(byteCharacters.charCodeAt(i));
+                }
+                const byteArray = new Uint8Array(byteArrays);
+                const blob = new Blob([byteArray], { type: "image/jpeg" });
+                const file = new File([blob], `photo_${photoIndex}.jpg`, { type: "image/jpeg" });
+                formData.append(`photos.${photoIndex}`, file);
+                photoIndex++;
+              } catch (e) {
+                // Skip invalid base64
+                return;
               }
-              const byteArray = new Uint8Array(byteArrays);
-              const blob = new Blob([byteArray], { type: "image/jpeg" });
-              const file = new File([blob], `photo_${index}.jpg`, { type: "image/jpeg" });
-              formData.append(`photos.${index}`, file);
-            } catch (e) {
-              // Optionally log or toast error, but skip this photo
-              return;
+            } else if (typeof photo === "object" && photo !== null && "url" in photo && photo.url) {
+              // Handle photo objects with URL (existing photos)
+              formData.append(`photos.${photoIndex}.url`, photo.url);
+              if (photo.id) {
+                formData.append(`photos.${photoIndex}.id`, String(photo.id));
+              }
+              photoIndex++;
             }
           }
-        }
-      );
+        );
+      }
 
       const response = await createPropertyOwnerListing(formData);
       if (response) {

@@ -512,7 +512,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
           >
             <div className="w-full flex-1">
               <Label className="text-secondary text-xs" htmlFor="propertyName">
-                Property Name
+                Property Name <span className="text-red-500">*</span>
               </Label>
               <Input
                 id="propertyName"
