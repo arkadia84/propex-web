@@ -1,13 +1,41 @@
-"use client";
+import { Metadata } from "next";
 
-import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import FooterCTA from "@/app/_components/landing/business/FooterCTA";
+import ForBusiness from "@/app/_components/landing/business/ForBusiness";
+import Hero from "@/app/_components/landing/business/Hero";
+import Problem from "@/app/_components/landing/business/Problem";
+import Seamless from "@/app/_components/landing/business/Seamless";
+import Story from "@/app/_components/landing/business/Story";
+import Why from "@/app/_components/landing/business/Why";
+import { APP_URL } from "@/app/_config/appConfig";
 
-export default function RedirectPage() {
-  const router = useRouter();
-  useEffect(() => {
-    router.replace(process.env.NEXT_PUBLIC_LANDING_URL || "");
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  return null;
+export const metadata: Metadata = {
+  title: "Propex - For Business",
+  description: "Legally sell real estate worldwide in seconds",
+  metadataBase: new URL(APP_URL || "https://home.propex.app"),
+  openGraph: {
+    images: [
+      {
+        url: "/images/propex-business-og.png",
+        width: 1200,
+        height: 630,
+      },
+    ],
+  },
+};
+
+export default function Home() {
+  return (
+    <main className="overflow-hidden">
+      <Hero />
+      <div className="overflow-hidden max-w-[1440px] p-4 space-y-4 mx-auto">
+        <Problem />
+        <ForBusiness />
+        <Seamless />
+        <Why />
+        <Story />
+        <FooterCTA />
+      </div>
+    </main>
+  );
 }
