@@ -131,7 +131,7 @@ const BuyPropertySection = () => {
                     </svg>
                   </m.div>
                   <m.button
-                    className="bg-white text-[#0A5F65] border-2 border-[#0A5F65] px-4 py-2 rounded-full shadow-lg transition-all whitespace-nowrap text-sm md:text-sm font-openSans font-semibold"
+                    className="bg-white text-[#0A5F65] border-2 border-[#0A5F65] px-4 py-2 rounded-full shadow-lg transition-all whitespace-nowrap text-sm md:text-sm font-openSans-semibold"
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
                   >
@@ -153,7 +153,7 @@ const BuyPropertySection = () => {
             >
               <div className="flex flex-row items-start max-lg:hidden">
                 <m.button
-                  className="bg-white text-[#0A5F65] border-2 border-[#0A5F65] px-3 py-2 rounded-full shadow-lg transition-all mb-2 whitespace-nowrap text-sm md:text-sm font-openSans font-semibold"
+                  className="bg-white text-[#0A5F65] border-2 border-[#0A5F65] px-3 py-2 rounded-full shadow-lg transition-all mb-2 whitespace-nowrap text-sm md:text-sm font-openSans-semibold"
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                 >
@@ -195,7 +195,7 @@ const BuyPropertySection = () => {
             >
               <div className="flex flex-row-reverse items-start max-lg:hidden">
                 <m.button
-                  className="bg-white text-[#0A5F65] border-2 border-[#0A5F65] px-3 py-2 rounded-full shadow-lg transition-all mb-2 whitespace-nowrap text-sm md:text-sm font-openSans font-semibold"
+                  className="bg-white text-[#0A5F65] border-2 border-[#0A5F65] px-3 py-2 rounded-full shadow-lg transition-all mb-2 whitespace-nowrap text-sm md:text-sm font-openSans-semibold"
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                 >
@@ -238,7 +238,7 @@ const BuyPropertySection = () => {
               <div className="flex items-center flex-col">
                 <div className="z-20">
                   <m.button
-                    className="bg-white text-[#0A5F65] border-2 border-[#0A5F65] px-3 py-2 rounded-full shadow-lg transition-all text-sm md:text-sm font-openSans font-semibold"
+                    className="bg-white text-[#0A5F65] border-2 border-[#0A5F65] px-3 py-2 rounded-full shadow-lg transition-all text-sm md:text-sm font-openSans-semibold"
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
                   >

@@ -109,7 +109,7 @@ const Header = () => {
             {navigationList.map((menu) => (
               <button
                 onClick={() => handleMenuClick(menu)}
-                className={`text-base flex font-openSans items-center gap-1 cursor-pointer transition-all duration-300 ${pathname === "/business" ? "text-white hover:text-white/70" : "text-black hover:text-gray-700"}`}
+                className={`text-base flex font-openSans-regular items-center gap-1 cursor-pointer transition-all duration-300 ${pathname === "/business" ? "text-white hover:text-white/70" : "text-black hover:text-gray-700"}`}
                 key={menu.title}
               >
                 {t(menu.title)}
@@ -196,7 +196,7 @@ const Header = () => {
                 onClick={() => {
                   handleMenuClick(menu);
                 }}
-                className={`text-base flex font-openSans items-center gap-1 text-black hover:text-gray-700 cursor-pointer`}
+                className={`text-base flex font-openSans-regular items-center gap-1 text-black hover:text-gray-700 cursor-pointer`}
                 key={menu.title}
               >
                 {t(menu.title)}
