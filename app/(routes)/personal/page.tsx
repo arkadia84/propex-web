@@ -1,4 +1,5 @@
 "use client";
+
 import SectionBuyProperty from "@/app/_components/landing/personal/SectionBuyProperty";
 import Hero from "@/app/_components/landing/personal/Hero";
 import SectionPropexInvestor from "@/app/_components/landing/personal/SectionPropexInvestor";

@@ -1,7 +1,6 @@
 "use client";
 import { LazyMotion, domAnimation, m } from "framer-motion";
 import Image from "next/image";
-import { useTranslations } from "next-intl";
 
 /* ---------------- SHARED VARIANTS ---------------- */
 
@@ -33,7 +32,6 @@ const scaleIn = {
 const base = { duration: 0.8 };
 
 const BuyPropertySection = () => {
-  const t = useTranslations("home");
   return (
     <LazyMotion features={domAnimation}>
       <section
@@ -50,7 +48,7 @@ const BuyPropertySection = () => {
               animate={{ opacity: 1 }}
               transition={{ delay: 0.3, ...base }}
             >
-              {t("buy_easier")}
+              Buy Easier. Sell Smarter. Own Without Borders.
             </m.h1>
 
             <m.p
@@ -61,7 +59,7 @@ const BuyPropertySection = () => {
               viewport={{ once: true }}
               transition={{ delay: 0.6, ...base }}
             >
-              {t("buy_trade_finance")}
+              Buy, Trade, or Finance Property in Minutes — No Banks. No Borders. No Barriers.
             </m.p>
           </div>
 
@@ -131,11 +129,11 @@ const BuyPropertySection = () => {
                     </svg>
                   </m.div>
                   <m.button
-                    className="bg-white text-[#0A5F65] border-2 border-[#0A5F65] px-4 py-2 rounded-full shadow-lg transition-all whitespace-nowrap text-sm md:text-sm font-openSans font-semibold"
+                    className="bg-white text-[#0A5F65] border-2 border-[#0A5F65] px-4 py-2 rounded-full shadow-lg transition-all whitespace-nowrap text-sm md:text-sm font-openSans-semibold"
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
                   >
-                    {t("browse_properties")}
+                    Browse Properties
                   </m.button>
                 </div>
               </div>
@@ -153,11 +151,11 @@ const BuyPropertySection = () => {
             >
               <div className="flex flex-row items-start max-lg:hidden">
                 <m.button
-                  className="bg-white text-[#0A5F65] border-2 border-[#0A5F65] px-3 py-2 rounded-full shadow-lg transition-all mb-2 whitespace-nowrap text-sm md:text-sm font-openSans font-semibold"
+                  className="bg-white text-[#0A5F65] border-2 border-[#0A5F65] px-3 py-2 rounded-full shadow-lg transition-all mb-2 whitespace-nowrap text-sm md:text-sm font-openSans-semibold"
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                 >
-                  {t("understand_market_trends")}
+                  Understand the market trends from live transactions
                 </m.button>
                 <m.div
                   className="flex items-center mt-4"
@@ -195,11 +193,11 @@ const BuyPropertySection = () => {
             >
               <div className="flex flex-row-reverse items-start max-lg:hidden">
                 <m.button
-                  className="bg-white text-[#0A5F65] border-2 border-[#0A5F65] px-3 py-2 rounded-full shadow-lg transition-all mb-2 whitespace-nowrap text-sm md:text-sm font-openSans font-semibold"
+                  className="bg-white text-[#0A5F65] border-2 border-[#0A5F65] px-3 py-2 rounded-full shadow-lg transition-all mb-2 whitespace-nowrap text-sm md:text-sm font-openSans-semibold"
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                 >
-                  {t("get_market_sentiment")}
+                  Get market sentiment through data
                 </m.button>
                 <m.div
                   className="flex items-center mt-6"
@@ -238,11 +236,11 @@ const BuyPropertySection = () => {
               <div className="flex items-center flex-col">
                 <div className="z-20">
                   <m.button
-                    className="bg-white text-[#0A5F65] border-2 border-[#0A5F65] px-3 py-2 rounded-full shadow-lg transition-all text-sm md:text-sm font-openSans font-semibold"
+                    className="bg-white text-[#0A5F65] border-2 border-[#0A5F65] px-3 py-2 rounded-full shadow-lg transition-all text-sm md:text-sm font-openSans-semibold"
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
                   >
-                    {t("buy_token")}
+                    Buy Token
                   </m.button>
                 </div>
                 <div

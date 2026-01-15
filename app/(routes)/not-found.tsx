@@ -1,5 +1,5 @@
 "use client";
-import { useRouter } from "@/i18n/routing";
+import { useRouter } from "next/navigation";
 import { SecondaryButton } from "@/app/_components/landing/ui/Button";
 
 export default function NotFound() {

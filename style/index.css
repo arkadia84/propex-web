@@ -96,3 +96,20 @@
 .payment-card-property-active {
   box-shadow: 0px 1px 16px 0px #00000026;
 }
+
+.bg-propex-for-investor {
+  background: radial-gradient(50% 50% at 50% 50%, #5f8489 0%, #00272c 100%);
+}
+
+.card-propex-for-investor {
+  background: #ffffff80;
+  border: 1.5px solid #e0def766;
+  box-shadow: 0px 0px 50px 0px #7065f033;
+  backdrop-filter: blur(20px);
+}
+
+.card-propex-property-owners {
+  box-shadow: 0px 0px 50px 0px #7065f033;
+  backdrop-filter: blur(20px);
+  border: 1.5px solid #e0def766;
+}
