@@ -1,6 +1,5 @@
 "use client";
 import React, { useState } from "react";
-import { useTranslations } from "next-intl";
 import {
   MdKeyboardDoubleArrowDown,
   MdKeyboardDoubleArrowLeft,
@@ -41,7 +40,6 @@ interface Property {
 }
 
 export default function SectionMap() {
-  const t = useTranslations("section_map");
   // const [_blurOpacity, setBlurOpacity] = useState(1);
   const [isMinimized, setIsMinimized] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -55,13 +53,13 @@ export default function SectionMap() {
       id: 1,
       title: "Blue Lotus Villa",
       location: "Canggu, Indonesia",
-      ownership: t("leasehold"),
+      ownership: "Leasehold (20 Years)",
       pricePerToken: 60,
       value: 30000000,
       soldPercentage: 67,
       minToken: 3,
       status: {
-        title: t("hot_deal"),
+        title: "Hot Deal",
         icon: <IconFire />,
       },
       image: [
@@ -85,13 +83,13 @@ export default function SectionMap() {
       id: 2,
       title: "Summer Breeze Resort",
       location: "Canggu, Indonesia",
-      ownership: t("freehold"),
+      ownership: "Freehold",
       pricePerToken: 60,
       value: 30000000,
       soldPercentage: 67,
       minToken: 3,
       status: {
-        title: t("selling_fast"),
+        title: "Selling Fast",
         icon: <IconSellingFast />,
       },
       image: [
@@ -111,7 +109,7 @@ export default function SectionMap() {
       id: 3,
       title: "Villa Ombak Biru",
       location: "Canggu, Indonesia",
-      ownership: t("leasehold"),
+      ownership: "Leasehold (20 Years)",
       pricePerToken: 60,
       value: 200000,
       soldPercentage: 67,
@@ -140,7 +138,7 @@ export default function SectionMap() {
       id: 4,
       title: "Villa Ombak Biru",
       location: "Canggu, Indonesia",
-      ownership: t("leasehold"),
+      ownership: "Leasehold (20 Years)",
       pricePerToken: 60,
       value: 40000000,
       soldPercentage: 67,
@@ -169,7 +167,7 @@ export default function SectionMap() {
       id: 5,
       title: "Villa Ombak Biru",
       location: "Canggu, Indonesia",
-      ownership: t("leasehold"),
+      ownership: "Leasehold (20 Years)",
       pricePerToken: 60,
       value: 35000000,
       soldPercentage: 67,
@@ -198,7 +196,7 @@ export default function SectionMap() {
       id: 6,
       title: "Villa Ombak Biru",
       location: "Canggu, Indonesia",
-      ownership: t("leasehold"),
+      ownership: "Leasehold (20 Years)",
       pricePerToken: 60,
       value: 60000000,
       soldPercentage: 67,
@@ -266,7 +264,7 @@ export default function SectionMap() {
             <div className="px-4 flex-1 overflow-y-auto">
               <div className="mb-4 mt-4">
                 <p className="text-xs font-semibold text-[#222222]">
-                  {t("showing_properties", { count: properties.length })}
+                  Showing {properties.length} Properties
                 </p>
               </div>
 

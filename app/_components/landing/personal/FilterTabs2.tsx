@@ -1,6 +1,5 @@
 "use client";
 import { FC } from "react";
-import { useTranslations } from "next-intl";
 import IconFilters from "@/app/_assets/svg/IconFilters";
 
 interface IFilterTabsProps {
@@ -9,12 +8,11 @@ interface IFilterTabsProps {
 }
 
 const FilterTabs: FC<IFilterTabsProps> = ({ isMinimized, setIsModalOpen }) => {
-  const t = useTranslations("section_map");
   const locations = [
-    { key: "all", value: t("all") },
-    { key: "indonesia", value: t("indonesia") },
-    { key: "singapore", value: t("singapore") },
-    { key: "thailand", value: t("thailand") }
+    { key: "all", value: "All" },
+    { key: "indonesia", value: "Indonesia" },
+    { key: "singapore", value: "Singapore" },
+    { key: "thailand", value: "Thailand" }
   ];
 
   return (
@@ -22,12 +20,12 @@ const FilterTabs: FC<IFilterTabsProps> = ({ isMinimized, setIsModalOpen }) => {
       <div className="flex gap-4">
         <button
           onClick={() => setIsModalOpen(true)}
-          className="flex items-center gap-[10px] border border-[#D9DFDF] rounded-xl text-sm py-3 px-[15px] cursor-pointer text-black font-openSans font-semibold bg-white"
+          className="flex items-center gap-[10px] border border-[#D9DFDF] rounded-xl text-sm py-3 px-[15px] cursor-pointer text-black font-openSans-semibold bg-white"
         >
           <IconFilters />
-          <span className="max-md:hidden">{t("filters")}</span>
+          <span className="max-md:hidden">Filters</span>
         </button>
-        <div className={`border border-[#D9DFDF] bg-[#F8F8F7] flex gap-3 p-1 rounded-full font-openSans font-semibold ${isMinimized ? 'hidden' : ''} w-fit overflow-x-auto`}>
+        <div className={`border border-[#D9DFDF] bg-[#F8F8F7] flex gap-3 p-1 rounded-full font-openSans-semibold ${isMinimized ? 'hidden' : ''} w-fit overflow-x-auto`}>
           {locations.map((location) => (
             <button
               key={location.key} 
@@ -40,9 +38,9 @@ const FilterTabs: FC<IFilterTabsProps> = ({ isMinimized, setIsModalOpen }) => {
           ))}
         </div>
       </div>
-      <p className={`text-[#222222] text-xs font-openSans font-semibold ${isMinimized ? "mr-8" : "mr-4 max-sm:mr-0"} max-md:hidden`}>
-        <span>{isMinimized ? "" : t("showing")}</span>{" "}
-        130 {t("properties")}
+      <p className={`text-[#222222] text-xs font-openSans-semibold ${isMinimized ? "mr-8" : "mr-4 max-sm:mr-0"} max-md:hidden`}>
+        <span>{isMinimized ? "" : "Showing"}</span>{" "}
+        130 Properties
       </p>
     </div>
   );

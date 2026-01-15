@@ -4,11 +4,9 @@ import Image from "next/image";
 import { TertiaryButton } from "../ui/Button";
 import { motion, useScroll, useSpring, useTransform } from "motion/react";
 import { useRef } from "react";
-import { useTranslations } from "next-intl";
 
 export default function ForBusiness() {
   const scrollRef = useRef<HTMLDivElement>(null);
-  const t = useTranslations("for_business");
   const { scrollYProgress } = useScroll({
     target: scrollRef,
     offset: ["start end", "start start"],
@@ -44,7 +42,7 @@ export default function ForBusiness() {
             viewport={{ once: true }}
             className="text-center text-border"
           >
-            {t("title")}
+            PROPEX FOR BUSINESS
           </motion.p>
           <div className="space-y-4">
             <motion.h1
@@ -57,7 +55,7 @@ export default function ForBusiness() {
               viewport={{ once: true }}
               className="text-3xl lg:text-[32px] text-center font-openSans-semibold"
             >
-              {t("description")}
+              Your brand. Our marketplace engine.
             </motion.h1>
             <motion.p
               initial={{ opacity: 0, y: "4rem" }}
@@ -69,7 +67,7 @@ export default function ForBusiness() {
               viewport={{ once: true }}
               className="text-center text-border"
             >
-              {t("custom_branded_experience")}
+              Custom branded experience powered by Propex infrastructure
             </motion.p>
             <motion.div
               initial={{ opacity: 0, y: "4rem" }}
@@ -90,7 +88,7 @@ export default function ForBusiness() {
                 }
                 className="mx-auto"
               >
-                {t("see_how_it_works")}
+                See How It Works
               </TertiaryButton>
             </motion.div>
           </div>
@@ -116,11 +114,11 @@ export default function ForBusiness() {
           />
 
           {/* MIDDLE: divider */}
-          <div className="w-0.5 h-[52px] bg-tertiary rounded-full" />
+          <div className="w-0.5 h-[52px] bg-tertiary-landing rounded-full" />
 
           {/* RIGHT: TEXT — FIXED WIDTH TO BALANCE VISUALLY */}
           <div className=" flex justify-center">
-            <p className="text-center">{t("clearview_storefront")}</p>
+            <p className="text-center">Clear View Storefront</p>
           </div>
         </motion.div>
         <div

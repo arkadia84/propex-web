@@ -1,7 +1,6 @@
 "use client";
 import { motion } from "framer-motion";
 import Image from "next/image";
-import { useTranslations } from "next-intl";
 
 import IconRegisterList from "@/app/_assets/svg/IconRegisterList";
 import IconFundraising from "@/app/_assets/svg/IconFundraising";
@@ -9,7 +8,6 @@ import { LINK_LIST_PROPERTY } from "@/app/_config/appConfig";
 import IconUseEntities from "@/app/_assets/svg/IconUseEntities";
 
 const SectionPropexPropertyOwners = () => {
-  const t = useTranslations("property_owner");
   return (
     <section
       className="w-full bg-white py-16 px-4 sm:px-8 md:px-16 lg:px-20 overflow-hidden rounded-2xl"
@@ -26,13 +24,13 @@ const SectionPropexPropertyOwners = () => {
           viewport={{ once: true }}
         >
           <p className="text-base uppercase tracking-wide text-[#6d6d6d] mb-4">
-            {t("title")}
+            PROPEX FOR PROPERTY OWNERS
           </p>
           <h1 className="text-[28px] font-openSans-semibold text-[#00272C] mb-2">
-            {t("description")}
+            Sell Your Property Faster and Smarter
           </h1>
           <p className="text-md md:text-base text-[#6d6d6d] max-w-[516px] mx-auto">
-            {t("discover_innovative_solutions")}
+            Discover innovative solutions to reach global investors, and get financing in days -- not months.
           </p>
           <motion.button
             className="mt-6 bg-[#00272C] text-white px-[35px] py-[10.5px] rounded-xl shadow-lg hover:bg-[#003740] transition-all font-openSans-semibold cursor-pointer"
@@ -40,7 +38,7 @@ const SectionPropexPropertyOwners = () => {
             whileTap={{ scale: 0.95 }}
             onClick={() => window.open(LINK_LIST_PROPERTY, "_blank")}
           >
-            {t("list_your_property_cta_button")}
+            List Your Property & Unlock Global Capital
           </motion.button>
         </motion.div>
 
@@ -89,10 +87,10 @@ const SectionPropexPropertyOwners = () => {
                 <h3
                   className={`text-lg font-plusJakartaSans font-bold text-[#00272C] mb-1`}
                 >
-                  {t("innovative_financing_title")}
+                  Innovative Financing
                 </h3>
                 <p className="text-sm text-[#555555]">
-                  {t("innovative_financing_text")}
+                  Increase your global outreach for liquidity and get more exit options.
                 </p>
               </div>
             </div>
@@ -120,10 +118,10 @@ const SectionPropexPropertyOwners = () => {
                 <h3
                   className={`text-lg font-plusJakartaSans font-bold text-[#00272C] mb-1`}
                 >
-                  {t("register_and_list_properties_title")}
+                  Register & List Properties
                 </h3>
                 <p className="text-sm text-[#555555]">
-                  {t("register_and_list_properties_text")}
+                  Easily onboard and tokenize your lease to reach global crypto holders.
                 </p>
               </div>
             </div>
@@ -151,10 +149,10 @@ const SectionPropexPropertyOwners = () => {
                 <h3
                   className={`text-lg font-plusJakartaSans font-bold text-[#00272C] mb-1`}
                 >
-                  {t("use_entities_to_sell_easily_title")}
+                  Use Entities to Sell Easily
                 </h3>
                 <p className="text-sm text-[#555555]">
-                  {t("use_entities_to_sell_easily_text")}
+                  Optimize your taxation, ease the management and inheritance transfer while getting liabilities protection.
                 </p>
               </div>
             </div>

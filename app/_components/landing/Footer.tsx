@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { useTranslations } from "next-intl";
-import { Link, usePathname } from "@/i18n/routing";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Mail } from "lucide-react";
 import { toast } from "sonner";
 import { PrimaryButton } from "@/app/_components/landing/ui/Button";
@@ -17,6 +17,19 @@ import {
   XTwitterIcon,
   YoutubeIcon,
 } from "./Icons";
+
+const MENU_TITLES: Record<string, string> = {
+  about_us: "About Us",
+  for_investors: "For Investors",
+  for_owners: "For Owners",
+  propex_ai: "Propex AI",
+  blog: "Blog",
+  background: "Background",
+  for_business: "For Business",
+  our_process: "Our Process",
+  why_us: "Why Us?",
+  contact_us: "Contact Us",
+};
 
 const LIST_MENU_PERSONAL = [
   { title: "about_us", href: "#about" },
@@ -35,7 +48,6 @@ const LIST_MENU_BUSINESS = [
 ];
 
 function NavigationLinks({ list }: { list: typeof LIST_MENU_PERSONAL }) {
-  const t = useTranslations("footer");
   return (
     <>
       {list.map((menu) => (
@@ -44,7 +56,7 @@ function NavigationLinks({ list }: { list: typeof LIST_MENU_PERSONAL }) {
           href={menu.href ?? "/"}
           className="text-white underline hover:text-gray-300"
         >
-          {t(menu.title)}
+          {MENU_TITLES[menu.title] || menu.title}
         </Link>
       ))}
     </>
@@ -81,7 +93,6 @@ function SocialLinks() {
 }
 
 export default function Footer() {
-  const t = useTranslations("footer");
   const pathname = usePathname();
   const navigationList =
     pathname === "/" ? LIST_MENU_BUSINESS : LIST_MENU_PERSONAL;
@@ -96,12 +107,12 @@ export default function Footer() {
   const handleSubscribe = async () => {
     // Validate email input
     if (!email.trim()) {
-      toast.error(t("email_validation_required"));
+      toast.error("Please enter your email");
       return;
     }
 
     if (!validateEmail(email)) {
-      toast.error(t("email_validation_error"));
+      toast.error("Please enter a valid email address");
       return;
     }
 
@@ -128,13 +139,13 @@ export default function Footer() {
         throw new Error(errorData.error || "Failed to subscribe");
       }
 
-      toast.success(t("thank_you_for_subscribing"));
+      toast.success("Thank you for subscribing! Check your email.");
       setEmail("");
     } catch (error) {
       const errorMessage =
-        error instanceof Error ? error.message : t("failed_to_subscribe");
+        error instanceof Error ? error.message : "Failed to subscribe";
       toast.error(errorMessage);
-      console.error(t("subscription_error"), error);
+      console.error("Subscription error", error);
     } finally {
       setIsLoading(false);
     }
@@ -179,7 +190,7 @@ export default function Footer() {
           <div className="flex flex-row justify-between px-8 max-sm:flex-col lg:items-center">
             {/* Contact */}
             <div className="flex flex-col gap-6">
-              <h2 className="text-white">{t("contact_us_title")}</h2>
+              <h2 className="text-white">Contact us:</h2>
 
               <div className="flex flex-col gap-3">
                 <div className="flex items-center space-x-3 text-white">
@@ -197,22 +208,22 @@ export default function Footer() {
             {/* Newsletter */}
             <div className="max-w-[480px] rounded-lg py-8 lg:px-8">
               <h2 className="mb-4 text-2xl font-bold text-white">
-                {t("subscribe_title")}
+                Never Miss a Hot Deal Again — Join the List
               </h2>
               <p className="mb-6 text-gray-300">
-                {t("subscribe_description")}
+                Subscribe for exclusive updates, market trends, and new property listings.
               </p>
 
               <div className="flex items-center gap-2 rounded-lg bg-white p-2">
                 <Input
                   type="email"
-                  placeholder={t("email")}
+                  placeholder="Email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="border-0 bg-white outline-0 focus-visible:ring-0 focus-visible:ring-offset-0"
                 />
                 <PrimaryButton onClick={handleSubscribe} disabled={isLoading}>
-                  {isLoading ? t("subscribing") : t("subscribe")}
+                  {isLoading ? "Subscribing..." : "Subscribe"}
                 </PrimaryButton>
               </div>
             </div>
@@ -223,20 +234,20 @@ export default function Footer() {
           <div className="border-t border-white pt-8">
             <div className="flex flex-col items-center gap-8 md:flex-row max-md:gap-2">
               <div className="mb-4 text-sm text-white md:mb-0">
-                {t("copyright")}
+                © 2025 Propex. All Right Reserved
               </div>
 
               <Link
                 href="/privacy"
                 className="text-sm text-white underline transition-colors hover:text-gray-400"
               >
-                {t("privacy_policy")}
+                Privacy Policy
               </Link>
               <Link
                 href="/terms-of-service"
                 className="text-sm text-white underline transition-colors hover:text-gray-400"
               >
-                {t("terms_of_service")}
+                Terms of Service
               </Link>
             </div>
           </div>
