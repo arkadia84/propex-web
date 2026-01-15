@@ -37,7 +37,7 @@ const PropertyCard = ({ property }: { property: Property }) => {
       className="relative bg-white rounded-xl w-[240px] max-md:w-full p-2 border border-[#F2F2F280] z-0">
       {/* Label Status */}
       {property.status.title && (
-        <div className="absolute -top-2 left-4 text-black text-sm font-openSans font-semibold px-3 py-1 rounded-full shadow-card-status flex items-center gap-1 bg-white z-10">
+        <div className="absolute -top-2 left-4 text-black text-sm font-openSans-semibold px-3 py-1 rounded-full shadow-card-status flex items-center gap-1 bg-white z-10">
           <div className='w-4 h-4'>
             {property.status.icon}
           </div>
@@ -74,7 +74,7 @@ const PropertyCard = ({ property }: { property: Property }) => {
               className="w-[30px] h-[30px] rounded-full border border-white"
             />
           ))}
-          <div className="text-xs bg-[#F6FFDC] py-1 px-2 flex gap-1 border border-white rounded-full text-[#222222] font-openSans font-semibold">
+          <div className="text-xs bg-[#F6FFDC] py-1 px-2 flex gap-1 border border-white rounded-full text-[#222222] font-openSans-semibold">
             <FiUsers />
             {property.extraBuyers || 250}
           </div>
@@ -90,7 +90,7 @@ const PropertyCard = ({ property }: { property: Property }) => {
               className="w-[30px] h-[30px] rounded-full border border-white"
             />
           ))}
-          <div className="text-xs bg-[#F6FFDC] py-1 px-2 flex gap-1 border border-white rounded-full text-[#222222] font-openSans font-semibold">
+          <div className="text-xs bg-[#F6FFDC] py-1 px-2 flex gap-1 border border-white rounded-full text-[#222222] font-openSans-semibold">
             <FiUsers />
             {property.extraBuyers || 250}
           </div>
@@ -99,7 +99,7 @@ const PropertyCard = ({ property }: { property: Property }) => {
 
       <div className="px-3 mb-2 mt-4">
         {/* Nama Properti */}
-        <h2 className="text-sm text-[#222222] font-openSans font-semibold">{property.title || 'Property Name'}</h2>
+        <h2 className="text-sm text-[#222222] font-openSans-semibold">{property.title || 'Property Name'}</h2>
         <div className=''>
           {/* Lokasi Properti */}
           <p className="text-[10px] text-[#6D6D6D]">{property.location || 'Location'} | {property.ownership || 'Ownership Type'}</p>
@@ -118,7 +118,7 @@ const PropertyCard = ({ property }: { property: Property }) => {
                 className='w-3 h-3'
               />
               <p className="text-xs text-[#222222]">
-                <span className='font-openSans font-semibold'>{property.pricePerToken ? property.pricePerToken : '0'}</span> / {t("token")}
+                <span className='font-openSans-semibold'>{property.pricePerToken ? property.pricePerToken : '0'}</span> / {t("token")}
               </p>
             </div>
             {/* <p className="text-[10px] text-[#6D6D6D]">Min. {property.minToken || 3} Token</p> */}
@@ -131,7 +131,7 @@ const PropertyCard = ({ property }: { property: Property }) => {
                   <IoMdPricetags color='#6D6D6D' size={10} />
                     <span className='text-[#6D6D6D] text-[10px]'>{t("value")}</span>
                 </div>
-                <span className='text-xs font-openSans font-semibold'>${property.value.toLocaleString() || '0.00'}</span>
+                <span className='text-xs font-openSans-semibold'>${property.value.toLocaleString() || '0.00'}</span>
               </div>
             </div>
           )}
