@@ -5,8 +5,8 @@
   font-display: swap;
 }
 @font-face {
-  font-family: "OpenSans-SemiBold";
-  src: url("/fonts/OpenSans-Semibold.ttf") format("truetype");
+  font-family: "OpenSans-Semibold";
+  src: url("/fonts/OpenSans-SemiBold.ttf") format("truetype");
   font-display: swap;
 }
 @font-face {
