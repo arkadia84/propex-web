@@ -36,7 +36,7 @@ const Header = () => {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const pathname = usePathname();
   const navigationList =
-    pathname === "/business"
+    pathname === "/"
       ? listMenuBusiness
       : pathname === "/learn-more" || pathname === "/privacy"
         ? []
@@ -66,7 +66,7 @@ const Header = () => {
       >
         <header
           style={{
-            background: pathname === "/business" ? "#00272C" : "#FFFFFF",
+            background: pathname === "/" ? "#00272C" : "#FFFFFF",
             boxShadow: "0px 4px 8px rgba(0, 0, 0, 0.16)",
           }}
           className="flex items-center justify-between h-20 px-4 md:px-12 shadow-none w-full rounded-2xl"
@@ -90,7 +90,7 @@ const Header = () => {
                 width={200}
                 height={200}
                 src={
-                  pathname === "/business"
+                  pathname === "/"
                     ? "/images/balirealtx-logo-inverted.png"
                     : "/images/balirealtx-logo.png"
                 }
@@ -109,7 +109,7 @@ const Header = () => {
             {navigationList.map((menu) => (
               <button
                 onClick={() => handleMenuClick(menu)}
-                className={`text-base flex font-openSans items-center gap-1 cursor-pointer transition-all duration-300 ${pathname === "/business" ? "text-white hover:text-white/70" : "text-black hover:text-gray-700"}`}
+                className={`text-base flex font-openSans items-center gap-1 cursor-pointer transition-all duration-300 ${pathname === "/" ? "text-white hover:text-white/70" : "text-black hover:text-gray-700"}`}
                 key={menu.title}
               >
                 {t(menu.title)}
@@ -119,7 +119,7 @@ const Header = () => {
               </button>
             ))}
 
-            {pathname === "/business" ? (
+            {pathname === "/" ? (
               <OutlineButtonSecondary
                 onClick={() => window.open(LINK_PROPEX_APP)}
                 className="max-lg:hidden w-fit"
@@ -138,7 +138,7 @@ const Header = () => {
 
           {/* Hamburger Icon for Mobile */}
           <button
-            className={`sm:hidden flex items-center cursor-pointer justify-center p-2 rounded-lg ${pathname === "/business" ? "text-white" : "text-foreground"}`}
+            className={`sm:hidden flex items-center cursor-pointer justify-center p-2 rounded-lg ${pathname === "/" ? "text-white" : "text-foreground"}`}
             onClick={() => setDrawerOpen(true)}
             aria-label="Open menu"
           >
@@ -227,7 +227,7 @@ function Tab({ className }: { className?: string }) {
     <div
       style={{
         background:
-          pathname === "/business"
+          pathname === "/"
             ? isMobile
               ? "#f4f4f4"
               : "#1C3739"
@@ -241,7 +241,7 @@ function Tab({ className }: { className?: string }) {
           onClick={() => {
             router.push(tab.href);
           }}
-          className={`px-2.5 cursor-pointer h-[27px] flex items-center justify-center text-sm font-openSans-semibold rounded-full transition-all duration-300 ${pathname === tab.href ? "bg-accent text-primary" : pathname === "/business" ? "text-muted-100 hover:text-primary" : "text-muted-100 hover:text-primary"}`}
+          className={`px-2.5 cursor-pointer h-[27px] flex items-center justify-center text-sm font-openSans-semibold rounded-full transition-all duration-300 ${pathname === tab.href ? "bg-accent text-primary" : pathname === "/" ? "text-muted-100 hover:text-primary" : "text-muted-100 hover:text-primary"}`}
         >
           {t(tab.label)}
         </button>
@@ -254,11 +254,11 @@ export default Header;
 
 const TABS = [
   {
-    label: "personal",
+    label: "business",
     href: "/",
   },
   {
-    label: "business",
-    href: "/business",
+    label: "personal",
+    href: "/personal",
   },
 ];

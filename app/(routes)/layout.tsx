@@ -17,7 +17,7 @@ export default function RoutesLayout({ children }: { children: React.ReactNode }
       pathname?.startsWith(`/${locale}/`) ||
       pathname === `/${locale}` ||
       pathname === "/" ||
-      pathname === "/business" ||
+      pathname === "/personal" ||
       pathname === "/privacy" ||
       pathname === "/learn-more" ||
       pathname === "/terms-of-service" ||

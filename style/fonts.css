@@ -42,4 +42,11 @@
   font-display: swap;
 }
 
+/* Plus Jakarta Sans */
+@font-face {
+  font-family: "PlusJakarta-Sans";
+  src: url("/fonts/PlusJakartaSans-VariableFont_wght.woff2") format("woff2");
+  font-display: swap;
+}
+
 /*# sourceMappingURL=fonts.css.map */

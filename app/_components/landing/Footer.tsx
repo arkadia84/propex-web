@@ -31,7 +31,7 @@ const LIST_MENU_BUSINESS = [
   { title: "for_business", href: "#business" },
   { title: "our_process", href: "#our-process" },
   { title: "why_us", href: "#why-us" },
-  { title: "contact", href: "#contact" },
+  { title: "contact_us", href: "#contact" },
 ];
 
 function NavigationLinks({ list }: { list: typeof LIST_MENU_PERSONAL }) {
@@ -84,7 +84,7 @@ export default function Footer() {
   const t = useTranslations("footer");
   const pathname = usePathname();
   const navigationList =
-    pathname === "/business" ? LIST_MENU_BUSINESS : LIST_MENU_PERSONAL;
+    pathname === "/" ? LIST_MENU_BUSINESS : LIST_MENU_PERSONAL;
 
   const [email, setEmail] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -153,8 +153,8 @@ export default function Footer() {
             <Image
               width={200}
               height={200}
-              src="/images/LogoPropexWhite.png"
-              alt="Propex Logo"
+              src="/images/balirealtx-logo-inverted.png"
+              alt="Balirealtx Logo"
               className="h-auto w-full max-w-32"
             />
 

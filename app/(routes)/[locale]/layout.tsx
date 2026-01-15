@@ -34,13 +34,13 @@ export default async function LocaleLayout({
     <NextIntlClientProvider locale={locale} messages={messages}>
       <section className="relative min-h-screen w-full flex-col items-center justify-between">
         <Header />
-        {children}
-        {/* Beehiiv Attribution Script */}
-        <Script
-          src="https://subscribe-forms.beehiiv.com/attribution.js"
-          async
-          strategy="afterInteractive"
-        />
+          {children}
+          {/* Beehiiv Attribution Script */}
+          <Script
+            src="https://subscribe-forms.beehiiv.com/attribution.js"
+            async
+            strategy="afterInteractive"
+          />
         <Footer />
       </section>
     </NextIntlClientProvider>
