@@ -1,6 +1,5 @@
 import React from "react";
 import Image from "next/image";
-import { useTranslations } from "next-intl";
 import { FiUsers } from "react-icons/fi";
 import { IoMdPricetags } from "react-icons/io";
 
@@ -30,7 +29,6 @@ interface Property {
 }
 
 const PopupCardMap = ({ property }: { property: Property }) => {
-  const t = useTranslations("section_map");
   return (
     <div className="relative bg-white rounded-xl w-[580px] max-w-full">
       {property.status.title && (
@@ -82,18 +80,18 @@ const PopupCardMap = ({ property }: { property: Property }) => {
                     <span className="font-openSans-semibold">
                       {property.pricePerToken ? property.pricePerToken : "0"}
                     </span>{" "}
-                    / {t("token")}
+                    / Token
                   </p>
                 </div>
                 {/* <p className="text-[10px] text-[#6D6D6D]">Min. {property.minToken || 3} Token</p> */}
-                <p className="text-[10px] text-[#6D6D6D]">{t("per_token")}</p>
+                <p className="text-[10px] text-[#6D6D6D]">Per Token</p>
               </div>
               {!!property.value && (
                 <div className="w-full flex gap-2 border border-[#D9DFDF] rounded-lg py-[5px] px-[6px] pr-4 items-center">
                   <div className="flex flex-col">
                     <div className="flex gap-1 items-center">
                       <IoMdPricetags color="#6D6D6D" size={10} />
-                      <span className="text-[#6D6D6D] text-[10px]">{t("value")}</span>
+                      <span className="text-[#6D6D6D] text-[10px]">Value</span>
                     </div>
                     <span className="text-xs font-openSans-semibold">
                       ${property.value.toLocaleString() || "0.00"}
@@ -109,7 +107,7 @@ const PopupCardMap = ({ property }: { property: Property }) => {
             <div className="flex justify-between mb-1">
               <span className="text-sm">{property.soldPercentage}%</span>
               <span className="text-sm text-gray-500">
-                {property.soldAmount}/{property.totalTokens} {t("token")}
+                {property.soldAmount}/{property.totalTokens} Token
               </span>
             </div>
             <div className="w-full bg-gray-200 h-1.5 rounded-full">
@@ -140,7 +138,7 @@ const PopupCardMap = ({ property }: { property: Property }) => {
             </div>
 
             <button className="bg-[#00272C] text-white font-openSans-medium py-2 px-6 rounded-lg text-sm cursor-pointer">
-              {t("buy_now")}
+              Buy Now
             </button>
           </div>
         </div>

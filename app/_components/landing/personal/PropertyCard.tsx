@@ -2,7 +2,6 @@
 
 import React, { useState } from 'react';
 import Image from 'next/image';
-import { useTranslations } from 'next-intl';
 import { FiUsers } from "react-icons/fi";
 import { IoMdPricetags } from 'react-icons/io';
 
@@ -28,7 +27,6 @@ interface Property {
 }
 
 const PropertyCard = ({ property }: { property: Property }) => {
-  const t = useTranslations("section_map");
   const [selectedImage, setSelectedImage] = useState(property?.image?.[0] || 'https://via.placeholder.com/300x200');
 
   return (
@@ -118,18 +116,18 @@ const PropertyCard = ({ property }: { property: Property }) => {
                 className='w-3 h-3'
               />
               <p className="text-xs text-[#222222]">
-                <span className='font-openSans-semibold'>{property.pricePerToken ? property.pricePerToken : '0'}</span> / {t("token")}
+                <span className='font-openSans-semibold'>{property.pricePerToken ? property.pricePerToken : '0'}</span> / Token
               </p>
             </div>
             {/* <p className="text-[10px] text-[#6D6D6D]">Min. {property.minToken || 3} Token</p> */}
-            <p className="text-[10px] text-[#6D6D6D]">{t("per_token")}</p>
+            <p className="text-[10px] text-[#6D6D6D]">Per Token</p>
           </div>
           {!!property.value && (
             <div className='flex gap-2 border border-[#D9DFDF] rounded-lg py-[5px] px-[6px] pr-4 items-center w-full'>
               <div className='flex flex-col'>
                 <div className='flex gap-1 items-center'>
                   <IoMdPricetags color='#6D6D6D' size={10} />
-                    <span className='text-[#6D6D6D] text-[10px]'>{t("value")}</span>
+                    <span className='text-[#6D6D6D] text-[10px]'>Value</span>
                 </div>
                 <span className='text-xs font-openSans-semibold'>${property.value.toLocaleString() || '0.00'}</span>
               </div>

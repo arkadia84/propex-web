@@ -1,6 +1,5 @@
 import IconCoins from '@/app/_assets/svg/IconCoins';
 import React, { FC } from 'react';
-import { useTranslations } from 'next-intl';
 
 interface PurchaseNotification {
   id: string;
@@ -21,7 +20,6 @@ const NotifPurchase:FC<INotifPurchaseProps> = ({
   notification,
   onPropertySelect
 }) => {
-  const t = useTranslations("section_map");
   return (
     <div 
       key={notification.id}
@@ -34,10 +32,10 @@ const NotifPurchase:FC<INotifPurchaseProps> = ({
       </div>
       <div className="flex-grow">
         <p className="text-sm max-md:text-xs">
-          <span className="font-openSans-semibold">{notification.buyer}</span> {t("just_purchased")}{' '}
-          <span className="font-openSans-semibold">{notification.tokens} {t("tokens")}</span> {t("worth")}{' '}
+          <span className="font-openSans-semibold">{notification.buyer}</span> just purchased{' '}
+          <span className="font-openSans-semibold">{notification.tokens} tokens</span> worth{' '}
           <span className="font-openSans-semibold">{notification.percentage}%</span>
-          <span>{' '}{t("ownership_of_a_villa_in")}{' '} {notification.location}</span>
+          <span>{' '}ownership of a Villa in{' '} {notification.location}</span>
         </p>
       </div>
       <button 
@@ -49,8 +47,8 @@ const NotifPurchase:FC<INotifPurchaseProps> = ({
         }}
       >
         <span className='flex items-center gap-2'>
-          <span>{t("view")}</span>
-          <span className="max-md:hidden">{t("property")}</span>
+          <span>View</span>
+          <span className="max-md:hidden">Property</span>
         </span>
       </button>
     </div>

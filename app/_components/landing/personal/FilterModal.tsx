@@ -1,6 +1,5 @@
 "use client";
 import React, { useState, FC } from 'react';
-import { useTranslations } from 'next-intl';
 import Modal from '../Modal';
 
 interface FilterModalProps {
@@ -9,7 +8,6 @@ interface FilterModalProps {
 }
 
 const FilterModal:FC<FilterModalProps> = ({ isOpen, onClose }) => {
-  const t = useTranslations("section_map");
   const [priceOption, setPriceOption] = useState<string>("");
   const [investorOption, setInvestorOption] = useState<string>("");
   const [priceRange, setPriceRange] = useState<[number, number]>([20000, 900000]);
@@ -36,24 +34,24 @@ const FilterModal:FC<FilterModalProps> = ({ isOpen, onClose }) => {
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={t("filter")}
+      title="Filter"
     >
       {/* Content */}
       <div className="p-4 md:max-h-[440px] overflow-y-auto">
         {/* Type of Place */}
         <div className="mb-6">
           <div className='bg-[#F8F8F7] py-3 pl-4 pr-2 rounded-xl mb-3'>
-            <h3 className="font-openSans-semibold">{t("type_of_place")}</h3>
+            <h3 className="font-openSans-semibold">Type of Place</h3>
           </div>
           <div className="flex gap-2">
             <button className="flex-1 border border-gray-300 rounded-lg py-2 px-4 flex items-center justify-center gap-2 hover:bg-gray-50">
-              {t("resort")}
+              Resort
             </button>
             <button className="flex-1 border border-gray-300 rounded-lg py-2 px-4 flex items-center justify-center gap-2 hover:bg-gray-50">
-              {t("house")}
+              House
             </button>
             <button className="flex-1 border border-gray-300 rounded-lg py-2 px-4 flex items-center justify-center gap-2 hover:bg-gray-50">
-              {t("hotel")}
+              Hotel
             </button>
           </div>
         </div>
@@ -61,7 +59,7 @@ const FilterModal:FC<FilterModalProps> = ({ isOpen, onClose }) => {
         {/* Price Range */}
         <div className="mb-6">
           <div className='bg-[#F8F8F7] py-3 pl-4 pr-2 rounded-xl mb-3'>
-            <h3 className="font-openSans-semibold">{t("price_range")}</h3>
+            <h3 className="font-openSans-semibold">Price Range</h3>
           </div>
           <div className="space-y-2">
             <label className="flex items-center gap-2">
@@ -72,7 +70,7 @@ const FilterModal:FC<FilterModalProps> = ({ isOpen, onClose }) => {
                 checked={priceOption === "under100k"}
                 onChange={() => setPriceOption("under100k")}
               />
-              {t("under_100k")}
+              Under $100,000
             </label>
             <label className="flex items-center gap-2">
               <input
@@ -82,7 +80,7 @@ const FilterModal:FC<FilterModalProps> = ({ isOpen, onClose }) => {
                 checked={priceOption === "100kTo500k"}
                 onChange={() => setPriceOption("100kTo500k")}
               />
-              {t("100k_to_500k")}
+              $100,000 - $500,000
             </label>
             <label className="flex items-center gap-2">
               <input
@@ -92,7 +90,7 @@ const FilterModal:FC<FilterModalProps> = ({ isOpen, onClose }) => {
                 checked={priceOption === "custom"}
                 onChange={() => setPriceOption("custom")}
               />
-              {t("custom")}
+              Custom
             </label>
 
             {priceOption === "custom" && (
@@ -124,7 +122,7 @@ const FilterModal:FC<FilterModalProps> = ({ isOpen, onClose }) => {
         <div className="mb-6">
           <div className="flex justify-between items-center mb-3">
             <div className='bg-[#F8F8F7] py-3 pl-4 pr-2 rounded-xl mb-3 w-full'>
-              <h3 className="font-openSans-semibold">{t("land_area")}</h3>
+              <h3 className="font-openSans-semibold">Land Area</h3>
             </div>
             {/* <button className="text-gray-500">
               <FiX size={18} />
@@ -134,22 +132,22 @@ const FilterModal:FC<FilterModalProps> = ({ isOpen, onClose }) => {
             <div className="flex-1 relative">
               <input
                 type="text"
-                placeholder={t("min")}
+                placeholder="Min"
                 value={landArea.min}
                 onChange={(e) => setLandArea({...landArea, min: e.target.value})}
                 className="w-full border border-gray-300 rounded-lg py-2 px-3 pr-10"
               />
-              <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500">{t("sq_ft")}</span>
+              <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500">Sq ft</span>
             </div>
             <div className="flex-1 relative">
               <input
                 type="text"
-                placeholder={t("max")}
+                placeholder="Max"
                 value={landArea.max}
                 onChange={(e) => setLandArea({...landArea, max: e.target.value})}
                 className="w-full border border-gray-300 rounded-lg py-2 px-3 pr-10"
               />
-              <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500">{t("sq_ft")}</span>
+              <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500">Sq ft</span>
             </div>
           </div>
         </div>
@@ -158,7 +156,7 @@ const FilterModal:FC<FilterModalProps> = ({ isOpen, onClose }) => {
         <div className="mb-6">
           <div className="flex justify-between items-center mb-3">
             <div className='bg-[#F8F8F7] py-3 pl-4 pr-2 rounded-xl mb-3 w-full'>
-              <h3 className="font-openSans-semibold">{t("investors")}</h3>
+              <h3 className="font-openSans-semibold">Investors</h3>
             </div>
             {/* <button className="text-gray-500">
               <FiX size={18} />
@@ -174,7 +172,7 @@ const FilterModal:FC<FilterModalProps> = ({ isOpen, onClose }) => {
                 onChange={() => setInvestorOption("under50")} 
               />
               <span className="flex items-center gap-1">
-                {t("under_50")}
+                Under 50
               </span>
             </label>
             <label className="flex items-center gap-2">
@@ -186,7 +184,7 @@ const FilterModal:FC<FilterModalProps> = ({ isOpen, onClose }) => {
                 onChange={() => setInvestorOption("50to200")} 
               />
               <span className="flex items-center gap-1">
-                {t("50_to_200")}
+                50 - 200
               </span>
             </label>
             <label className="flex items-center gap-2">
@@ -197,7 +195,7 @@ const FilterModal:FC<FilterModalProps> = ({ isOpen, onClose }) => {
                 checked={investorOption === "customInvestor"}
                 onChange={() => setInvestorOption("customInvestor")} 
               />
-              <span>{t("custom")}</span>
+              <span>Custom</span>
             </label>
 
             {investorOption === "customInvestor" && (
@@ -237,9 +235,9 @@ const FilterModal:FC<FilterModalProps> = ({ isOpen, onClose }) => {
         style={{ boxShadow: "0px 4px 16px 0px #00000026"}}
         className="flex items-center justify-between py-4 px-5"
       >
-        <button className="text-[#222222] font-openSans-semibold cursor-pointer">{t("clear_all")}</button>
+        <button className="text-[#222222] font-openSans-semibold cursor-pointer">Clear all</button>
         <button className="bg-[#00272C] text-white font-openSans-semibold py-2 px-4 rounded-lg cursor-pointer">
-          {t("show_properties")}
+          Show 100+ Properties
         </button>
       </div>
     </Modal>

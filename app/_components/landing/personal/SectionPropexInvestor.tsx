@@ -2,7 +2,6 @@
 
 import { LazyMotion, domAnimation, m } from "framer-motion";
 import Image from "next/image";
-import { useTranslations } from "next-intl";
 
 import IconFlexibleInvestmentOptions from "@/app/_assets/svg/IconFlexibleInvestmentOptions";
 import IconFutureProof from "@/app/_assets/svg/IconFutureProof";
@@ -40,7 +39,6 @@ const scaleIn = {
 /* ---------------- COMPONENT ---------------- */
 
 const SectionPropexInvestor = () => {
-  const t = useTranslations("investor");
   return (
     <LazyMotion features={domAnimation}>
       <section
@@ -59,15 +57,15 @@ const SectionPropexInvestor = () => {
             layout={false}
           >
             <p className="text-base uppercase tracking-wide text-[#D9DFDF] mb-8">
-              {t("title")}
+              PROPEX FOR BUYERS
             </p>
 
             <h1 className="text-[28px] font-openSans-semibold text-white mb-2">
-              {t("description")}
+              Escape the Old System. Own Your Slice of the World.
             </h1>
 
             <p className="text-md md:text-base text-[#cccccc] max-w-[516px] mx-auto">
-              {t("start_owning")}
+              Start owning real estate for the price of a dinner — without banks, bureaucracy, or a lifetime of debt.
             </p>
 
             <m.button
@@ -76,7 +74,7 @@ const SectionPropexInvestor = () => {
               whileTap={{ scale: 0.95 }}
               onClick={() => window.open(LINK_START_OWNING, "_blank")}
             >
-              {t("start_owning_button")}
+              Start Owning Real Estate in Under 5 Minutes
             </m.button>
           </m.div>
 
@@ -113,8 +111,8 @@ const SectionPropexInvestor = () => {
             >
               <Tooltip
                 icon={<IconOwnership />}
-                title={t("get_instant_ownership_title")}
-                text={t("get_instant_ownership_text")}
+                title="Get Instant Ownership"
+                text="Invest in high-valued properties through fractional tokens, each representing a slice of a property's lease, with low entry barriers."
               />
             </m.div>
 
@@ -130,8 +128,8 @@ const SectionPropexInvestor = () => {
             >
               <Tooltip
                 icon={<IconFutureProof />}
-                title={t("get_future_proof_ownership_title")}
-                text={t("get_future_proof_ownership_text")}
+                title="Future-Proof Ownership"
+                text="Anticipate your future exit: in near one-click easily hold, resell, rent, or collateralize your property through a legally compliant, onchain turnkey structure."
               />
             </m.div>
 
@@ -147,8 +145,8 @@ const SectionPropexInvestor = () => {
             >
               <Tooltip
                 icon={<IconFlexibleInvestmentOptions />}
-                title={t("get_flexible_investment_options_title")}
-                text={t("get_flexible_investment_options_text")}
+                title="Flexible Investment Options"
+                text="Buyers can participate in property ownership without the need for large capital outlays or managing a full-fledged company."
                 iconRight
               />
             </m.div>
@@ -165,8 +163,8 @@ const SectionPropexInvestor = () => {
             >
               <Tooltip
                 icon={<IconSimplifiedProcess />}
-                title={t("simplified_process_title")}
-                text={t("simplified_process_text")}
+                title="Simplified Process"
+                text="We provide a hassle-free investment experience by handling the complexities of company setup, legal, and compliance."
                 iconRight
               />
             </m.div>
