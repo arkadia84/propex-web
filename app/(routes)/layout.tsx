@@ -21,7 +21,7 @@ export default function RoutesLayout({
 
   // Check if current path is a locale route
   const isLandingRoute = pathname === "/" ||
-  pathname === "/business" ||
+  pathname === "/personal" ||
   pathname === "/privacy" ||
   pathname === "/learn-more" ||
   pathname === "/terms-of-service" ||

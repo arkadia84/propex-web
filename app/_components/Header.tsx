@@ -124,7 +124,7 @@ const Header = () => {
           <Image
             width={120}
             height={32}
-            src="/images/LogoPropex.png"
+            src="/images/balirealtx-logo.png"
             alt="Propex Logo"
             className="h-6 w-auto"
           />
