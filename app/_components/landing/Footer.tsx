@@ -164,7 +164,7 @@ export default function Footer() {
             <Image
               width={200}
               height={200}
-              src="/images/balirealtx-logo-inverted.png"
+              src="/images/LogoPropexWhite.png"
               alt="Balirealtx Logo"
               className="h-auto w-full max-w-32"
             />
