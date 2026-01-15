@@ -2,25 +2,22 @@
 import Image from "next/image";
 import { SecondaryButton } from "../ui/Button";
 import { motion } from "motion/react";
-import { useTranslations } from "next-intl";
 
 export default function Problem() {
-  const t = useTranslations("problem");
-
   const PROBLEMS = [
     {
-      title: t("manual_contracts_notaries"),
-      description: t("lack_transparency_no_trust"),
+      title: "Manual contracts & notaries",
+      description: "→ lack transparency, no trust",
       image: "/images/img-problem-1.png",
     },
     {
-      title: t("cash_only_buyers_block"),
-      description: t("global_demand"),
+      title: "Cash-only buyers block",
+      description: "→ global demand",
       image: "/images/img-problem-2.png",
     },
     {
-      title: t("developers_brokers_lose"),
-      description: t("liquidity_and_speed"),
+      title: "Developers & brokers lose",
+      description: "→ liquidity and speed",
       image: "/images/img-problem-3.png",
     },
   ];
@@ -49,7 +46,7 @@ export default function Problem() {
           viewport={{ once: true }}
           className="h-8 flex items-center justify-center px-4 rounded-full border border-border-300 text-xs font-openSans-semibold w-fit uppercase"
         >
-          {t("the_problem")}
+          THE PROBLEM
         </motion.div>
         <motion.h1
           initial={{ opacity: 0, y: "4rem" }}
@@ -61,13 +58,13 @@ export default function Problem() {
           viewport={{ once: true }}
           className="font-openSans-semibold text-4xl lg:text-[40px] relative z-10"
         >
-          {t("title")}
+          Real estate is still stuck offline
         </motion.h1>
       </div>
       <div className="grid lg:grid-cols-3 gap-6 relative z-10">
         <div className="space-y-6 lg:pr-10">
           <motion.p
-            className="text-foreground-100"
+            className="text-foreground-landing-100"
             initial={{ opacity: 0, y: "4rem" }}
             whileInView={{
               opacity: 1,
@@ -76,7 +73,7 @@ export default function Problem() {
             }}
             viewport={{ once: true }}
           >
-            {t("description")}
+            Real estate transactions are still slow and manual, relying on paper and intermediaries. With Propex, create your storefront in days, accept fiat or crypto, and transfer ownership instantly, all on-chain.
           </motion.p>
           <motion.p
             initial={{ opacity: 0, y: "4rem" }}
@@ -86,9 +83,9 @@ export default function Problem() {
               transition: { duration: 0.4, delay: 0.5 },
             }}
             viewport={{ once: true }}
-            className="text-foreground-100 text-lg font-openSans-semibold"
+            className="text-foreground-landing-100 text-lg font-openSans-semibold"
           >
-            {t("get_to_know_how_we_solve_this_problem")}
+            Get to know how we solve this problem
           </motion.p>
           <motion.div
             initial={{ opacity: 0, y: "4rem" }}
@@ -107,7 +104,7 @@ export default function Problem() {
                 )
               }
             >
-              {t("learn_more")}
+              Learn More
             </SecondaryButton>
           </motion.div>
         </div>
@@ -154,7 +151,7 @@ function Card({
       </div>
       <div>
         <h1 className="text-xl font-openSans-semibold">{title}</h1>
-        <p className="text-primary-100 text-sm">{description}</p>
+        <p className="text-primary-landing-100 text-sm">{description}</p>
       </div>
     </div>
   );

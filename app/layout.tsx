@@ -1,6 +1,7 @@
 import { openSans, poppins } from "@/app/_helpers/font";
 import type { Metadata } from "next";
 import "@/style/index.css";
+import "@/style/fonts.css";
 import "quill/dist/quill.snow.css";
 import { appConfig } from "./_libs/config";
 

@@ -4,7 +4,6 @@ import Image from "next/image";
 import { PrimaryButton, SecondaryButton } from "../ui/Button";
 import { motion } from "motion/react";
 import { BOOK_DEMO_URL } from "@/app/_config/appConfig";
-import { useTranslations } from "next-intl";
 
 /* ---------------- Animation presets ---------------- */
 
@@ -40,9 +39,8 @@ const heroImageAnim = {
 /* ---------------- Component ---------------- */
 
 export default function Hero() {
-  const t = useTranslations("home_business");
   return (
-    <section className="bg-background-600 relative min-h-screen overflow-hidden flex items-center lg:items-end py-32 lg:pb-0 lg:pt-50 text-white w-full">
+    <section className="bg-background-landing-600 relative min-h-screen overflow-hidden flex items-center lg:items-end py-32 lg:pb-0 lg:pt-50 text-white w-full">
       {/* Glow right */}
       <motion.div
         {...glowAnim(0.2)}
@@ -66,7 +64,7 @@ export default function Hero() {
       />
 
       {/* Bottom gradient */}
-      <div className="from-background-600 to-transparent bg-gradient-to-t absolute h-20 bottom-0 w-full left-0 z-20" />
+      <div className="from-background-landing-600 to-transparent bg-gradient-to-t absolute h-20 bottom-0 w-full left-0 z-20" />
 
       <div className="max-w-[1200px] w-full h-full justify-end flex mx-auto px-4 flex-col gap-12 lg:gap-19 relative z-10">
         {/* Text */}
@@ -75,22 +73,22 @@ export default function Hero() {
             {...fadeUp(0.2)}
             className="text-3xl lg:text-5xl mx-auto font-openSans-semibold leading-[135%] max-w-[811px] text-center"
           >
-            {t("title")}
+            Sell Real Estate Globally Instantly, Legally, and Without Upfront Costs
           </motion.div>
 
           <motion.div
             {...fadeUp(0.4)}
             className="flex items-center flex-col justify-center gap-8"
           >
-            <p className="text-muted-100 text-center text-sm leading-[135%]">
-              {t("description")}
+            <p className="text-muted-landing-100 text-center text-sm leading-[135%]">
+              Sell real estate online, onboard global buyers, and transfer ownership with a click
             </p>
 
             <div className="flex items-center gap-6">
               <PrimaryButton
                 onClick={() => window.open(BOOK_DEMO_URL, "_blank")}
               >
-                {t("book_demo")}
+                Book a Demo
               </PrimaryButton>
 
               <SecondaryButton
@@ -101,7 +99,7 @@ export default function Hero() {
                   )
                 }
               >
-                {t("learn_more")}
+                Learn More
               </SecondaryButton>
             </div>
           </motion.div>

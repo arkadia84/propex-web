@@ -10,10 +10,8 @@ import {
   WalletIcon,
 } from "../Icons";
 import { motion } from "motion/react";
-import { useTranslations } from "next-intl";
 
 export default function Why() {
-  const t = useTranslations("why");
   return (
     <section
       id="why-us"
@@ -32,9 +30,9 @@ export default function Why() {
             transition: { duration: 0.4, delay: 0.2 },
           }}
           viewport={{ once: true }}
-          className="text-[28px] text-primary text-center font-openSans-semibold"
+          className="text-[28px] text-primary-landing text-center font-openSans-semibold"
         >
-          {t("title")}
+          Why leading developers and brokers choose Propex?
         </motion.h1>
         <motion.p
           initial={{ opacity: 0, y: "4rem" }}
@@ -44,9 +42,9 @@ export default function Why() {
             transition: { duration: 0.4, delay: 0.3 },
           }}
           viewport={{ once: true }}
-          className="text-center text-secondary"
+          className="text-center text-secondary-landing"
         >
-          {t("description")}
+          Zero upfront cost. Pay only when you succeed.
         </motion.p>
       </div>
       <div className="relative max-w-[1200px] mx-auto">
@@ -85,21 +83,20 @@ export default function Why() {
 }
 
 function DeveloperCard() {
-  const t = useTranslations("why");
   const DEVELOPER_CARDS = [
     {
-      title: t("card_1_title_1"),
-      description: t("card_1_description_1"),
+      title: "Launch in days, not months",
+      description: "Get to market faster than traditional platforms",
       icon: <RocketIcon />,
     },
     {
-      title: t("card_1_title_2"),
-      description: t("card_1_description_2"),
+      title: "1% fees vs. 5-10% brokers",
+      description: "Significantly lower costs than traditional real estate",
       icon: <PercentageIcon />,
     },
     {
-      title: t("card_1_title_3"),
-      description: t("card_1_description_3"),
+      title: "Global crypto buyer pool",
+      description: "Access international investors instantly",
       icon: <GlobeIcon />,
     },
   ];
@@ -119,15 +116,15 @@ function DeveloperCard() {
         "px-4 lg:px-12 pt-12 pb-[75px] space-y-12 rounded-2xl relative h-full"
       }
     >
-      <div className="h-16 w-16 min-w-16 border absolute left-1/2 -translate-x-1/2 -top-8 border-primary/10 bg-accent rounded-full flex items-center justify-center">
+      <div className="h-16 w-16 min-w-16 border absolute left-1/2 -translate-x-1/2 -top-8 border-primary-landing/10 bg-accent-landing rounded-full flex items-center justify-center">
         <CoinBoxIcon />
       </div>
       <div className="space-y-1">
         <h2 className="font-openSans-semibold text-xl text-white text-center">
-          {t("card_1_title")}
+          For Developers
         </h2>
-        <p className="text-sm text-muted-100 text-center">
-          {t("card_1_description")}
+        <p className="text-sm text-muted-landing-100 text-center">
+          Developer signing contract on tablet
         </p>
       </div>
       <div className="space-y-6">
@@ -144,7 +141,7 @@ function DeveloperCard() {
             </div>
             <div className="space-y-1 leading-[28px]">
               <h2 className="text-white">{item.title}</h2>
-              <p className="text-xs text-muted-100">{item.description}</p>
+              <p className="text-xs text-muted-landing-100">{item.description}</p>
             </div>
           </div>
         ))}
@@ -154,22 +151,20 @@ function DeveloperCard() {
 }
 
 function BuyerCard() {
-  const t = useTranslations("why");
-
   const BUYER_CARDS = [
     {
-      title: t("card_2_title_1"),
-      description: t("card_2_description_1"),
+      title: "Real property rights, not just bookings",
+      description: "Actual ownership backed by legal frameworks",
       icon: <GuardIcon />,
     },
     {
-      title: t("card_2_title_2"),
-      description: t("card_2_description_2"),
+      title: "Flexible installments in crypto or Fiat",
+      description: "Pay over time using your preferred cryptocurrency",
       icon: <WalletIcon />,
     },
     {
-      title: t("card_2_title_3"),
-      description: t("card_2_description_3"),
+      title: "Transparent, secure, on-chain",
+      description: "All transactions visible and verifiable on blockchain",
       icon: <EyeIcon />,
     },
   ];
@@ -191,15 +186,15 @@ function BuyerCard() {
         "px-4 lg:px-12 pt-12 pb-[75px] space-y-12  rounded-2xl relative h-full"
       }
     >
-      <div className="h-16 w-16 min-w-16 border absolute left-1/2 -translate-x-1/2 -top-8 border-primary/10 bg-accent rounded-full flex items-center justify-center">
+      <div className="h-16 w-16 min-w-16 border absolute left-1/2 -translate-x-1/2 -top-8 border-primary-landing/10 bg-accent-landing rounded-full flex items-center justify-center">
         <CoinBoxIcon />
       </div>
       <div className="space-y-1">
-        <h2 className="font-openSans-semibold text-xl text-primary text-center">
-          {t("card_2_title")}
+        <h2 className="font-openSans-semibold text-xl text-primary-landing text-center">
+          For Buyers
         </h2>
-        <p className="text-sm text-muted-200 text-center">
-          {t("card_2_description")}
+        <p className="text-sm text-muted-landing-200 text-center">
+          Buyer signing contract on tablet
         </p>
       </div>
       <div className="space-y-6">
@@ -209,8 +204,8 @@ function BuyerCard() {
               {item.icon}
             </div>
             <div className="space-y-1 leading-[28px]">
-              <h2 className="text-primary">{item.title}</h2>
-              <p className="text-xs text-muted-200">{item.description}</p>
+              <h2 className="text-primary-landing">{item.title}</h2>
+              <p className="text-xs text-muted-landing-200">{item.description}</p>
             </div>
           </div>
         ))}

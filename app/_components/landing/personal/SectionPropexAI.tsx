@@ -5,7 +5,6 @@ import { LINK_PROPEX_AI } from "@/app/_config/appConfig";
 import Image from "next/image";
 import React, { useState } from "react";
 import { AnimatedGradientText } from "../ui/AnimateGradient";
-import { useTranslations } from "next-intl";
 // import InputTextNoAnimation from '@/app/_components/propexAI/InputText';
 
 interface MessageType {
@@ -15,12 +14,11 @@ interface MessageType {
 }
 
 const PropexAIChatDetail = () => {
-  const t = useTranslations("propex_ai");
   const [messages] = useState<MessageType[]>([
     {
       id: 1,
       type: "user",
-      content: <>{t("average_price_prompt")}</>,
+      content: <>Find me 3-bed homes in Canggu under $500k near the beach</>,
     },
     {
       id: 2,
@@ -28,19 +26,19 @@ const PropexAIChatDetail = () => {
       content: (
         <p className="flex flex-col">
           <span className="font-bold">
-            🏡 {t("average_price_of_a_3_bedroom_villa_in_canggu")}
+            🏡 Average Price of a 3-Bedroom Villa in Canggu
           </span>
           <span className="flex gap-1">
-            <span className="font-openSans-semibold">{t("average_price_title")}</span> {t("around_445000")}
+            <span className="font-openSans-semibold">Average Price:</span> Around $445,000
           </span>
-          {t("average_price_description")}
+          This is the typical price for a well-located, mid-range 3-bedroom villa in Canggu. It usually includes modern design, a private pool, and is within a short drive to popular areas like Berawa or Batu Bolong. Prices can go lower if you're open to leasehold properties or locations a bit farther from the beach.
         </p>
       ),
     },
     {
       id: 3,
       type: "user",
-      content: <>{t("recommendations_prompt")}</>,
+      content: <>Give me 3 recommendations</>,
     },
     {
       id: 4,
@@ -48,12 +46,12 @@ const PropexAIChatDetail = () => {
       content: (
         <div className="flex flex-col">
           <span>
-            🏠 {t("recommendations_title")}
+            🏠 Here's some of the most interesting 3-bedroom villas in canggu
           </span>
           <ul className="list-disc pl-5">
-            <li>{t("recommendations_1")}</li>
-            <li>{t("recommendations_2")}</li>
-            <li>{t("recommendations_3")}</li>
+            <li>$307,409 - A 3-bedroom villa located 1.3 km from the ocean. Bali.RealEstate</li>
+            <li>$620,000 - A modern tropical villa situated in a prime location in Canggu. Bali.RealEstate</li>
+            <li>$768,000 - A brand-new 3-bedroom villa in Babakan, Canggu, offering a freehold title and modern amenities. Prestige Property Bali</li>
           </ul>
         </div>
       ),
@@ -70,7 +68,7 @@ const PropexAIChatDetail = () => {
         <div className="flex items-center justify-center p-4">
           <div className="flex flex-col justify-center items-center gap-4">
             <h1 className="flex text-xl items-center gap-2 md:text-3xl font-openSans-semibold text-[#222] max-md:flex-col">
-              {t("title")} {" "}
+              Introducing {" "}
               <div className="flex gap-2 items-center max-md:text-4xl">
                 <div className="w-[36px] h-[36px]">
                   <IconThreeStars />
@@ -79,10 +77,10 @@ const PropexAIChatDetail = () => {
               </div>
             </h1>
             <h2 className="flex text-base max-md:text-center items-center gap-2 md:text-xl font-openSans-semibold text-[#222]">
-              {t("description")}
+              Your Intelligent Guide to Smarter Property Decisions
             </h2>
             <h2 className="flex text-sm items-center gap-2 md:text-lg text-[#6D6D6D] text-center max-w-[720px]">
-              {t("is_your_smart_property_advisor")}
+              Propex AI is your smart property assistant—offering personalized advice and data-driven insights to help you buy with confidence.
             </h2>
 
             <button
@@ -100,8 +98,8 @@ const PropexAIChatDetail = () => {
                 />
                 <AnimatedGradientText className="text-sm font-openSans-semibold flex gap-2">
                   <div className="flex gap-2 items-center">
-                    {t("ask_our_ai")}
-                    <span className="max-md:hidden">{t("try_it_now")}</span>
+                    Ask Our AI Anything
+                    <span className="max-md:hidden">- Try It Now</span>
                   </div>
                 </AnimatedGradientText>
               </div>
