@@ -1,5 +1,6 @@
 import { Metadata } from "next";
 
+import OurClients from "@/app/_components/landing/business/OurClients";
 import FooterCTA from "@/app/_components/landing/business/FooterCTA";
 import ForBusiness from "@/app/_components/landing/business/ForBusiness";
 import Hero from "@/app/_components/landing/business/Hero";
@@ -29,6 +30,7 @@ export default function Home() {
     <main className="overflow-hidden">
       <Hero />
       <div className="overflow-hidden max-w-[1440px] p-4 space-y-4 mx-auto">
+        <OurClients />
         <Problem />
         <ForBusiness />
         <Seamless />
