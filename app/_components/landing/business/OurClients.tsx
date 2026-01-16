@@ -10,7 +10,7 @@ export default function OurClients() {
       buttonText: "View Platform",
       buttonType: "outline",
       textColor: "text-black",
-      onClick: () => window.open(LINK_BALIREALTX, "_blank"),
+      link: LINK_BALIREALTX,
     },
     {
       name: "CENTURY 21",
@@ -18,7 +18,7 @@ export default function OurClients() {
       buttonText: "View Platform",
       buttonType: "outline",
       textColor: "text-[#B8860B]", // light brown/gold color
-      onClick: () => window.open(LINK_CENTURY21, "_blank"),
+      link: LINK_CENTURY21,
     },
     {
       name: "PROPEX",
@@ -26,9 +26,17 @@ export default function OurClients() {
       buttonText: "Build with Propex",
       buttonType: "primary",
       textColor: "text-[#0A5F65]", // dark green color
-      onClick: () => window.open(LINK_BUILD_WITH_PROPEX, "_blank"),
+      link: LINK_BUILD_WITH_PROPEX,
     },
   ];
+
+  const handleClick = (link: string | undefined) => {
+    if (link) {
+      window.open(link, "_blank", "noopener,noreferrer");
+    } else {
+      console.warn("Link is not defined in environment variables");
+    }
+  };
 
   return (
     <section className="px-4 lg:px-10.5 py-14 space-y-12 rounded-3xl bg-white relative overflow-hidden border-b border-gray-200">
@@ -93,14 +101,16 @@ export default function OurClients() {
               {client.buttonType === "outline" ? (
                 <button
                   className="mt-4 bg-white border border-[#191A23] rounded-xl px-6 py-2.5 font-openSans-semibold text-black hover:bg-gray-50 transition-all duration-300 cursor-pointer leading-[28px]"
-                  onClick={client.onClick}
+                  onClick={() => handleClick(client.link)}
+                  disabled={!client.link}
                 >
                   {client.buttonText}
                 </button>
               ) : (
                 <button
-                  className="mt-4 bg-primary-landing border-none rounded-xl px-6 py-2.5 font-openSans-semibold text-white hover:bg-[#0A5F65]/90 transition-all duration-300 cursor-pointer leading-[28px]"
-                  onClick={client.onClick}
+                  className="mt-4 bg-primary-landing border-none rounded-xl px-6 py-2.5 font-openSans-semibold text-white hover:bg-[#0A5F65]/90 transition-all duration-300 cursor-pointer leading-[28px] disabled:opacity-50 disabled:cursor-not-allowed"
+                  onClick={() => handleClick(client.link)}
+                  disabled={!client.link}
                 >
                   {client.buttonText}
                 </button>
