@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { FiMenu, FiX } from "react-icons/fi";
 import { HiOutlineExternalLink } from "react-icons/hi";
 
-import { LINK_PROPEX_APP, LINK_BLOG } from "@/app/_config/appConfig";
+import { LINK_BUILD_WITH_PROPEX, LINK_BLOG } from "@/app/_config/appConfig";
 import { OutlineButton, OutlineButtonSecondary } from "./ui/Button";
 import { cn } from "@/app/_libs/utils";
 import { useMediaQuery } from "@/app/_hooks/useMediaQuery";
@@ -135,17 +135,17 @@ const Header = () => {
 
             {pathname === "/" ? (
               <OutlineButtonSecondary
-                onClick={() => window.open(LINK_PROPEX_APP)}
+                onClick={() => window.open(LINK_BUILD_WITH_PROPEX)}
                 className="max-lg:hidden w-fit"
               >
-                Launch App
+                Build with Propex
               </OutlineButtonSecondary>
             ) : (
               <OutlineButton
-                onClick={() => window.open(LINK_PROPEX_APP)}
+                onClick={() => window.open(LINK_BUILD_WITH_PROPEX)}
                 className="max-lg:hidden w-fit"
               >
-                Launch App
+                Build with Propex
               </OutlineButton>
             )}
           </nav>
@@ -220,10 +220,10 @@ const Header = () => {
               </button>
             ))}
             <OutlineButton
-              onClick={() => window.open(LINK_PROPEX_APP)}
+              onClick={() => window.open(LINK_BUILD_WITH_PROPEX)}
               className="w-fit"
             >
-              Launch App
+              Build with Propex
             </OutlineButton>
           </nav>
         </aside>
@@ -254,7 +254,7 @@ function Tab({ className }: { className?: string }) {
           onClick={() => {
             router.push(tab.href);
           }}
-          className={`px-2.5 cursor-pointer h-[27px] flex items-center justify-center text-sm font-openSans-semibold rounded-full transition-all duration-300 ${pathname === tab.href ? "bg-accent text-primary" : pathname === "/" ? "text-muted-100 hover:text-primary" : "text-muted-100 hover:text-primary"}`}
+          className={`px-2.5 cursor-pointer h-[27px] flex items-center justify-center text-sm font-openSans-semibold rounded-full transition-all duration-300 ${pathname === tab.href ? "bg-accent text-primary" : pathname === "/" ? "text-muted-landing-100 hover:text-primary-landing" : "text-muted-landing-100 hover:text-primary-landing"}`}
         >
           {MENU_TITLES[tab.label] || tab.label}
         </button>

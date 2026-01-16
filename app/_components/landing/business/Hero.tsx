@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { PrimaryButton, SecondaryButton } from "../ui/Button";
 import { motion } from "motion/react";
-import { BOOK_DEMO_URL } from "@/app/_config/appConfig";
+import { LINK_BUILD_WITH_PROPEX } from "@/app/_config/appConfig";
 
 /* ---------------- Animation presets ---------------- */
 
@@ -86,9 +86,9 @@ export default function Hero() {
 
             <div className="flex items-center gap-6">
               <PrimaryButton
-                onClick={() => window.open(BOOK_DEMO_URL, "_blank")}
+                onClick={() => window.open(LINK_BUILD_WITH_PROPEX, "_blank")}
               >
-                Book a Demo
+                Build with Propex
               </PrimaryButton>
 
               <SecondaryButton
