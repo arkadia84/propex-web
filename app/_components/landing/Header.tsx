@@ -254,7 +254,7 @@ function Tab({ className }: { className?: string }) {
           onClick={() => {
             router.push(tab.href);
           }}
-          className={`px-2.5 cursor-pointer h-[27px] flex items-center justify-center text-sm font-openSans-semibold rounded-full transition-all duration-300 ${pathname === tab.href ? "bg-accent text-primary" : pathname === "/" ? "text-muted-100 hover:text-primary" : "text-muted-100 hover:text-primary"}`}
+          className={`px-2.5 cursor-pointer h-[27px] flex items-center justify-center text-sm font-openSans-semibold rounded-full transition-all duration-300 ${pathname === tab.href ? "bg-accent text-primary" : pathname === "/" ? "text-muted-landing-100 hover:text-primary-landing" : "text-muted-landing-100 hover:text-primary-landing"}`}
         >
           {MENU_TITLES[tab.label] || tab.label}
         </button>
