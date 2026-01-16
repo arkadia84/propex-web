@@ -1,6 +1,6 @@
 "use client";
 import { cn } from "@/app/_libs/utils";
-import { BOOK_DEMO_URL } from "@/app/_config/appConfig";
+import { LINK_BUILD_WITH_PROPEX } from "@/app/_config/appConfig";
 import { motion } from "motion/react";
 import Image from "next/image";
 import { ApartmentIcon, CoinBoxIcon, HomeCheckIcon } from "../Icons";
@@ -80,8 +80,8 @@ export default function Seamless() {
           viewport={{ once: true }}
           className="flex justify-center"
         >
-          <SecondaryButton onClick={() => window.open(BOOK_DEMO_URL, "_blank")}>
-            Book a Demo
+          <SecondaryButton onClick={() => window.open(LINK_BUILD_WITH_PROPEX, "_blank")}>
+            Build with Propex
           </SecondaryButton>
         </motion.div>
       </div>
