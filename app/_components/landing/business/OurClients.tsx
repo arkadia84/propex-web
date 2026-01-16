@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import { motion } from "motion/react";
 import { LINK_BALIREALTX, LINK_CENTURY21, LINK_BUILD_WITH_PROPEX } from "@/app/_config/appConfig";
 
@@ -11,6 +12,7 @@ export default function OurClients() {
       buttonType: "outline",
       textColor: "text-black",
       link: LINK_BALIREALTX,
+      image: "/images/balirealtx-logo.png",
     },
     {
       name: "CENTURY 21",
@@ -19,14 +21,17 @@ export default function OurClients() {
       buttonType: "outline",
       textColor: "text-[#B8860B]", // light brown/gold color
       link: LINK_CENTURY21,
+      image: "/images/LogoCentury21.png",
     },
     {
       name: "PROPEX",
-      description: "End-to-end platform to build and operate your own on-chain property marketplace.",
+      description:
+        "End-to-end platform to build and operate your own on-chain property marketplace.",
       buttonText: "Build with Propex",
       buttonType: "primary",
       textColor: "text-[#0A5F65]", // dark green color
       link: LINK_BUILD_WITH_PROPEX,
+      image: "/images/LogoPropex.png",
     },
   ];
 
@@ -39,8 +44,8 @@ export default function OurClients() {
   };
 
   return (
-    <section className="px-4 lg:px-10.5 py-14 space-y-12 rounded-3xl bg-white relative overflow-hidden border-b border-gray-200">
-      <div className="space-y-8 max-w-7xl mx-auto">
+    <section className="relative space-y-12 overflow-hidden rounded-3xl border-b border-gray-200 bg-white px-4 py-14 lg:px-10.5">
+      <div className="mx-auto max-w-7xl space-y-8">
         {/* Badge */}
         <motion.div
           initial={{ opacity: 0, y: "4rem" }}
@@ -52,7 +57,7 @@ export default function OurClients() {
           viewport={{ once: true }}
           className="flex justify-center"
         >
-          <div className="h-8 flex items-center justify-center px-6 rounded-full border border-black text-xs font-openSans-semibold w-fit uppercase bg-white">
+          <div className="font-openSans-semibold flex h-8 w-fit items-center justify-center rounded-full border border-black bg-white px-6 text-xs uppercase">
             OUR CLIENTS
           </div>
         </motion.div>
@@ -66,13 +71,14 @@ export default function OurClients() {
             transition: { duration: 0.4, delay: 0.3 },
           }}
           viewport={{ once: true }}
-          className="font-openSans-semibold text-3xl lg:text-4xl text-center text-black max-w-4xl mx-auto"
+          className="font-openSans-semibold mx-auto max-w-4xl text-center text-3xl text-black lg:text-4xl"
         >
-          We partner with forward-thinking real estate brands ready to bring their businesses on-chain.
+          We partner with forward-thinking real estate brands ready to bring their businesses
+          on-chain.
         </motion.h1>
 
         {/* Client Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-12 mt-16">
+        <div className="mt-16 grid grid-cols-1 gap-8 md:grid-cols-3 lg:gap-12">
           {CLIENTS.map((client, index) => (
             <motion.div
               key={client.name}
@@ -83,24 +89,24 @@ export default function OurClients() {
                 transition: { duration: 0.4, delay: 0.4 + index * 0.1 },
               }}
               viewport={{ once: true }}
-              className="flex flex-col items-center text-center space-y-4"
+              className="flex flex-col items-center space-y-4 text-center"
             >
               {/* Logo/Name */}
-              <h2
-                className={`text-2xl lg:text-3xl font-openSans-bold uppercase ${client.textColor}`}
-              >
-                {client.name}
-              </h2>
+              <Image
+                src={client.image}
+                alt={client.name}
+                width={300}
+                height={40}
+                className={`h-16 w-[300px] object-contain ${client.name !== "PROPEX" ? "lg:h-[70px]" : "lg:h-[42px] mt-4 mb-7"}`}
+              />
 
               {/* Description */}
-              <p className="text-sm lg:text-base text-black max-w-xs">
-                {client.description}
-              </p>
+              <p className="max-w-xs text-sm text-black lg:text-base">{client.description}</p>
 
               {/* Button */}
               {client.buttonType === "outline" ? (
                 <button
-                  className="mt-4 bg-white border border-[#191A23] rounded-xl px-6 py-2.5 font-openSans-semibold text-black hover:bg-gray-50 transition-all duration-300 cursor-pointer leading-[28px]"
+                  className="font-openSans-semibold mt-4 cursor-pointer rounded-xl border border-[#191A23] bg-white px-6 py-2.5 leading-[28px] text-black transition-all duration-300 hover:bg-gray-50"
                   onClick={() => handleClick(client.link)}
                   disabled={!client.link}
                 >
@@ -108,7 +114,7 @@ export default function OurClients() {
                 </button>
               ) : (
                 <button
-                  className="mt-4 bg-primary-landing border-none rounded-xl px-6 py-2.5 font-openSans-semibold text-white hover:bg-[#0A5F65]/90 transition-all duration-300 cursor-pointer leading-[28px] disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="bg-primary-landing font-openSans-semibold mt-4 cursor-pointer rounded-xl border-none px-6 py-2.5 leading-[28px] text-white transition-all duration-300 hover:bg-[#0A5F65]/90 disabled:cursor-not-allowed disabled:opacity-50"
                   onClick={() => handleClick(client.link)}
                   disabled={!client.link}
                 >
