@@ -11,7 +11,7 @@ import WhatsappWidget from "./_components/ui/WhatsappWidget";
 const favicon = "/favicon-dev.ico";
 export function generateMetadata(): Metadata {
   return {
-    title: "Propex",
+    title: "Century21",
     description: "Revolutionize real estate investment",
     metadataBase: new URL(appConfig.appUrl || "https://propex.app"),
     icons: {
