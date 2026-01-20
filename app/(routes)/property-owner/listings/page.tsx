@@ -298,7 +298,11 @@ const MyListings = () => {
                 <div className="flex w-full flex-col">
                   <div className="mb-4">
                     <div className="mb-3 flex items-center gap-3">
-                      {getStatusBadge(listing.isDraft ? 7 : listing.status)}
+                      {listing.isComingSoon ? (
+                        <div className="inline-block rounded-full bg-[#CCEEFF] px-3 py-1 text-xs font-semibold text-[#004B66]">
+                          COMING SOON
+                      </div>
+                      ) : getStatusBadge(listing.isDraft ? 7 : listing.status)}
                     </div>
 
                     <h2 className="mb-1 font-semibold">{listing.name}</h2>
