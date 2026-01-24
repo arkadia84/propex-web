@@ -1,11 +1,8 @@
 "use client";
 import Image from "next/image";
 import React, { useEffect, useRef, useState } from "react";
-import IconHome from "../_assets/svg/IconHome";
-import IconPortfolio from "../_assets/svg/IconPortfolio";
-import IconPropexAI from "../_assets/svg/IconPropexAI";
+import { HomeIcon, PortfolioIcon, PropexAIIcon, MarketplaceIcon } from "../_components/Icons";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import IconMarketplace from "../_assets/svg/IconMarketplace";
 import { PiWalletLight } from "react-icons/pi";
 import { FiMoreVertical, FiMenu } from "react-icons/fi";
 import { motion, AnimatePresence } from "framer-motion";
@@ -28,25 +25,25 @@ const listMenu = [
   {
     title: "Find Properties",
     href: "/home",
-    icon: <IconHome />,
+    icon: <HomeIcon />,
     isDisabled: false,
   },
   {
     title: "My Portfolio",
     href: "/portfolio",
-    icon: <IconPortfolio />,
+    icon: <PortfolioIcon />,
     isDisabled: false,
   },
   {
     title: "Propex AI",
     href: "/propex-ai",
-    icon: <IconPropexAI />,
+    icon: <PropexAIIcon />,
     isDisabled: false,
   },
   {
     title: "Marketplace  (Coming Soon)",
     href: "/marketplace",
-    icon: <IconMarketplace />,
+    icon: <MarketplaceIcon />,
     isDisabled: true,
   },
 ];
@@ -313,7 +310,7 @@ const Header = () => {
                         className="flex items-center rounded-lg p-3 text-gray-700 hover:bg-gray-100"
                       >
                         <div className="mr-3 !h-5 !w-5">
-                          <IconHome />
+                          <HomeIcon />
                         </div>
                         <div className="line-clamp-1">Listings Property</div>
                       </button>

@@ -4,13 +4,12 @@ import React, { useState, useEffect, useRef } from "react";
 import Map, { Marker, NavigationControl, MapRef } from "react-map-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
 import PopupCardMap from "./PopupCardMap";
-import IconResort from "@/app/_assets/svg/IconResort";
-import IconApartment from "@/app/_assets/svg/IconApartment";
+import { ResortIcon, ApartmentIcon } from "@/app/_components/Icons";
 import NotifPurchase from "./NotifPurchase";
 import { getNotificationSocket } from "@/app/_libs/socketNotification";
 import { IResponseSendNotification } from "@/app/_types/property";
 import Lottie from "lottie-react";
-import coinAnimation from "@/app/_assets/lottieJson/coin-animation.json";
+import coinAnimation from "@/public/lottie/coin-animation.json";
 import { FaHotel, FaLandmark, FaShip } from "react-icons/fa";
 
 // Interface untuk notifikasi pembelian
@@ -281,13 +280,13 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
     if (type === "Villa") {
       return (
         <div className="h-4 w-4">
-          <IconResort color={id === selectedProperty?.id ? "#FFFFFF" : "#00272C"} />
+          <ResortIcon color={id === selectedProperty?.id ? "#FFFFFF" : "#00272C"} />
         </div>
       );
     } else if (type === "Apartment") {
       return (
         <div className="h-4 w-4">
-          <IconApartment color={id === selectedProperty?.id ? "#FFFFFF" : "#00272C"} />
+          <ApartmentIcon color={id === selectedProperty?.id ? "#FFFFFF" : "#00272C"} />
         </div>
       );
     } else if (type === "Hotel") {

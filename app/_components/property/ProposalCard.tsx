@@ -1,8 +1,7 @@
 import { useRouter } from 'next/navigation';
 import React from 'react';
 import { formatDate } from '@/app/_helpers';
-import IconCross from '@/app/_assets/svg/IconCross';
-import IconChecked from '@/app/_assets/svg/IconChecked';
+import { CrossIcon, CheckedIcon } from '@/app/_components/Icons';
 
 interface Proposal {
   id: number;
@@ -84,7 +83,7 @@ const ProposalCard = ({ proposal }: { proposal: Proposal }) => {
                 {/* Votes For */}
                 <span className="text-xs text-foreground font-openSans font-semibold flex gap-1">
                   <div className='w-4 h-4'>
-                    <IconChecked />
+                    <CheckedIcon />
                   </div>
                   {proposal.votesFor} For
                 </span>
@@ -95,7 +94,7 @@ const ProposalCard = ({ proposal }: { proposal: Proposal }) => {
                 {/* Votes Against */}
                 <span className="text-xs text-foreground font-openSans font-semibold flex gap-1">
                   <div className='w-4 h-4'>
-                    <IconCross />
+                    <CrossIcon />
                   </div>
                   {proposal.votesAgainst} Against
                 </span>

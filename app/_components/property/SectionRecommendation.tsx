@@ -3,7 +3,7 @@ import Carousel from "../ui/Carousel";
 import PropertyCard from "../home/PropertyCard";
 import { getRecommendationProperty } from "@/app/_services/property";
 import { DataProperty, IDataBuyToken } from "@/app/_types/property";
-import IconSellingFast from "@/app/_assets/svg/IconSellingFast";
+import { SellingFastIcon } from "@/app/_components/Icons";
 import { getPropertyType } from "@/app/_helpers";
 import ModalBuyToken from "@/app/_components/property/ModalBuyToken";
 import { getDetailProperty } from "@/app/_services/property";
@@ -86,7 +86,7 @@ export default function SectionRecommendation({ propertyId }: SectionRecommendat
             icon: property.isHotDeal ? (
               "🔥"
             ) : property.isSellingFast ? (
-              <IconSellingFast />
+              <SellingFastIcon />
             ) : undefined,
           },
           isSoldOut: property.isSoldOut,

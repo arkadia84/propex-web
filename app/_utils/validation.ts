@@ -141,12 +141,13 @@ export const validateAboutProperty = (form: any) => {
   } catch (error) {
     if (error instanceof z.ZodError) {
       const errors: Record<string, string> = {};
-      error.errors.forEach((err) => {
-        if (err.path) {
+      error.issues.forEach((err: z.ZodIssue) => {
+        if (err.path && err.path.length > 0) {
+          const pathKey = String(err.path[0]);
           if (err.message === "Required") {
-            errors[err.path[0]] = `${err.path[0]} is required`;
+            errors[pathKey] = `${pathKey} is required`;
           } else {
-            errors[err.path[0]] = err.message;
+            errors[pathKey] = err.message;
           }
         }
       });
@@ -163,12 +164,13 @@ export const validateContacts = (form: any) => {
   } catch (error) {
     if (error instanceof z.ZodError) {
       const errors: Record<string, string> = {};
-      error.errors.forEach((err) => {
-        if (err.path) {
+      error.issues.forEach((err: z.ZodIssue) => {
+        if (err.path && err.path.length > 0) {
+          const pathKey = String(err.path[0]);
           if (err.message === "Required") {
-            errors[err.path[0]] = `${err.path[0]} is required`;
+            errors[pathKey] = `${pathKey} is required`;
           } else {
-            errors[err.path[0]] = err.message;
+            errors[pathKey] = err.message;
           }
         }
       });
@@ -185,12 +187,13 @@ export const validateDocuments = (form: any) => {
   } catch (error) {
     if (error instanceof z.ZodError) {
       const errors: Record<string, string> = {};
-      error.errors.forEach((err) => {
-        if (err.path) {
+      error.issues.forEach((err: z.ZodIssue) => {
+        if (err.path && err.path.length > 0) {
+          const pathKey = String(err.path[0]);
           if (err.message === "Required") {
-            errors[err.path[0]] = `${err.path[0]} is required`;
+            errors[pathKey] = `${pathKey} is required`;
           } else {
-            errors[err.path[0]] = err.message;
+            errors[pathKey] = err.message;
           }
         }
       });
@@ -208,11 +211,13 @@ export const validatePerks = (form: any) => {
   } catch (error) {
     if (error instanceof z.ZodError) {
       const errors: Record<number, Record<string, string>> = {};
-      error.errors.forEach((err) => {
-        if (err.path && err.path[0] === "perks" && typeof err.path[1] === "number") {
+      error.issues.forEach((err: z.ZodIssue) => {
+        if (err.path && err.path.length > 1 && err.path[0] === "perks" && typeof err.path[1] === "number") {
           const idx = err.path[1] as number;
           if (!errors[idx]) errors[idx] = {};
-          errors[idx][err.path[2] as string] = err.message;
+          if (err.path.length > 2) {
+            errors[idx][err.path[2] as string] = err.message;
+          }
         }
       });
       return { success: false, errors };
@@ -274,12 +279,13 @@ export const validatePropertyListing = (form: any) => {
   } catch (error) {
     if (error instanceof z.ZodError) {
       const errors: Record<string, string> = {};
-      error.errors.forEach((err) => {
-        if (err.path) {
+      error.issues.forEach((err: z.ZodIssue) => {
+        if (err.path && err.path.length > 0) {
+          const pathKey = String(err.path[0]);
           if (err.message === "Required") {
-            errors[err.path[0]] = `${err.path[0]} is required`;
+            errors[pathKey] = `${pathKey} is required`;
           } else {
-            errors[err.path[0]] = err.message;
+            errors[pathKey] = err.message;
           }
         }
       });
@@ -316,12 +322,13 @@ export const validateListingInfo = (form: unknown) => {
   } catch (error) {
     if (error instanceof z.ZodError) {
       const errors: Record<string, string> = {};
-      error.errors.forEach((err) => {
-        if (err.path) {
+      error.issues.forEach((err: z.ZodIssue) => {
+        if (err.path && err.path.length > 0) {
+          const pathKey = String(err.path[0]);
           if (err.message === "Required") {
-            errors[err.path[0]] = `${err.path[0]} is required`;
+            errors[pathKey] = `${pathKey} is required`;
           } else {
-            errors[err.path[0]] = err.message;
+            errors[pathKey] = err.message;
           }
         }
       });
@@ -351,12 +358,13 @@ export const validatePerformance = (form: { performance: unknown }) => {
   } catch (error) {
     if (error instanceof z.ZodError) {
       const errors: Record<string, string> = {};
-      error.errors.forEach((err) => {
-        if (err.path) {
+      error.issues.forEach((err: z.ZodIssue) => {
+        if (err.path && err.path.length > 0) {
+          const pathKey = String(err.path[0]);
           if (err.message === "Required") {
-            errors[err.path[0]] = `${err.path[0]} is required`;
+            errors[pathKey] = `${pathKey} is required`;
           } else {
-            errors[err.path[0]] = err.message;
+            errors[pathKey] = err.message;
           }
         }
       });

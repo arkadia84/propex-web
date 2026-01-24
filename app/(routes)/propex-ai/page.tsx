@@ -1,6 +1,6 @@
 "use client";
 
-import IconThreeStars from "@/app/_assets/svg/IconThreeStars";
+import { ThreeStarsIcon } from "@/app/_components/Icons";
 import InputTextAnimation from "@/app/_components/propexAI/InputTextAnimation";
 import { SparklesText } from "@/app/_components/ui/SparklesText";
 import { useChat } from "@/app/_hooks/useChat";
@@ -87,7 +87,7 @@ export default function PropexAIPage() {
           <h1 className="font-openSans flex items-center gap-2 text-4xl font-bold text-foreground max-md:flex-col md:text-5xl">
             Welcome to{" "}
             <div className="h-[54px] w-[54px] max-md:hidden">
-              <IconThreeStars />
+              <ThreeStarsIcon />
             </div>
             <SparklesText className="inline-block align-middle">Propex AI</SparklesText>
           </h1>
