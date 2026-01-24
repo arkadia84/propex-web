@@ -3,9 +3,7 @@ import React, { useState, useEffect, useMemo } from "react";
 import Image from "next/image";
 import { FaArrowLeft } from "react-icons/fa";
 import { FiUsers } from "react-icons/fi";
-import IconAbstain from "@/app/_assets/svg/IconAbstain";
-import IconChecked from "@/app/_assets/svg/IconChecked";
-import IconCross from "@/app/_assets/svg/IconCross";
+import { AbstainIcon, CheckedIcon, CrossIcon } from "@/app/_components/Icons";
 import { useRouter, useParams } from "next/navigation";
 import { getDetailProposal, createProposalVote } from "@/app/_services/proposal";
 import { getDetailProperty } from "@/app/_services/property";
@@ -360,7 +358,7 @@ const PropertyProposal = () => {
                     }`}
                   >
                     <div className="h-4 w-4">
-                      <IconChecked />
+                      <CheckedIcon />
                     </div>
                     <span className="text-sm">{proposal.supportLabel}</span>
                   </button>
@@ -377,7 +375,7 @@ const PropertyProposal = () => {
                     }`}
                   >
                     <div className="h-4 w-4">
-                      <IconCross />
+                      <CrossIcon />
                     </div>
                     <span className="text-sm">{proposal.rejectLabel}</span>
                   </button>
@@ -394,7 +392,7 @@ const PropertyProposal = () => {
                     }`}
                   >
                     <div className="h-4 w-4">
-                      <IconAbstain />
+                      <AbstainIcon />
                     </div>
                     <span className="text-sm">{proposal.abstainLabel}</span>
                   </button>

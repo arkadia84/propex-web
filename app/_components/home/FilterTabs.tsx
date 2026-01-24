@@ -1,6 +1,6 @@
 "use client";
 import { FC, useEffect, useState } from "react";
-import IconFilters from "../../_assets/svg/IconFilters";
+import { FiltersIcon } from "../../_components/Icons";
 import { PropertyParams } from "../../_types/property";
 import { getListCountries } from "../../_services/locations";
 import { DataCountry } from "../../_types/locations";
@@ -169,7 +169,7 @@ const FilterTabs: FC<IFilterTabsProps> = ({
             whileHover={{ rotate: 15 }}
             transition={{ type: "spring", stiffness: 400, damping: 10 }}
           >
-            <IconFilters />
+            <FiltersIcon />
           </motion.div>
           <span className="max-md:hidden">Filters</span>
         </motion.button>

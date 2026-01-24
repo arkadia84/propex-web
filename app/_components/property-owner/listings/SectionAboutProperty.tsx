@@ -7,9 +7,8 @@ import { FaRegTrashAlt } from "react-icons/fa";
 import { IoBedOutline } from "react-icons/io5";
 import { LuBath, LuImagePlus } from "react-icons/lu";
 
-import IconArea from "@/app/_assets/svg/IconArea";
-import IconHouse from "@/app/_assets/svg/IconHouse";
-import IconLink from "@/app/_assets/svg/IconLink";
+import { AreaIcon } from "@/app/_components/Icons";
+import { HouseIcon, LinkIcon } from "@/app/_components/Icons";
 import { Input } from "@/app/_components/ui/Input";
 import { InputNumber } from "@/app/_components/ui/InputNumber";
 import { Label } from "@/app/_components/ui/Label";
@@ -319,7 +318,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
           className={`rounded-lg border px-4 py-2 ${errors.propertyType ? "border-red-500" : "border-border"} relative flex w-full items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
         >
           <div className="h-5 w-5">
-            <IconHouse color="#6D6D6D" />
+            <HouseIcon color="#6D6D6D" />
           </div>
           <div className="w-full flex-1">
             <Label className="text-secondary text-xs" htmlFor="propertyType">
@@ -619,7 +618,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
             className={`rounded-lg border px-4 py-2 ${errors.area ? "border-red-500" : "border-border"} flex items-center gap-4 bg-white max-lg:gap-1 ${disabledProps ? "opacity-60" : ""}`}
           >
             <div className="h-5 w-5">
-              <IconArea />
+              <AreaIcon />
             </div>
             <div className="w-full flex-1">
               <Label className="text-secondary text-xs whitespace-nowrap" htmlFor="area">
@@ -644,7 +643,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
             className={`${errors.airbnbLink ? "border-red-500" : "border-border"} col-span-3 flex items-center gap-4 rounded-lg border bg-white px-4 py-2 ${disabledProps ? "opacity-60" : ""}`}
           >
             <div className="h-5 w-5">
-              <IconLink />
+              <LinkIcon />
             </div>
             <div className="w-full flex-1">
               <Label className="text-secondary text-xs" htmlFor="airbnbLink">

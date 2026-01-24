@@ -2,9 +2,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { IoChatboxEllipsesOutline } from "react-icons/io5";
 import Image from 'next/image';
-import IconThreeStars from '@/app/_assets/svg/IconThreeStars';
+import { ThreeStarsIcon, UserIcon } from '@/app/_components/Icons';
 import { LuPen, LuSquarePen } from 'react-icons/lu';
-import IconUser from '@/app/_assets/svg/IconUser';
 import InputTextNoAnimation from '@/app/_components/propexAI/InputText';
 import { useChat } from '@/app/_hooks/useChat';
 import { useRouter } from 'next/navigation';
@@ -114,7 +113,7 @@ const PropexAIChatDetail = () => {
       <div className="flex items-center justify-between p-4 border-b border-border">
         <div className="flex items-center gap-2">
           <h1 className="flex text-4xl items-center gap-2 md:text-3xl font-semibold font-openSans text-foreground">
-            <div className="w-[36px] h-[36px]"><IconThreeStars /></div>Propex AI
+            <div className="w-[36px] h-[36px]"><ThreeStarsIcon /></div>Propex AI
           </h1>
         </div>
         <button
@@ -209,7 +208,7 @@ const PropexAIChatDetail = () => {
                 {message.role === 'user' && (
                   <div className="p-3 rounded-full flex items-center justify-center text-white border border-[#E2E8F0]">
                     <div className='w-4 h-4'>
-                      <IconUser />
+                      <UserIcon />
                     </div>
                   </div>
                 )}

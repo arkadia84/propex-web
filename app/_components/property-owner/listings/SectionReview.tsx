@@ -15,7 +15,7 @@ import Link from "next/link";
 import { formatNumber, getPropertyType, updateValuePrice } from "@/app/_helpers";
 import { QuillReadOnlyRenderer } from "@/app/_components/quill/QuillReadOnlyRenderer";
 import { quillContentToText } from "@/app/_utils/quillDeltaParser";
-import { IconInfo } from "@/app/_assets/svg/IconInfo";
+import { InfoIcon } from "@/app/_components/Icons";
 import { useClickOutside } from "@/app/_hooks/useClickOutside";
 import { AnimatePresence, motion } from "framer-motion";
 import { PropertyStatus } from "@/app/_types/property";
@@ -317,7 +317,7 @@ function InfoMinimumRaised() {
         className="cursor-pointer text-foreground"
         onClick={() => setIsOpen(!isOpen)}
       >
-        <IconInfo />
+        <InfoIcon />
       </button>
       <AnimatePresence>
         {isOpen && (

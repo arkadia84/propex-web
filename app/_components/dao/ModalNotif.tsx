@@ -3,9 +3,7 @@ import React from "react";
 import { IModalNotif } from "@/app/_types/modalNotif";
 import Modal from "@/app/_components/ui/Modal";
 import { useRouter } from "next/navigation";
-import IconChecked from "@/app/_assets/svg/IconChecked";
-import IconCross from "@/app/_assets/svg/IconCross";
-import IconAbstain from "@/app/_assets/svg/IconAbstain";
+import { CheckedIcon, CrossIcon, AbstainIcon } from "@/app/_components/Icons";
 import { formatNumber, parseFormattedNumber } from "@/app/_helpers";
 import { useHideHeaderModal } from "@/app/_helpers/hooksHideHeader";
 
@@ -28,9 +26,9 @@ interface ModalNotifProps {
 }
 
 const getVoteIcon = (voteLabel: string) => {
-  if (voteLabel === 'support') return <IconChecked />;
-  if (voteLabel === 'reject') return <IconCross />;
-  return <IconAbstain />;
+  if (voteLabel === 'support') return <CheckedIcon />;
+  if (voteLabel === 'reject') return <CrossIcon />;
+  return <AbstainIcon />;
 };
 
 const ModalNotif: React.FC<ModalNotifProps> = ({ isOpen, onClose, data, proposal, propertyId, voteOption, selectedLabel }) => {

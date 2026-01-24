@@ -42,15 +42,14 @@ import {
 import { AiOutlinePieChart } from "react-icons/ai";
 import { MdPayment } from "react-icons/md";
 import { LuPen } from "react-icons/lu";
-import WalletIcon from "@/app/_assets/svg/wallet-icon.svg";
+import { WalletIcon } from "@/app/_components/Icons";
 import ModalFractionalizeProperty from "@/app/_components/property-owner/payment/ModalFractionalizeProperty";
 import ModalNotifFractionalize from "@/app/_components/property-owner/payment/ModalNotif";
-import ModalTermsAndConditions from "@/app/_components/register/ModalTermsAndConditions";
 import { QuillReadOnlyRenderer } from "@/app/_components/quill/QuillReadOnlyRenderer";
 import { quillContentToText } from "@/app/_utils/quillDeltaParser";
 import SectionPropertyPerformance from "@/app/_components/property/SectionPropertyPerformance";
 import { useClickOutside } from "@/app/_hooks/useClickOutside";
-import { IconInfo } from "@/app/_assets/svg/IconInfo";
+import { InfoIcon } from "@/app/_components/Icons";
 import { AnimatePresence, motion } from "framer-motion";
 
 const MapBoxLocation = dynamic(() => import("@/app/_components/property/MapboxLocation"), {
@@ -117,7 +116,7 @@ function InfoMinimumRaised() {
   return (
     <div className="relative flex items-center justify-center">
       <button className="text-foreground cursor-pointer" onClick={() => setIsOpen(!isOpen)}>
-        <IconInfo />
+        <InfoIcon />
       </button>
       <AnimatePresence>
         {isOpen && (
@@ -127,7 +126,7 @@ function InfoMinimumRaised() {
             exit={{ opacity: 0, y: -10, scale: 0.8 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
             ref={infoRef}
-            className="bg-background-100 absolute top-full mt-2 w-[247px] max-w-[247px] rounded-lg border border-[#E4E4E4] px-3 py-2"
+            className="bg-background-100 absolute top-full z-50 mt-2 w-[247px] max-w-[247px] rounded-lg border border-[#E4E4E4] px-3 py-2"
           >
             <svg
               width="12"
@@ -379,7 +378,7 @@ const PropertyPage = () => {
           </div>
         </section>
 
-        <div className="relative z-30 mx-auto -mt-4 grid max-w-6xl grid-cols-1 gap-8 rounded-2xl bg-white p-6 lg:mt-6 lg:max-w-6xl lg:grid-cols-3 lg:bg-[#FFFFFF33] lg:p-0">
+        <div className="relative z-10 mx-auto -mt-4 grid max-w-6xl grid-cols-1 gap-8 rounded-2xl bg-white p-6 lg:mt-6 lg:max-w-6xl lg:grid-cols-3 lg:bg-[#FFFFFF33] lg:p-0">
           {/* Left/Main Content */}
           <div className="max-w-[614px] flex-1">
             {/* Title & Info */}
@@ -601,7 +600,7 @@ const PropertyPage = () => {
           {/* Right/Sidebar */}
           <div className="w-full flex-shrink-0 max-lg:hidden md:w-[340px]">
             {property?.status === PropertyStatus.PUBLISHED && (
-              <div className="relative top-8 z-10 rounded-xl border border-[#F2F2F280] bg-white px-3 py-4 shadow-md">
+              <div className="relative top-8 z-0 rounded-xl border border-[#F2F2F280] bg-white px-3 py-4 shadow-md">
                 <div className="text-secondary mb-2 text-sm">Ownership Token Price</div>
                 <div className="mb-4 flex items-center gap-2">
                   <Image
@@ -658,7 +657,7 @@ const PropertyPage = () => {
           </div>
         </div>
       </div>
-      <div className="border-border-200 text-secondary fixed bottom-0 z-20 mx-auto flex w-full justify-between gap-4 border-t bg-white px-6 py-4 text-center text-sm">
+      <div className="border-border-200 text-secondary fixed bottom-0 z-50 mx-auto flex w-full justify-between gap-4 border-t bg-white px-6 py-4 text-center text-sm">
         <div className="flex w-full justify-between">
           <div className="flex flex-col gap-2 text-left">
             <span>
@@ -668,7 +667,7 @@ const PropertyPage = () => {
             <div className="flex items-start">{getStatusBadge(property?.status || 0)}</div>
           </div>
 
-          <div className="z-20 max-md:mt-2">
+          <div className="max-md:mt-2">
             {/* Action Buttons */}
             {property?.status === PropertyStatus.PENDING && (
               <div className="flex space-x-2">
@@ -713,7 +712,7 @@ const PropertyPage = () => {
                   router.push(`/property-owner/listings/multisig-wallet/${property.id}`);
                 }}
               >
-                <Image src={WalletIcon} alt="wallet-icon" className="h-4 w-4" /> Property Wallet
+                <WalletIcon className="h-4 w-4" /> Property Wallet
               </button>
             )}
             {property?.status === PropertyStatus.REJECTED && (
