@@ -3,10 +3,8 @@
 import { LazyMotion, domAnimation, m } from "framer-motion";
 import Image from "next/image";
 
-import IconFlexibleInvestmentOptions from "@/app/_assets/svg/IconFlexibleInvestmentOptions";
-import IconFutureProof from "@/app/_assets/svg/IconFutureProof";
-import IconOwnership from "@/app/_assets/svg/IconOwnership";
-import IconSimplifiedProcess from "@/app/_assets/svg/IconSimplifiedProcess";
+import { FlexibleInvestmentIcon } from "@/app/_components/Icons";
+import { FutureProofIcon, OwnershipIcon, SimplifiedProcessIcon } from "@/app/_components/Icons";
 import { LINK_START_OWNING } from "@/app/_config/appConfig";
 
 /* ---------------- VARIANTS ---------------- */
@@ -110,7 +108,7 @@ const SectionPropexInvestor = () => {
               layout={false}
             >
               <Tooltip
-                icon={<IconOwnership />}
+                icon={<OwnershipIcon />}
                 title="Get Instant Ownership"
                 text="Invest in high-valued properties through fractional tokens, each representing a slice of a property's lease, with low entry barriers."
               />
@@ -127,7 +125,7 @@ const SectionPropexInvestor = () => {
               layout={false}
             >
               <Tooltip
-                icon={<IconFutureProof />}
+                icon={<FutureProofIcon />}
                 title="Future-Proof Ownership"
                 text="Anticipate your future exit: in near one-click easily hold, resell, rent, or collateralize your property through a legally compliant, onchain turnkey structure."
               />
@@ -144,7 +142,7 @@ const SectionPropexInvestor = () => {
               layout={false}
             >
               <Tooltip
-                icon={<IconFlexibleInvestmentOptions />}
+                icon={<FlexibleInvestmentIcon />}
                 title="Flexible Investment Options"
                 text="Buyers can participate in property ownership without the need for large capital outlays or managing a full-fledged company."
                 iconRight
@@ -162,7 +160,7 @@ const SectionPropexInvestor = () => {
               layout={false}
             >
               <Tooltip
-                icon={<IconSimplifiedProcess />}
+                icon={<SimplifiedProcessIcon />}
                 title="Simplified Process"
                 text="We provide a hassle-free investment experience by handling the complexities of company setup, legal, and compliance."
                 iconRight

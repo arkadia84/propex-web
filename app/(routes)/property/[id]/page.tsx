@@ -1,5 +1,5 @@
 "use client";
-import { IconInfo } from "@/app/_assets/svg/IconInfo";
+import { InfoIcon } from "@/app/_components/Icons";
 import { Pil } from "@/app/_components/ui/Pil";
 import ImageGallery from "@/app/_components/property/ImageGallery";
 import ModalBuyToken from "@/app/_components/property/ModalBuyToken";
@@ -974,7 +974,7 @@ function InfoMinimumRaised() {
   return (
     <div className="relative flex items-center justify-center">
       <button className="text-foreground cursor-pointer" onClick={() => setIsOpen(!isOpen)}>
-        <IconInfo />
+        <InfoIcon />
       </button>
       <AnimatePresence>
         {isOpen && (

@@ -1,5 +1,5 @@
 "use client";
-import WalletIcon from "@/app/_assets/svg/wallet-icon.svg";
+import { WalletIcon } from "@/app/_components/Icons";
 import { LoadingState } from "@/app/_components/ui/LoadingState";
 import ModalFractionalizeProperty from "@/app/_components/property-owner/payment/ModalFractionalizeProperty";
 import ModalNotif from "@/app/_components/property-owner/payment/ModalNotif";
@@ -479,7 +479,7 @@ const MyListings = () => {
                               router.push(`/property-owner/listings/multisig-wallet/${listing.id}`);
                             }}
                           >
-                            <Image src={WalletIcon} alt="wallet-icon" className="h-4 w-4" />{" "}
+                            <WalletIcon className="h-4 w-4" />{" "}
                             Property Wallet
                           </button>
                         </div>

@@ -1,4 +1,4 @@
-import IconCoins from '@/app/_assets/svg/IconCoins';
+import { CoinsIcon } from '@/app/_components/Icons';
 import React, { FC } from 'react';
 
 interface PurchaseNotification {
@@ -27,7 +27,7 @@ const NotifPurchase:FC<INotifPurchaseProps> = ({
     >
       <div className="flex-shrink-0">
         <div className='w-8 h-8'>
-          <IconCoins />
+          <CoinsIcon />
         </div>
       </div>
       <div className="flex-grow">

@@ -8,7 +8,7 @@ import toast from "react-hot-toast";
 
 import PropertyCard from "../../_components/home/PropertyCard";
 import FilterTabs from "../../_components/home/FilterTabs";
-import IconSellingFast from "@/app/_assets/svg/IconSellingFast";
+import { SellingFastIcon } from "@/app/_components/Icons";
 import FilterModal from "@/app/_components/home/FilterModal";
 import { getDetailProperty, getProperty } from "../../_services/property";
 import { DataProperty, IDataBuyToken, PropertyParams } from "../../_types/property";
@@ -137,7 +137,7 @@ export default function HomePage() {
           icon: property.isHotDeal ? (
             "🔥"
           ) : property.isSellingFast ? (
-            <IconSellingFast />
+            <SellingFastIcon />
           ) : undefined,
         },
         isComingSoon: property.isComingSoon,

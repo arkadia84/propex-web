@@ -1,6 +1,6 @@
 "use client";
 import { FC } from "react";
-import IconFilters from "@/app/_assets/svg/IconFilters";
+import { FiltersIcon } from "@/app/_components/Icons";
 
 interface IFilterTabsProps {
   isMinimized: boolean;
@@ -22,7 +22,7 @@ const FilterTabs: FC<IFilterTabsProps> = ({ isMinimized, setIsModalOpen }) => {
           onClick={() => setIsModalOpen(true)}
           className="flex items-center gap-[10px] border border-[#D9DFDF] rounded-xl text-sm py-3 px-[15px] cursor-pointer text-black font-openSans-semibold bg-white"
         >
-          <IconFilters />
+          <FiltersIcon />
           <span className="max-md:hidden">Filters</span>
         </button>
         <div className={`border border-[#D9DFDF] bg-[#F8F8F7] flex gap-3 p-1 rounded-full font-openSans-semibold ${isMinimized ? 'hidden' : ''} w-fit overflow-x-auto`}>
