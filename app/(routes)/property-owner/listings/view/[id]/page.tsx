@@ -126,7 +126,7 @@ function InfoMinimumRaised() {
             exit={{ opacity: 0, y: -10, scale: 0.8 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
             ref={infoRef}
-            className="bg-background-100 absolute top-full mt-2 w-[247px] max-w-[247px] rounded-lg border border-[#E4E4E4] px-3 py-2"
+            className="bg-background-100 absolute top-full z-50 mt-2 w-[247px] max-w-[247px] rounded-lg border border-[#E4E4E4] px-3 py-2"
           >
             <svg
               width="12"
@@ -378,7 +378,7 @@ const PropertyPage = () => {
           </div>
         </section>
 
-        <div className="relative z-30 mx-auto -mt-4 grid max-w-6xl grid-cols-1 gap-8 rounded-2xl bg-white p-6 lg:mt-6 lg:max-w-6xl lg:grid-cols-3 lg:bg-[#FFFFFF33] lg:p-0">
+        <div className="relative z-10 mx-auto -mt-4 grid max-w-6xl grid-cols-1 gap-8 rounded-2xl bg-white p-6 lg:mt-6 lg:max-w-6xl lg:grid-cols-3 lg:bg-[#FFFFFF33] lg:p-0">
           {/* Left/Main Content */}
           <div className="max-w-[614px] flex-1">
             {/* Title & Info */}
@@ -600,7 +600,7 @@ const PropertyPage = () => {
           {/* Right/Sidebar */}
           <div className="w-full flex-shrink-0 max-lg:hidden md:w-[340px]">
             {property?.status === PropertyStatus.PUBLISHED && (
-              <div className="relative top-8 z-10 rounded-xl border border-[#F2F2F280] bg-white px-3 py-4 shadow-md">
+              <div className="relative top-8 z-0 rounded-xl border border-[#F2F2F280] bg-white px-3 py-4 shadow-md">
                 <div className="text-secondary mb-2 text-sm">Ownership Token Price</div>
                 <div className="mb-4 flex items-center gap-2">
                   <Image
@@ -657,7 +657,7 @@ const PropertyPage = () => {
           </div>
         </div>
       </div>
-      <div className="border-border-200 text-secondary fixed bottom-0 z-20 mx-auto flex w-full justify-between gap-4 border-t bg-white px-6 py-4 text-center text-sm">
+      <div className="border-border-200 text-secondary fixed bottom-0 z-50 mx-auto flex w-full justify-between gap-4 border-t bg-white px-6 py-4 text-center text-sm">
         <div className="flex w-full justify-between">
           <div className="flex flex-col gap-2 text-left">
             <span>
@@ -667,7 +667,7 @@ const PropertyPage = () => {
             <div className="flex items-start">{getStatusBadge(property?.status || 0)}</div>
           </div>
 
-          <div className="z-20 max-md:mt-2">
+          <div className="max-md:mt-2">
             {/* Action Buttons */}
             {property?.status === PropertyStatus.PENDING && (
               <div className="flex space-x-2">
