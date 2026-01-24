@@ -12,10 +12,8 @@ import LandingFooter from "@/app/_components/landing/Footer";
 // This layout applies to routes that are NOT in [locale]
 export default function RoutesLayout({
   children,
-  params,
 }: {
   children: React.ReactNode;
-  params: Promise<{ locale: string }>;
 }) {
   const pathname = usePathname();
 
