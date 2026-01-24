@@ -1,5 +1,5 @@
 "use client";
-import IconArea from "@/app/_assets/svg/IconArea";
+import { AreaIcon } from "@/app/_components/Icons";
 import { Input } from "@/app/_components/ui/Input";
 import { Label } from "@/app/_components/ui/Label";
 import ModalFractionalizeProperty from "@/app/_components/property-owner/payment/ModalFractionalizeProperty";
@@ -350,7 +350,7 @@ export default function PaymentPage() {
                 </div>
                 <div className="flex items-center justify-center gap-1 rounded-lg bg-background-100 px-3 py-2">
                   <div className="h-4 w-4">
-                    <IconArea />
+                    <AreaIcon />
                   </div>
                   {property.landArea} m2
                 </div>

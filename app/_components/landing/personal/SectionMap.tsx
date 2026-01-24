@@ -7,7 +7,7 @@ import {
   MdKeyboardDoubleArrowUp,
 } from "react-icons/md";
 import PropertyCard from "./PropertyCard";
-import IconFire from "@/app/_assets/svg/IconFire";
+import { FireIcon } from "@/app/_components/Icons";
 import IconSellingFast from "@/app/_assets/svg/IconSellingFast";
 import dynamic from "next/dynamic";
 import FilterTabs from "./FilterTabs2";
@@ -60,7 +60,7 @@ export default function SectionMap() {
       minToken: 3,
       status: {
         title: "Hot Deal",
-        icon: <IconFire />,
+        icon: <FireIcon />,
       },
       image: [
         "/images/blue-lotus-villa.png",

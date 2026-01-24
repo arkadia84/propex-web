@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import IconClock from "@/app/_assets/svg/IconClock";
+import { ClockIcon } from "@/app/_components/Icons";
 import IconSold from "@/app/_assets/svg/IconSold";
 import IconBought from "@/app/_assets/svg/IconBought";
 import IconSale from "@/app/_assets/svg/IconSale";
@@ -89,7 +89,7 @@ const TimelineCard: React.FC<{ item: PropertyTimeline }> = ({item}) => {
           {item.status === TimelineStatus.PURCHASED && <FiExternalLink />} {renderAddress(item.status, item.address)}
         </span>
         <div className="flex items-center gap-2">
-            <IconClock />
+            <ClockIcon />
           {item.timestamp}
         </div>
       </div>

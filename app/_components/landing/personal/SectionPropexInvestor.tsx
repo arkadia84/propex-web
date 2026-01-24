@@ -3,7 +3,7 @@
 import { LazyMotion, domAnimation, m } from "framer-motion";
 import Image from "next/image";
 
-import IconFlexibleInvestmentOptions from "@/app/_assets/svg/IconFlexibleInvestmentOptions";
+import { FlexibleInvestmentIcon } from "@/app/_components/Icons";
 import IconFutureProof from "@/app/_assets/svg/IconFutureProof";
 import IconOwnership from "@/app/_assets/svg/IconOwnership";
 import IconSimplifiedProcess from "@/app/_assets/svg/IconSimplifiedProcess";
@@ -144,7 +144,7 @@ const SectionPropexInvestor = () => {
               layout={false}
             >
               <Tooltip
-                icon={<IconFlexibleInvestmentOptions />}
+                icon={<FlexibleInvestmentIcon />}
                 title="Flexible Investment Options"
                 text="Buyers can participate in property ownership without the need for large capital outlays or managing a full-fledged company."
                 iconRight

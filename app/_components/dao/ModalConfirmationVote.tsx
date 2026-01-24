@@ -1,9 +1,7 @@
 import { useState } from "react";
 import Modal from "@/app/_components/ui/Modal";
 import Image from "next/image";
-import IconChecked from "@/app/_assets/svg/IconChecked";
-import IconCross from "@/app/_assets/svg/IconCross";
-import IconAbstain from "@/app/_assets/svg/IconAbstain";
+import { CheckedIcon, CrossIcon, AbstainIcon } from "@/app/_components/Icons";
 import { FaCheck } from "react-icons/fa6";
 
 interface ModalConfirmationVoteProps {
@@ -43,9 +41,9 @@ const ModalConfirmationVote: React.FC<ModalConfirmationVoteProps> = ({
   };
 
   const getVoteIcon = () => {
-    if (voteOption === 'support') return <IconChecked />;
-    if (voteOption === 'reject') return <IconCross />;
-    return <IconAbstain />;
+    if (voteOption === 'support') return <CheckedIcon />;
+    if (voteOption === 'reject') return <CrossIcon />;
+    return <AbstainIcon />;
   };
 
   const getVoteLabel = () => {

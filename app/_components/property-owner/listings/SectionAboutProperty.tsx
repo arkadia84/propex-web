@@ -7,7 +7,7 @@ import { FaRegTrashAlt } from "react-icons/fa";
 import { IoBedOutline } from "react-icons/io5";
 import { LuBath, LuImagePlus } from "react-icons/lu";
 
-import IconArea from "@/app/_assets/svg/IconArea";
+import { AreaIcon } from "@/app/_components/Icons";
 import IconHouse from "@/app/_assets/svg/IconHouse";
 import IconLink from "@/app/_assets/svg/IconLink";
 import { Input } from "@/app/_components/ui/Input";
@@ -619,7 +619,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
             className={`rounded-lg border px-4 py-2 ${errors.area ? "border-red-500" : "border-border"} flex items-center gap-4 bg-white max-lg:gap-1 ${disabledProps ? "opacity-60" : ""}`}
           >
             <div className="h-5 w-5">
-              <IconArea />
+              <AreaIcon />
             </div>
             <div className="w-full flex-1">
               <Label className="text-secondary text-xs whitespace-nowrap" htmlFor="area">
