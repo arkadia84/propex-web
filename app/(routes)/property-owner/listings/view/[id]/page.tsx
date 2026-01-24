@@ -42,15 +42,14 @@ import {
 import { AiOutlinePieChart } from "react-icons/ai";
 import { MdPayment } from "react-icons/md";
 import { LuPen } from "react-icons/lu";
-import WalletIcon from "@/app/_assets/svg/wallet-icon.svg";
+import { WalletIcon } from "@/app/_components/Icons";
 import ModalFractionalizeProperty from "@/app/_components/property-owner/payment/ModalFractionalizeProperty";
 import ModalNotifFractionalize from "@/app/_components/property-owner/payment/ModalNotif";
-import ModalTermsAndConditions from "@/app/_components/register/ModalTermsAndConditions";
 import { QuillReadOnlyRenderer } from "@/app/_components/quill/QuillReadOnlyRenderer";
 import { quillContentToText } from "@/app/_utils/quillDeltaParser";
 import SectionPropertyPerformance from "@/app/_components/property/SectionPropertyPerformance";
 import { useClickOutside } from "@/app/_hooks/useClickOutside";
-import { IconInfo } from "@/app/_assets/svg/IconInfo";
+import { InfoIcon } from "@/app/_components/Icons";
 import { AnimatePresence, motion } from "framer-motion";
 
 const MapBoxLocation = dynamic(() => import("@/app/_components/property/MapboxLocation"), {
@@ -117,7 +116,7 @@ function InfoMinimumRaised() {
   return (
     <div className="relative flex items-center justify-center">
       <button className="text-foreground cursor-pointer" onClick={() => setIsOpen(!isOpen)}>
-        <IconInfo />
+        <InfoIcon />
       </button>
       <AnimatePresence>
         {isOpen && (
@@ -713,7 +712,7 @@ const PropertyPage = () => {
                   router.push(`/property-owner/listings/multisig-wallet/${property.id}`);
                 }}
               >
-                <Image src={WalletIcon} alt="wallet-icon" className="h-4 w-4" /> Property Wallet
+                <WalletIcon className="h-4 w-4" /> Property Wallet
               </button>
             )}
             {property?.status === PropertyStatus.REJECTED && (

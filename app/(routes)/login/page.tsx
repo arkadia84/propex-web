@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import IconXellar from "@/app/_assets/svg/IconXellar";
+import { XellarIcon } from "@/app/_components/Icons";
 import { useEffect, useState, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -416,7 +416,7 @@ export default function AuthPage() {
 
             {/* Powered by */}
             <div className="mt-2 flex items-center justify-center gap-2 text-center text-xs text-[#A1A7C4]">
-              Powered by <IconXellar />
+              Powered by <XellarIcon />
             </div>
           </div>
         </div>

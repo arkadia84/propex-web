@@ -16,11 +16,9 @@ import Map, {
 } from "react-map-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
 import PopupCardMap from "./PopupCardMap";
-import IconResort from "@/app/_assets/svg/IconResort";
-import IconHouse from "@/app/_assets/svg/IconHouse";
-import IconApartment from "@/app/_assets/svg/IconApartment";
+import { ResortIcon, HouseIcon, ApartmentIcon } from "@/app/_components/Icons";
 import Lottie from "lottie-react";
-import coinAnimation from "@/app/_assets/lottieJson/coin-animation.json";
+import coinAnimation from "@/public/lottie/coin-animation.json";
 import NotifPurchase from "./NotifPurchase";
 
 // Interface untuk notifikasi pembelian
@@ -155,20 +153,20 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
       if (type === "resort") {
         return (
           <div className="h-4 w-4">
-            <IconResort color={color} />
+            <ResortIcon color={color} />
           </div>
         );
       }
       if (type === "house") {
         return (
           <div className="h-4 w-4">
-            <IconHouse color={color} />
+            <HouseIcon color={color} />
           </div>
         );
       }
       return (
         <div className="h-4 w-4">
-          <IconApartment color={color} />
+          <ApartmentIcon color={color} />
         </div>
       );
     },

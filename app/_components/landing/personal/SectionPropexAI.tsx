@@ -1,6 +1,5 @@
 "use client";
-import IconThreeStars from "@/app/_assets/svg/IconThreeStars";
-import IconUser from "@/app/_assets/svg/IconUser";
+import { ThreeStarsIcon, UserIcon } from "@/app/_components/Icons";
 import { LINK_PROPEX_AI } from "@/app/_config/appConfig";
 import Image from "next/image";
 import React, { useState } from "react";
@@ -71,7 +70,7 @@ const PropexAIChatDetail = () => {
               Introducing {" "}
               <div className="flex gap-2 items-center max-md:text-4xl">
                 <div className="w-[36px] h-[36px]">
-                  <IconThreeStars />
+                  <ThreeStarsIcon />
                 </div>
                 Propex AI
               </div>
@@ -137,7 +136,7 @@ const PropexAIChatDetail = () => {
               {message.type === "user" && (
                 <div className="p-3 rounded-full flex items-center justify-center text-white border border-[#E2E8F0] bg-white">
                   <div className="w-4 h-4">
-                    <IconUser />
+                    <UserIcon />
                   </div>
                 </div>
               )}

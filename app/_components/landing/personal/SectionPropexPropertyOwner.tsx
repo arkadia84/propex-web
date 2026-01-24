@@ -2,10 +2,8 @@
 import { motion } from "framer-motion";
 import Image from "next/image";
 
-import IconRegisterList from "@/app/_assets/svg/IconRegisterList";
-import IconFundraising from "@/app/_assets/svg/IconFundraising";
+import { RegisterListIcon, FundraisingIcon, UseEntitiesIcon } from "@/app/_components/Icons";
 import { LINK_LIST_PROPERTY } from "@/app/_config/appConfig";
-import IconUseEntities from "@/app/_assets/svg/IconUseEntities";
 
 const SectionPropexPropertyOwners = () => {
   return (
@@ -80,7 +78,7 @@ const SectionPropexPropertyOwners = () => {
             <div className="flex items-start gap-3 relative">
               <div className="flex-shrink-0 mt-1 absolute right-0 -top-[60%]">
                 <div className="w-14 h-14 flex items-center justify-center rounded-md">
-                  <IconFundraising />
+                  <FundraisingIcon />
                 </div>
               </div>
               <div>
@@ -111,7 +109,7 @@ const SectionPropexPropertyOwners = () => {
             <div className="flex items-start gap-3">
               <div className="flex-shrink-0 mt-1">
                 <div className="w-14 h-14 rounded-md flex items-center justify-center">
-                  <IconRegisterList />
+                  <RegisterListIcon />
                 </div>
               </div>
               <div>
@@ -142,7 +140,7 @@ const SectionPropexPropertyOwners = () => {
             <div className="flex items-start gap-3">
               <div className="flex-shrink-0 mt-1">
                 <div className="w-14 h-14 rounded-md flex items-center justify-center">
-                  <IconUseEntities />
+                  <UseEntitiesIcon />
                 </div>
               </div>
               <div>

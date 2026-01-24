@@ -1,10 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ClockIcon } from "@/app/_components/Icons";
-import IconSold from "@/app/_assets/svg/IconSold";
-import IconBought from "@/app/_assets/svg/IconBought";
-import IconSale from "@/app/_assets/svg/IconSale";
-import IconMint from "@/app/_assets/svg/IconMint";
+import { SoldIcon, BoughtIcon, SaleIcon, MintIcon } from "@/app/_components/Icons";
 import { cn, getUrlExplorer, shortenAddress } from "@/app/_libs/utils";
 import { PropertyTimeline, TimelineStatus } from "@/app/_types/property";
 import { formatNumber, parseFormattedNumber } from "@/app/_helpers";
@@ -24,10 +21,10 @@ const titles: Record<TimelineStatus, (amount?: string) => string> = {
   [TimelineStatus.SOLD]: () => "Property Sold Out",
 };
 const icons: Record<TimelineStatus, React.ReactNode> = {
-  [TimelineStatus.MINTED]: <IconMint />,
-  [TimelineStatus.LISTED]: <IconSale />,
-  [TimelineStatus.PURCHASED]: <IconBought />,
-  [TimelineStatus.SOLD]: <IconSold />,
+  [TimelineStatus.MINTED]: <MintIcon />,
+  [TimelineStatus.LISTED]: <SaleIcon />,
+  [TimelineStatus.PURCHASED]: <BoughtIcon />,
+  [TimelineStatus.SOLD]: <SoldIcon />,
 };
 
 const Dots: React.FC = () => (

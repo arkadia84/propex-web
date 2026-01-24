@@ -1,4 +1,4 @@
-import { IconInfo } from "@/app/_assets/svg/IconInfo";
+import { InfoIcon } from "@/app/_components/Icons";
 import { formatNumber, parseFormattedNumber } from "@/app/_helpers";
 import { ImperativeRef, PropertyOwnerListingForm } from "@/app/_types/property-owner-listing";
 import { validateListingInfo } from "@/app/_utils/validation";
@@ -190,7 +190,7 @@ function InfoSellPrice() {
         onMouseEnter={() => setIsOpen(true)}
         onMouseLeave={() => setIsOpen(false)}
       >
-        <IconInfo />
+        <InfoIcon />
       </button>
       <AnimatePresence>
         {isOpen && (
@@ -239,7 +239,7 @@ function InfoMinimumRaised() {
         onMouseEnter={() => setIsOpen(true)}
         onMouseLeave={() => setIsOpen(false)}
       >
-        <IconInfo />
+        <InfoIcon />
       </button>
       <AnimatePresence>
         {isOpen && (

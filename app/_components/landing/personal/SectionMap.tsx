@@ -8,7 +8,7 @@ import {
 } from "react-icons/md";
 import PropertyCard from "./PropertyCard";
 import { FireIcon } from "@/app/_components/Icons";
-import IconSellingFast from "@/app/_assets/svg/IconSellingFast";
+import { SellingFastIcon } from "@/app/_components/Icons";
 import dynamic from "next/dynamic";
 import FilterTabs from "./FilterTabs2";
 import FilterModal from "./FilterModal";
@@ -90,7 +90,7 @@ export default function SectionMap() {
       minToken: 3,
       status: {
         title: "Selling Fast",
-        icon: <IconSellingFast />,
+        icon: <SellingFastIcon />,
       },
       image: [
         "/images/summer-breeze-resort.png",
