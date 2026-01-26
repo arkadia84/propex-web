@@ -3,6 +3,7 @@ import Modal from "@/app/_components/ui/Modal";
 import Image from "next/image";
 import { FaRegCopy } from "react-icons/fa";
 import { VscPieChart } from "react-icons/vsc";
+import { CheckIcon } from "@/app/_components/Icons";
 import { shortenAddress } from "@/app/_libs/utils";
 import { formatNumber } from "@/app/_helpers";
 
@@ -20,7 +21,7 @@ interface ModalOwnershipModelProps {
   isLoading: boolean;
 }
 
-const tokenOptions = [10000, 1000, 100, 10];
+const tokenOptions = [10, 100, 1000, 10000];
 
 const ModalOwnershipModel: React.FC<ModalOwnershipModelProps> = ({
   isOpen,
@@ -112,8 +113,10 @@ const ModalOwnershipModel: React.FC<ModalOwnershipModelProps> = ({
     <div className="flex flex-col pt-6 pb-0 w-full px-0">
       <div className="px-[20px] mb-6">
         {/* Single Ownership Option */}
-        <div className="mb-4">
-          <label className="flex items-start gap-3 cursor-pointer">
+        <button 
+          onClick={() => setOwnershipType("single")}
+          className={`mb-4 border ${ownershipType === "single" ? "border-foreground" : "border-[#999999]"} rounded-lg p-4 flex items-center gap-3 cursor-pointer transition-all duration-200 hover:border-foreground hover:shadow-sm`}>
+          <label className="flex items-start gap-3 cursor-pointer w-full">
             <input
               type="radio"
               name="ownership"
@@ -123,11 +126,13 @@ const ModalOwnershipModel: React.FC<ModalOwnershipModelProps> = ({
             />
             <div className="flex-1">
               <div className="text-base font-semibold mb-1">Single ownership</div>
-              <div className="text-sm text-secondary">100% owned by one buyer</div>
-              <div className="text-sm text-secondary">No fractional ownership</div>
+              <ul className="text-sm text-foreground list-disc pl-4">
+                <li>100% owned by one buyer</li>
+                <li>No fractional ownership</li>
+              </ul>
             </div>
           </label>
-        </div>
+        </button>
 
         <div className="flex items-center gap-2 my-4">
           <div className="flex-1 border-t border-border"></div>
@@ -136,8 +141,10 @@ const ModalOwnershipModel: React.FC<ModalOwnershipModelProps> = ({
         </div>
 
         {/* Fractional Ownership Option */}
-        <div>
-          <label className="flex items-start gap-3 cursor-pointer">
+        <button 
+          onClick={() => setOwnershipType("fractional")}
+          className={`border ${ownershipType === "fractional" ? "border-foreground" : "border-[#999999]"} rounded-lg p-4 flex items-center gap-3 cursor-pointer transition-all duration-200 hover:border-foreground hover:shadow-sm`}>
+          <label className="flex items-start gap-3 cursor-pointer w-full">
             <input
               type="radio"
               name="ownership"
@@ -147,12 +154,14 @@ const ModalOwnershipModel: React.FC<ModalOwnershipModelProps> = ({
             />
             <div className="flex-1">
               <div className="text-base font-semibold mb-1">Fractional ownership</div>
-              <div className="text-sm text-secondary">Property NFT locked in multi-sig</div>
-              <div className="text-sm text-secondary">Ownership split into tokens</div>
-              <div className="text-sm text-[#F79009] font-semibold mt-1">This action is irreversible</div>
+              <ul className="text-sm text-foreground list-disc pl-4">
+                <li>Property NFT locked in multi-sig</li>
+                <li>Ownership split into tokens</li>
+                <li className="text-foreground font-semibold">This action is irreversible</li>
+              </ul>
             </div>
           </label>
-        </div>
+        </button>
       </div>
 
       <div className="flex justify-end w-full gap-3 pb-6 px-[20px]">
@@ -211,7 +220,7 @@ const ModalOwnershipModel: React.FC<ModalOwnershipModelProps> = ({
       <hr className="border-t border-[#E5E5E5] mb-6 mt-2" />
 
       {/* Buttons */}
-      <div className="flex justify-end w-full gap-3 pb-6 px-[20px]">
+      <div className="flex justify-between w-full gap-3 pb-6 px-[20px]">
         <button
           onClick={handlePrevious}
           className="bg-white border border-border text-foreground py-[11px] px-4 rounded-xl font-semibold text-sm hover:bg-background-100 transition cursor-pointer"
@@ -293,45 +302,39 @@ const ModalOwnershipModel: React.FC<ModalOwnershipModelProps> = ({
       </div>
 
       {/* Warning */}
-      <div className="flex items-start gap-2 px-[20px] mb-4">
-        <svg
-          className="w-5 h-5 text-[#F79009] flex-shrink-0 mt-0.5"
-          fill="currentColor"
-          viewBox="0 0 20 20"
-        >
-          <path
-            fillRule="evenodd"
-            d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
-            clipRule="evenodd"
-          />
-        </svg>
-        <div className="text-sm text-[#F79009] font-semibold">This action is irreversible.</div>
+      <div className="flex items-start gap-2 px-[20px]">
+        <div className="text-[#344054] font-semibold">⚠️ This action is irreversible.</div>
       </div>
 
       {/* Info */}
-      <div className="text-[#344054] text-sm mb-4 px-[20px]">
+      <div className="text-[#344054] text-sm mb-6 px-[20px]">
         By fractionalizing property, you{"'"}re sending your ERC-721 property ownership token to multi-sig wallet.
       </div>
 
       {/* Acknowledgment Checkbox */}
       <div className="px-[20px] mb-6">
-        <label className="flex items-start gap-3 cursor-pointer">
+        <label className="flex cursor-pointer items-center gap-3 select-none">
+          <span
+            className={`flex h-5 w-5 items-center justify-center rounded border-2 ${acknowledged ? "border-primary bg-primary" : "border-border bg-white"}`}
+          >
+            {acknowledged && <CheckIcon className="size-4 text-white" />}
+          </span>
+          <span className="text-foreground text-sm text-[#344054] font-semibold leading-[135%]">
+            I understand this action is permanent and cannot be undone.
+          </span>
           <input
             type="checkbox"
             checked={acknowledged}
-            onChange={(e) => setAcknowledged(e.target.checked)}
-            className="mt-1 w-4 h-4 text-primary border-border rounded focus:ring-primary cursor-pointer"
+            onChange={() => setAcknowledged(!acknowledged)}
+            className="hidden"
           />
-          <div className="text-sm text-foreground">
-            I understand this action is permanent and cannot be undone.
-          </div>
         </label>
       </div>
 
       <hr className="border-t border-[#E5E5E5] mb-6 mt-2" />
 
       {/* Buttons */}
-      <div className="flex justify-end w-full gap-3 pb-6 px-[20px]">
+      <div className="flex justify-between w-full gap-3 pb-6 px-[20px]">
         <button
           onClick={handlePrevious}
           className="bg-white border border-border text-foreground py-[11px] px-4 rounded-xl font-semibold text-sm hover:bg-background-100 transition cursor-pointer"
