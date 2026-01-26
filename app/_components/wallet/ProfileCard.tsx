@@ -161,7 +161,7 @@ export default function ProfileCard({ user, amount, onSendClick, onReceiveClick,
                     onClick={onReceiveClick}
                 >
                     <ArrowDownLeft className="mr-2 h-5 w-5 color-primary" />
-                    Receive
+                    Deposit
                 </Button>
                 <Button
                     variant="ghost"
@@ -169,7 +169,7 @@ export default function ProfileCard({ user, amount, onSendClick, onReceiveClick,
                     onClick={onSendClick}
                 >
                     <ArrowUpRight className="mr-2 h-5 w-5" />
-                    Send Token
+                    Withdraw
                 </Button>
             </div>
         </motion.div>

@@ -304,7 +304,7 @@ export default function SendTokenDialog({
                 onClick={handleSend}
                 className="cursor-pointer rounded-xl bg-primary text-white hover:bg-emerald-700"
               >
-                Send Token
+                Withdraw
               </Button>
             </div>
           </>
@@ -373,7 +373,7 @@ export default function SendTokenDialog({
                 className="cursor-pointer rounded-xl bg-primary text-white hover:bg-emerald-700"
                 disabled={loading}
               >
-                {loading ? "Processing..." : "Send Token"}
+                {loading ? "Processing..." : "Withdraw"}
               </Button>
             </div>
           </>
@@ -393,12 +393,12 @@ export default function SendTokenDialog({
                 />
               </div>
               <div className="items-left mb-4 w-full">
-                <h3 className="mb-2 text-xl font-semibold">Send Token Success</h3>
+                <h3 className="mb-2 text-xl font-semibold">Withdraw Success</h3>
                 <p className="text-sm text-gray-500">Your transaction has been completed</p>
               </div>
               <div className="w-full space-y-3 rounded-xl bg-background-200 p-4 text-xs max-md:px-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-gray-600">You send</span>
+                  <span className="text-gray-600">You withdraw</span>
                   <div className="flex items-center">
                     {selectedToken && (
                       <div className="relative mr-1 flex h-4 w-4 items-center justify-center rounded-full">
@@ -461,7 +461,7 @@ export default function SendTokenDialog({
             </button>
             <DialogHeader>
               <DialogTitle className="text-base">
-                {step === "input" ? "Send" : "Proceed Send Token"}
+                {step === "input" ? "Withdraw" : "Proceed Withdraw"}
               </DialogTitle>
             </DialogHeader>
           </div>
