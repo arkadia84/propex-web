@@ -45,7 +45,7 @@ export default function ReceiveTokenDialog({
             <span className="sr-only">Close</span>
           </button>
           <DialogHeader>
-            <DialogTitle className="text-base">Receive</DialogTitle>
+            <DialogTitle className="text-base">Deposit</DialogTitle>
           </DialogHeader>
         </div>
 

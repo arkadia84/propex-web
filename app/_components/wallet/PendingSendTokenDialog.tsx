@@ -169,7 +169,7 @@ export default function PendingSendTokenDialog({
           <>
             <div className="space-y-6 px-5 max-md:px-0">
               <div className="space-y-2">
-                <Label className="text-base font-semibold">Send</Label>
+                <Label className="text-base font-semibold">Withdraw</Label>
                 <div className="relative flex flex-col gap-4 rounded-lg border border-border-100 p-4">
                   <div className="flex flex-row justify-between">
                     <input
@@ -296,7 +296,7 @@ export default function PendingSendTokenDialog({
                 onClick={handleSend}
                 className="cursor-pointer rounded-xl bg-primary text-white hover:bg-emerald-700"
               >
-                Send Token
+                Withdraw
               </Button>
             </div>
           </>
@@ -309,7 +309,7 @@ export default function PendingSendTokenDialog({
               <div className="space-y-4">
                 <div className="space-y-3 rounded-xl bg-background-200 p-4 text-xs max-md:px-2">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-gray-600">You send</span>
+                    <span className="text-gray-600">You Withdraw</span>
                     <div className="flex items-center">
                       {selectedToken && (
                         <div className="relative mr-1 flex h-4 w-4 items-center justify-center rounded-full">
@@ -347,7 +347,7 @@ export default function PendingSendTokenDialog({
                   </div>
                 </div>
                 <p className="text-sm text-[#344054] max-md:text-xs">
-                  You&#39;re about to send {amount} {selectedToken?.symbol} to{" "}
+                  You&#39;re about to withdraw {amount} {selectedToken?.symbol} to{" "}
                   <span className="break-all">{address}</span>. Do you want to proceed?
                 </p>
               </div>
@@ -365,7 +365,7 @@ export default function PendingSendTokenDialog({
                 className="cursor-pointer rounded-xl bg-primary text-white hover:bg-emerald-700"
                 disabled={loading}
               >
-                {loading ? "Processing..." : "Send Token"}
+                {loading ? "Processing..." : "Withdraw"}
               </Button>
             </div>
           </>
@@ -385,14 +385,14 @@ export default function PendingSendTokenDialog({
                 />
               </div>
               <div className="items-left mb-4 w-full">
-                <h3 className="mb-2 text-xl font-semibold">Send Token Pending</h3>
+                <h3 className="mb-2 text-xl font-semibold">Withdraw Pending</h3>
                 <p className="text-sm text-gray-500">
                   Your transaction will be completed when Property owner/admin approve it
                 </p>
               </div>
               <div className="w-full space-y-3 rounded-xl bg-background-200 p-4 text-xs max-md:px-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-gray-600">You send</span>
+                  <span className="text-gray-600">You withdraw</span>
                   <div className="flex items-center">
                     {selectedToken && (
                       <div className="relative mr-1 flex h-4 w-4 items-center justify-center rounded-full">
@@ -455,7 +455,7 @@ export default function PendingSendTokenDialog({
             </button>
             <DialogHeader>
               <DialogTitle className="text-base">
-                {step === "input" ? "Send" : "Proceed Send Token"}
+                {step === "input" ? "Withdraw" : "Proceed Withdraw"}
               </DialogTitle>
             </DialogHeader>
           </div>

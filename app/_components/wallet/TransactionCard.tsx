@@ -274,7 +274,7 @@ export default function TransactionCard({
         <p className="text-xs text-secondary">
           {transaction.type === TransactionType.SEND ||
           transaction.type === TransactionType.LISTING_FEE_PAYMENT
-            ? `Receiver: ${details.recipient?.slice(0, 6)}...${details.recipient?.slice(-4)}`
+            ? `To: ${details.recipient?.slice(0, 6)}...${details.recipient?.slice(-4)}`
             : `From: ${details.sender?.slice(0, 6)}...${details.sender?.slice(-4)}`}
         </p>
         <p className="flex items-center justify-end text-xs">
