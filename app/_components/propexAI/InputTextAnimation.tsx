@@ -1,11 +1,11 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
-import { cn } from "@/app/_libs/utils";
-import { FiSend } from "react-icons/fi";
-import { useRouter } from "next/navigation";
 import { useChat } from "@/app/_hooks/useChat";
+import { cn } from "@/app/_libs/utils";
+import { AnimatePresence, motion } from "framer-motion";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { SendIcon } from "../Icons";
 
 export default function InputTextAnimation() {
   const placeholders = [
@@ -117,7 +117,7 @@ export default function InputTextAnimation() {
           )}
           onClick={() => handleSubmit()}
         >
-          <FiSend color="white" />
+          <SendIcon className="text-white" />
         </button>
       </div>
     </div>

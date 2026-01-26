@@ -1,21 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { X } from "lucide-react";
-import { Button } from "../ui/NewButton";
-import { Input } from "../ui/Input";
-import { Label } from "../ui/Label";
-import { DialogHeader, DialogTitle, Dialog, DialogContent } from "../ui/Dialog";
-import Image from "next/image";
-import { IWallet } from "@/app/_types/wallet";
-import SuccessModal from "@/public/images/success-modal.png";
-import { LuWallet } from "react-icons/lu";
-import { IoIosArrowDown } from "react-icons/io";
-import toast from "react-hot-toast";
+import { postMultisigTransferFunds } from "@/app/_services/property";
 import { postTransferFunds } from "@/app/_services/wallet";
 import { IMultiSigWallet } from "@/app/_types/property";
-import { postMultisigTransferFunds } from "@/app/_services/property";
+import { IWallet } from "@/app/_types/wallet";
+import SuccessModal from "@/public/images/success-modal.png";
+import Image from "next/image";
 import { useParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
+import { ChevronDownIcon, CloseIcon, Wallet2Icon } from "../Icons";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../ui/Dialog";
+import { Input } from "../ui/Input";
+import { Label } from "../ui/Label";
+import { Button } from "../ui/NewButton";
 
 interface PendingSendTokenDialogProps {
   open: boolean;
@@ -207,7 +205,7 @@ export default function PendingSendTokenDialog({
                                   )}
                                 </div>
                                 <span>{selectedToken.symbol}</span>
-                                <IoIosArrowDown
+                                <ChevronDownIcon
                                   className={`ml-2 ${isDropdownOpen ? "rotate-180" : ""} transition-transform duration-300`}
                                 />
                               </>
@@ -255,7 +253,7 @@ export default function PendingSendTokenDialog({
 
                   <div className="flex items-center justify-between text-sm text-gray-500 max-md:flex-col max-md:items-start max-md:gap-2">
                     <span className="flex items-center gap-1 text-sm">
-                      <LuWallet />
+                      <Wallet2Icon />
                       {selectedToken?.balance} {selectedToken?.symbol}
                     </span>
                     <div className="space-x-2">
@@ -450,7 +448,7 @@ export default function PendingSendTokenDialog({
               onClick={() => onOpenChange(false)}
               className="absolute left-4 cursor-pointer rounded-sm opacity-70 transition-opacity hover:opacity-100"
             >
-              <X className="h-4 w-4" />
+              <CloseIcon className="h-4 w-4" />
               <span className="sr-only">Close</span>
             </button>
             <DialogHeader>

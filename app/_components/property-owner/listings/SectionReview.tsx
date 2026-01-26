@@ -1,25 +1,20 @@
 "use client";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import { BathIcon, BedIcon, ChevronDownIcon, ExternalLinkIcon, GlobeIcon, InfoIcon, SizeIcon } from "@/app/_components/Icons";
+import { SubmitButton } from "@/app/_components/property-owner/listings/SubmitButton";
 import ImageGallery from "@/app/_components/property/ImageGallery";
-import { FaBed, FaBath } from "react-icons/fa";
-import { PiRuler } from "react-icons/pi";
-import { FaGlobe } from "react-icons/fa6";
-import { FiExternalLink } from "react-icons/fi";
-import { IoIosArrowDown } from "react-icons/io";
-import dynamic from "next/dynamic";
-import SectionPerks from "@/app/_components/property/SectionPerks";
 import SectionContacts from "@/app/_components/property/SectionContacts";
 import SectionDocuments from "@/app/_components/property/SectionDocuments";
-import { PropertyOwnerListingForm } from "@/app/_types/property-owner-listing";
-import Link from "next/link";
-import { formatNumber, getPropertyType, updateValuePrice } from "@/app/_helpers";
+import SectionPerks from "@/app/_components/property/SectionPerks";
 import { QuillReadOnlyRenderer } from "@/app/_components/quill/QuillReadOnlyRenderer";
-import { quillContentToText } from "@/app/_utils/quillDeltaParser";
-import { InfoIcon } from "@/app/_components/Icons";
+import { formatNumber, getPropertyType, updateValuePrice } from "@/app/_helpers";
 import { useClickOutside } from "@/app/_hooks/useClickOutside";
-import { AnimatePresence, motion } from "framer-motion";
 import { PropertyStatus } from "@/app/_types/property";
-import { SubmitButton } from "@/app/_components/property-owner/listings/SubmitButton";
+import { PropertyOwnerListingForm } from "@/app/_types/property-owner-listing";
+import { quillContentToText } from "@/app/_utils/quillDeltaParser";
+import { AnimatePresence, motion } from "framer-motion";
+import dynamic from "next/dynamic";
+import Link from "next/link";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 
 const MapBoxLocation = dynamic(() => import("@/app/_components/property/MapboxLocation"), {
   ssr: false,
@@ -146,13 +141,13 @@ const SectionReview = ({
             <div className="mb-6 flex flex-wrap items-end justify-between gap-2">
               <div className="flex gap-2">
                 <span className="flex h-8 items-center gap-2 rounded-lg bg-background-100 px-3 py-1 text-xs">
-                  <FaBed className="text-primary" /> {formatNumber(form?.bedroom)} Bedroom
+                  <BedIcon className="text-primary" /> {formatNumber(form?.bedroom)} Bedroom
                 </span>
                 <span className="flex h-8 items-center gap-2 rounded-lg bg-background-100 px-3 py-1 text-xs">
-                  <FaBath className="text-primary" /> {formatNumber(form?.bathroom)} Bathroom
+                  <BathIcon className="text-primary" /> {formatNumber(form?.bathroom)} Bathroom
                 </span>
                 <span className="flex h-8 items-center gap-2 rounded-lg bg-background-100 px-3 py-1 text-xs">
-                  <PiRuler className="text-primary" /> {formatNumber(form?.area)} m²
+                  <SizeIcon className="text-primary" /> {formatNumber(form?.area)} m²
                 </span>
               </div>
               {form?.airbnbLink && (
@@ -161,7 +156,7 @@ const SectionReview = ({
                   target="_blank"
                   className="font-openSans flex items-center gap-2 rounded-xl border border-border px-4 py-[9px] text-sm font-semibold"
                 >
-                  <FaGlobe /> Website Link <FiExternalLink />
+                  <GlobeIcon /> Website Link <ExternalLinkIcon />
                 </Link>
               )}
             </div>
@@ -210,7 +205,7 @@ const SectionReview = ({
                     onClick={() => setShowFullDescription((prev) => !prev)}
                   >
                     {showFullDescription ? "View less" : "View more"}
-                    <IoIosArrowDown
+                    <ChevronDownIcon
                       style={{
                         transform: showFullDescription ? "rotate(180deg)" : "none",
                         transition: "transform 0.2s",

@@ -1,7 +1,7 @@
 "use client";
 
+import { ChevronDownIcon } from '../Icons';
 import { Button } from './NewButton';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 interface PaginationProps {
   currentPage: number;
@@ -64,7 +64,7 @@ export function Pagination({ currentPage, totalPages, onPageChange, className = 
         disabled={currentPage === 1}
         className="flex items-center gap-1"
       >
-        <ChevronLeft className="h-4 w-4" />
+        <ChevronDownIcon className="h-4 w-4 rotate-90" />
         Previous
       </Button>
 
@@ -95,7 +95,7 @@ export function Pagination({ currentPage, totalPages, onPageChange, className = 
         className="flex items-center gap-1"
       >
         Next
-        <ChevronRight className="h-4 w-4" />
+        <ChevronDownIcon className="h-4 w-4 -rotate-90" />
       </Button>
     </div>
   );

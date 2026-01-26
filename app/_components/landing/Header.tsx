@@ -1,16 +1,14 @@
 "use client";
 import Image from "next/image";
-import React, { useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { FiMenu, FiX } from "react-icons/fi";
-import { HiOutlineExternalLink } from "react-icons/hi";
+import { useState } from "react";
 
-import { LINK_PROPEX_APP, LINK_BLOG } from "@/app/_config/appConfig";
-import { OutlineButton, OutlineButtonSecondary } from "./ui/Button";
-import { cn } from "@/app/_libs/utils";
+import { LINK_BLOG, LINK_PROPEX_APP } from "@/app/_config/appConfig";
 import { useMediaQuery } from "@/app/_hooks/useMediaQuery";
+import { cn } from "@/app/_libs/utils";
 import { motion } from "motion/react";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeftIcon, CloseIcon, ExternalLinkIcon, MenuIcon } from "../Icons";
+import { OutlineButton, OutlineButtonSecondary } from "./ui/Button";
 
 const MENU_TITLES: Record<string, string> = {
   about_us: "About Us",
@@ -93,7 +91,7 @@ const Header = () => {
                 onClick={() => router.back()}
                 className="p-0 h-9 w-9 flex items-center rounded-lg justify-center"
               >
-                <ArrowLeft size={16} />
+                <ArrowLeftIcon className="size-4" />
               </OutlineButton>
             )}
             <div
@@ -128,7 +126,7 @@ const Header = () => {
               >
                 {MENU_TITLES[menu.title] || menu.title}
                 {menu.title === "blog" ? (
-                  <HiOutlineExternalLink className="size-4" />
+                  <ExternalLinkIcon className="size-4" />
                 ) : null}
               </button>
             ))}
@@ -156,7 +154,7 @@ const Header = () => {
             onClick={() => setDrawerOpen(true)}
             aria-label="Open menu"
           >
-            <FiMenu size={28} />
+            <MenuIcon className="size-7" />
           </button>
         </header>
       </motion.div>
@@ -198,7 +196,7 @@ const Header = () => {
               }}
               aria-label="Close menu"
             >
-              <FiX size={24} />
+              <CloseIcon className="size-4" />
             </button>
           </div>
           <nav className="flex flex-col gap-6 mt-6 px-6">
@@ -215,7 +213,7 @@ const Header = () => {
               >
                 {MENU_TITLES[menu.title] || menu.title}
                 {menu.title === "blog" ? (
-                  <HiOutlineExternalLink className="size-4" />
+                  <ExternalLinkIcon className="size-4" />
                 ) : null}
               </button>
             ))}

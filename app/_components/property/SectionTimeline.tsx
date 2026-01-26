@@ -1,11 +1,9 @@
-import React, { useMemo, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { ClockIcon } from "@/app/_components/Icons";
-import { SoldIcon, BoughtIcon, SaleIcon, MintIcon } from "@/app/_components/Icons";
+import { BoughtIcon, ClockIcon, ExternalLinkIcon, MintIcon, SaleIcon, SoldIcon } from "@/app/_components/Icons";
+import { formatNumber, parseFormattedNumber } from "@/app/_helpers";
 import { cn, getUrlExplorer, shortenAddress } from "@/app/_libs/utils";
 import { PropertyTimeline, TimelineStatus } from "@/app/_types/property";
-import { formatNumber, parseFormattedNumber } from "@/app/_helpers";
-import { FiExternalLink } from "react-icons/fi";
+import { AnimatePresence, motion } from "framer-motion";
+import React, { useMemo, useState } from "react";
 
 // Conditional Mapping
 const statusColors: Record<TimelineStatus, string> = {
@@ -83,7 +81,7 @@ const TimelineCard: React.FC<{ item: PropertyTimeline }> = ({item}) => {
             )
           }
         >
-          {item.status === TimelineStatus.PURCHASED && <FiExternalLink />} {renderAddress(item.status, item.address)}
+          {item.status === TimelineStatus.PURCHASED && <ExternalLinkIcon />} {renderAddress(item.status, item.address)}
         </span>
         <div className="flex items-center gap-2">
             <ClockIcon />

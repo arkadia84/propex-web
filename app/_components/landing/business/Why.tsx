@@ -3,12 +3,12 @@ import Image from "next/image";
 import {
   CoinBoxIcon,
   EyeIcon,
-  GlobeIcon,
+  Globe2Icon,
   GuardIcon,
   PercentageIcon,
   RocketIcon,
-  WalletIcon,
-} from "../Icons";
+  Wallet3Icon,
+} from "../../Icons";
 import { motion } from "motion/react";
 
 export default function Why() {
@@ -16,10 +16,9 @@ export default function Why() {
     <section
       id="why-us"
       style={{
-        background:
-          "radial-gradient(99.32% 99.32% at 50% 50%, #FAFBFC 0%, #DCFFF6 100%), #FFFFFF",
+        background: "radial-gradient(99.32% 99.32% at 50% 50%, #FAFBFC 0%, #DCFFF6 100%), #FFFFFF",
       }}
-      className="px-4 lg:px-10.5 pt-[77px] pb-25 space-y-21 rounded-3xl relative overflow-hidden"
+      className="relative space-y-21 overflow-hidden rounded-3xl px-4 pt-[77px] pb-25 lg:px-10.5"
     >
       <div className="space-y-4">
         <motion.h1
@@ -30,7 +29,7 @@ export default function Why() {
             transition: { duration: 0.4, delay: 0.2 },
           }}
           viewport={{ once: true }}
-          className="text-[28px] text-primary-landing text-center font-openSans-semibold"
+          className="text-primary-landing font-openSans-semibold text-center text-[28px]"
         >
           Why leading developers and brokers choose Propex?
         </motion.h1>
@@ -42,12 +41,12 @@ export default function Why() {
             transition: { duration: 0.4, delay: 0.3 },
           }}
           viewport={{ once: true }}
-          className="text-center text-secondary-landing"
+          className="text-secondary-landing text-center"
         >
           Zero upfront cost. Pay only when you succeed.
         </motion.p>
       </div>
-      <div className="relative max-w-[1200px] mx-auto">
+      <div className="relative mx-auto max-w-[1200px]">
         <motion.div
           initial={{ opacity: 0, y: "4rem" }}
           whileInView={{
@@ -63,17 +62,16 @@ export default function Why() {
             alt="Seamless"
             width={1200}
             height={1200}
-            className="w-full h-auto object-contain rounded-3xl border-7 border-[#A7D7DA]/7"
+            className="h-auto w-full rounded-3xl border-7 border-[#A7D7DA]/7 object-contain"
           />
           <div
             style={{
-              background:
-                "linear-gradient(360deg, #E5FEF8 63.95%, rgba(229, 254, 248, 0) 100%)",
+              background: "linear-gradient(360deg, #E5FEF8 63.95%, rgba(229, 254, 248, 0) 100%)",
             }}
-            className="h-[75%] absolute bottom-0 left-0 w-full z-10"
+            className="absolute bottom-0 left-0 z-10 h-[75%] w-full"
           />
         </motion.div>
-        <div className="lg:absolute bottom-0 left-0 z-20 w-full grid lg:grid-cols-2 items-center justify-center gap-12 lg:gap-8 px-0 lg:px-14">
+        <div className="bottom-0 left-0 z-20 grid w-full items-center justify-center gap-12 px-0 lg:absolute lg:grid-cols-2 lg:gap-8 lg:px-14">
           <DeveloperCard />
           <BuyerCard />
         </div>
@@ -97,7 +95,7 @@ function DeveloperCard() {
     {
       title: "Global crypto buyer pool",
       description: "Access international investors instantly",
-      icon: <GlobeIcon />,
+      icon: <Globe2Icon />,
     },
   ];
   return (
@@ -112,18 +110,14 @@ function DeveloperCard() {
       style={{
         background: "linear-gradient(180deg, #11434A 0%, #001215 100%)",
       }}
-      className={
-        "px-4 lg:px-12 pt-12 pb-[75px] space-y-12 rounded-2xl relative h-full"
-      }
+      className={"relative h-full space-y-12 rounded-2xl px-4 pt-12 pb-[75px] lg:px-12"}
     >
-      <div className="h-16 w-16 min-w-16 border absolute left-1/2 -translate-x-1/2 -top-8 border-primary-landing/10 bg-accent-landing rounded-full flex items-center justify-center">
+      <div className="border-primary-landing/10 bg-accent-landing absolute -top-8 left-1/2 flex h-16 w-16 min-w-16 -translate-x-1/2 items-center justify-center rounded-full border">
         <CoinBoxIcon />
       </div>
       <div className="space-y-1">
-        <h2 className="font-openSans-semibold text-xl text-white text-center">
-          For Developers
-        </h2>
-        <p className="text-sm text-muted-landing-100 text-center">
+        <h2 className="font-openSans-semibold text-center text-xl text-white">For Developers</h2>
+        <p className="text-muted-landing-100 text-center text-sm">
           Developer signing contract on tablet
         </p>
       </div>
@@ -135,13 +129,13 @@ function DeveloperCard() {
                 background:
                   "linear-gradient(135deg, rgba(8, 231, 186, 0.2) 0%, rgba(8, 231, 153, 0.1) 100%)",
               }}
-              className="h-8 w-8 min-w-8 rounded-lg flex items-center justify-center"
+              className="flex h-8 w-8 min-w-8 items-center justify-center rounded-lg"
             >
               {item.icon}
             </div>
             <div className="space-y-1 leading-[28px]">
               <h2 className="text-white">{item.title}</h2>
-              <p className="text-xs text-muted-landing-100">{item.description}</p>
+              <p className="text-muted-landing-100 text-xs">{item.description}</p>
             </div>
           </div>
         ))}
@@ -160,7 +154,7 @@ function BuyerCard() {
     {
       title: "Flexible installments in crypto or Fiat",
       description: "Pay over time using your preferred cryptocurrency",
-      icon: <WalletIcon />,
+      icon: <Wallet3Icon />,
     },
     {
       title: "Transparent, secure, on-chain",
@@ -182,30 +176,28 @@ function BuyerCard() {
         boxShadow: "0px 0px 50px rgba(112, 101, 240, 0.2)",
         backdropFilter: "blur(25px)",
       }}
-      className={
-        "px-4 lg:px-12 pt-12 pb-[75px] space-y-12  rounded-2xl relative h-full"
-      }
+      className={"relative h-full space-y-12 rounded-2xl px-4 pt-12 pb-[75px] lg:px-12"}
     >
-      <div className="h-16 w-16 min-w-16 border absolute left-1/2 -translate-x-1/2 -top-8 border-primary-landing/10 bg-accent-landing rounded-full flex items-center justify-center">
+      <div className="border-primary-landing/10 bg-accent-landing absolute -top-8 left-1/2 flex h-16 w-16 min-w-16 -translate-x-1/2 items-center justify-center rounded-full border">
         <CoinBoxIcon />
       </div>
       <div className="space-y-1">
-        <h2 className="font-openSans-semibold text-xl text-primary-landing text-center">
+        <h2 className="font-openSans-semibold text-primary-landing text-center text-xl">
           For Buyers
         </h2>
-        <p className="text-sm text-muted-landing-200 text-center">
+        <p className="text-muted-landing-200 text-center text-sm">
           Buyer signing contract on tablet
         </p>
       </div>
       <div className="space-y-6">
         {BUYER_CARDS.map((item, index) => (
           <div key={index} className="flex gap-4">
-            <div className="h-8 w-8 min-w-8 bg-[#DAFDF4] rounded-lg flex items-center justify-center">
+            <div className="flex h-8 w-8 min-w-8 items-center justify-center rounded-lg bg-[#DAFDF4]">
               {item.icon}
             </div>
             <div className="space-y-1 leading-[28px]">
               <h2 className="text-primary-landing">{item.title}</h2>
-              <p className="text-xs text-muted-landing-200">{item.description}</p>
+              <p className="text-muted-landing-200 text-xs">{item.description}</p>
             </div>
           </div>
         ))}

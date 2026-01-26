@@ -1,10 +1,9 @@
 "use client";
-import { CheckIcon } from "lucide-react";
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { useUnifiedAuth } from "../../_providers/UnifiedAuthProvider";
 import { Button } from "../ui/NewButton";
-import { CopyIcon, LinkIcon } from "../ui/Icons";
+import { CheckIcon, CopyIcon, Link2Icon } from "../Icons";
 
 export function ReferralHeader() {
   const { userInfo } = useUnifiedAuth();
@@ -62,7 +61,7 @@ export function ReferralHeader() {
         <div className="flex items-center gap-2">
           <div className="border-border-400 flex h-10 w-full max-w-[486px] items-center gap-4 overflow-hidden rounded-xl border lg:w-[486px] lg:pr-4">
             <div className="bg-background-600 flex h-full w-fit items-center justify-center gap-2 rounded-r-xl px-4 text-black max-lg:w-full lg:px-3">
-              <LinkIcon />
+              <Link2Icon />
               <span className="mb-1 text-sm leading-0 font-semibold max-lg:hidden">{baseUrl}</span>
               <span className="mb-1 text-sm leading-0 font-semibold lg:hidden">Referral Link</span>
             </div>

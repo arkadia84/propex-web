@@ -1,18 +1,7 @@
 "use client";
-import React, { useState, useEffect, useMemo } from "react";
-import Image from "next/image";
-import { FaArrowLeft } from "react-icons/fa";
-import { FiUsers } from "react-icons/fi";
-import { AbstainIcon, CheckedIcon, CrossIcon } from "@/app/_components/Icons";
-import { useRouter, useParams } from "next/navigation";
-import { getDetailProposal, createProposalVote } from "@/app/_services/proposal";
-import { getDetailProperty } from "@/app/_services/property";
-import { IProposalDetail } from "@/app/_types/proposal";
-import { DataProperty } from "@/app/_types/property";
-import { getListPortfolio } from "@/app/_services/portfolio";
-import { PortfolioItem } from "@/app/_types/portfolio";
 import ModalConfirmationVote from "@/app/_components/dao/ModalConfirmationVote";
 import ModalNotif from "@/app/_components/dao/ModalNotif";
+import { AbstainIcon, ArrowLeftIcon, CheckedIcon, CrossIcon, UsersIcon } from "@/app/_components/Icons";
 import { QuillReadOnlyRenderer } from "@/app/_components/quill/QuillReadOnlyRenderer";
 import {
   formatNumber,
@@ -21,7 +10,16 @@ import {
   safePercent,
   toTitleCaseLocation,
 } from "@/app/_helpers";
+import { getListPortfolio } from "@/app/_services/portfolio";
+import { getDetailProperty } from "@/app/_services/property";
+import { createProposalVote, getDetailProposal } from "@/app/_services/proposal";
+import { PortfolioItem } from "@/app/_types/portfolio";
+import { DataProperty } from "@/app/_types/property";
+import { IProposalDetail } from "@/app/_types/proposal";
 import { motion } from "framer-motion";
+import Image from "next/image";
+import { useParams, useRouter } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
 
 const PropertyProposal = () => {
   const router = useRouter();
@@ -178,7 +176,7 @@ const PropertyProposal = () => {
           onClick={() => router.back()}
           className="mb-6 flex cursor-pointer items-center rounded-xl border border-border px-[15px] py-[6.5px] text-sm text-black hover:bg-gray-100"
         >
-          <FaArrowLeft />
+          <ArrowLeftIcon />
           <span className="ml-2.25">Back</span>
         </button>
 
@@ -242,7 +240,7 @@ const PropertyProposal = () => {
                         ))}
                     </div>
                     <span className="font-openSans flex gap-1 rounded-full border border-white bg-accent px-2 py-1 text-xs font-semibold text-foreground">
-                      <FiUsers className="mr-1" />
+                      <UsersIcon className="mr-1" />
                       {property?.ownerships?.length ?? 0}
                     </span>
                   </div>
