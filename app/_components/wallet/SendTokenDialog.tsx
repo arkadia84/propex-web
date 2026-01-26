@@ -164,9 +164,6 @@ export default function SendTokenDialog({
     if (tokenSymbol === "USDC") {
       return "/images/logo-token-usdc.png";
     }
-    if (tokenSymbol === "USDT") {
-      return "https://assets.coingecko.com/coins/images/325/standard/Tether.png?1696501661";
-    }
     return "/images/logo-token-eth.png";
   };
 
