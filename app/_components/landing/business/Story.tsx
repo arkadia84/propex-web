@@ -1,7 +1,7 @@
 "use client";
 import Image from "next/image";
 import { SecondaryButton } from "../ui/Button";
-import { CalendarIcon, CheckCircleIcon } from "../Icons";
+import { CalendarIcon, CheckCircleIcon } from "../../Icons";
 import { motion } from "motion/react";
 
 export default function Story() {

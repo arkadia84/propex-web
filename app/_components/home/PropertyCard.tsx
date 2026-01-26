@@ -1,15 +1,14 @@
-import React, { useState, useRef } from "react";
-import Image from "next/image";
-import { FiChevronLeft, FiChevronRight, FiUsers } from "react-icons/fi";
-import { IoMdPricetags } from "react-icons/io";
-import { useRouter } from "next/navigation";
-import { calculateFinancingDuration, cn, getInitials } from "@/app/_libs/utils";
-import { motion, AnimatePresence } from "framer-motion";
 import { formatNumber, toTitleCaseLocation } from "@/app/_helpers";
-import { Pil } from "../ui/Pil";
-import { Button } from "../ui/NewButton";
 import { useMediaQuery } from "@/app/_hooks/useMediaQuery";
 import { usePropertyWaitlist } from "@/app/_hooks/usePropertyWaitlist";
+import { calculateFinancingDuration, cn, getInitials } from "@/app/_libs/utils";
+import { AnimatePresence, motion } from "framer-motion";
+import Image from "next/image";
+import { useRouter } from "next/navigation";
+import React, { useRef, useState } from "react";
+import { ChevronDownIcon, TagIcon, UsersIcon } from "../Icons";
+import { Button } from "../ui/NewButton";
+import { Pil } from "../ui/Pil";
 interface PropertyStatus {
   title: string;
   icon?: React.ReactNode;
@@ -149,7 +148,7 @@ const PropertyCard = ({
       return (
         <button
           disabled={isInWaitingList}
-          className="relative z-40 w-full cursor-pointer rounded-lg bg-primary py-3 text-sm font-semibold text-white hover:bg-[#1E293B] disabled:cursor-not-allowed disabled:bg-[#7F9395]"
+          className="bg-primary relative z-40 w-full cursor-pointer rounded-lg py-3 text-sm font-semibold text-white hover:bg-[#1E293B] disabled:cursor-not-allowed disabled:bg-[#7F9395]"
           onClick={(e) => {
             e.stopPropagation();
             toggleWaitlist();
@@ -164,7 +163,7 @@ const PropertyCard = ({
     return (
       <Button
         type="button"
-        className="relative z-40 w-full cursor-pointer rounded-lg bg-primary text-white hover:bg-[#1E293B]"
+        className="bg-primary relative z-40 w-full cursor-pointer rounded-lg text-white hover:bg-[#1E293B]"
         onClick={(e) => {
           e.stopPropagation();
           if (onShowBuy) onShowBuy();
@@ -261,7 +260,7 @@ const PropertyCard = ({
                 transition={{ duration: 0.2 }}
                 className="absolute top-1/2 left-2 z-10 hidden -translate-y-1/2 cursor-pointer rounded-full bg-black/50 p-1 text-white md:flex"
               >
-                <FiChevronLeft />
+                <ChevronDownIcon className="rotate-90" />
               </motion.button>
               <motion.button
                 onClick={handleNext}
@@ -273,7 +272,7 @@ const PropertyCard = ({
                 transition={{ duration: 0.2 }}
                 className="absolute top-1/2 right-2 z-10 hidden -translate-y-1/2 cursor-pointer rounded-full bg-black/50 p-1 text-white md:flex"
               >
-                <FiChevronRight />
+                <ChevronDownIcon className="-rotate-90" />
               </motion.button>
             </>
           )}
@@ -309,8 +308,8 @@ const PropertyCard = ({
                 className="h-[30px] w-[30px] rounded-full border-2 border-white shadow-sm"
               />
             ))}
-            <div className="font-openSans flex gap-1 rounded-full border-2 border-white bg-accent px-2 py-1 text-xs font-semibold text-foreground shadow-sm">
-              <FiUsers />
+            <div className="font-openSans bg-accent text-foreground flex gap-1 rounded-full border-2 border-white px-2 py-1 text-xs font-semibold shadow-sm">
+              <UsersIcon />
               {property.avatars.length}
             </div>
           </div>
@@ -353,7 +352,7 @@ const PropertyCard = ({
           </div>
           {/* Nama Properti */}
           <div className="flex items-center gap-1">
-            <h2 className="font-openSans line-clamp-1 text-sm font-semibold text-foreground">
+            <h2 className="font-openSans text-foreground line-clamp-1 text-sm font-semibold">
               {property.title || "Property Name"}
             </h2>
           </div>
@@ -369,7 +368,7 @@ const PropertyCard = ({
         <div className="group relative mt-3 overflow-hidden px-1">
           <div className="flex items-center justify-between gap-2">
             <div
-              className={`flex ${property.value > 0 ? "flex-col" : "justify-between !py-[13px]"} w-full gap-1 rounded-lg bg-background-200 px-2 py-1`}
+              className={`flex ${property.value > 0 ? "flex-col" : "justify-between !py-[13px]"} bg-background-200 w-full gap-1 rounded-lg px-2 py-1`}
             >
               <div className="flex items-center gap-1">
                 <Image
@@ -379,7 +378,7 @@ const PropertyCard = ({
                   height={12}
                   className="h-3 w-3"
                 />
-                <p className="text-xs text-foreground">
+                <p className="text-foreground text-xs">
                   <span className="font-openSans font-semibold">
                     {property.status.title === "TBD"
                       ? "TBD"
@@ -390,14 +389,14 @@ const PropertyCard = ({
                 </p>
               </div>
               {/* <p className="text-[10px] text-secondary">Min. {property.minToken || 3} Token</p> */}
-              <p className="text-[10px] text-secondary">Per Token</p>
+              <p className="text-secondary text-[10px]">Per Token</p>
             </div>
             {property?.value > 0 && (
-              <div className="flex w-full items-center gap-2 rounded-lg border border-border px-[6px] py-[5px] pr-4">
+              <div className="border-border flex w-full items-center gap-2 rounded-lg border px-[6px] py-[5px] pr-4">
                 <div className="flex flex-col">
                   <div className="flex items-center gap-1">
-                    <IoMdPricetags color="#6D6D6D" size={10} />
-                    <span className="text-[10px] text-secondary">Value</span>
+                    <TagIcon className="text-secondary size-2.5" />
+                    <span className="text-secondary text-[10px]">Value</span>
                   </div>
                   <span className="font-openSans text-xs font-semibold">
                     ${property.value.toLocaleString() || "0.00"}
@@ -412,11 +411,11 @@ const PropertyCard = ({
       <div className="mt-3 flex items-center gap-2 px-1">
         <div className="h-[6px] w-full rounded-full bg-gray-200">
           <div
-            className="h-[6px] rounded-full bg-primary"
+            className="bg-primary h-[6px] rounded-full"
             style={{ width: `${property.soldPercentage || 0}%` }}
           ></div>
         </div>
-        <p className="text-xs text-secondary">
+        <p className="text-secondary text-xs">
           {property.soldPercentage ? `${property.soldPercentage}%` : "0%"}
         </p>
       </div>

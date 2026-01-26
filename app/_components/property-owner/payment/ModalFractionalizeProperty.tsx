@@ -1,11 +1,10 @@
-import React, { useMemo, useState } from "react";
 import Modal from "@/app/_components/ui/Modal";
-import Image from "next/image";
-import { FaRegCopy } from "react-icons/fa";
-import { VscPieChart } from "react-icons/vsc";
-import { FractionalizeType } from "@/app/_types/property";
-import { shortenAddress } from "@/app/_libs/utils";
 import { formatNumber } from "@/app/_helpers";
+import { shortenAddress } from "@/app/_libs/utils";
+import { FractionalizeType } from "@/app/_types/property";
+import Image from "next/image";
+import React, { useMemo, useState } from "react";
+import { CopyIcon, PieChartIcon } from "../../Icons";
 interface ModalFractionalizePropertyProps {
   isOpen: boolean;
   onClose: () => void;
@@ -41,16 +40,16 @@ const ModalFractionalizeProperty: React.FC<ModalFractionalizePropertyProps> = ({
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Put property on sale">
-      <div className="flex flex-col pt-6 pb-0 w-full px-0">
+      <div className="flex w-full flex-col px-0 pt-6 pb-0">
         {/* Fractionalize Option */}
-        <div className="px-[20px] mb-6">
-          <div className="text-base font-semibold mb-3">Fractionalize</div>
+        <div className="mb-6 px-[20px]">
+          <div className="mb-3 text-base font-semibold">Fractionalize</div>
           <div className="flex gap-3">
             {tokenOptions.map((opt) => (
               <button
                 key={opt}
                 onClick={() => setSelected(opt)}
-                className={`cursor-pointer flex-1 py-2 rounded-xl text-base border transition-all ${selected === opt ? 'bg-white border-2 border-foreground shadow font-semibold' : 'bg-white border border-border'}`}
+                className={`flex-1 cursor-pointer rounded-xl border py-2 text-base transition-all ${selected === opt ? "border-foreground border-2 bg-white font-semibold shadow" : "border-border border bg-white"}`}
               >
                 {opt} Token
               </button>
@@ -58,46 +57,56 @@ const ModalFractionalizeProperty: React.FC<ModalFractionalizePropertyProps> = ({
           </div>
         </div>
         {/* Ownership Token Price Card */}
-        <div className="bg-background-200 rounded-lg px-4 py-3 mx-[20px] mb-6">
+        <div className="bg-background-200 mx-[20px] mb-6 rounded-lg px-4 py-3">
           <div className="text-secondary mb-1">Ownership Token Price</div>
-          <div className="flex items-center gap-3 mb-2">
-            <Image src="https://assets.coingecko.com/coins/images/6319/standard/usdc.png?1696506694" alt="USDC" width={28} height={28} className="w-7 h-7" />
+          <div className="mb-2 flex items-center gap-3">
+            <Image
+              src="https://assets.coingecko.com/coins/images/6319/standard/usdc.png?1696506694"
+              alt="USDC"
+              width={28}
+              height={28}
+              className="h-7 w-7"
+            />
             <div className="text-foreground text-lg font-bold">{formatNumber(newPrice)} USDC</div>
           </div>
-          <div className="flex flex-col mt-4 gap-3">
-            <div className="flex justify-between w-full">
-              <div className="text-xs text-secondary">You{"'"}re sending</div>
-              <div className="text-xs text-foreground font-semibold">{propertyName}</div>
+          <div className="mt-4 flex flex-col gap-3">
+            <div className="flex w-full justify-between">
+              <div className="text-secondary text-xs">You{"'"}re sending</div>
+              <div className="text-foreground text-xs font-semibold">{propertyName}</div>
             </div>
-            <div className="flex justify-between items-center gap-2">
-              <div className="text-xs text-secondary">To</div>
-              <div className="flex gap-2 items-center justify-center">
-                <div className="text-xs text-foreground font-semibold">{shortenAddress(address)}</div>
+            <div className="flex items-center justify-between gap-2">
+              <div className="text-secondary text-xs">To</div>
+              <div className="flex items-center justify-center gap-2">
+                <div className="text-foreground text-xs font-semibold">
+                  {shortenAddress(address)}
+                </div>
                 <button
                   onClick={handleCopy}
-                  className="border border-primary rounded-lg px-3 py-1 text-xs flex items-center gap-1 bg-white hover:bg-background-100 transition text-xs text-primary font-semibold cursor-pointer"
+                  className="border-primary hover:bg-background-100 text-primary flex cursor-pointer items-center gap-1 rounded-lg border bg-white px-3 py-1 text-xs font-semibold transition"
                   disabled={copied}
                 >
-                  <FaRegCopy className="text-foreground" size={14} /> {copied ? 'Success Copied' : 'Copy'}
+                  <CopyIcon className="text-foreground size-4" />{" "}
+                  {copied ? "Success Copied" : "Copy"}
                 </button>
               </div>
             </div>
           </div>
         </div>
         {/* Info */}
-        <div className="text-[#344054] text-sm mb-6 px-[20px]">
-          By fractionalizing property, you&apos;re sending your ERC-721 property ownership token to multi-sig wallet.
+        <div className="mb-6 px-[20px] text-sm text-[#344054]">
+          By fractionalizing property, you&apos;re sending your ERC-721 property ownership token to
+          multi-sig wallet.
         </div>
-        <hr className="border-t border-[#E5E5E5] mb-6 mt-2" />
+        <hr className="mt-2 mb-6 border-t border-[#E5E5E5]" />
         {/* Button */}
-        <div className="flex justify-end w-full gap-3 pb-6 px-[20px]">
+        <div className="flex w-full justify-end gap-3 px-[20px] pb-6">
           <button
             onClick={() => {
               if (isLoading) return;
-              onFractionalize(selected)
+              onFractionalize(selected);
             }}
             disabled={isLoading}
-            className="flex items-center justify-center gap-2 bg-primary disabled:opacity-60 text-white py-[11px] px-4 rounded-xl font-semibold text-sm hover:bg-[#00363d] transition cursor-pointer"
+            className="bg-primary flex cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-[11px] text-sm font-semibold text-white transition hover:bg-[#00363d] disabled:opacity-60"
           >
             {isLoading ? (
               <>
@@ -106,7 +115,7 @@ const ModalFractionalizeProperty: React.FC<ModalFractionalizePropertyProps> = ({
               </>
             ) : (
               <>
-                <VscPieChart size={18} /> Put on sale
+                <PieChartIcon /> Put on sale
               </>
             )}
           </button>
@@ -116,4 +125,4 @@ const ModalFractionalizeProperty: React.FC<ModalFractionalizePropertyProps> = ({
   );
 };
 
-export default ModalFractionalizeProperty; 
+export default ModalFractionalizeProperty;

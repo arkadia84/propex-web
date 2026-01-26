@@ -1,13 +1,11 @@
+import { Label } from "@/app/_components/ui/Label";
 import { Button } from "@/app/_components/ui/NewButton";
 import { RadioGroup, RadioGroupItem } from "@/app/_components/ui/RadioGroup";
-import { Label } from "@/app/_components/ui/Label";
-import { setReferrer, updateProfile } from "@/app/_services/auth";
-import { FcGoogle } from "react-icons/fc";
-import { MdOutlineMailOutline } from "react-icons/md";
-import { FaWhatsapp } from "react-icons/fa";
-import { toast } from "react-hot-toast";
-import { useSession } from "next-auth/react";
 import { useUser } from "@/app/_providers/UserProvider";
+import { setReferrer, updateProfile } from "@/app/_services/auth";
+import { useSession } from "next-auth/react";
+import { toast } from "react-hot-toast";
+import { GoogleIcon, MailIcon, WhatsappIcon } from "../Icons";
 type FormData = {
   role: string;
   email: string;
@@ -28,24 +26,24 @@ export function SelectRole({ formData, updateFormData, onNext, onPrevious }: Sel
   return (
     <div className="mx-auto max-w-[800px]">
       {/* Telegram Connection Status */}
-      <div className="mb-8 flex items-center gap-3 rounded-xl bg-background-200 px-6 py-2">
+      <div className="bg-background-200 mb-8 flex items-center gap-3 rounded-xl px-6 py-2">
         <div className="h-6 w-6">
           {session?.provider === "email" ? (
-            <MdOutlineMailOutline size={24} />
+            <MailIcon className="size-6" />
           ) : session?.provider === "google" ? (
-            <FcGoogle size={24} />
+            <GoogleIcon className="size-6" />
           ) : session?.provider === "whatsapp" ? (
-            <FaWhatsapp size={24} />
+            <WhatsappIcon className="size-6" />
           ) : null}
         </div>
         <div className="flex flex-col">
-          <span className="font-semibold text-foreground">Connected with {session?.provider}</span>
-          <span className="text-xs text-secondary">{formData.email}</span>
+          <span className="text-foreground font-semibold">Connected with {session?.provider}</span>
+          <span className="text-secondary text-xs">{formData.email}</span>
         </div>
       </div>
 
       <div className="mb-6">
-        <p className="text-base text-secondary">Register as</p>
+        <p className="text-secondary text-base">Register as</p>
       </div>
 
       <RadioGroup
@@ -57,7 +55,7 @@ export function SelectRole({ formData, updateFormData, onNext, onPrevious }: Sel
           <RadioGroupItem value="property-owner" id="property-owner" className="peer sr-only" />
           <Label
             htmlFor="property-owner"
-            className="flex h-full cursor-pointer items-center gap-4 rounded-xl border border-border-200 bg-white px-4 py-3 transition-all peer-data-[state=checked]:border-1 peer-data-[state=checked]:border-foreground hover:bg-background-200"
+            className="border-border-200 peer-data-[state=checked]:border-foreground hover:bg-background-200 flex h-full cursor-pointer items-center gap-4 rounded-xl border bg-white px-4 py-3 transition-all peer-data-[state=checked]:border-1"
           >
             <div className="mt-1 flex-shrink-0">
               <div
@@ -69,8 +67,8 @@ export function SelectRole({ formData, updateFormData, onNext, onPrevious }: Sel
               </div>
             </div>
             <div>
-              <p className="mb-1 text-sm font-semibold text-foreground">Property Owner</p>
-              <p className="text-xs text-secondary">
+              <p className="text-foreground mb-1 text-sm font-semibold">Property Owner</p>
+              <p className="text-secondary text-xs">
                 I want to list my property and raise capital from global buyers
               </p>
             </div>
@@ -81,7 +79,7 @@ export function SelectRole({ formData, updateFormData, onNext, onPrevious }: Sel
           <RadioGroupItem value="buyer" id="buyer" className="peer sr-only" />
           <Label
             htmlFor="buyer"
-            className="flex h-full cursor-pointer items-center gap-4 rounded-xl border border-border-200 bg-white px-4 py-3 transition-all peer-data-[state=checked]:border-1 peer-data-[state=checked]:border-foreground hover:bg-background-200"
+            className="border-border-200 peer-data-[state=checked]:border-foreground hover:bg-background-200 flex h-full cursor-pointer items-center gap-4 rounded-xl border bg-white px-4 py-3 transition-all peer-data-[state=checked]:border-1"
           >
             <div className="mt-1 flex-shrink-0">
               <div
@@ -91,8 +89,8 @@ export function SelectRole({ formData, updateFormData, onNext, onPrevious }: Sel
               </div>
             </div>
             <div>
-              <p className="mb-1 text-sm font-semibold text-foreground">Buyer</p>
-              <p className="text-xs text-secondary">
+              <p className="text-foreground mb-1 text-sm font-semibold">Buyer</p>
+              <p className="text-secondary text-xs">
                 I want to buy properties from around the world through fractionalized asset
               </p>
             </div>
@@ -100,7 +98,7 @@ export function SelectRole({ formData, updateFormData, onNext, onPrevious }: Sel
         </div>
       </RadioGroup>
 
-      <hr className="border-t border-border" />
+      <hr className="border-border border-t" />
 
       <div className="mt-6 flex flex-col gap-2 md:flex-row md:justify-between">
         <Button

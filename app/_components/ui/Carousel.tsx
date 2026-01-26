@@ -1,7 +1,7 @@
 "use client";
-import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { IoIosArrowBack, IoIosArrowForward } from "react-icons/io";
+import { useEffect, useState } from "react";
+import { ChevronDownIcon } from "../Icons";
 
 type CarouselProps = {
   items: any[];
@@ -101,9 +101,9 @@ export default function Carousel({ items, renderItem, title }: CarouselProps) {
             onClick={() => setCurrentPage((p) => p - 1)}
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
-            className="absolute top-1/2 left-0 z-10 flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-primary text-white shadow-md hover:bg-[#003740] max-lg:hidden md:h-10 md:w-10"
+            className="bg-primary absolute top-1/2 left-0 z-10 flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-white shadow-md hover:bg-[#003740] max-lg:hidden md:h-10 md:w-10"
           >
-            <IoIosArrowBack size={20} />
+            <ChevronDownIcon className="size-5 rotate-90" />
           </motion.button>
         )}
         {canNext && (
@@ -111,9 +111,9 @@ export default function Carousel({ items, renderItem, title }: CarouselProps) {
             onClick={() => setCurrentPage((p) => p + 1)}
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
-            className="absolute top-1/2 right-0 z-10 flex h-8 w-8 translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-primary text-white shadow-md hover:bg-[#003740] max-lg:hidden md:h-10 md:w-10"
+            className="bg-primary absolute top-1/2 right-0 z-10 flex h-8 w-8 translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-white shadow-md hover:bg-[#003740] max-lg:hidden md:h-10 md:w-10"
           >
-            <IoIosArrowForward size={20} />
+            <ChevronDownIcon className="size-5 -rotate-90" />
           </motion.button>
         )}
       </div>

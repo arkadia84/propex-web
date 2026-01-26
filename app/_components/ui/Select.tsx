@@ -1,7 +1,7 @@
 "use client"
-import * as React from 'react';
 import { cn } from '@/app/_libs/utils';
-import { IoIosArrowDown } from 'react-icons/io';
+import * as React from 'react';
+import { ChevronDownIcon } from '../Icons';
 
 export type SelectOption = {
   value: string | number;
@@ -58,7 +58,7 @@ const Select: React.FC<SelectProps> = ({
         aria-disabled={disabled}
       >
         <span className={cn(!selectedOption ? 'text-tertiary' : 'text-gray-900', 'whitespace-nowrap')}>{selectedOption ? selectedOption.label : placeholder}</span>
-        <IoIosArrowDown className={cn('transition-transform', isOpen ? 'rotate-180' : '')} />
+        <ChevronDownIcon className={cn('transition-transform', isOpen ? 'rotate-180' : '')} />
       </div>
       {error && <p className="mt-1 text-xs text-red-500">{error}</p>}
       {isOpen && !disabled && (

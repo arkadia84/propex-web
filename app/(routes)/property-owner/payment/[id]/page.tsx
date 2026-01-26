@@ -1,10 +1,10 @@
 "use client";
-import { AreaIcon } from "@/app/_components/Icons";
-import { Input } from "@/app/_components/ui/Input";
-import { Label } from "@/app/_components/ui/Label";
+import { AreaIcon, BathIcon, BedIcon, CheckIcon, CloseIcon } from "@/app/_components/Icons";
 import ModalFractionalizeProperty from "@/app/_components/property-owner/payment/ModalFractionalizeProperty";
 import ModalNotif from "@/app/_components/property-owner/payment/ModalNotif";
 import ModalProceedPayment from "@/app/_components/property-owner/payment/ModalProceedPayment";
+import { Input } from "@/app/_components/ui/Input";
+import { Label } from "@/app/_components/ui/Label";
 import {
   createFractionalizeExecute,
   createFractionalizeInquiry,
@@ -22,12 +22,8 @@ import {
 } from "@/app/_types/property";
 import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useState, useCallback } from "react";
+import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
-import { FaCheck } from "react-icons/fa";
-import { IoBedOutline } from "react-icons/io5";
-import { LuBath } from "react-icons/lu";
-import { MdErrorOutline } from "react-icons/md";
 
 function USDCIcon() {
   return (
@@ -299,7 +295,7 @@ export default function PaymentPage() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-16">
-        <div className="h-12 w-12 animate-spin rounded-full border-b-2 border-primary"></div>
+        <div className="border-primary h-12 w-12 animate-spin rounded-full border-b-2"></div>
       </div>
     );
   }
@@ -329,26 +325,26 @@ export default function PaymentPage() {
             />
             <div className="w-full">
               <div className="text-sm font-bold">{property.name}</div>
-              <div className="mb-2 text-[10px] text-secondary">
+              <div className="text-secondary mb-2 text-[10px]">
                 {getPropertyTypeString(property.type)} in {property.city?.name},{" "}
                 {property.country?.name} |{" "}
                 {property.leaseType === LeaseType.FREEHOLD ? "Freehold" : "Leasehold"}
               </div>
               <div className="mb-2 text-base font-bold">${property.value?.toLocaleString()}</div>
-              <div className="flex w-full gap-2 text-xs text-foreground">
-                <div className="flex items-center justify-center gap-1 rounded-lg bg-background-100 px-3 py-2">
+              <div className="text-foreground flex w-full gap-2 text-xs">
+                <div className="bg-background-100 flex items-center justify-center gap-1 rounded-lg px-3 py-2">
                   <div className="h-4 w-4">
-                    <IoBedOutline />
+                    <BedIcon />
                   </div>
                   {property.bedroomCount}
                 </div>
-                <div className="flex items-center justify-center gap-1 rounded-lg bg-background-100 px-3 py-2">
+                <div className="bg-background-100 flex items-center justify-center gap-1 rounded-lg px-3 py-2">
                   <div className="h-4 w-4">
-                    <LuBath />
+                    <BathIcon />
                   </div>
                   {property.bathroomCount}
                 </div>
-                <div className="flex items-center justify-center gap-1 rounded-lg bg-background-100 px-3 py-2">
+                <div className="bg-background-100 flex items-center justify-center gap-1 rounded-lg px-3 py-2">
                   <div className="h-4 w-4">
                     <AreaIcon />
                   </div>
@@ -363,7 +359,7 @@ export default function PaymentPage() {
               className={`flex items-center gap-4 rounded-lg border bg-white px-4 py-2 transition-all duration-200 ${promoStatus === "valid" ? "border-[#006609]" : promoStatus === "invalid" ? "border-red-500" : "border-border"}`}
             >
               <div className="w-full flex-1">
-                <Label className="text-xs text-secondary" htmlFor="promoCode">
+                <Label className="text-secondary text-xs" htmlFor="promoCode">
                   Promo Code
                 </Label>
                 <Input
@@ -378,22 +374,22 @@ export default function PaymentPage() {
                     setPromoInfo(null);
                     setPromoValue(0);
                   }}
-                  className="h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-tertiary"
+                  className="placeholder:text-tertiary h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none"
                 />
               </div>
               {promoStatus === "valid" && (
                 <span className="absolute top-1/3 right-4 flex h-5 w-5 -translate-y-1/3 items-center justify-center rounded-full bg-[#006609]">
-                  <FaCheck className="text-white" size={10} />
+                  <CheckIcon className="size-2.5 text-white" />
                 </span>
               )}
               {promoStatus === "invalid" && (
                 <span className="absolute top-1/3 right-4 flex h-5 w-5 -translate-y-1/3 items-center justify-center rounded-full bg-red-500">
-                  <MdErrorOutline className="text-lg text-white" size={16} />
+                  <CloseIcon className="text-lg text-white size-2.5" />
                 </span>
               )}
             </div>
             {promoStatus === "valid" && promoInfo && (
-              <div className="text-sm text-secondary">
+              <div className="text-secondary text-sm">
                 {promoInfo.name} - {promoInfo.percent}% Discount
               </div>
             )}
@@ -402,15 +398,15 @@ export default function PaymentPage() {
             )}
           </div>
           {/* Fee Summary */}
-          <div className="mt-4 mb-4 rounded-lg bg-background-100 px-4 py-3">
+          <div className="bg-background-100 mt-4 mb-4 rounded-lg px-4 py-3">
             <div className="mb-3 flex items-center justify-between">
-              <span className="text-xs text-foreground">Listing Fee</span>
+              <span className="text-foreground text-xs">Listing Fee</span>
               <span className="flex items-center text-xs font-semibold">
                 <USDCIcon /> {listingFee.toLocaleString()} USDC
               </span>
             </div>
             <div className="mb-3 flex items-center justify-between">
-              <span className="text-xs text-foreground">Promo</span>
+              <span className="text-foreground text-xs">Promo</span>
               <span
                 className={`flex items-center text-xs font-semibold ${promoValue > 0 ? "text-[#006609]" : ""}`}
               >
@@ -424,7 +420,7 @@ export default function PaymentPage() {
               </span>
             </div>
             <div className="mt-2 flex items-center justify-between border-t border-[#E5E5E5] pt-2">
-              <span className="text-xs font-semibold text-foreground">Total</span>
+              <span className="text-foreground text-xs font-semibold">Total</span>
               <span className="flex items-center text-xs font-bold">
                 <USDCIcon /> {total.toLocaleString()} USDC
               </span>
@@ -432,16 +428,16 @@ export default function PaymentPage() {
           </div>
           <button
             onClick={handleProceedPayment}
-            className="mt-2 w-full cursor-pointer rounded-xl bg-primary py-[10px] text-base font-semibold text-white transition hover:bg-[#00363d]"
+            className="bg-primary mt-2 w-full cursor-pointer rounded-xl py-[10px] text-base font-semibold text-white transition hover:bg-[#00363d]"
           >
             Proceed Payment
           </button>
         </div>
         {/* Terms & Conditions */}
-        <div className="rounded-xl bg-background-200 p-6">
+        <div className="bg-background-200 rounded-xl p-6">
           <div className="font-semibold">Payment Terms & Conditions</div>
-          <hr className="my-4 border-t border-border" />
-          <ul className="list-disc space-y-1 pl-5 text-xs text-foreground">
+          <hr className="border-border my-4 border-t" />
+          <ul className="text-foreground list-disc space-y-1 pl-5 text-xs">
             <li>All payments made in RWA cryptocurrency are final and non-refundable.</li>
             <li>Listing fees are based on the crypto-to-fiat rate at the time of payment.</li>
             <li>

@@ -1,19 +1,18 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import { ArrowLeftIcon, CirclePlusIcon, SearchIcon } from "@/app/_components/Icons";
 import ImageGallery from "@/app/_components/property/ImageGallery";
 import ProposalCard from "@/app/_components/property/ProposalCard";
-import { FaArrowLeft } from "react-icons/fa6";
-import { FiPlusCircle, FiSearch } from "react-icons/fi";
-import { useRouter, useParams } from "next/navigation";
-import { getListProposal } from "@/app/_services/proposal";
-import { IProposal } from "@/app/_types/proposal";
-import { getListPortfolio } from "@/app/_services/portfolio";
-import { PortfolioItem } from "@/app/_types/portfolio";
-import { getDetailProperty } from "@/app/_services/property";
-import { DataProperty } from "@/app/_types/property";
-import Image from "next/image";
 import { safePercent } from "@/app/_helpers";
+import { getListPortfolio } from "@/app/_services/portfolio";
+import { getDetailProperty } from "@/app/_services/property";
+import { getListProposal } from "@/app/_services/proposal";
+import { PortfolioItem } from "@/app/_types/portfolio";
+import { DataProperty } from "@/app/_types/property";
+import { IProposal } from "@/app/_types/proposal";
 import { motion } from "framer-motion";
+import Image from "next/image";
+import { useParams, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 
 // Temporary fix: extend PortfolioItem type if needed
 type PortfolioItemWithMedia = PortfolioItem & {
@@ -129,9 +128,9 @@ const PropertyPage = () => {
         {/* Header */}
         <button
           onClick={() => router.back()}
-          className="mb-4 flex cursor-pointer items-center rounded-xl border border-border px-[15px] py-[6.5px] text-sm text-black hover:bg-gray-100"
+          className="border-border mb-4 flex cursor-pointer items-center rounded-xl border px-[15px] py-[6.5px] text-sm text-black hover:bg-gray-100"
         >
-          <FaArrowLeft />
+          <ArrowLeftIcon />
           <span className="ml-2.25">Back</span>
         </button>
 
@@ -156,7 +155,7 @@ const PropertyPage = () => {
 
         <div className="mt-8 flex w-full items-center gap-6 max-md:flex-col max-md:items-start">
           <div className="flex w-full items-center justify-between rounded-xl bg-gray-100 px-4 py-3">
-            <p className="text-sm text-foreground">You Own</p>
+            <p className="text-foreground text-sm">You Own</p>
             {loadingPortfolio ? (
               <div className="h-6 w-24 animate-pulse rounded bg-gray-200" />
             ) : portfolioItem ? (
@@ -174,10 +173,10 @@ const PropertyPage = () => {
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
             onClick={() => router.push(`/dao/${params.id}/create`)}
-            className="font-openSans flex cursor-pointer items-center gap-2.25 rounded-xl bg-primary px-6 py-[14px] text-sm font-semibold whitespace-nowrap text-white hover:bg-[#003740] disabled:cursor-not-allowed disabled:opacity-50"
+            className="font-openSans bg-primary flex cursor-pointer items-center gap-2.25 rounded-xl px-6 py-[14px] text-sm font-semibold whitespace-nowrap text-white hover:bg-[#003740] disabled:cursor-not-allowed disabled:opacity-50"
             disabled={!portfolioItem?.amount}
           >
-            <FiPlusCircle size={20} />
+            <CirclePlusIcon className="size-5" />
             Add Proposal
           </motion.button>
         </div>
@@ -188,14 +187,11 @@ const PropertyPage = () => {
             <h2 className="font-openSans mb-4 w-full text-xl font-semibold">All Proposals</h2>
             {/* Search Bar */}
             <div className="relative w-full max-w-md">
-              <FiSearch
-                size={20}
-                className="absolute top-1/2 left-[15px] -translate-y-1/2 transform text-[#A1A7C4]"
-              />
+              <SearchIcon className="absolute top-1/2 left-[15px] size-5 -translate-y-1/2 transform text-[#A1A7C4]" />
               <input
                 type="text"
                 placeholder="Search Proposal"
-                className="w-full rounded-xl border border-border-100 py-[10px] pr-[15px] pl-[40px] text-sm placeholder:text-[#A1A7C4]"
+                className="border-border-100 w-full rounded-xl border py-[10px] pr-[15px] pl-[40px] text-sm placeholder:text-[#A1A7C4]"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />

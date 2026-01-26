@@ -1,7 +1,7 @@
 "use client";
-import React, { useEffect, useRef, FC } from 'react';
-import { FiX } from 'react-icons/fi';
-import { motion, AnimatePresence } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
+import React, { FC, useEffect, useRef } from 'react';
+import { CloseIcon } from '../Icons';
 
 interface IModalProps {
   isOpen: boolean,
@@ -68,7 +68,7 @@ const Modal:FC<IModalProps> = ({ isOpen, onClose, title, children, hideHeader = 
               hideHeader ? null :
                 <div className="flex items-center justify-between p-4 border-b border-border">
                   <button onClick={onClose} className="cursor-pointer">
-                    <FiX size={16} />
+                    <CloseIcon className="size-4" />
                   </button>
                   <h2 className="text-base font-openSans font-semibold text-center flex-grow">{title}</h2>
                   <div className="w-8"></div>

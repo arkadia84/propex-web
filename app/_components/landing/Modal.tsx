@@ -1,16 +1,16 @@
 "use client";
-import React, { useEffect, useRef, FC } from 'react';
-import { FiX } from 'react-icons/fi';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useEffect, useRef, FC } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { CloseIcon } from "../Icons";
 
 interface IModalProps {
-  isOpen: boolean,
-  onClose: () => void,
-  title: string,
-  children: React.ReactNode
+  isOpen: boolean;
+  onClose: () => void;
+  title: string;
+  children: React.ReactNode;
 }
 
-const Modal:FC<IModalProps> = ({ isOpen, onClose, title, children }) => {
+const Modal: FC<IModalProps> = ({ isOpen, onClose, title, children }) => {
   const modalRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -41,7 +41,6 @@ const Modal:FC<IModalProps> = ({ isOpen, onClose, title, children }) => {
     };
   }, [isOpen]);
 
-
   return (
     <AnimatePresence>
       {isOpen && (
@@ -54,18 +53,18 @@ const Modal:FC<IModalProps> = ({ isOpen, onClose, title, children }) => {
         >
           <motion.div
             ref={modalRef}
-            className="bg-white rounded-3xl overflow-hidden w-full max-w-lg mx-4 md:max-w-[554px] max-h-[90vh] overflow-y-auto shadow-lg"
+            className="mx-4 max-h-[90vh] w-full max-w-lg overflow-hidden overflow-y-auto rounded-3xl bg-white shadow-lg md:max-w-[554px]"
             initial={{ y: -50, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: -50, opacity: 0 }}
             transition={{ duration: 0.3 }}
           >
             {/* Header */}
-            <div className="flex items-center justify-between p-4 border-b border-[#D9DFDF]">
+            <div className="flex items-center justify-between border-b border-[#D9DFDF] p-4">
               <button onClick={onClose} className="cursor-pointer">
-                <FiX size={16} />
+                <CloseIcon className="size-4" />
               </button>
-              <h2 className="text-md font-openSans-semibold text-center flex-grow">{title}</h2>
+              <h2 className="text-md font-openSans-semibold flex-grow text-center">{title}</h2>
               <div className="w-8"></div> {/* Spacer for centering */}
             </div>
 
@@ -74,7 +73,7 @@ const Modal:FC<IModalProps> = ({ isOpen, onClose, title, children }) => {
         </motion.div>
       )}
     </AnimatePresence>
-  )
-}
+  );
+};
 
-export default Modal
+export default Modal;

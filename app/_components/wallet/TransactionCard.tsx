@@ -1,21 +1,20 @@
 "use client";
 
-import Image from "next/image";
-import { Clock, ExternalLink } from "lucide-react";
 import { Button } from "@/app/_components/ui/NewButton";
-import { IoIosCheckmark, IoIosClose } from "react-icons/io";
+import { formatNumber } from "@/app/_helpers";
+import { getUrlExplorer } from "@/app/_libs/utils";
+import { postApproveTransaction, postRejectTransaction } from "@/app/_services/wallet";
 import {
   ISafeTransaction,
   ITransaction,
   StatusTransaction,
   TransactionType,
 } from "@/app/_types/wallet";
-import { StatusBadgeTransaction } from "./StatusBadgeTransaction";
-import { toast } from "react-hot-toast";
-import { postApproveTransaction, postRejectTransaction } from "@/app/_services/wallet";
+import Image from "next/image";
 import { useState } from "react";
-import { formatNumber } from "@/app/_helpers";
-import { getUrlExplorer } from "@/app/_libs/utils";
+import { toast } from "react-hot-toast";
+import { CheckIcon, ClockIcon, CloseIcon, ExternalLinkIcon } from "../Icons";
+import { StatusBadgeTransaction } from "./StatusBadgeTransaction";
 
 interface TransactionCardProps {
   transaction: ISafeTransaction;
@@ -87,20 +86,20 @@ export function RegularTransactionCard({ transaction }: RegularTransactionCardPr
         </div>
 
         <div className="text-right">
-          <p className="text-xl font-semibold text-foreground">
+          <p className="text-foreground text-xl font-semibold">
             {formatNumber(transaction.amount)} USDC
           </p>
         </div>
       </div>
-      <div className="mt-4 flex w-full flex-row justify-between rounded-lg bg-background-200 px-3 py-2">
-        <p className="text-xs text-secondary">
+      <div className="bg-background-200 mt-4 flex w-full flex-row justify-between rounded-lg px-3 py-2">
+        <p className="text-secondary text-xs">
           {transaction.type === TransactionType.SEND ||
           transaction.type === TransactionType.LISTING_FEE_PAYMENT
             ? `Receiver: ${transaction.to?.slice(0, 6)}...${transaction.to?.slice(-4)}`
             : `From: ${transaction.from?.slice(0, 6)}...${transaction.from?.slice(-4)}`}
         </p>
         <p className="flex items-center justify-end text-xs">
-          <Clock className="mr-1 h-3 w-3" />
+          <ClockIcon className="mr-1 h-3 w-3" />
           {formatTimestamp(transaction.createdAt)}
         </p>
       </div>
@@ -116,7 +115,7 @@ export function RegularTransactionCard({ transaction }: RegularTransactionCardPr
             onClick={handleExploreBlockchain}
             title="View on Blockchain Explorer"
           >
-            <ExternalLink className="h-4 w-4" />
+            <ExternalLinkIcon className="h-4 w-4" />
           </Button>
         )}
       </div>
@@ -265,20 +264,20 @@ export default function TransactionCard({
         </div>
 
         <div className="text-right">
-          <p className="text-xl font-semibold text-foreground">
+          <p className="text-foreground text-xl font-semibold">
             {formatNumber(Number(details.amount))} {details.currency}
           </p>
         </div>
       </div>
-      <div className="mt-4 flex w-full flex-row justify-between rounded-lg bg-background-200 px-3 py-2">
-        <p className="text-xs text-secondary">
+      <div className="bg-background-200 mt-4 flex w-full flex-row justify-between rounded-lg px-3 py-2">
+        <p className="text-secondary text-xs">
           {transaction.type === TransactionType.SEND ||
           transaction.type === TransactionType.LISTING_FEE_PAYMENT
             ? `To: ${details.recipient?.slice(0, 6)}...${details.recipient?.slice(-4)}`
             : `From: ${details.sender?.slice(0, 6)}...${details.sender?.slice(-4)}`}
         </p>
         <p className="flex items-center justify-end text-xs">
-          <Clock className="mr-1 h-3 w-3" />
+          <ClockIcon className="mr-1 h-3 w-3" />
           {formatTimestamp(transaction.createdAt)}
         </p>
       </div>
@@ -295,7 +294,7 @@ export default function TransactionCard({
               onClick={handleExploreBlockchain}
               title="View on Blockchain Explorer"
             >
-              <ExternalLink className="h-4 w-4" />
+              <ExternalLinkIcon className="h-4 w-4" />
             </Button>
           )}
         </div>
@@ -311,19 +310,19 @@ export default function TransactionCard({
                 {loadingReject ? (
                   <span className="mr-1 inline-block h-4 w-4 animate-spin rounded-full border-2 border-b-2 border-red-500 align-middle"></span>
                 ) : (
-                  <IoIosClose className="color-red-500 mr-1 h-6 w-6" />
+                  <CloseIcon className="color-red-500 mr-1 h-6 w-6" />
                 )}
                 Reject
               </Button>
               <Button
-                className="max-h-[32px] rounded-xl border-primary bg-primary !px-4 !py-[9px] text-xs text-white hover:bg-primary/80"
+                className="border-primary bg-primary hover:bg-primary/80 max-h-[32px] rounded-xl !px-4 !py-[9px] text-xs text-white"
                 onClick={handleApprove}
                 disabled={loadingApprove || loadingReject}
               >
                 {loadingApprove ? (
                   <span className="mr-1 inline-block h-4 w-4 animate-spin rounded-full border-2 border-b-2 border-white align-middle"></span>
                 ) : (
-                  <IoIosCheckmark className="mr-1 h-6 w-6" />
+                  <CheckIcon className="mr-1 h-6 w-6" />
                 )}
                 Approve
               </Button>
