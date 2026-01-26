@@ -1,7 +1,7 @@
 import { DocumentType } from "@/app/_types/property-owner-listing";
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
-import { FiFileText } from "react-icons/fi";
+import { DocumentOutlineIcon } from "../Icons";
 
 interface SectionDocumentsProps {
   documents: DocumentType[];
@@ -111,28 +111,28 @@ export default function SectionDocuments({ documents }: SectionDocumentsProps) {
                 href={doc.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex w-full flex-col items-start rounded-xl border border-border-200 bg-white px-3 py-3 shadow-sm transition-shadow hover:shadow-md md:max-w-[144px] md:min-w-[132px]"
+                className="border-border-200 flex w-full flex-col items-start rounded-xl border bg-white px-3 py-3 shadow-sm transition-shadow hover:shadow-md md:max-w-[144px] md:min-w-[132px]"
               >
-                <div className="mb-4 rounded-lg bg-primary p-2">
-                  <FiFileText className="text-white" size={24} />
+                <div className="bg-primary mb-4 rounded-lg p-2">
+                  <DocumentOutlineIcon className="size-6 text-white" />
                 </div>
-                <div className="mb-1 w-full truncate text-sm font-semibold text-foreground md:max-w-[120px]">
+                <div className="text-foreground mb-1 w-full truncate text-sm font-semibold md:max-w-[120px]">
                   {doc.title}
                 </div>
                 <div className="w-full">
-                  <div className="line-clamp-1 text-xs text-secondary">{doc.type}</div>
+                  <div className="text-secondary line-clamp-1 text-xs">{doc.type}</div>
                 </div>
               </Link>
             ) : (
-              <div className="flex w-full flex-col items-start rounded-xl border border-border-200 bg-gray-50 px-3 py-3 opacity-50 md:max-w-[144px] md:min-w-[132px]">
+              <div className="border-border-200 flex w-full flex-col items-start rounded-xl border bg-gray-50 px-3 py-3 opacity-50 md:max-w-[144px] md:min-w-[132px]">
                 <div className="mb-4 rounded-lg bg-gray-400 p-2">
-                  <FiFileText className="text-white" size={24} />
+                  <DocumentOutlineIcon className="size-6 text-white" />
                 </div>
-                <div className="mb-1 w-full truncate text-sm font-semibold text-foreground md:max-w-[120px]">
+                <div className="text-foreground mb-1 w-full truncate text-sm font-semibold md:max-w-[120px]">
                   {doc.title}
                 </div>
                 <div className="w-full">
-                  <div className="line-clamp-1 text-xs text-secondary">{doc.type}</div>
+                  <div className="text-secondary line-clamp-1 text-xs">{doc.type}</div>
                 </div>
               </div>
             )}

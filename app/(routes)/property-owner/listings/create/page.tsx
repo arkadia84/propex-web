@@ -27,12 +27,12 @@ import ModalSubmitListing from "@/app/_components/property-owner/listings/ModalS
 import { IModalNotif } from "@/app/_types/modalNotif";
 import { createPropertyOwnerListing } from "@/app/_services/property";
 import ModalNotif from "@/app/_components/property-owner/listings/ModalNotif";
-import { FaArrowLeft } from "react-icons/fa";
 import { useRouter } from "next/navigation";
 import ModalConfirmation from "@/app/_components/property-owner/listings/ModalConfirmation";
 import { photoStorage } from "@/app/_utils/photoStorage";
 import SectionPerformance from "@/app/_components/property-owner/listings/SectionPerformance";
 import { documentStorage } from "@/app/_utils/documentStorage";
+import { ArrowLeftIcon } from "@/app/_components/Icons";
 
 const STEPS = [
   { id: 1, name: "About Property" },
@@ -632,7 +632,7 @@ export default function CreateListingPage() {
         onClick={handleBack}
         className="mb-4 flex cursor-pointer items-center rounded-xl border border-border px-[15px] py-[6.5px] text-sm text-black max-md:ml-0"
       >
-        <FaArrowLeft />
+        <ArrowLeftIcon />
         <span className="ml-2.25">Back</span>
       </button>
       <div className="grid grid-cols-12 gap-4">

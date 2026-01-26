@@ -1,14 +1,20 @@
 "use client";
+import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
-import React, { useEffect, useRef, useState } from "react";
-import { HomeIcon, PortfolioIcon, PropexAIIcon, MarketplaceIcon } from "../_components/Icons";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { PiWalletLight } from "react-icons/pi";
-import { FiMoreVertical, FiMenu } from "react-icons/fi";
-import { motion, AnimatePresence } from "framer-motion";
-import { useUnifiedAuth } from "../_providers/UnifiedAuthProvider";
+import { useEffect, useRef, useState } from "react";
+import {
+  HomeIcon,
+  MarketplaceIcon,
+  MenuIcon,
+  MoreIcon,
+  PortfolioIcon,
+  PropexAIIcon,
+  Wallet2Icon,
+} from "../_components/Icons";
 import { shortenAddress } from "../_libs/utils";
 import { useAppSession } from "../_providers/SessionContext";
+import { useUnifiedAuth } from "../_providers/UnifiedAuthProvider";
 import { useUser } from "../_providers/UserProvider";
 
 // Function to get initials from name
@@ -98,7 +104,7 @@ const Header = () => {
   if (!isMounted) return <></>;
 
   return (
-    <header className="relative z-20 flex max-h-[72px] items-center justify-between border-b border-border-200 bg-white p-4 sm:p-2 md:p-4">
+    <header className="border-border-200 relative z-20 flex max-h-[72px] items-center justify-between border-b bg-white p-4 sm:p-2 md:p-4">
       {/* Three-column layout for desktop */}
       <div className="flex w-full items-center justify-between">
         {/* Left: Logo */}
@@ -127,7 +133,7 @@ const Header = () => {
           />
           {userInfo?.role === 2 && (
             <>
-              <div className="h-[20px] w-[1px] bg-border max-lg:hidden"></div>
+              <div className="bg-border h-[20px] w-[1px] max-lg:hidden"></div>
               <div className="text-xs text-black max-lg:hidden sm:text-sm">Property Owner</div>
             </>
           )}
@@ -141,7 +147,7 @@ const Header = () => {
                 onClick={() => {
                   if (!menu.isDisabled) router.push(menu.href);
                 }}
-                className={`flex cursor-pointer items-center rounded-lg px-4 py-[10px] text-sm text-gray-700 hover:bg-background-200 hover:text-gray-900 ${pathname === menu.href ? "font-openSans bg-background-200 font-semibold text-primary" : ""} ${menu.isDisabled ? "!hover:text-[#999999] !cursor-not-allowed !text-[#999999] opacity-50 hover:bg-transparent" : ""}`}
+                className={`hover:bg-background-200 flex cursor-pointer items-center rounded-lg px-4 py-[10px] text-sm text-gray-700 hover:text-gray-900 ${pathname === menu.href ? "font-openSans bg-background-200 text-primary font-semibold" : ""} ${menu.isDisabled ? "!hover:text-[#999999] !cursor-not-allowed !text-[#999999] opacity-50 hover:bg-transparent" : ""}`}
                 key={menu.title}
               >
                 <div className="mr-3 h-5 w-5">{menu.icon}</div>
@@ -156,10 +162,10 @@ const Header = () => {
           {/* Wallet Address or Connect Wallet Button */}
           {userInfo && (
             <button
-              className="hidden cursor-pointer items-center gap-2 rounded-lg border border-border bg-white px-2 py-2 text-sm text-foreground transition hover:bg-background-200 sm:flex"
+              className="border-border text-foreground hover:bg-background-200 hidden cursor-pointer items-center gap-2 rounded-lg border bg-white px-2 py-2 text-sm transition sm:flex"
               onClick={() => router.push("/wallet")}
             >
-              <PiWalletLight size={18} className="text-primary" />
+              <Wallet2Icon className="text-primary size-4.5" />
               <span className="text-sm">{shortenAddress(userInfo?.baseAddress || "")}</span>
             </button>
           )}
@@ -168,7 +174,7 @@ const Header = () => {
           {isAuthenticated ? (
             <div className="relative" ref={dropdownRef}>
               <button
-                className="flex cursor-pointer items-center gap-2 rounded-xl border border-border bg-white px-2 py-2 text-sm text-foreground transition hover:bg-background-200"
+                className="border-border text-foreground hover:bg-background-200 flex cursor-pointer items-center gap-2 rounded-xl border bg-white px-2 py-2 text-sm transition"
                 onClick={() => setOpen((v) => !v)}
                 aria-haspopup="true"
                 aria-expanded={open}
@@ -184,7 +190,7 @@ const Header = () => {
                 <span className="text-sm font-semibold md:hidden">
                   {getInitials(user?.name || "")}
                 </span>
-                <FiMoreVertical size={18} className="text-black max-md:hidden" />
+                <MoreIcon className="text-black max-md:hidden size-4" />
               </button>
               {/* Dropdown */}
               <AnimatePresence>
@@ -194,12 +200,12 @@ const Header = () => {
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.9, y: -5 }}
                     transition={{ ease: "easeInOut", duration: 0.2 }}
-                    className="animate-fadeIn absolute right-0 z-50 mt-2 w-48 rounded-xl border border-border-200 bg-white p-1 shadow-lg"
+                    className="animate-fadeIn border-border-200 absolute right-0 z-50 mt-2 w-48 rounded-xl border bg-white p-1 shadow-lg"
                     tabIndex={-1}
                   >
                     {userInfo?.role === 1 && (
                       <button
-                        className="w-full cursor-pointer rounded-xl px-4 py-2 text-left transition hover:bg-background-200"
+                        className="hover:bg-background-200 w-full cursor-pointer rounded-xl px-4 py-2 text-left transition"
                         onClick={() => {
                           setOpen(false);
                           router.push("/referral");
@@ -209,7 +215,7 @@ const Header = () => {
                       </button>
                     )}
                     <button
-                      className="w-full cursor-pointer rounded-xl px-4 py-2 text-left text-red-600 transition hover:bg-background-200"
+                      className="hover:bg-background-200 w-full cursor-pointer rounded-xl px-4 py-2 text-left text-red-600 transition"
                       onClick={async () => {
                         setOpen(false);
                         await logout(); // Wait for logout to complete
@@ -225,7 +231,7 @@ const Header = () => {
             </div>
           ) : (
             <button
-              className="flex cursor-pointer items-center gap-2 rounded-xl border border-border bg-white px-2 py-2 text-sm font-medium text-foreground transition hover:bg-background-200"
+              className="border-border text-foreground hover:bg-background-200 flex cursor-pointer items-center gap-2 rounded-xl border bg-white px-2 py-2 text-sm font-medium transition"
               onClick={() => {
                 router.push("/login");
               }}
@@ -245,7 +251,7 @@ const Header = () => {
           onClick={() => setIsDrawerOpen(true)}
           aria-label="Open menu"
         >
-          <FiMenu size={24} className="text-primary" />
+          <MenuIcon className="text-primary size-6" />
         </button>
         {/* Mobile Drawer Menu */}
         <AnimatePresence>
@@ -293,7 +299,7 @@ const Header = () => {
                           }}
                           className={`flex items-center rounded-lg p-3 ${
                             pathname === menu.href
-                              ? "bg-background-200 font-semibold text-primary"
+                              ? "bg-background-200 text-primary font-semibold"
                               : "text-gray-700 hover:bg-gray-100"
                           } ${menu.isDisabled ? "cursor-not-allowed opacity-50" : ""}`}
                         >
@@ -320,10 +326,10 @@ const Header = () => {
                   {/* Mobile Wallet/Login Buttons */}
                   {userInfo && (
                     <button
-                      className="flex cursor-pointer items-center gap-2 rounded-lg border border-border bg-white px-3 py-2 text-sm font-medium text-foreground transition hover:bg-background-200"
+                      className="border-border text-foreground hover:bg-background-200 flex cursor-pointer items-center gap-2 rounded-lg border bg-white px-3 py-2 text-sm font-medium transition"
                       onClick={() => router.push("/wallet")}
                     >
-                      <PiWalletLight size={18} className="text-primary" />
+                      <Wallet2Icon className="text-primary size-4.5" />
                       <span className="text-sm">{shortenAddress(userInfo?.baseAddress || "")}</span>
                     </button>
                   )}

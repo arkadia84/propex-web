@@ -1,5 +1,5 @@
 import { PropertyStatus } from "@/app/_types/property";
-import { FaCheck } from "react-icons/fa6";
+import { CheckIcon } from "../../Icons";
 
 interface SubmitButton {
   isDraft: boolean;
@@ -69,7 +69,7 @@ export function SubmitButton({
               className="flex cursor-pointer items-center gap-2 rounded-xl bg-primary px-3 sm:px-6 py-2 font-semibold text-white max-md:text-xs"
               onClick={handleNext}
             >
-              <FaCheck />{" "}
+              <CheckIcon />{" "}
               {status === PropertyStatus.APPROVED ||
               status === PropertyStatus.PAID ||
               status === PropertyStatus.PUBLISHED ||

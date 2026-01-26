@@ -1,22 +1,22 @@
 "use client";
 
-import { useState } from "react";
-import Image from "next/image";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Mail } from "lucide-react";
-import { toast } from "sonner";
 import { PrimaryButton } from "@/app/_components/landing/ui/Button";
 import { Input } from "@/app/_components/ui/Input";
 import { LINK_BLOG } from "@/app/_config/appConfig";
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+import { toast } from "sonner";
 
+import { MailIcon } from "../Icons";
 import {
   FacebookIcon,
   InstagramIcon,
   LinkedInIcon,
   XTwitterIcon,
   YoutubeIcon,
-} from "./Icons";
+} from "../Icons";
 
 const MENU_TITLES: Record<string, string> = {
   about_us: "About Us",
@@ -194,7 +194,7 @@ export default function Footer() {
 
               <div className="flex flex-col gap-3">
                 <div className="flex items-center space-x-3 text-white">
-                  <Mail className="h-5 w-5" />
+                  <MailIcon className="h-5 w-5" />
                   <a
                     href="mailto:hello@propex.app"
                     className="cursor-pointer hover:text-gray-300"

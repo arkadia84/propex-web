@@ -26,7 +26,7 @@ import { postVerifiedStatus } from "@/app/_services/auth";
 import { getInfo } from "@/app/_services/auth";
 import { useUser } from "@/app/_providers/UserProvider";
 import ModalAddFunds from "@/app/_components/property/ModalAddFunds";
-import { DoubleArrowRight } from "@/app/_components/ui/Icons";
+import { DoubleArrowRight } from "@/app/_components/Icons";
 
 const PropertyMap = dynamic(() => import("@/app/_components/home/PropertyMap"), { ssr: false });
 

@@ -1,26 +1,32 @@
 "use client";
-import React, { useEffect, useState, useRef } from "react";
-import { useUser } from "@/app/_providers/UserProvider";
+import { ArrowLeftIcon, BathIcon, BedIcon, ChevronDownIcon, ExternalLinkIcon, GlobeIcon, InfoIcon, PenIcon, PieChartIcon, SizeIcon, Wallet2Icon, WalletIcon } from "@/app/_components/Icons";
+import ModalFractionalizeProperty from "@/app/_components/property-owner/payment/ModalFractionalizeProperty";
+import ModalNotifFractionalize from "@/app/_components/property-owner/payment/ModalNotif";
 import ImageGallery from "@/app/_components/property/ImageGallery";
-import { FaBed, FaBath, FaGlobe } from "react-icons/fa";
-import { PiRuler } from "react-icons/pi";
-import { FaArrowLeft } from "react-icons/fa6";
-import { FiExternalLink } from "react-icons/fi";
-import { useParams, useRouter } from "next/navigation";
-import { IoIosArrowDown } from "react-icons/io";
-import Image from "next/image";
-import dynamic from "next/dynamic";
-import SectionPerks from "@/app/_components/property/SectionPerks";
+import ModalBuyToken from "@/app/_components/property/ModalBuyToken";
+import ModalNotif from "@/app/_components/property/ModalNotif";
+import ModalProceedPayment from "@/app/_components/property/ModalProceedPayment";
 import SectionContacts from "@/app/_components/property/SectionContacts";
 import SectionDocuments from "@/app/_components/property/SectionDocuments";
-import PropertyExtraContent from "@/app/_components/property/SectionLinks";
 import SectionFaq from "@/app/_components/property/SectionFaq";
-import ModalBuyToken from "@/app/_components/property/ModalBuyToken";
+import PropertyExtraContent from "@/app/_components/property/SectionLinks";
+import SectionPerks from "@/app/_components/property/SectionPerks";
+import SectionPropertyPerformance from "@/app/_components/property/SectionPropertyPerformance";
+import { QuillReadOnlyRenderer } from "@/app/_components/quill/QuillReadOnlyRenderer";
+import {
+  formatNumber,
+  getPropertyType,
+  parseFormattedNumber,
+  toTitleCaseLocation,
+} from "@/app/_helpers";
+import { useClickOutside } from "@/app/_hooks/useClickOutside";
+import { useUser } from "@/app/_providers/UserProvider";
 import {
   createFractionalizeExecute,
   createFractionalizeInquiry,
   getPropertyOwnerById,
 } from "@/app/_services/property";
+import { IModalNotif } from "@/app/_types/modalNotif";
 import {
   DataProperty,
   FractionalizeType,
@@ -29,28 +35,13 @@ import {
   LeaseType,
   PropertyStatus,
 } from "@/app/_types/property";
-import ModalProceedPayment from "@/app/_components/property/ModalProceedPayment";
-import ModalNotif from "@/app/_components/property/ModalNotif";
-import { IModalNotif } from "@/app/_types/modalNotif";
-import Link from "next/link";
-import {
-  formatNumber,
-  getPropertyType,
-  parseFormattedNumber,
-  toTitleCaseLocation,
-} from "@/app/_helpers";
-import { AiOutlinePieChart } from "react-icons/ai";
-import { MdPayment } from "react-icons/md";
-import { LuPen } from "react-icons/lu";
-import { WalletIcon } from "@/app/_components/Icons";
-import ModalFractionalizeProperty from "@/app/_components/property-owner/payment/ModalFractionalizeProperty";
-import ModalNotifFractionalize from "@/app/_components/property-owner/payment/ModalNotif";
-import { QuillReadOnlyRenderer } from "@/app/_components/quill/QuillReadOnlyRenderer";
 import { quillContentToText } from "@/app/_utils/quillDeltaParser";
-import SectionPropertyPerformance from "@/app/_components/property/SectionPropertyPerformance";
-import { useClickOutside } from "@/app/_hooks/useClickOutside";
-import { InfoIcon } from "@/app/_components/Icons";
 import { AnimatePresence, motion } from "framer-motion";
+import dynamic from "next/dynamic";
+import Image from "next/image";
+import Link from "next/link";
+import { useParams, useRouter } from "next/navigation";
+import React, { useEffect, useRef, useState } from "react";
 
 const MapBoxLocation = dynamic(() => import("@/app/_components/property/MapboxLocation"), {
   ssr: false,
@@ -393,16 +384,16 @@ const PropertyPage = () => {
             <div className="mb-6 flex flex-wrap items-end justify-between gap-2">
               <div className="flex gap-2">
                 <span className="bg-background-100 flex h-8 items-center gap-2 rounded-lg px-3 py-1 text-xs">
-                  <FaBed className="text-primary" />{" "}
+                  <BedIcon className="text-primary" />{" "}
                   {formatNumber(parseFormattedNumber(String(property?.bedroomCount || 0)))} Bedroom
                 </span>
                 <span className="bg-background-100 flex h-8 items-center gap-2 rounded-lg px-3 py-1 text-xs">
-                  <FaBath className="text-primary" />{" "}
+                  <BathIcon className="text-primary" />{" "}
                   {formatNumber(parseFormattedNumber(String(property?.bathroomCount || 0)))}{" "}
                   Bathroom
                 </span>
                 <span className="bg-background-100 flex h-8 items-center gap-2 rounded-lg px-3 py-1 text-xs">
-                  <PiRuler className="text-primary" />{" "}
+                  <SizeIcon className="text-primary" />{" "}
                   {formatNumber(parseFormattedNumber(String(property?.landArea || 0)))} m²
                 </span>
               </div>
@@ -414,7 +405,7 @@ const PropertyPage = () => {
                       target="_blank"
                       className="font-openSans border-border flex items-center gap-2 rounded-xl border px-4 py-[9px] text-sm font-semibold"
                     >
-                      <FaGlobe /> Website Link <FiExternalLink />
+                      <GlobeIcon /> Website Link <ExternalLinkIcon />
                     </Link>
                   </>
                 ) : null}
@@ -467,7 +458,7 @@ const PropertyPage = () => {
                   onClick={() => setShowFullDescription((prev) => !prev)}
                 >
                   {showFullDescription ? "View less" : "View more"}
-                  <IoIosArrowDown
+                  <ChevronDownIcon
                     style={{
                       transform: showFullDescription ? "rotate(180deg)" : "none",
                       transition: "transform 0.2s",
@@ -678,7 +669,7 @@ const PropertyPage = () => {
                     router.push(`/property-owner/listings/edit/${property.id}`);
                   }}
                 >
-                  <LuPen size={16} /> Edit
+                  <PenIcon className="size-4" /> Edit
                 </button>
               </div>
             )}
@@ -690,7 +681,7 @@ const PropertyPage = () => {
                   router.push(`/property-owner/payment/${property.id}`);
                 }}
               >
-                <MdPayment size={16} /> Payment
+                <Wallet2Icon className="size-4" /> Payment
               </button>
             )}
             {property?.status === PropertyStatus.PAID && (
@@ -701,7 +692,7 @@ const PropertyPage = () => {
                   handleOpenFractionalize();
                 }}
               >
-                <AiOutlinePieChart size={16} /> Put on sale
+                <PieChartIcon className="size-4" /> Put on sale
               </button>
             )}
             {property?.status === PropertyStatus.PUBLISHED && (
@@ -723,7 +714,7 @@ const PropertyPage = () => {
                   router.push(`/property-owner/listings/edit/${property.id}`);
                 }}
               >
-                <LuPen /> Revise
+                <PenIcon className="size-4" /> Revise
               </button>
             )}
           </div>
@@ -780,7 +771,7 @@ const BackButton = () => {
       onClick={() => router.push("/home")}
       className="border-border mb-4 flex w-fit cursor-pointer items-center rounded-xl border bg-white px-[15px] py-[6.5px] text-sm text-black transition-all duration-300 hover:bg-gray-100"
     >
-      <FaArrowLeft />
+      <ArrowLeftIcon />
       <span className="ml-2.25">Back</span>
     </button>
   );

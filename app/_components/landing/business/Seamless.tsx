@@ -3,37 +3,39 @@ import { cn } from "@/app/_libs/utils";
 import { BOOK_DEMO_URL } from "@/app/_config/appConfig";
 import { motion } from "motion/react";
 import Image from "next/image";
-import { ApartmentIcon, CoinBoxIcon, HomeCheckIcon } from "../Icons";
+import { Apartment2Icon, CoinBoxIcon, HomeCheckIcon } from "../../Icons";
 import { SecondaryButton } from "../ui/Button";
 
 export default function Seamless() {
   const CARDS = [
     {
       title: "List your project",
-      description: "Upload property details, tokenization parameters, and launch your branded storefront",
+      description:
+        "Upload property details, tokenization parameters, and launch your branded storefront",
       icon: <HomeCheckIcon />,
       number: 1,
-      className:
-        "lg:translate-x-[30%] lg:max-w-[362px] lg:right-full top-8 max-lg:left-0",
+      className: "lg:translate-x-[30%] lg:max-w-[362px] lg:right-full top-8 max-lg:left-0",
     },
     {
       title: "Buyers purchase tokens in USDC or Fiat",
-      description: "Global investors can buy property tokens using cryptocurrency with flexible payment options",
-      icon: <ApartmentIcon />,
+      description:
+        "Global investors can buy property tokens using cryptocurrency with flexible payment options",
+      icon: <Apartment2Icon />,
       number: 2,
-      className:
-        "lg:translate-x-[40%] lg:right-full -bottom-11.5 max-lg:left-0",
+      className: "lg:translate-x-[40%] lg:right-full -bottom-11.5 max-lg:left-0",
     },
     {
       title: "Installments & ownership tracked on-chain",
-      description: "All payments, ownership records, and transfer history maintained transparently on blockchain",
-      icon: <ApartmentIcon />,
+      description:
+        "All payments, ownership records, and transfer history maintained transparently on blockchain",
+      icon: <Apartment2Icon />,
       number: 3,
       className: "lg:-translate-x-[45%] lg:left-full -bottom-6 max-lg:right-0",
     },
     {
       title: "Ownership rights transfer instantly",
-      description: "Smart contracts automatically execute ownership transfers to a LLC upon payment completion",
+      description:
+        "Smart contracts automatically execute ownership transfers to a LLC upon payment completion",
       icon: <CoinBoxIcon />,
       number: 4,
       className: "lg:-translate-x-[15%] lg:left-full top-4.5 max-lg:right-0",
@@ -43,7 +45,7 @@ export default function Seamless() {
   return (
     <section
       id="our-process"
-      className="px-4 lg:px-10.5 pt-12 pb-[125px] space-y-16 rounded-3xl bg-white relative overflow-hidden"
+      className="relative space-y-16 overflow-hidden rounded-3xl bg-white px-4 pt-12 pb-[125px] lg:px-10.5"
     >
       <div className="space-y-4">
         <motion.h1
@@ -54,7 +56,7 @@ export default function Seamless() {
             transition: { duration: 0.4, delay: 0.2 },
           }}
           viewport={{ once: true }}
-          className="text-3xl lg:text-[32px] text-center font-openSans-semibold"
+          className="font-openSans-semibold text-center text-3xl lg:text-[32px]"
         >
           Seamless process
         </motion.h1>
@@ -66,9 +68,10 @@ export default function Seamless() {
             transition: { duration: 0.4, delay: 0.3 },
           }}
           viewport={{ once: true }}
-          className="text-center text-secondary-landing max-w-[516px] mx-auto"
+          className="text-secondary-landing mx-auto max-w-[516px] text-center"
         >
-          Discover innovative solutions to reach global investors, and get financing in days not months.
+          Discover innovative solutions to reach global investors, and get financing in days not
+          months.
         </motion.p>
         <motion.div
           initial={{ opacity: 0, y: "4rem" }}
@@ -85,7 +88,7 @@ export default function Seamless() {
           </SecondaryButton>
         </motion.div>
       </div>
-      <div className="flex items-center w-full lg:w-[656px] max-lg:px-2 mx-auto justify-center gap-6 relative">
+      <div className="relative mx-auto flex w-full items-center justify-center gap-6 max-lg:px-2 lg:w-[656px]">
         <div className="relative space-y-6">
           {CARDS.map((card, index) => (
             <Card key={index} {...card} />
@@ -107,7 +110,7 @@ export default function Seamless() {
               alt="Seamless"
               width={1200}
               height={1200}
-              className="w-full h-auto object-contain rounded-2xl"
+              className="h-auto w-full rounded-2xl object-contain"
             />
           </motion.div>
         </div>
@@ -144,26 +147,22 @@ function Card({
         boxShadow: "0px 0px 50px rgba(112, 101, 240, 0.2)",
         backdropFilter: "blur(10px)",
       }}
-      className={cn(
-        "lg:absolute z-10 p-4 max-w-[389px] flex w-full gap-4 rounded-xl",
-        className
-      )}
+      className={cn("z-10 flex w-full max-w-[389px] gap-4 rounded-xl p-4 lg:absolute", className)}
     >
       <div
         style={{
-          boxShadow:
-            "0px 10px 15px -3px rgba(0, 0, 0, 0.1), 0px 4px 6px -4px rgba(0, 0, 0, 0.1)",
+          boxShadow: "0px 10px 15px -3px rgba(0, 0, 0, 0.1), 0px 4px 6px -4px rgba(0, 0, 0, 0.1)",
         }}
-        className="absolute bottom-full right-full translate-x-1/2 translate-y-1/2 size-8 rounded-full bg-accent-landing flex items-center justify-center"
+        className="bg-accent-landing absolute right-full bottom-full flex size-8 translate-x-1/2 translate-y-1/2 items-center justify-center rounded-full"
       >
-        <p className="text-sm text-foreground-landing font-openSans-bold">{number}</p>
+        <p className="text-foreground-landing font-openSans-bold text-sm">{number}</p>
       </div>
-      <div className="h-16 w-16 min-w-16 border border-primary-landing/10 bg-accent-landing rounded-full flex items-center justify-center">
+      <div className="border-primary-landing/10 bg-accent-landing flex h-16 w-16 min-w-16 items-center justify-center rounded-full border">
         {icon}
       </div>
       <div className="space-y-0.5">
         <h2 className="font-openSans-semibold text-xl">{title}</h2>
-        <p className="text-sm text-foreground-landing-100">{description}</p>
+        <p className="text-foreground-landing-100 text-sm">{description}</p>
       </div>
     </motion.div>
   );
