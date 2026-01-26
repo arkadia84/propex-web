@@ -252,7 +252,11 @@ export default function PaymentPage() {
               ? FractionalizeType.FRACTIONALIZE_10
               : type === 100
                 ? FractionalizeType.FRACTIONALIZE_100
-                : FractionalizeType.FRACTIONALIZE_1000,
+                : type === 1000
+                  ? FractionalizeType.FRACTIONALIZE_1000
+                  : type === 10000
+                    ? FractionalizeType.FRACTIONALIZE_10000
+                    : FractionalizeType.FRACTIONALIZE_1000,
       };
       const response = await createFractionalizeInquiry(data);
 
