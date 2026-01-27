@@ -2,9 +2,8 @@
 import { cn } from "@/app/_libs/utils";
 import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
-import React, { useState, useRef, useEffect } from "react";
-import { LuLayoutGrid } from "react-icons/lu";
-import { MdClose, MdKeyboardArrowLeft, MdKeyboardArrowRight } from "react-icons/md";
+import React, { useEffect, useRef, useState } from "react";
+import { ChevronDownIcon, CloseIcon, SquaresIcon } from "../Icons";
 
 interface ImageGalleryProps {
   classNameContainerMainImage?: string;
@@ -136,7 +135,7 @@ const ImageGallery = ({
   if (validPhotos.length === 0) {
     return (
       <div className="flex h-[372px] w-full items-center justify-center rounded-lg bg-gray-100 md:h-[400px]">
-        <LuLayoutGrid size={32} className="text-gray-400" />
+        <SquaresIcon className="size-8 text-gray-400" />
       </div>
     );
   }
@@ -234,7 +233,7 @@ const ImageGallery = ({
                 closeModal();
               }}
             >
-              <MdClose />
+              <CloseIcon />
             </button>
 
             {/* Prev */}
@@ -245,7 +244,7 @@ const ImageGallery = ({
                 prevImage();
               }}
             >
-              <MdKeyboardArrowLeft />
+              <ChevronDownIcon className="size-6 rotate-90" />
             </button>
 
             {/* Main Image */}
@@ -302,7 +301,7 @@ const ImageGallery = ({
                 nextImage();
               }}
             >
-              <MdKeyboardArrowRight />
+              <ChevronDownIcon className="size-6 -rotate-90" />
             </button>
           </motion.div>
         )}

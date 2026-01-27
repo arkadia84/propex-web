@@ -1,11 +1,11 @@
 "use client";
-import { useEffect, useState } from "react";
-import { Button } from "./NewButton";
-import { Input } from "./Input";
-import { useMutation } from "@tanstack/react-query";
 import { propexPublicAPI } from "@/app/_libs/axios";
-import { IoCloseOutline } from "react-icons/io5";
+import { useMutation } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
 import { useUser } from "../../_providers/UserProvider";
+import { CloseIcon } from "../Icons";
+import { Input } from "./Input";
+import { Button } from "./NewButton";
 
 export function EmailPopup() {
   const [isOpen, setIsOpen] = useState(false);
@@ -57,7 +57,7 @@ export function EmailPopup() {
           className="absolute top-4 right-4 text-white cursor-pointer"
           onClick={() => setIsOpen(false)}
         >
-          <IoCloseOutline className="w-6 h-6" />
+          <CloseIcon className="w-6 h-6" />
         </button>
         <h2 className="mb-4 text-2xl font-bold text-white">
           You&apos;re Early. That&apos;s Awesome.

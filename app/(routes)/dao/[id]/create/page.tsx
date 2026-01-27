@@ -18,8 +18,8 @@ import { motion } from "framer-motion";
 import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
 import React, { useCallback, useEffect, useState } from "react";
-import { FaArrowLeft } from "react-icons/fa";
 import { useUser } from "@/app/_providers/UserProvider";
+import { ArrowLeftIcon } from "@/app/_components/Icons";
 
 export default function CreateDaoProposalPage() {
   const router = useRouter();
@@ -179,7 +179,7 @@ export default function CreateDaoProposalPage() {
           onClick={() => router.back()}
           className="mb-4 flex cursor-pointer items-center rounded-xl border border-border px-[15px] py-[6.5px] text-sm text-black hover:bg-gray-100 max-md:ml-4"
         >
-          <FaArrowLeft />
+          <ArrowLeftIcon />
           <span className="ml-2.25 font-semibold">Back</span>
         </button>
         {/* Card Property Info */}
