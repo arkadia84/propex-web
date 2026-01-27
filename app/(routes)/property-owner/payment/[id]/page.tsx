@@ -1,6 +1,6 @@
 "use client";
 import { AreaIcon, BathIcon, BedIcon, CheckIcon, CloseIcon } from "@/app/_components/Icons";
-import ModalFractionalizeProperty from "@/app/_components/property-owner/payment/ModalFractionalizeProperty";
+import ModalOwnershipModel from "@/app/_components/property-owner/payment/ModalOwnershipModel";
 import ModalNotif from "@/app/_components/property-owner/payment/ModalNotif";
 import ModalProceedPayment from "@/app/_components/property-owner/payment/ModalProceedPayment";
 import { Input } from "@/app/_components/ui/Input";
@@ -246,13 +246,15 @@ export default function PaymentPage() {
       const data: IRequestCreateFractionalizeInquiry = {
         id: property?.id as number,
         fraction:
-          type === 1
-            ? FractionalizeType.FRACTIONALIZE_1
-            : type === 10
-              ? FractionalizeType.FRACTIONALIZE_10
-              : type === 100
-                ? FractionalizeType.FRACTIONALIZE_100
-                : FractionalizeType.FRACTIONALIZE_1000,
+          type === 10
+            ? FractionalizeType.FRACTIONALIZE_10
+            : type === 100
+              ? FractionalizeType.FRACTIONALIZE_100
+              : type === 1000
+                ? FractionalizeType.FRACTIONALIZE_1000
+                : type === 10000
+                  ? FractionalizeType.FRACTIONALIZE_10000
+                  : FractionalizeType.FRACTIONALIZE_1000,
       };
       const response = await createFractionalizeInquiry(data);
 
@@ -264,6 +266,49 @@ export default function PaymentPage() {
         description: `Your property has been successfully fractionalized ${response.data.tokenAmount} ERC-1155 tokens`,
       });
       setIsModalNotifOpen(true);
+      setIsModalFractionalizeOpen(false);
+    } catch (error) {
+      let message = "Fractionalize failed";
+      if (
+        typeof error === "object" &&
+        error &&
+        "response" in error &&
+        (error as { response?: { data?: { message?: string } } }).response?.data?.message
+      ) {
+        message = (error as { response?: { data?: { message?: string } } }).response?.data
+          ?.message as string;
+      }
+      setModalNotifData({
+        type: "error",
+        title: "Fractionalize Failed",
+        description: message,
+      });
+      setIsModalNotifOpen(true);
+    } finally {
+      setIsLoadingFractionalize(false);
+      setIsModalFractionalizeOpen(false);
+    }
+  };
+
+  const handleSingleOwnership = async () => {
+    setIsLoadingFractionalize(true);
+    setIsFractionalize(false);
+    try {
+      const data: IRequestCreateFractionalizeInquiry = {
+        id: property?.id as number,
+        fraction: FractionalizeType.FRACTIONALIZE_1,
+      };
+      const response = await createFractionalizeInquiry(data);
+
+      await createFractionalizeExecute(data);
+
+      setModalNotifData({
+        type: "success",
+        title: "Fractionalize Success",
+        description: `Your property has been successfully fractionalized ${response.data.tokenAmount} ERC-1155 tokens`,
+      });
+      setIsModalNotifOpen(true);
+      setIsModalFractionalizeOpen(false);
     } catch (error) {
       let message = "Fractionalize failed";
       if (
@@ -478,10 +523,11 @@ export default function PaymentPage() {
         onProceed={handleConfirmPayment}
         isLoading={isLoadingPayment}
       />
-      <ModalFractionalizeProperty
+      <ModalOwnershipModel
         isOpen={isModalFractionalizeOpen}
         onClose={() => setIsModalFractionalizeOpen(false)}
         onFractionalize={handleFractionalize}
+        onSingleOwnership={handleSingleOwnership}
         price={property.value}
         address={safeAddress}
         isLoading={isLoadingFractionalize}

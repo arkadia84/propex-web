@@ -365,6 +365,7 @@ export enum FractionalizeType {
   FRACTIONALIZE_100 = 2,
   FRACTIONALIZE_1000 = 3,
   FRACTIONALIZE_1 = 4,
+  FRACTIONALIZE_10000 = 5,
 }
 
 export interface IRequestCreateFractionalizeInquiry {
