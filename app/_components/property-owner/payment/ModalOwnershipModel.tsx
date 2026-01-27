@@ -1,10 +1,9 @@
 import React, { useMemo, useState, useEffect } from "react";
 import Modal from "@/app/_components/ui/Modal";
 import Image from "next/image";
-import { FaRegCopy } from "react-icons/fa";
-import { VscPieChart } from "react-icons/vsc";
 import { CheckIcon } from "@/app/_components/Icons";
 import { shortenAddress } from "@/app/_libs/utils";
+import { CopyIcon, PieChartIcon } from "@/app/_components/Icons";
 import { formatNumber } from "@/app/_helpers";
 
 type OwnershipType = "single" | "fractional" | null;
@@ -205,7 +204,7 @@ const ModalOwnershipModel: React.FC<ModalOwnershipModelProps> = ({
                 className="border border-primary rounded-lg px-3 py-1 text-xs flex items-center gap-1 bg-white hover:bg-background-100 transition text-xs text-primary font-semibold cursor-pointer"
                 disabled={copied}
               >
-                <FaRegCopy className="text-foreground" size={14} /> {copied ? "Success Copied" : "Copy"}
+                <CopyIcon className="size-4 text-foreground" /> {copied ? "Success Copied" : "Copy"}
               </button>
             </div>
           </div>
@@ -294,7 +293,7 @@ const ModalOwnershipModel: React.FC<ModalOwnershipModelProps> = ({
                 className="border border-primary rounded-lg px-3 py-1 text-xs flex items-center gap-1 bg-white hover:bg-background-100 transition text-xs text-primary font-semibold cursor-pointer"
                 disabled={copied}
               >
-                <FaRegCopy className="text-foreground" size={14} /> {copied ? "Success Copied" : "Copy"}
+                <CopyIcon className="size-4 text-foreground" /> {copied ? "Success Copied" : "Copy"}
               </button>
             </div>
           </div>
@@ -353,7 +352,7 @@ const ModalOwnershipModel: React.FC<ModalOwnershipModelProps> = ({
             </>
           ) : (
             <>
-              <VscPieChart size={18} /> List as fractional
+              <PieChartIcon className="size-4" /> List as fractional
             </>
           )}
         </button>
