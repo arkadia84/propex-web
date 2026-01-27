@@ -3,7 +3,7 @@ import React, { useRef, useEffect } from "react";
 import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
 import Lottie from "lottie-react";
-import markerAnimation from "@/app/_assets/lottieJson/marker-animation.json";
+import markerAnimation from "@/public/lottie/marker-animation.json";
 import { createRoot } from "react-dom/client";
 
 mapboxgl.accessToken = process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN || "";

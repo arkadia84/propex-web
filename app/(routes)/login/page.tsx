@@ -1,17 +1,16 @@
 "use client";
 
-import Image from "next/image";
-import IconXellar from "@/app/_assets/svg/IconXellar";
-import { useEffect, useState, useRef } from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
+import { ChevronDownIcon, XellarIcon } from "@/app/_components/Icons";
 import { GoogleWalletItem } from "@/app/_libs/wallet-kit/components/WalletItem";
 import { useUnifiedAuth } from "@/app/_providers/UnifiedAuthProvider";
-import { IoChevronBack } from "react-icons/io5";
-import { useRouter, useSearchParams } from "next/navigation";
-import { useSession } from "next-auth/react";
 import { useUser } from "@/app/_providers/UserProvider";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useSession } from "next-auth/react";
+import Image from "next/image";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
 
 const loginSchema = z.object({
   email: z.string().email("Email tidak valid"),
@@ -358,7 +357,7 @@ export default function AuthPage() {
                     onClick={handleBack}
                     className="mb-4 flex cursor-pointer items-center text-primary hover:opacity-80"
                   >
-                    <IoChevronBack size={24} />
+                    <ChevronDownIcon className="size-6 rotate-90" />
                   </button>
                   <label className="mb-2 block text-sm font-semibold text-foreground">Enter OTP</label>
                   <p className="mb-4 text-sm text-gray-500">
@@ -408,7 +407,7 @@ export default function AuthPage() {
 
             {/* Powered by */}
             <div className="mt-2 flex items-center justify-center gap-2 text-center text-xs text-[#A1A7C4]">
-              Powered by <IconXellar />
+              Powered by <XellarIcon />
             </div>
           </div>
         </div>

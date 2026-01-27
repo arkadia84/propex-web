@@ -21,9 +21,6 @@ export default function TokenCard({ token, index }: TokenCardProps) {
         if (token.symbol === "USDC") {
             return "/images/logo-token-usdc.png";
         }
-        if (token.symbol === "USDT") {
-            return "https://assets.coingecko.com/coins/images/325/standard/Tether.png?1696501661";
-        }
         return "/images/logo-token-eth.png";
     }, [token.symbol]);
     

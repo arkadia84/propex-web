@@ -1,26 +1,32 @@
 "use client";
-import React, { useEffect, useState, useRef } from "react";
-import { useUser } from "@/app/_providers/UserProvider";
+import { ArrowLeftIcon, BathIcon, BedIcon, ChevronDownIcon, ExternalLinkIcon, GlobeIcon, InfoIcon, PenIcon, PieChartIcon, SizeIcon, Wallet2Icon, WalletIcon } from "@/app/_components/Icons";
+import ModalOwnershipModel from "@/app/_components/property-owner/payment/ModalOwnershipModel";
+import ModalNotifFractionalize from "@/app/_components/property-owner/payment/ModalNotif";
 import ImageGallery from "@/app/_components/property/ImageGallery";
-import { FaBed, FaBath, FaGlobe } from "react-icons/fa";
-import { PiRuler } from "react-icons/pi";
-import { FaArrowLeft } from "react-icons/fa6";
-import { FiExternalLink } from "react-icons/fi";
-import { useParams, useRouter } from "next/navigation";
-import { IoIosArrowDown } from "react-icons/io";
-import Image from "next/image";
-import dynamic from "next/dynamic";
-import SectionPerks from "@/app/_components/property/SectionPerks";
+import ModalBuyToken from "@/app/_components/property/ModalBuyToken";
+import ModalNotif from "@/app/_components/property/ModalNotif";
+import ModalProceedPayment from "@/app/_components/property/ModalProceedPayment";
 import SectionContacts from "@/app/_components/property/SectionContacts";
 import SectionDocuments from "@/app/_components/property/SectionDocuments";
-import PropertyExtraContent from "@/app/_components/property/SectionLinks";
 import SectionFaq from "@/app/_components/property/SectionFaq";
-import ModalBuyToken from "@/app/_components/property/ModalBuyToken";
+import PropertyExtraContent from "@/app/_components/property/SectionLinks";
+import SectionPerks from "@/app/_components/property/SectionPerks";
+import SectionPropertyPerformance from "@/app/_components/property/SectionPropertyPerformance";
+import { QuillReadOnlyRenderer } from "@/app/_components/quill/QuillReadOnlyRenderer";
+import {
+  formatNumber,
+  getPropertyType,
+  parseFormattedNumber,
+  toTitleCaseLocation,
+} from "@/app/_helpers";
+import { useClickOutside } from "@/app/_hooks/useClickOutside";
+import { useUser } from "@/app/_providers/UserProvider";
 import {
   createFractionalizeExecute,
   createFractionalizeInquiry,
   getPropertyOwnerById,
 } from "@/app/_services/property";
+import { IModalNotif } from "@/app/_types/modalNotif";
 import {
   DataProperty,
   FractionalizeType,
@@ -29,28 +35,13 @@ import {
   LeaseType,
   PropertyStatus,
 } from "@/app/_types/property";
-import ModalProceedPayment from "@/app/_components/property/ModalProceedPayment";
-import ModalNotif from "@/app/_components/property/ModalNotif";
-import { IModalNotif } from "@/app/_types/modalNotif";
-import Link from "next/link";
-import {
-  formatNumber,
-  getPropertyType,
-  parseFormattedNumber,
-  toTitleCaseLocation,
-} from "@/app/_helpers";
-import { AiOutlinePieChart } from "react-icons/ai";
-import { MdPayment } from "react-icons/md";
-import { LuPen } from "react-icons/lu";
-import WalletIcon from "@/app/_assets/svg/wallet-icon.svg";
-import ModalFractionalizeProperty from "@/app/_components/property-owner/payment/ModalFractionalizeProperty";
-import ModalNotifFractionalize from "@/app/_components/property-owner/payment/ModalNotif";
-import { QuillReadOnlyRenderer } from "@/app/_components/quill/QuillReadOnlyRenderer";
 import { quillContentToText } from "@/app/_utils/quillDeltaParser";
-import SectionPropertyPerformance from "@/app/_components/property/SectionPropertyPerformance";
-import { useClickOutside } from "@/app/_hooks/useClickOutside";
-import { IconInfo } from "@/app/_assets/svg/IconInfo";
 import { AnimatePresence, motion } from "framer-motion";
+import dynamic from "next/dynamic";
+import Image from "next/image";
+import Link from "next/link";
+import { useParams, useRouter } from "next/navigation";
+import React, { useEffect, useRef, useState } from "react";
 
 const MapBoxLocation = dynamic(() => import("@/app/_components/property/MapboxLocation"), {
   ssr: false,
@@ -116,7 +107,7 @@ function InfoMinimumRaised() {
   return (
     <div className="relative flex items-center justify-center">
       <button className="text-foreground cursor-pointer" onClick={() => setIsOpen(!isOpen)}>
-        <IconInfo />
+        <InfoIcon />
       </button>
       <AnimatePresence>
         {isOpen && (
@@ -126,7 +117,7 @@ function InfoMinimumRaised() {
             exit={{ opacity: 0, y: -10, scale: 0.8 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
             ref={infoRef}
-            className="bg-background-100 absolute top-full mt-2 w-[247px] max-w-[247px] rounded-lg border border-[#E4E4E4] px-3 py-2"
+            className="bg-background-100 absolute top-full z-50 mt-2 w-[247px] max-w-[247px] rounded-lg border border-[#E4E4E4] px-3 py-2"
           >
             <svg
               width="12"
@@ -295,6 +286,7 @@ const PropertyPage = () => {
         description: `Your property has been successfully fractionalized ${response.data.tokenAmount} ERC-1155 tokens`,
       });
       setIsModalNotifOpen(true);
+      setIsModalFractionalizeOpen(false);
     } catch (error) {
       let message = "Fractionalize failed";
       if (
@@ -315,6 +307,48 @@ const PropertyPage = () => {
     } finally {
       setIsModalFractionalizeOpen(false);
       setIsLoadingFractionalize(false);
+    }
+  };
+
+
+  const handleSingleOwnership = async () => {
+    setIsLoadingFractionalize(true);
+    try {
+      const data: IRequestCreateFractionalizeInquiry = {
+        id: property?.id as number,
+        fraction: FractionalizeType.FRACTIONALIZE_1,
+      };
+      const response = await createFractionalizeInquiry(data);
+
+      await createFractionalizeExecute(data);
+
+      setModalNotifData({
+        type: "success",
+        title: "Fractionalize Success",
+        description: `Your property has been successfully fractionalized ${response.data.tokenAmount} ERC-1155 tokens`,
+      });
+      setIsModalNotifOpen(true);
+      setIsModalFractionalizeOpen(false);
+    } catch (error) {
+      let message = "Fractionalize failed";
+      if (
+        typeof error === "object" &&
+        error &&
+        "response" in error &&
+        (error as { response?: { data?: { message?: string } } }).response?.data?.message
+      ) {
+        message = (error as { response?: { data?: { message?: string } } }).response?.data
+          ?.message as string;
+      }
+      setModalNotifData({
+        type: "error",
+        title: "Fractionalize Failed",
+        description: message,
+      });
+      setIsModalNotifOpen(true);
+    } finally {
+      setIsLoadingFractionalize(false);
+      setIsModalFractionalizeOpen(false);
     }
   };
 
@@ -379,7 +413,7 @@ const PropertyPage = () => {
           </div>
         </section>
 
-        <div className="relative mx-auto -mt-4 grid max-w-6xl grid-cols-1 gap-8 rounded-2xl bg-white p-6 lg:mt-6 lg:max-w-6xl lg:grid-cols-3 lg:bg-[#FFFFFF33] lg:p-0">
+        <div className="relative z-10 mx-auto -mt-4 grid max-w-6xl grid-cols-1 gap-8 rounded-2xl bg-white p-6 lg:mt-6 lg:max-w-6xl lg:grid-cols-3 lg:bg-[#FFFFFF33] lg:p-0">
           {/* Left/Main Content */}
           <div className="w-full lg:col-span-2">
             {/* Title & Info */}
@@ -394,16 +428,16 @@ const PropertyPage = () => {
             <div className="mb-6 flex flex-wrap items-end justify-between gap-2">
               <div className="flex gap-2">
                 <span className="bg-background-100 flex h-8 items-center gap-2 rounded-lg px-3 py-1 text-xs">
-                  <FaBed className="text-foreground" />{" "}
+                  <BedIcon className="text-primary" />{" "}
                   {formatNumber(parseFormattedNumber(String(property?.bedroomCount || 0)))} Bedroom
                 </span>
                 <span className="bg-background-100 flex h-8 items-center gap-2 rounded-lg px-3 py-1 text-xs">
-                  <FaBath className="text-foreground" />{" "}
+                  <BathIcon className="text-primary" />{" "}
                   {formatNumber(parseFormattedNumber(String(property?.bathroomCount || 0)))}{" "}
                   Bathroom
                 </span>
                 <span className="bg-background-100 flex h-8 items-center gap-2 rounded-lg px-3 py-1 text-xs">
-                  <PiRuler className="text-foreground" />{" "}
+                  <SizeIcon className="text-primary" />{" "}
                   {formatNumber(parseFormattedNumber(String(property?.landArea || 0)))} m²
                 </span>
               </div>
@@ -415,7 +449,7 @@ const PropertyPage = () => {
                       target="_blank"
                       className="font-openSans border-border flex items-center gap-2 rounded-xl border px-4 py-[9px] text-sm font-semibold"
                     >
-                      <FaGlobe /> Website Link <FiExternalLink />
+                      <GlobeIcon /> Website Link <ExternalLinkIcon />
                     </Link>
                   </>
                 ) : null}
@@ -468,7 +502,7 @@ const PropertyPage = () => {
                   onClick={() => setShowFullDescription((prev) => !prev)}
                 >
                   {showFullDescription ? "View less" : "View more"}
-                  <IoIosArrowDown
+                  <ChevronDownIcon
                     style={{
                       transform: showFullDescription ? "rotate(180deg)" : "none",
                       transition: "transform 0.2s",
@@ -601,7 +635,7 @@ const PropertyPage = () => {
           {/* Right/Sidebar */}
           <div className="w-full max-lg:hidden">
             {property?.status === PropertyStatus.PUBLISHED && (
-              <div className="relative top-8 z-10 rounded-xl border border-[#F2F2F280] bg-white px-3 py-4 shadow-md">
+              <div className="relative top-8 z-0 rounded-xl border border-[#F2F2F280] bg-white px-3 py-4 shadow-md">
                 <div className="text-secondary mb-2 text-sm">Ownership Token Price</div>
                 <div className="mb-4 flex items-center gap-2">
                   <Image
@@ -658,8 +692,7 @@ const PropertyPage = () => {
           </div>
         </div>
       </div>
-      {/* Footer */}
-      <div className="border-border-200 text-secondary fixed bottom-0 z-10 mx-auto flex w-full justify-between gap-4 border-t bg-white px-6 py-4 text-center text-sm">
+      <div className="border-border-200 text-secondary fixed bottom-0 z-50 mx-auto flex w-full justify-between gap-4 border-t bg-white px-6 py-4 text-center text-sm">
         <div className="flex w-full justify-between">
           <div className="flex flex-col gap-2 text-left">
             <span>
@@ -669,7 +702,7 @@ const PropertyPage = () => {
             <div className="flex items-start">{getStatusBadge(property?.status || 0)}</div>
           </div>
 
-          <div className="z-20 max-md:mt-2">
+          <div className="max-md:mt-2">
             {/* Action Buttons */}
             {property?.status === PropertyStatus.PENDING && (
               <div className="flex space-x-2">
@@ -680,7 +713,7 @@ const PropertyPage = () => {
                     router.push(`/property-owner/listings/edit/${property.id}`);
                   }}
                 >
-                  <LuPen size={16} /> Edit
+                  <PenIcon className="size-4" /> Edit
                 </button>
               </div>
             )}
@@ -692,7 +725,7 @@ const PropertyPage = () => {
                   router.push(`/property-owner/payment/${property.id}`);
                 }}
               >
-                <MdPayment size={16} /> Payment
+                <Wallet2Icon className="size-4" /> Payment
               </button>
             )}
             {property?.status === PropertyStatus.PAID && (
@@ -703,7 +736,7 @@ const PropertyPage = () => {
                   handleOpenFractionalize();
                 }}
               >
-                <AiOutlinePieChart size={16} /> Put on sale
+                <PieChartIcon className="size-4" /> Put on sale
               </button>
             )}
             {property?.status === PropertyStatus.PUBLISHED && (
@@ -714,7 +747,7 @@ const PropertyPage = () => {
                   router.push(`/property-owner/listings/multisig-wallet/${property.id}`);
                 }}
               >
-                <Image src={WalletIcon} alt="wallet-icon" className="h-4 w-4" /> Property Wallet
+                <WalletIcon className="h-4 w-4" /> Property Wallet
               </button>
             )}
             {property?.status === PropertyStatus.REJECTED && (
@@ -725,7 +758,7 @@ const PropertyPage = () => {
                   router.push(`/property-owner/listings/edit/${property.id}`);
                 }}
               >
-                <LuPen /> Revise
+                <PenIcon className="size-4" /> Revise
               </button>
             )}
           </div>
@@ -754,10 +787,11 @@ const PropertyPage = () => {
         setVisibleModalNotif={setVisibleModalNotif}
       />
 
-      <ModalFractionalizeProperty
+      <ModalOwnershipModel
         isOpen={isModalFractionalizeOpen}
         onClose={() => setIsModalFractionalizeOpen(false)}
         onFractionalize={handleFractionalize}
+        onSingleOwnership={handleSingleOwnership}
         price={property?.value || 0}
         address={property?.safeAddress || ""}
         propertyName={property?.name || ""}
@@ -782,7 +816,7 @@ const BackButton = () => {
       onClick={() => router.push("/home")}
       className="border-border mb-4 flex w-fit cursor-pointer items-center rounded-xl border bg-white px-[15px] py-[6.5px] text-sm text-black transition-all duration-300 hover:bg-gray-100"
     >
-      <FaArrowLeft />
+      <ArrowLeftIcon />
       <span className="ml-2.25">Back</span>
     </button>
   );

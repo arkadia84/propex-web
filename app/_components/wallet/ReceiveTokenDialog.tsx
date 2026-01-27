@@ -1,12 +1,12 @@
 "use client";
 
-import { Copy, X } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/app/_components/ui/Dialog";
 // import { useToast } from '@/hooks/use-toast';
 import { Button } from "../ui/NewButton";
 import { useUnifiedAuth } from "@/app/_providers/UnifiedAuthProvider";
 import QRCode from "react-qr-code";
 import React, { useState } from "react";
+import { CloseIcon, CopyIcon } from "../Icons";
 
 interface ReceiveTokenDialogProps {
   open: boolean;
@@ -41,11 +41,11 @@ export default function ReceiveTokenDialog({
             onClick={() => onOpenChange(false)}
             className="absolute left-4 cursor-pointer rounded-sm opacity-70 transition-opacity hover:opacity-100"
           >
-            <X className="h-4 w-4" />
+            <CloseIcon className="h-4 w-4" />
             <span className="sr-only">Close</span>
           </button>
           <DialogHeader>
-            <DialogTitle className="text-base">Receive</DialogTitle>
+            <DialogTitle className="text-base">Deposit</DialogTitle>
           </DialogHeader>
         </div>
 
@@ -84,7 +84,7 @@ export default function ReceiveTokenDialog({
             className="mx-6 w-full cursor-pointer rounded-xl bg-primary text-white hover:bg-emerald-700"
             disabled={copied}
           >
-            <Copy className="mx-2 h-4 w-4" />
+            <CopyIcon className="mx-2 h-4 w-4" />
             {copied ? "Success Copied" : "Copy Address"}
           </Button>
         </div>

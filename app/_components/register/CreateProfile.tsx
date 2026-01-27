@@ -1,13 +1,11 @@
-import { useEffect, useState } from "react";
-import { Button } from "@/app/_components/ui/NewButton";
 import { Input } from "@/app/_components/ui/Input";
 import { Label } from "@/app/_components/ui/Label";
-import { FcGoogle } from "react-icons/fc";
-import { MdOutlineMailOutline } from "react-icons/md";
-import { FaWhatsapp } from "react-icons/fa";
-import { useSearchParams } from "next/navigation";
+import { Button } from "@/app/_components/ui/NewButton";
 import { useAppSession } from "@/app/_providers/SessionContext";
 import { useUser } from "@/app/_providers/UserProvider";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import { GoogleIcon, MailIcon, WhatsappIcon } from "../Icons";
 
 type FormData = {
   firstName: string;
@@ -84,19 +82,19 @@ export function CreateProfile({ formData, updateFormData, onNext }: CreateProfil
   return (
     <form className="space-y-6">
       {/* Telegram Connection Info */}
-      <div className="mb-8 flex items-center gap-3 rounded-xl bg-background-200 px-6 py-2">
+      <div className="bg-background-200 mb-8 flex items-center gap-3 rounded-xl px-6 py-2">
         <div className="h-6 w-6">
           {session?.provider === "email" ? (
-            <MdOutlineMailOutline size={24} />
+            <MailIcon className="size-6" />
           ) : session?.provider === "google" ? (
-            <FcGoogle size={24} />
+            <GoogleIcon className="size-6" />
           ) : session?.provider === "whatsapp" ? (
-            <FaWhatsapp size={24} />
+            <WhatsappIcon className="size-6" />
           ) : null}
         </div>
         <div className="flex flex-col">
-          <span className="font-semibold text-foreground">Connected with {session?.provider}</span>
-          <span className="text-xs text-secondary">{formData.email}</span>
+          <span className="text-foreground font-semibold">Connected with {session?.provider}</span>
+          <span className="text-secondary text-xs">{formData.email}</span>
         </div>
       </div>
 
@@ -105,7 +103,7 @@ export function CreateProfile({ formData, updateFormData, onNext }: CreateProfil
           <div
             className={`rounded-lg border px-4 py-2 ${errors.firstName ? "border-red-500" : "border-border"}`}
           >
-            <Label htmlFor="firstName" className="text-xs text-secondary">
+            <Label htmlFor="firstName" className="text-secondary text-xs">
               First Name
             </Label>
             <Input
@@ -115,7 +113,7 @@ export function CreateProfile({ formData, updateFormData, onNext }: CreateProfil
               onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                 updateFormData({ firstName: e.target.value })
               }
-              className="h-auto border-none bg-transparent p-0 shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-tertiary"
+              className="placeholder:text-tertiary h-auto border-none bg-transparent p-0 shadow-none !ring-0 !ring-offset-0 !outline-none"
             />
           </div>
           {errors.firstName && <p className="text-sm text-red-500">{errors.firstName}</p>}
@@ -125,7 +123,7 @@ export function CreateProfile({ formData, updateFormData, onNext }: CreateProfil
           <div
             className={`rounded-lg border px-4 py-2 ${errors.lastName ? "border-red-500" : "border-border"}`}
           >
-            <Label htmlFor="lastName" className="text-xs text-secondary">
+            <Label htmlFor="lastName" className="text-secondary text-xs">
               Last Name
             </Label>
             <Input
@@ -135,15 +133,15 @@ export function CreateProfile({ formData, updateFormData, onNext }: CreateProfil
               onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                 updateFormData({ lastName: e.target.value })
               }
-              className="h-auto border-none bg-transparent p-0 shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-tertiary"
+              className="placeholder:text-tertiary h-auto border-none bg-transparent p-0 shadow-none !ring-0 !ring-offset-0 !outline-none"
             />
           </div>
           {errors.lastName && <p className="text-sm text-red-500">{errors.lastName}</p>}
         </div>
       </div>
       <div className="space-y-2">
-        <div className={`rounded-lg border border-border px-4 py-2`}>
-          <Label htmlFor="lastName" className="text-xs text-secondary">
+        <div className={`border-border rounded-lg border px-4 py-2`}>
+          <Label htmlFor="lastName" className="text-secondary text-xs">
             Referral Code
           </Label>
           <Input
@@ -154,12 +152,12 @@ export function CreateProfile({ formData, updateFormData, onNext }: CreateProfil
             onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
               updateFormData({ referralCode: e.target.value })
             }
-            className="h-auto border-none bg-transparent p-0 shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-tertiary"
+            className="placeholder:text-tertiary h-auto border-none bg-transparent p-0 shadow-none !ring-0 !ring-offset-0 !outline-none"
           />
         </div>
       </div>
 
-      <hr className="border-t border-border" />
+      <hr className="border-border border-t" />
 
       <Button
         type="button"

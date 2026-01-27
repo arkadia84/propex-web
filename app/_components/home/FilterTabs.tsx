@@ -1,6 +1,6 @@
 "use client";
 import { FC, useEffect, useState } from "react";
-import IconFilters from "../../_assets/svg/IconFilters";
+import { FiltersIcon } from "../../_components/Icons";
 import { PropertyParams } from "../../_types/property";
 import { motion, AnimatePresence } from "framer-motion";
 import { THAILAND_CITIES_MAP } from "../../_constants/countries";
@@ -150,7 +150,7 @@ const FilterTabs: FC<IFilterTabsProps> = ({
             whileHover={{ rotate: 15 }}
             transition={{ type: "spring", stiffness: 400, damping: 10 }}
           >
-            <IconFilters />
+            <FiltersIcon />
           </motion.div>
           <span className="max-md:hidden">Filters</span>
         </motion.button>
@@ -171,17 +171,8 @@ const FilterTabs: FC<IFilterTabsProps> = ({
           ) : (
             <AnimatePresence mode="wait">
               {locations.map((location) => (
-                <motion.button
+                <button
                   key={location}
-                  variants={itemVariants}
-                  initial="hidden"
-                  animate="visible"
-                  exit="exit"
-                  whileHover={{
-                    scale: 1.05,
-                    boxShadow: "0 2px 4px rgba(0,0,0,0.1)",
-                  }}
-                  whileTap={{ scale: 0.95 }}
                   onClick={() => handleLocationChange(location)}
                   className={`px-4 py-2 ${location === selectedLocation ? "border border-border bg-white text-foreground" : "border border-transparent !px-2 text-secondary"} max-w-[250px] cursor-pointer rounded-full text-xs`}
                 >
@@ -191,7 +182,7 @@ const FilterTabs: FC<IFilterTabsProps> = ({
                   >
                     {location}
                   </motion.p>
-                </motion.button>
+                </button>
               ))}
             </AnimatePresence>
           )}

@@ -1,13 +1,13 @@
 "use client";
 
-import { Copy, ArrowDownLeft, ArrowUpRight, Check } from "lucide-react";
-import { motion } from "framer-motion";
-import { Button } from "../ui/NewButton";
-import Image from "next/image";
-import { DataUserInfo } from "@/app/_types/auth";
-import { shortenAddress } from "@/app/_libs/utils";
-import React, { useRef, useEffect, useState } from "react";
 import { formatNumber } from "@/app/_helpers";
+import { shortenAddress } from "@/app/_libs/utils";
+import { DataUserInfo } from "@/app/_types/auth";
+import { motion } from "framer-motion";
+import Image from "next/image";
+import React, { useEffect, useRef, useState } from "react";
+import { ArrowLeftIcon, CheckIcon, CopyIcon } from "../Icons";
+import { Button } from "../ui/NewButton";
 
 interface ProfileCardProps {
   user: DataUserInfo | { name: string; baseAddress: string };
@@ -152,9 +152,9 @@ export default function ProfileCard({
                 >
                   {shortenAddress(user.baseAddress || "")}
                   {copied ? (
-                    <Check className="ml-2 h-4 w-4 text-green-300 transition-opacity" />
+                    <CheckIcon className="ml-2 h-4 w-4 text-green-300 transition-opacity" />
                   ) : (
-                    <Copy className="ml-2 h-4 w-4 opacity-70" />
+                    <CopyIcon className="ml-2 h-4 w-4 opacity-70" />
                   )}
                   {copied && (
                     <span className="absolute -top-6 right-0 rounded bg-emerald-900 px-2 py-0.5 text-xs text-white shadow-md">
@@ -171,19 +171,19 @@ export default function ProfileCard({
       <div className="flex rounded-b-xl bg-white py-2">
         <Button
           variant="ghost"
-          className="border-border text-foreground flex-1 cursor-pointer rounded-none border-r py-6 text-base"
+          className="border-border text-primary flex-1 cursor-pointer rounded-none border-r py-6 text-base"
           onClick={onReceiveClick}
         >
-          <ArrowDownLeft className="mr-2 h-5 w-5" />
-          Receive
+          <ArrowLeftIcon className="color-primary mr-2 h-5 w-5 -rotate-45" />
+          Deposit
         </Button>
         <Button
           variant="ghost"
-          className="text-foreground flex-1 cursor-pointer rounded-none py-6 text-base"
+          className="text-primary flex-1 cursor-pointer rounded-none py-6 text-base"
           onClick={onSendClick}
         >
-          <ArrowUpRight className="mr-2 h-5 w-5" />
-          Send Token
+          <ArrowLeftIcon className="color-primary mr-2 h-5 w-5 rotate-135" />
+          Withdraw
         </Button>
       </div>
     </motion.div>

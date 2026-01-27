@@ -1,10 +1,20 @@
 "use client";
-import { IconInfo } from "@/app/_assets/svg/IconInfo";
-import { Pil } from "@/app/_components/ui/Pil";
+import {
+  ArrowLeftIcon,
+  BathIcon,
+  BedIcon,
+  ChevronDownIcon,
+  ExternalLinkIcon,
+  GlobeIcon,
+  InfoIcon,
+  SizeIcon,
+  TagIcon,
+  UsersIcon,
+} from "@/app/_components/Icons";
 import ImageGallery from "@/app/_components/property/ImageGallery";
+import ModalAddFunds from "@/app/_components/property/ModalAddFunds";
 import ModalBuyToken from "@/app/_components/property/ModalBuyToken";
 import ModalNotif from "@/app/_components/property/ModalNotif";
-import ModalAddFunds from "@/app/_components/property/ModalAddFunds";
 import ModalProceedPayment from "@/app/_components/property/ModalProceedPayment";
 import SectionContacts from "@/app/_components/property/SectionContacts";
 import SectionDocuments from "@/app/_components/property/SectionDocuments";
@@ -17,6 +27,7 @@ import SectionTimeline from "@/app/_components/property/SectionTimeline";
 import { QuillReadOnlyRenderer } from "@/app/_components/quill/QuillReadOnlyRenderer";
 import KYCDialog from "@/app/_components/register/KYCDialog";
 import Modal from "@/app/_components/ui/Modal";
+import { Pil } from "@/app/_components/ui/Pil";
 import {
   formatNumber,
   getPropertyType,
@@ -26,32 +37,31 @@ import {
 } from "@/app/_helpers";
 import { useClickOutside } from "@/app/_hooks/useClickOutside";
 import { calculateFinancingDuration, getInitials } from "@/app/_libs/utils";
-import { toast } from "react-hot-toast";
+import { useUser } from "@/app/_providers/UserProvider";
+import { postVerifiedStatus } from "@/app/_services/auth";
 import {
   checkWaitlist,
   getDetailProperty,
   joinWaitlist,
   leaveWaitlist,
 } from "@/app/_services/property";
-import { postVerifiedStatus } from "@/app/_services/auth";
 import { IModalNotif } from "@/app/_types/modalNotif";
-import { DataProperty, IDataBuyToken, IRequestWaitlist, LeaseType } from "@/app/_types/property";
+import {
+  DataProperty,
+  IDataBuyToken,
+  IRequestWaitlist,
+  LeaseType,
+  PropertyStatus as PropertyStatusType,
+} from "@/app/_types/property";
 import { quillContentToText } from "@/app/_utils/quillDeltaParser";
+import checkAnimation from "@/public/lottie/check-animation.json";
 import { AnimatePresence, motion } from "framer-motion";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import React, { useEffect, useRef, useState } from "react";
-import { useUser } from "@/app/_providers/UserProvider";
-import { AiOutlineTag } from "react-icons/ai";
-import { FaBath, FaBed, FaGlobe } from "react-icons/fa";
-import { FaArrowLeft } from "react-icons/fa6";
-import { FiExternalLink, FiUsers } from "react-icons/fi";
-import { IoIosArrowDown } from "react-icons/io";
-import { PiRuler } from "react-icons/pi";
-import { PropertyStatus as PropertyStatusType } from "@/app/_types/property";
-import checkAnimation from "@/public/lottie/check-animation.json";
+import { toast } from "react-hot-toast";
 
 const MapBoxLocation = dynamic(() => import("@/app/_components/property/MapboxLocation"), {
   ssr: false,
@@ -376,17 +386,17 @@ const PropertyPage = () => {
               <div className="mb-6 flex flex-wrap items-end justify-between gap-2">
                 <div className="flex flex-wrap gap-2">
                   <span className="bg-background-100 flex h-8 items-center gap-2 rounded-lg px-3 py-1 text-xs">
-                    <FaBed className="text-foreground" />{" "}
+                    <BedIcon className="text-primary" />{" "}
                     {formatNumber(parseFormattedNumber(String(property?.bedroomCount || 0)))}{" "}
                     Bedroom
                   </span>
                   <span className="bg-background-100 flex h-8 items-center gap-2 rounded-lg px-3 py-1 text-xs">
-                    <FaBath className="text-foreground" />{" "}
+                    <BathIcon className="text-primary" />{" "}
                     {formatNumber(parseFormattedNumber(String(property?.bathroomCount || 0)))}{" "}
                     Bathroom
                   </span>
                   <span className="bg-background-100 flex h-8 items-center gap-2 rounded-lg px-3 py-1 text-xs">
-                    <PiRuler className="text-foreground" />{" "}
+                    <SizeIcon className="text-primary" />{" "}
                     {formatNumber(parseFormattedNumber(String(property?.landArea || 0)))} m²
                   </span>
 
@@ -431,7 +441,7 @@ const PropertyPage = () => {
                         target="_blank"
                         className="font-openSans border-border flex items-center gap-2 rounded-xl border px-4 py-[9px] text-sm font-semibold"
                       >
-                        <FaGlobe /> Website Link <FiExternalLink />
+                        <GlobeIcon /> Website Link <ExternalLinkIcon />
                       </Link>
                     </>
                   ) : null}
@@ -454,7 +464,10 @@ const PropertyPage = () => {
                 ))}
               </div>
               {/* About Section */}
-              <div ref={aboutRef} className="border-border mb-6 scroll-mt-32 border-b pb-6 relative">
+              <div
+                ref={aboutRef}
+                className="border-border relative mb-6 scroll-mt-32 border-b pb-6"
+              >
                 <h2 className="mb-4 text-lg font-semibold">About the property</h2>
                 <motion.div
                   initial={false}
@@ -475,14 +488,16 @@ const PropertyPage = () => {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: 10 }}
                     transition={{ duration: 0.3 }}
-                    className="absolute bottom-0 left-0 right-0 text-primary pt-10 pb-4 flex w-full cursor-pointer items-center justify-center gap-2 text-sm font-semibold"
+                    className="text-primary absolute right-0 bottom-0 left-0 flex w-full cursor-pointer items-center justify-center gap-2 pt-10 pb-4 text-sm font-semibold"
                     style={{
-                        background: !showFullDescription ? `linear-gradient(180deg,rgba(0, 0, 0, 0) 0%, rgba(255, 255, 255, 1) 50%)` : "transparent",
-                      }}
+                      background: !showFullDescription
+                        ? `linear-gradient(180deg,rgba(0, 0, 0, 0) 0%, rgba(255, 255, 255, 1) 50%)`
+                        : "transparent",
+                    }}
                     onClick={() => setShowFullDescription((prev) => !prev)}
                   >
                     {showFullDescription ? "View less" : "View more"}
-                    <IoIosArrowDown
+                    <ChevronDownIcon
                       style={{
                         transform: showFullDescription ? "rotate(180deg)" : "none",
                         transition: "transform 0.2s",
@@ -521,7 +536,7 @@ const PropertyPage = () => {
                         <span>Value</span>
                       </div>
                       <div className="text-foreground flex items-center gap-1 text-sm font-semibold">
-                        <AiOutlineTag size={14} />${formatNumber(property?.value || 0)}
+                        <TagIcon className="size-3.5" />${formatNumber(property?.value || 0)}
                       </div>
                     </div>
                     <div className="flex flex-col gap-1">
@@ -529,7 +544,7 @@ const PropertyPage = () => {
                         <span>Members</span>
                       </div>
                       <div className="text-foreground flex items-center gap-1 text-sm font-semibold">
-                        <FiUsers />
+                        <UsersIcon />
                         {property?.ownerships.length || 0}
                       </div>
                     </div>
@@ -747,7 +762,7 @@ const PropertyPage = () => {
                       <span>Value</span>
                     </div>
                     <div className="text-foreground flex items-center gap-1 text-sm font-semibold">
-                      <AiOutlineTag size={14} />${formatNumber(property?.value || 0)}
+                      <TagIcon className="size-3.5" />${formatNumber(property?.value || 0)}
                     </div>
                   </div>
                   <div className="flex flex-col gap-1">
@@ -755,7 +770,7 @@ const PropertyPage = () => {
                       <span>Members</span>
                     </div>
                     <div className="text-foreground flex items-center gap-1 text-sm font-semibold">
-                      <FiUsers />
+                      <UsersIcon />
                       {property?.ownerships.length || 0}
                     </div>
                   </div>
@@ -961,7 +976,7 @@ const BackButton = () => {
       onClick={() => router.push("/home")}
       className="border-border mb-4 flex w-fit cursor-pointer items-center rounded-xl border bg-white px-[15px] py-[6.5px] text-sm text-black transition-all duration-300 hover:bg-gray-100"
     >
-      <FaArrowLeft />
+      <ArrowLeftIcon />
       <span className="ml-2.25">Back</span>
     </button>
   );
@@ -974,7 +989,7 @@ function InfoMinimumRaised() {
   return (
     <div className="relative flex items-center justify-center">
       <button className="text-foreground cursor-pointer" onClick={() => setIsOpen(!isOpen)}>
-        <IconInfo />
+        <InfoIcon />
       </button>
       <AnimatePresence>
         {isOpen && (

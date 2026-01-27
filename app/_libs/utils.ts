@@ -93,12 +93,8 @@ export function getUrlExplorer(hash: string) {
   return `${explorerUrl}${hash}`;
 }
 
-// Function to get initials from name
+// Function to get initials from name, maximum 2 characters and remove special symbols
 export const getInitials = (name: string) => {
   if (!name) return "";
-  return name
-    .split(" ")
-    .map((word) => word[0])
-    .join("")
-    .toUpperCase();
+  return name.split(" ").map((word) => word[0]).join("").toUpperCase().slice(0, 2);
 };

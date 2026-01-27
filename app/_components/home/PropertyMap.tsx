@@ -1,17 +1,15 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
-import Map, { Marker, NavigationControl, MapRef } from "react-map-gl";
-import "mapbox-gl/dist/mapbox-gl.css";
-import PopupCardMap from "./PopupCardMap";
-import IconResort from "@/app/_assets/svg/IconResort";
-import IconApartment from "@/app/_assets/svg/IconApartment";
-import NotifPurchase from "./NotifPurchase";
+import { ApartmentIcon, HotelIcon, LandmarkIcon, ResortIcon, ShipIcon } from "@/app/_components/Icons";
 import { getNotificationSocket } from "@/app/_libs/socketNotification";
 import { IResponseSendNotification } from "@/app/_types/property";
+import coinAnimation from "@/public/lottie/coin-animation.json";
 import Lottie from "lottie-react";
-import coinAnimation from "@/app/_assets/lottieJson/coin-animation.json";
-import { FaHotel, FaLandmark, FaShip } from "react-icons/fa";
+import "mapbox-gl/dist/mapbox-gl.css";
+import React, { useEffect, useRef, useState } from "react";
+import Map, { MapRef, Marker, NavigationControl } from "react-map-gl";
+import NotifPurchase from "./NotifPurchase";
+import PopupCardMap from "./PopupCardMap";
 
 // Interface untuk notifikasi pembelian
 interface PurchaseNotification {
@@ -281,31 +279,31 @@ const PropertyMap: React.FC<PropertyMapProps> = ({
     if (type === "Villa") {
       return (
         <div className="h-4 w-4">
-          <IconResort color={id === selectedProperty?.id ? "#FFFFFF" : "#00272C"} />
+          <ResortIcon color={id === selectedProperty?.id ? "#FFFFFF" : "#00272C"} />
         </div>
       );
     } else if (type === "Apartment") {
       return (
         <div className="h-4 w-4">
-          <IconApartment color={id === selectedProperty?.id ? "#FFFFFF" : "#00272C"} />
+          <ApartmentIcon color={id === selectedProperty?.id ? "#FFFFFF" : "#00272C"} />
         </div>
       );
     } else if (type === "Hotel") {
       return (
         <div className="h-4 w-4">
-          <FaHotel color={id === selectedProperty?.id ? "#FFFFFF" : "#00272C"} />
+          <HotelIcon color={id === selectedProperty?.id ? "#FFFFFF" : "#00272C"} />
         </div>
       );
     } else if (type === "Yacht") {
       return (
         <div className="h-4 w-4">
-          <FaShip color={id === selectedProperty?.id ? "#FFFFFF" : "#00272C"} />
+          <ShipIcon color={id === selectedProperty?.id ? "#FFFFFF" : "#00272C"} />
         </div>
       );
     } else {
       return (
         <div className="h-4 w-4">
-          <FaLandmark color={id === selectedProperty?.id ? "#FFFFFF" : "#00272C"} />
+          <LandmarkIcon color={id === selectedProperty?.id ? "#FFFFFF" : "#00272C"} />
         </div>
       );
     }
