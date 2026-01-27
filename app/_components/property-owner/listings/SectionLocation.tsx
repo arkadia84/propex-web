@@ -1,11 +1,11 @@
 "use client";
-import React, { useState, useEffect, useRef } from "react";
-import { FiMapPin } from "react-icons/fi";
-import { Label } from "@radix-ui/react-label";
-import { Input } from "../../ui/Input";
-import dynamic from "next/dynamic";
 import { SubmitButton } from "@/app/_components/property-owner/listings/SubmitButton";
 import { SectionLocationProps } from "@/app/_types/property-owner-listing";
+import { Label } from "@radix-ui/react-label";
+import dynamic from "next/dynamic";
+import React, { useEffect, useRef, useState } from "react";
+import { MapPinIcon } from "../../Icons";
+import { Input } from "../../ui/Input";
 
 const MapBoxLocation = dynamic(
   () => import("@/app/_components/property-owner/listings/MapBoxLocation"),
@@ -223,14 +223,14 @@ const SectionLocation: React.FC<SectionLocationProps> = ({
       <div>
         <form
           onSubmit={handleSearch}
-          className={`relative mb-4 flex items-center gap-4 rounded-lg border border-border bg-white px-4 py-2 ${disabledProps ? "opacity-60" : ""}`}
+          className={`border-border relative mb-4 flex items-center gap-4 rounded-lg border bg-white px-4 py-2 ${disabledProps ? "opacity-60" : ""}`}
         >
           <div className="h-5 w-5">
-            <FiMapPin className="text-secondary" size={20} />
+            <MapPinIcon className="text-secondary size-5" />
           </div>
           <div className="flex w-full flex-1 items-center gap-2">
             <div className="flex-1">
-              <Label className="text-xs text-secondary" htmlFor="selectLocation">
+              <Label className="text-secondary text-xs" htmlFor="selectLocation">
                 Select Location
               </Label>
               <Input
@@ -247,7 +247,7 @@ const SectionLocation: React.FC<SectionLocationProps> = ({
                         setShowSuggestions(true);
                       }
                 }
-                className="h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none placeholder:text-tertiary"
+                className="placeholder:text-tertiary h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none"
                 onKeyDown={
                   disabledProps
                     ? undefined
@@ -263,7 +263,7 @@ const SectionLocation: React.FC<SectionLocationProps> = ({
           {/* Suggestion dropdown */}
           {showSuggestions && suggestions.length > 0 && !disabledProps && (
             <div
-              className="absolute right-0 bottom-0 left-0 z-30 mt-1 max-h-60 translate-y-full overflow-y-auto rounded-lg border border-border bg-white shadow-lg"
+              className="border-border absolute right-0 bottom-0 left-0 z-30 mt-1 max-h-60 translate-y-full overflow-y-auto rounded-lg border bg-white shadow-lg"
               ref={wrapperRef}
             >
               {suggestions.map((suggestion, idx) => (
@@ -284,7 +284,7 @@ const SectionLocation: React.FC<SectionLocationProps> = ({
           )}
         </form>
         <div
-          className={`overflow-hidden rounded-xl border border-border bg-white ${disabledProps ? "pointer-events-none opacity-60" : ""}`}
+          className={`border-border overflow-hidden rounded-xl border bg-white ${disabledProps ? "pointer-events-none opacity-60" : ""}`}
           style={{ width: "100%" }}
         >
           <div className="relative w-full" style={{ height: "400px", width: "100%" }}>
@@ -298,7 +298,7 @@ const SectionLocation: React.FC<SectionLocationProps> = ({
           </div>
         </div>
       </div>
-      <hr className="my-6 border-border" />
+      <hr className="border-border my-6" />
       <SubmitButton
         isDraft={!!isDraft}
         isLoading={isLoading}

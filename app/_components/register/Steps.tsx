@@ -1,5 +1,5 @@
 import { RegisterStep } from "@/app/_constants/register"
-import { Check } from "lucide-react"
+import { CheckIcon } from "../Icons"
 
 interface StepsProps {
   steps: RegisterStep[]
@@ -22,7 +22,7 @@ export function Steps({ steps }: StepsProps) {
                 ${step.status === "upcoming" ? "bg-background-200 text-secondary" : ""}
               `}>
                 {step.status === "complete" ? (
-                  <Check className="h-4 w-4" />
+                  <CheckIcon className="h-4 w-4" />
                 ) : (
                   <span>{step.id}</span>
                 )}

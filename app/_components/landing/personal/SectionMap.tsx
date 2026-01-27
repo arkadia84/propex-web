@@ -1,13 +1,7 @@
 "use client";
 import React, { useState } from "react";
-import {
-  MdKeyboardDoubleArrowDown,
-  MdKeyboardDoubleArrowLeft,
-  MdKeyboardDoubleArrowRight,
-  MdKeyboardDoubleArrowUp,
-} from "react-icons/md";
 import PropertyCard from "./PropertyCard";
-import { FireIcon } from "@/app/_components/Icons";
+import { DoubleChevronDownIcon, FireIcon } from "@/app/_components/Icons";
 import { SellingFastIcon } from "@/app/_components/Icons";
 import dynamic from "next/dynamic";
 import FilterTabs from "./FilterTabs2";
@@ -43,9 +37,7 @@ export default function SectionMap() {
   // const [_blurOpacity, setBlurOpacity] = useState(1);
   const [isMinimized, setIsMinimized] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedPropertyId, setSelectedPropertyId] = useState<
-    number | undefined
-  >(undefined);
+  const [selectedPropertyId, setSelectedPropertyId] = useState<number | undefined>(undefined);
   const [isMobileExpanded, setIsMobileExpanded] = useState(false);
 
   const properties: Property[] = [
@@ -68,11 +60,7 @@ export default function SectionMap() {
         "/images/summer-breeze-resort.png",
         "/images/summer-breeze-resort4.png",
       ],
-      avatars: [
-        "/images/buyer1.png",
-        "/images/buyer2.png",
-        "/images/buyer3.png",
-      ],
+      avatars: ["/images/buyer1.png", "/images/buyer2.png", "/images/buyer3.png"],
       extraBuyers: 250,
       coordinates: [115.1731, -8.8182],
       soldAmount: 230,
@@ -123,11 +111,7 @@ export default function SectionMap() {
         "/images/summer-breeze-resort3.png",
         "/images/summer-breeze-resort4.png",
       ],
-      avatars: [
-        "/images/buyer1.png",
-        "/images/buyer2.png",
-        "/images/buyer3.png",
-      ],
+      avatars: ["/images/buyer1.png", "/images/buyer2.png", "/images/buyer3.png"],
       extraBuyers: 250,
       coordinates: [115.1318, -8.6478],
       soldAmount: 230,
@@ -152,11 +136,7 @@ export default function SectionMap() {
         "/images/summer-breeze-resort3.png",
         "/images/summer-breeze-resort4.png",
       ],
-      avatars: [
-        "/images/buyer1.png",
-        "/images/buyer2.png",
-        "/images/buyer3.png",
-      ],
+      avatars: ["/images/buyer1.png", "/images/buyer2.png", "/images/buyer3.png"],
       extraBuyers: 250,
       coordinates: [115.2625, -8.6953],
       soldAmount: 230,
@@ -181,11 +161,7 @@ export default function SectionMap() {
         "/images/blue-lotus-villa.png",
         "/images/summer-breeze-resort4.png",
       ],
-      avatars: [
-        "/images/buyer1.png",
-        "/images/buyer2.png",
-        "/images/buyer3.png",
-      ],
+      avatars: ["/images/buyer1.png", "/images/buyer2.png", "/images/buyer3.png"],
       extraBuyers: 250,
       coordinates: [115.092, -8.5859],
       soldAmount: 230,
@@ -210,11 +186,7 @@ export default function SectionMap() {
         "/images/blue-lotus-villa.png",
         "/images/summer-breeze-resort3.png",
       ],
-      avatars: [
-        "/images/buyer1.png",
-        "/images/buyer2.png",
-        "/images/buyer3.png",
-      ],
+      avatars: ["/images/buyer1.png", "/images/buyer2.png", "/images/buyer3.png"],
       extraBuyers: 250,
       coordinates: [115.1265, -8.5083],
       soldAmount: 230,
@@ -230,7 +202,7 @@ export default function SectionMap() {
   return (
     <div className="relative w-full">
       {/* Mobile View */}
-      <div className="md:hidden relative h-screen flex flex-col">
+      <div className="relative flex h-screen flex-col md:hidden">
         {/* Map */}
         <div
           className={`relative transition-all duration-300 ease-in-out ${isMobileExpanded ? "h-[30vh]" : "h-[70vh]"}`}
@@ -245,24 +217,24 @@ export default function SectionMap() {
 
         {/* Bottom Sheet */}
         <div
-          className={`absolute bottom-0 left-0 right-0 bg-white rounded-t-[32px] transition-all duration-300 ease-in-out ${isMobileExpanded ? "h-[70vh]" : "h-[40vh]"}`}
+          className={`absolute right-0 bottom-0 left-0 rounded-t-[32px] bg-white transition-all duration-300 ease-in-out ${isMobileExpanded ? "h-[70vh]" : "h-[40vh]"}`}
         >
-          <div className="relative flex flex-col h-full">
+          <div className="relative flex h-full flex-col">
             {/* Handle */}
             <button
               onClick={toggleMobileExpand}
-              className="absolute -top-5 right-5 z-20 rounded-full bg-[#F6FFDC] p-3 cursor-pointer"
+              className="absolute -top-5 right-5 z-20 cursor-pointer rounded-full bg-[#F6FFDC] p-3"
             >
               {isMobileExpanded ? (
-                <MdKeyboardDoubleArrowDown size={24} />
+                <DoubleChevronDownIcon className="size-4" />
               ) : (
-                <MdKeyboardDoubleArrowUp size={24} />
+                <DoubleChevronDownIcon className="size-4 rotate-180" />
               )}
             </button>
 
             {/* Content */}
-            <div className="px-4 flex-1 overflow-y-auto">
-              <div className="mb-4 mt-4">
+            <div className="flex-1 overflow-y-auto px-4">
+              <div className="mt-4 mb-4">
                 <p className="text-xs font-semibold text-[#222222]">
                   Showing {properties.length} Properties
                 </p>
@@ -282,32 +254,29 @@ export default function SectionMap() {
 
       {/* Desktop View */}
       <div
-        className={`bg-white rounded-2xl p-3 grid ${isMinimized ? "grid-cols-1 md:grid-cols-[272px_auto]" : "grid-cols-1 max-sm:grid-cols-1 max-lg:grid-cols-[522px_auto] lg:grid-cols-[784px_auto]"} gap-4 bg-[#D9E0EC33] max-md:hidden`}
+        className={`grid rounded-2xl bg-white p-3 ${isMinimized ? "grid-cols-1 md:grid-cols-[272px_auto]" : "grid-cols-1 max-lg:grid-cols-[522px_auto] max-sm:grid-cols-1 lg:grid-cols-[784px_auto]"} gap-4 bg-[#D9E0EC33] max-md:hidden`}
       >
         {/* Left Section */}
-        <div className="mt-6 mb-4 w-full relative px-4">
+        <div className="relative mt-6 mb-4 w-full px-4">
           <button
             onClick={() => setIsMinimized(!isMinimized)}
-            className={`absolute top-0 ${isMinimized ? "-right-[15%]" : "-right-[5%]"} z-20 rounded-full bg-[#F6FFDC] p-3 cursor-pointer`}
+            className={`absolute top-0 ${isMinimized ? "-right-[15%]" : "-right-[5%]"} z-20 cursor-pointer rounded-full bg-[#F6FFDC] p-3`}
           >
             {isMinimized ? (
-              <MdKeyboardDoubleArrowRight size={24} />
+              <DoubleChevronDownIcon className="size-6 -rotate-90" />
             ) : (
-              <MdKeyboardDoubleArrowLeft size={24} />
+              <DoubleChevronDownIcon className="size-6 rotate-90" />
             )}
           </button>
 
           {/* Filter Tabs */}
           <div className="mb-4 w-full">
-            <FilterTabs
-              setIsModalOpen={setIsModalOpen}
-              isMinimized={isMinimized}
-            />
+            <FilterTabs setIsModalOpen={setIsModalOpen} isMinimized={isMinimized} />
           </div>
 
           {/* Grid Card */}
           <div
-            className={`relative justify-items-center grid grid-cols-1 ${isMinimized ? "grid-cols-1 lg:max-h-screen lg:overflow-y-auto" : "lg:grid-cols-3"} gap-x-4 gap-y-4 z-0`}
+            className={`relative grid grid-cols-1 justify-items-center ${isMinimized ? "grid-cols-1 lg:max-h-screen lg:overflow-y-auto" : "lg:grid-cols-3"} z-0 gap-x-4 gap-y-4`}
           >
             {properties.map((property) => (
               <PropertyCard key={property.id} property={property} />
@@ -325,7 +294,7 @@ export default function SectionMap() {
         </div>
 
         {/* Right Section */}
-        <div className="w-full h-full">
+        <div className="h-full w-full">
           <PropertyMap
             properties={properties}
             selectedPropertyId={selectedPropertyId}

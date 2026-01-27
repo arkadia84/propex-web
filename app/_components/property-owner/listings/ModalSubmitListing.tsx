@@ -3,9 +3,9 @@ import { FC } from "react";
 import Modal from "@/app/_components/ui/Modal";
 import { IModalNotif } from "@/app/_types/modalNotif";
 import { PropertyOwnerListingForm } from "@/app/_types/property-owner-listing";
-import { FaCheck } from "react-icons/fa6";
 import { formatNumber, getPropertyType, updateValuePrice } from "@/app/_helpers";
 import { PropertyStatus } from "@/app/_types/property";
+import { CheckIcon } from "../../Icons";
 
 interface IModalSubmitListingProps {
   visible: boolean;
@@ -147,7 +147,7 @@ const ModalSubmitListing: FC<IModalSubmitListingProps> = ({
             </>
           ) : (
             <>
-              <FaCheck size={16} />{" "}
+              <CheckIcon className="size-4" />{" "}
               {status === PropertyStatus.APPROVED ||
               status === PropertyStatus.PAID ||
               status === PropertyStatus.PUBLISHED
