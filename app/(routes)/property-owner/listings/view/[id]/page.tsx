@@ -286,6 +286,7 @@ const PropertyPage = () => {
         description: `Your property has been successfully fractionalized ${response.data.tokenAmount} ERC-1155 tokens`,
       });
       setIsModalNotifOpen(true);
+      setIsModalFractionalizeOpen(false);
     } catch (error) {
       let message = "Fractionalize failed";
       if (
@@ -327,6 +328,7 @@ const PropertyPage = () => {
         description: `Your property has been successfully fractionalized ${response.data.tokenAmount} ERC-1155 tokens`,
       });
       setIsModalNotifOpen(true);
+      setIsModalFractionalizeOpen(false);
     } catch (error) {
       let message = "Fractionalize failed";
       if (

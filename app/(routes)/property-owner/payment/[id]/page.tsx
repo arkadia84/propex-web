@@ -246,17 +246,15 @@ export default function PaymentPage() {
       const data: IRequestCreateFractionalizeInquiry = {
         id: property?.id as number,
         fraction:
-          type === 1
-            ? FractionalizeType.FRACTIONALIZE_1
-            : type === 10
-              ? FractionalizeType.FRACTIONALIZE_10
-              : type === 100
-                ? FractionalizeType.FRACTIONALIZE_100
-                : type === 1000
-                  ? FractionalizeType.FRACTIONALIZE_1000
-                  : type === 10000
-                    ? FractionalizeType.FRACTIONALIZE_10000
-                    : FractionalizeType.FRACTIONALIZE_1000,
+          type === 10
+            ? FractionalizeType.FRACTIONALIZE_10
+            : type === 100
+              ? FractionalizeType.FRACTIONALIZE_100
+              : type === 1000
+                ? FractionalizeType.FRACTIONALIZE_1000
+                : type === 10000
+                  ? FractionalizeType.FRACTIONALIZE_10000
+                  : FractionalizeType.FRACTIONALIZE_1000,
       };
       const response = await createFractionalizeInquiry(data);
 
@@ -268,6 +266,7 @@ export default function PaymentPage() {
         description: `Your property has been successfully fractionalized ${response.data.tokenAmount} ERC-1155 tokens`,
       });
       setIsModalNotifOpen(true);
+      setIsModalFractionalizeOpen(false);
     } catch (error) {
       let message = "Fractionalize failed";
       if (
@@ -309,6 +308,7 @@ export default function PaymentPage() {
         description: `Your property has been successfully fractionalized ${response.data.tokenAmount} ERC-1155 tokens`,
       });
       setIsModalNotifOpen(true);
+      setIsModalFractionalizeOpen(false);
     } catch (error) {
       let message = "Fractionalize failed";
       if (

@@ -150,7 +150,11 @@ const MyListings = () => {
               ? FractionalizeType.FRACTIONALIZE_10
               : type === 100
                 ? FractionalizeType.FRACTIONALIZE_100
-                : FractionalizeType.FRACTIONALIZE_1000,
+                : type === 1000
+                  ? FractionalizeType.FRACTIONALIZE_1000
+                  : type === 10000
+                    ? FractionalizeType.FRACTIONALIZE_10000
+                    : FractionalizeType.FRACTIONALIZE_1,
       };
       const response = await createFractionalizeInquiry(data);
 
@@ -162,6 +166,7 @@ const MyListings = () => {
         description: `Your property has been successfully fractionalized ${response.data.tokenAmount} ERC-1155 tokens`,
       });
       setIsModalNotifOpen(true);
+      setIsModalFractionalizeOpen(false);
       await fetchListings();
     } catch (error) {
       let message = "Fractionalize failed";
@@ -183,6 +188,47 @@ const MyListings = () => {
     } finally {
       setIsModalFractionalizeOpen(false);
       setIsLoadingFractionalize(false);
+    }
+  };
+
+  const handleSingleOwnership = async () => {
+    setIsLoadingFractionalize(true);
+    try {
+      const data: IRequestCreateFractionalizeInquiry = {
+        id: property?.id as number,
+        fraction: FractionalizeType.FRACTIONALIZE_1,
+      };
+      const response = await createFractionalizeInquiry(data);
+
+      await createFractionalizeExecute(data);
+
+      setModalNotifData({
+        type: "success",
+        title: "Fractionalize Success",
+        description: `Your property has been successfully fractionalized ${response.data.tokenAmount} ERC-1155 tokens`,
+      });
+      setIsModalNotifOpen(true);
+      setIsModalFractionalizeOpen(false);
+    } catch (error) {
+      let message = "Fractionalize failed";
+      if (
+        typeof error === "object" &&
+        error &&
+        "response" in error &&
+        (error as { response?: { data?: { message?: string } } }).response?.data?.message
+      ) {
+        message = (error as { response?: { data?: { message?: string } } }).response?.data
+          ?.message as string;
+      }
+      setModalNotifData({
+        type: "error",
+        title: "Fractionalize Failed",
+        description: message,
+      });
+      setIsModalNotifOpen(true);
+    } finally {
+      setIsLoadingFractionalize(false);
+      setIsModalFractionalizeOpen(false);
     }
   };
 
@@ -533,6 +579,7 @@ const MyListings = () => {
         isOpen={isModalFractionalizeOpen}
         onClose={() => setIsModalFractionalizeOpen(false)}
         onFractionalize={handleFractionalize}
+        onSingleOwnership={handleSingleOwnership}
         price={property.value}
         address={property?.safeAddress || ""}
         propertyName={property.name}
