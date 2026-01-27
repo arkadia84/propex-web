@@ -115,7 +115,7 @@ const ModalOwnershipModel: React.FC<ModalOwnershipModelProps> = ({
         {/* Single Ownership Option */}
         <button 
           onClick={() => setOwnershipType("single")}
-          className={`mb-4 border ${ownershipType === "single" ? "border-foreground" : "border-[#999999]"} rounded-lg p-4 flex items-center gap-3 cursor-pointer transition-all duration-200 hover:border-foreground hover:shadow-sm`}>
+          className={`mb-4 border ${ownershipType === "single" ? "border-foreground" : "border-[#999999]"} rounded-lg p-4 flex items-center gap-3 cursor-pointer transition-all duration-200 hover:border-foreground hover:shadow-sm w-full`}>
           <label className="flex items-start gap-3 cursor-pointer w-full">
             <input
               type="radio"
@@ -124,7 +124,7 @@ const ModalOwnershipModel: React.FC<ModalOwnershipModelProps> = ({
               onChange={() => setOwnershipType("single")}
               className="mt-1 w-4 h-4 text-primary border-border focus:ring-primary cursor-pointer"
             />
-            <div className="flex-1">
+            <div className="flex-1 text-left">
               <div className="text-base font-semibold mb-1">Single ownership</div>
               <ul className="text-sm text-foreground list-disc pl-4">
                 <li>100% owned by one buyer</li>
@@ -143,7 +143,7 @@ const ModalOwnershipModel: React.FC<ModalOwnershipModelProps> = ({
         {/* Fractional Ownership Option */}
         <button 
           onClick={() => setOwnershipType("fractional")}
-          className={`border ${ownershipType === "fractional" ? "border-foreground" : "border-[#999999]"} rounded-lg p-4 flex items-center gap-3 cursor-pointer transition-all duration-200 hover:border-foreground hover:shadow-sm`}>
+          className={`border ${ownershipType === "fractional" ? "border-foreground" : "border-[#999999]"} rounded-lg p-4 flex items-center gap-3 cursor-pointer transition-all duration-200 hover:border-foreground hover:shadow-sm w-full`}>
           <label className="flex items-start gap-3 cursor-pointer w-full">
             <input
               type="radio"
@@ -152,7 +152,7 @@ const ModalOwnershipModel: React.FC<ModalOwnershipModelProps> = ({
               onChange={() => setOwnershipType("fractional")}
               className="mt-1 w-4 h-4 text-primary border-border focus:ring-primary cursor-pointer"
             />
-            <div className="flex-1">
+            <div className="flex-1 text-left">
               <div className="text-base font-semibold mb-1">Fractional ownership</div>
               <ul className="text-sm text-foreground list-disc pl-4">
                 <li>Property NFT locked in multi-sig</li>

@@ -1,6 +1,6 @@
 "use client";
 import { PenIcon, PieChartIcon, Wallet2Icon, WalletIcon } from "@/app/_components/Icons";
-import ModalFractionalizeProperty from "@/app/_components/property-owner/payment/ModalFractionalizeProperty";
+import ModalOwnershipModel from "@/app/_components/property-owner/payment/ModalOwnershipModel";
 import ModalNotif from "@/app/_components/property-owner/payment/ModalNotif";
 import { LoadingState } from "@/app/_components/ui/LoadingState";
 import { calculateValueSold, calculateValueSoldPercentage, formatNumber } from "@/app/_helpers";
@@ -529,7 +529,7 @@ const MyListings = () => {
         onFractionalize={() => setIsModalNotifOpen(false)}
         isFractionalize={true}
       />
-      <ModalFractionalizeProperty
+      <ModalOwnershipModel
         isOpen={isModalFractionalizeOpen}
         onClose={() => setIsModalFractionalizeOpen(false)}
         onFractionalize={handleFractionalize}
