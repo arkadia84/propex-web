@@ -25,6 +25,27 @@
 
   --color-notification: #f57600;
 
+  /* Landing colors */
+  --color-background-landing: #eff4f7;
+  --color-background-landing-100: #f5f5f4;
+  --color-background-landing-200: #f7f9fb;
+  --color-background-landing-300: #f8f8f7;
+  --color-background-landing-400: #d9e0ec;
+  --color-background-landing-500: #d9dfe0;
+  --color-background-landing-600: #000E10;
+
+  --color-foreground-landing: #000000;
+  --color-foreground-landing-100: #222222;
+  --color-primary-landing: #00272c;
+  --color-primary-landing-100: #0A5F65;
+  --color-secondary-landing: #6d6d6d;
+  --color-tertiary-landing: #E5FD34;
+  --color-muted-landing: #a1a7c4;
+  --color-muted-landing-100: #b3b3b3;
+  --color-muted-landing-200: #878787;
+  --color-muted-landing-300: #667085;
+  --color-accent-landing: #f6ffdc;
+
   /* Fonts */
   --font-openSans-regular: "OpenSans-Regular";
   --font-openSans-medium: "OpenSans-Medium";

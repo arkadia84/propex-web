@@ -1,8 +1,7 @@
 "use client";
 import { motion } from "framer-motion";
-import React, { useState } from "react";
-import { IoIosAdd, IoIosRemove } from "react-icons/io";
-import { HiOutlineExternalLink } from "react-icons/hi";
+import { useState } from "react";
+import { ExternalLinkIcon, MinusIcon, PlusIcon } from "../Icons";
 
 const faqs = [
   {
@@ -89,7 +88,7 @@ export default function SectionFaq() {
         {faqs.map((faq, idx) => (
           <div key={idx}>
             <button
-              className={`font-openSans flex w-full cursor-pointer items-center justify-between px-8 py-5 text-left text-sm font-semibold text-foreground focus:outline-none`}
+              className={`font-openSans text-foreground flex w-full cursor-pointer items-center justify-between px-8 py-5 text-left text-sm font-semibold focus:outline-none`}
               onClick={() => toggleAccordion(idx)}
               aria-expanded={!!openState[idx]}
               aria-controls={`faq-panel-${idx}`}
@@ -97,9 +96,9 @@ export default function SectionFaq() {
               {faq.question}
               <span className="ml-4 flex-shrink-0 transition-transform duration-300">
                 {openState[idx] ? (
-                  <IoIosRemove size={28} className="text-foreground" />
+                  <MinusIcon className="text-foreground size-7" />
                 ) : (
-                  <IoIosAdd size={28} className="text-foreground" />
+                  <PlusIcon className="text-foreground size-7" />
                 )}
               </span>
             </button>
@@ -115,24 +114,24 @@ export default function SectionFaq() {
                 <div className="px-8 pb-4">
                   {faq.answer &&
                     (typeof faq.answer === "string" ? (
-                      <p className="text-xs text-secondary">{faq.answer}</p>
+                      <p className="text-secondary text-xs">{faq.answer}</p>
                     ) : (
-                      <div className="text-xs text-secondary">{faq.answer}</div>
+                      <div className="text-secondary text-xs">{faq.answer}</div>
                     ))}
                 </div>
               </div>
             </div>
 
-            {idx !== faqs.length - 1 && <div className="mx-8 border-t border-border-200" />}
+            {idx !== faqs.length - 1 && <div className="border-border-200 mx-8 border-t" />}
           </div>
         ))}
         <motion.button
-          className="mx-8 mt-4 mb-8 flex cursor-pointer items-center gap-2 rounded-lg bg-primary px-[35px] py-3 text-sm font-semibold text-white shadow-lg transition-all hover:bg-[#003740]"
+          className="bg-primary mx-8 mt-4 mb-8 flex cursor-pointer items-center gap-2 rounded-lg px-[35px] py-3 text-sm font-semibold text-white shadow-lg transition-all hover:bg-[#003740]"
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
           onClick={() => window.open(process.env.NEXT_PUBLIC_LINK_FAQ, "_blank")}
         >
-          Read More <HiOutlineExternalLink size={16} />
+          Read More <ExternalLinkIcon className="size-4" />
         </motion.button>
       </div>
     </section>

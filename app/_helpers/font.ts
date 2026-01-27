@@ -1,4 +1,4 @@
-import { Open_Sans, Poppins } from 'next/font/google';
+import { Open_Sans, Plus_Jakarta_Sans, Poppins } from 'next/font/google';
 
 export const openSans = Open_Sans({
   subsets: ['latin'],
@@ -11,3 +11,8 @@ export const poppins = Poppins({
   variable: '--font-poppins',
   weight: ['400', '500', '600', '700'],
 });
+
+export const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+})

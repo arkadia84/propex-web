@@ -1,14 +1,9 @@
-import React, { useMemo, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import IconClock from "@/app/_assets/svg/IconClock";
-import IconSold from "@/app/_assets/svg/IconSold";
-import IconBought from "@/app/_assets/svg/IconBought";
-import IconSale from "@/app/_assets/svg/IconSale";
-import IconMint from "@/app/_assets/svg/IconMint";
+import { BoughtIcon, ClockIcon, ExternalLinkIcon, MintIcon, SaleIcon, SoldIcon } from "@/app/_components/Icons";
+import { formatNumber, parseFormattedNumber } from "@/app/_helpers";
 import { cn, getUrlExplorer, shortenAddress } from "@/app/_libs/utils";
 import { PropertyTimeline, TimelineStatus } from "@/app/_types/property";
-import { formatNumber, parseFormattedNumber } from "@/app/_helpers";
-import { FiExternalLink } from "react-icons/fi";
+import { AnimatePresence, motion } from "framer-motion";
+import React, { useMemo, useState } from "react";
 
 // Conditional Mapping
 const statusColors: Record<TimelineStatus, string> = {
@@ -24,10 +19,10 @@ const titles: Record<TimelineStatus, (amount?: string) => string> = {
   [TimelineStatus.SOLD]: () => "Property Sold Out",
 };
 const icons: Record<TimelineStatus, React.ReactNode> = {
-  [TimelineStatus.MINTED]: <IconMint />,
-  [TimelineStatus.LISTED]: <IconSale />,
-  [TimelineStatus.PURCHASED]: <IconBought />,
-  [TimelineStatus.SOLD]: <IconSold />,
+  [TimelineStatus.MINTED]: <MintIcon />,
+  [TimelineStatus.LISTED]: <SaleIcon />,
+  [TimelineStatus.PURCHASED]: <BoughtIcon />,
+  [TimelineStatus.SOLD]: <SoldIcon />,
 };
 
 const Dots: React.FC = () => (
@@ -86,10 +81,10 @@ const TimelineCard: React.FC<{ item: PropertyTimeline }> = ({item}) => {
             )
           }
         >
-          {item.status === TimelineStatus.PURCHASED && <FiExternalLink />} {renderAddress(item.status, item.address)}
+          {item.status === TimelineStatus.PURCHASED && <ExternalLinkIcon />} {renderAddress(item.status, item.address)}
         </span>
         <div className="flex items-center gap-2">
-            <IconClock />
+            <ClockIcon />
           {item.timestamp}
         </div>
       </div>

@@ -32,7 +32,6 @@ import ModalNotif from "@/app/_components/property-owner/listings/ModalNotif";
 import { getPropertyOwnerById, updatePropertyOwnerListing } from "@/app/_services/property";
 import { useParams } from "next/navigation";
 import { PropertyOwnerListingForm as OriginalPropertyOwnerListingForm } from "@/app/_types/property-owner-listing";
-import { FaArrowLeft } from "react-icons/fa";
 import { useRouter } from "next/navigation";
 import ModalConfirmation from "@/app/_components/property-owner/listings/ModalConfirmation";
 import { DocumentType } from "@/app/_types/property-owner-listing";
@@ -40,6 +39,7 @@ import { photoStorage } from "@/app/_utils/photoStorage";
 import SectionPerformance from "@/app/_components/property-owner/listings/SectionPerformance";
 import { PropertyStatus } from "@/app/_types/property";
 import { documentStorage } from "@/app/_utils/documentStorage";
+import { ArrowLeftIcon } from "@/app/_components/Icons";
 
 // Helper to get comma-separated IDs
 const getCommaSeparatedIds = (arr: (number | string)[]) => arr.filter(Boolean).join(",");
@@ -859,7 +859,7 @@ export default function EditListingPage() {
         onClick={handleBack}
         className="mb-4 flex cursor-pointer items-center rounded-xl border border-border px-[15px] py-[6.5px] text-sm text-black max-md:ml-0"
       >
-        <FaArrowLeft />
+        <ArrowLeftIcon />
         <span className="ml-2.25">Back</span>
       </button>
       <div className="grid grid-cols-12 gap-4">

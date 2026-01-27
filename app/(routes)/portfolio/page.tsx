@@ -1,13 +1,13 @@
 "use client";
-import React, { useEffect } from "react";
-import Image from "next/image";
-import { FiUsers } from "react-icons/fi";
-import { useRouter } from "next/navigation";
-import { PortfolioProperty } from "@/app/_types/portfolio";
+import { UsersIcon } from "@/app/_components/Icons";
 import { formatNumber, toTitleCaseLocation } from "@/app/_helpers";
-import { motion } from "framer-motion";
 import { usePortfolio } from "@/app/_providers/PortfolioProvider";
 import { useUser } from "@/app/_providers/UserProvider";
+import { PortfolioProperty } from "@/app/_types/portfolio";
+import { motion } from "framer-motion";
+import Image from "next/image";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 
 const MyPortfolio = () => {
   const router = useRouter();
@@ -145,7 +145,7 @@ const MyPortfolio = () => {
                           />
                         ))}
                         <div className="!font-openSans flex gap-1 rounded-full border border-white bg-accent px-2 py-1 text-xs font-semibold text-foreground">
-                          <FiUsers />
+                          <UsersIcon />
                           {avatars.length}
                         </div>
                       </div>

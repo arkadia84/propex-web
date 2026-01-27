@@ -1,10 +1,10 @@
-import Image from "next/image";
-import React from "react";
-import { IModalNotif } from "@/app/_types/modalNotif";
-import Modal from "../../ui/Modal";
-import { VscPieChart } from "react-icons/vsc";
-import { useRouter } from "next/navigation";
 import { useHideHeaderModal } from "@/app/_helpers/hooksHideHeader";
+import { IModalNotif } from "@/app/_types/modalNotif";
+import Image from "next/image";
+import { useRouter } from "next/navigation";
+import React from "react";
+import { PieChartIcon } from "../../Icons";
+import Modal from "../../ui/Modal";
 interface ModalNotifProps {
   isOpen: boolean;
   onClose: (visible: boolean) => void;
@@ -113,7 +113,7 @@ const ModalNotif: React.FC<ModalNotifProps> = ({ isOpen, onClose, data, onFracti
                   }}
                   className={`text-sm cursor-pointer rounded-xl ${data.type === "success" ? "bg-primary hover:bg-primary-hover" : "bg-white !text-black border border-primary hover:opacity-50"} px-4 py-[9.5px] font-semibold text-white flex items-center gap-2`}
                 >
-                  {data.type === "success" ? <VscPieChart size={16} /> : null }
+                  {data.type === "success" ? <PieChartIcon className="size-4" /> : null }
                   {data.type === "success" ? "Put on sale" : "Contact Us"}
                 </button>
               )

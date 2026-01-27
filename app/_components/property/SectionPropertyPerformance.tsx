@@ -1,7 +1,7 @@
 import { PropertyPerformance } from "@/app/_types/property-owner-listing";
 import { FC } from "react";
 
-import { IconInfo } from "@/app/_assets/svg/IconInfo";
+import { InfoIcon } from "@/app/_components/Icons";
 import { formatNumber } from "@/app/_helpers";
 
 interface ISectionPropertyPerformance {
@@ -50,7 +50,7 @@ const SectionPropertyPerformance: FC<ISectionPropertyPerformance> = ({ propertyP
         </div>
       </div>
       <div className="font-openSans font-regular mt-4 inline-flex items-start gap-1 text-[10px] text-[#898989]">
-        <IconInfo />
+        <InfoIcon />
         <span>
           All figures are historical, unaudited, and subject to seasonal fluctuations. Not financial
           advice

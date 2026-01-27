@@ -2,31 +2,23 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 export function middleware(request: NextRequest) {
-  // Get country from headers
-  // Vercel provides x-vercel-ip-country header
-  // Cloudflare provides cf-ipcountry header
-  // Other platforms may use different headers
-  const country =
+  // Check if the request is from Thailand
+  const country = 
     request.headers.get("x-vercel-ip-country") ||
     request.headers.get("cf-ipcountry") ||
     request.headers.get("x-country-code") ||
-    null;
+    "";
 
-  // Check if user is from Thailand
+  // If country is Thailand, redirect to /no-access
   if (country === "TH" || country === "THA") {
-    // Allow access to the no-access page itself to prevent redirect loops
-    if (request.nextUrl.pathname === "/no-access") {
-      return NextResponse.next();
-    }
-
-    // Redirect to no-access page
-    return NextResponse.redirect(new URL("/no-access", request.url));
+    const url = request.nextUrl.clone();
+    url.pathname = "/no-access";
+    return NextResponse.redirect(url);
   }
 
   return NextResponse.next();
 }
 
-// Configure which routes the middleware should run on
 export const config = {
   matcher: [
     /*
@@ -35,9 +27,9 @@ export const config = {
      * - _next/static (static files)
      * - _next/image (image optimization files)
      * - favicon.ico (favicon file)
-     * - public files (images, etc.)
+     * - images (image files)
      */
-    "/((?!api|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)).*)",
+    "/((?!api|_next/static|_next/image|favicon.ico|images).*)",
   ],
 };
 

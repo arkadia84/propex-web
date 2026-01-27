@@ -1,6 +1,9 @@
 // app/api/link-preview/route.ts
 import { NextResponse } from "next/server";
-import * as cheerio from "cheerio";
+
+// Ensure this route is server-only
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -11,13 +14,15 @@ export async function GET(request: Request) {
   }
 
   try {
+    // Dynamically import cheerio to avoid build-time issues
+    const cheerio = await import("cheerio");
     const response = await fetch(url);
     const html = await response.text();
     const $ = cheerio.load(html);
 
     // Ekstrak metadata
     const metaTags: Record<string, string> = {};
-    $("meta").each((_, element) => {
+    $("meta").each((_index, element) => {
       const property = $(element).attr("property") || $(element).attr("name");
       const content = $(element).attr("content");
       if (property && content) {

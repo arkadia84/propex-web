@@ -1,11 +1,11 @@
 import Image from "next/image";
 import { FC, useState } from "react";
-import { FiCheck } from "react-icons/fi";
 import Modal from "../ui/Modal";
 import { DataProperty, IDataBuyToken, LeaseType } from "@/app/_types/property";
 import { IModalNotif } from "@/app/_types/modalNotif";
 import { formatNumber, safePercent } from "@/app/_helpers";
 import { createInvestorPayment } from "@/app/_services/property";
+import { CheckIcon } from "../Icons";
 
 interface IModalProceedPaymentProps {
   visible: boolean;
@@ -177,7 +177,7 @@ const ModalProceedPayment: FC<IModalProceedPaymentProps> = ({
             </>
           ) : (
             <>
-              <FiCheck size={16} /> Confirm & Pay
+              <CheckIcon className="size-4" /> Confirm & Pay
             </>
           )}
         </button>

@@ -1,11 +1,11 @@
 // app/home/search-section.tsx
 "use client";
 
+import { useChat } from "@/app/_hooks/useChat";
+import { cn } from "@/app/_libs/utils";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
-import { cn } from "@/app/_libs/utils";
-import { FiSend } from "react-icons/fi";
-import { useChat } from "@/app/_hooks/useChat";
+import { SendIcon } from "../Icons";
 
 export default function InputTextNoAnimation() {
   const placeholders = ["“Find me 3-bed homes in Canggu under $500K near the beach”"];
@@ -108,7 +108,7 @@ export default function InputTextNoAnimation() {
           )}
           onClick={() => handleSubmit()}
         >
-          <FiSend color="white" />
+          <SendIcon className="text-white" />
         </motion.button>
       </div>
     </div>
