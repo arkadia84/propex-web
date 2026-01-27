@@ -19,7 +19,6 @@ import { QuillTextEditor } from "@/app/_components/quill/QuillTextEditor";
 import { Input } from "@/app/_components/ui/Input";
 import { InputNumber } from "@/app/_components/ui/InputNumber";
 import { Label } from "@/app/_components/ui/Label";
-import { INDONESIA_CITIES_MAP, THAILAND_CITIES_MAP } from "@/app/_constants/countries";
 import { formatNumber, parseFormattedNumber } from "@/app/_helpers";
 import { SectionAboutPropertyProps } from "@/app/_types/property-owner-listing";
 import { photoStorage } from "@/app/_utils/photoStorage";
