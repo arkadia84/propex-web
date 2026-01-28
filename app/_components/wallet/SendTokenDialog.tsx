@@ -199,7 +199,7 @@ export default function SendTokenDialog({
                               />
                               {selectedToken.network === "base" && (
                                 <div
-                                  className="absolute right-0 bottom-0 h-3 w-3 bg-[#0000FF] rounded-full"
+                                  className="absolute right-0 bottom-0 h-2 w-2 bg-[#0000FF]"
                                 />
                               )}
                             </div>
@@ -231,12 +231,8 @@ export default function SendTokenDialog({
                                   height={32}
                                 />
                                 {t.network === "base" && (
-                                  <Image
-                                    src="/images/logo-base.png"
-                                    alt="overlay-token-logo"
-                                    className="absolute right-0 bottom-0 h-3 w-3"
-                                    width={32}
-                                    height={32}
+                                  <div
+                                    className="absolute right-0 bottom-0 h-3 w-3 bg-[#0000FF] rounded-full"
                                   />
                                 )}
                               </div>
