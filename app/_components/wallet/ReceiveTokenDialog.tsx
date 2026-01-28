@@ -1,7 +1,6 @@
 "use client";
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/app/_components/ui/Dialog";
-// import { useToast } from '@/hooks/use-toast';
 import { Button } from "../ui/NewButton";
 import { useUnifiedAuth } from "@/app/_providers/UnifiedAuthProvider";
 import QRCode from "react-qr-code";
