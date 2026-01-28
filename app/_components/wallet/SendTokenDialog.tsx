@@ -1,19 +1,20 @@
 "use client";
 
 import { postMultisigTransferFunds } from "@/app/_services/property";
-import { postTransferFunds } from "@/app/_services/wallet";
+import { postRequestWithdrawalOtp, postTransferFundsWithOtp } from "@/app/_services/wallet";
 import { IMultiSigWallet } from "@/app/_types/property";
 import { IWallet } from "@/app/_types/wallet";
 import SuccessModal from "@/public/images/success-modal.png";
 import Image from "next/image";
 import { useParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import toast from "react-hot-toast";
 import { ChevronDownIcon, CloseIcon } from "../Icons";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../ui/Dialog";
 import { Input } from "../ui/Input";
 import { Label } from "../ui/Label";
 import { Button } from "../ui/NewButton";
+import { useUser } from "@/app/_providers/UserProvider";
 
 interface SendTokenDialogProps {
   open: boolean;
@@ -34,7 +35,14 @@ export default function SendTokenDialog({
   const [selectedToken, setSelectedToken] = useState<IWallet | IMultiSigWallet>(token[0]);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [otpValues, setOtpValues] = useState(["", "", "", "", "", ""]);
+  const [verificationToken, setVerificationToken] = useState<string | null>(null);
+  const [timer, setTimer] = useState(59);
+  const [canResend, setCanResend] = useState(false);
+  const [otpError, setOtpError] = useState(false);
+  const otpInputs = useRef<(HTMLInputElement | null)[]>([]);
   const params = useParams<{ id: string }>();
+  const { user } = useUser();
 
   useEffect(() => {
     setSelectedToken(token[0]);
@@ -43,10 +51,82 @@ export default function SendTokenDialog({
   useEffect(() => {
     if (open) {
       setStep("input");
+      setOtpValues(["", "", "", "", "", ""]);
+      setVerificationToken(null);
+      setOtpError(false);
+      setTimer(59);
+      setCanResend(false);
     }
   }, [open]);
 
-  const handleSend = () => {
+  useEffect(() => {
+    let interval: NodeJS.Timeout;
+    if (step === "confirm" && timer > 0 && !canResend) {
+      interval = setInterval(() => {
+        setTimer((prev) => {
+          if (prev <= 1) {
+            setCanResend(true);
+            return 0;
+          }
+          return prev - 1;
+        });
+      }, 1000);
+    }
+    return () => clearInterval(interval);
+  }, [step, timer, canResend]);
+
+  const handleOtpChange = (index: number, value: string) => {
+    setOtpError(false);
+    const digit = value.replace(/\D/g, "").slice(-1);
+    setOtpValues((prev) => {
+      const next = [...prev];
+      next[index] = digit;
+      return next;
+    });
+    if (digit && index < 5) {
+      otpInputs.current[index + 1]?.focus();
+    }
+  };
+
+  const handleOtpKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Backspace" && !otpValues[index] && index > 0) {
+      otpInputs.current[index - 1]?.focus();
+    }
+  };
+
+  const handleOtpPaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
+    const pasted = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
+    if (!pasted) return;
+    e.preventDefault();
+    const next = pasted.split("").concat(Array(6 - pasted.length).fill(""));
+    setOtpError(false);
+    setOtpValues(next.slice(0, 6));
+    const focusIndex = Math.min(pasted.length, 6) - 1;
+    if (focusIndex >= 0) otpInputs.current[focusIndex]?.focus();
+  };
+
+  const requestOtp = async () => {
+    const bal =
+      typeof selectedToken?.balance === "number"
+        ? selectedToken?.balance
+        : parseFloat(String(selectedToken?.balance)) || 0;
+    if (parseFloat(amount) > bal) {
+      toast.error("Insufficient balance");
+      return null;
+    }
+    const walletId = "id" in selectedToken ? selectedToken.id.toString() : "";
+    if (!walletId) {
+      toast.error("Wallet not found");
+      return null;
+    }
+    const res = await postRequestWithdrawalOtp({
+      walletId,
+      amount: parseFloat(amount),
+    });
+    return res;
+  };
+
+  const handleSend = async () => {
     if (amount === "" || address === "") {
       toast.error("Please fill in all fields");
       return;
@@ -55,11 +135,37 @@ export default function SendTokenDialog({
       toast.error("Amount must be greater than 0");
       return;
     }
-    // if (amount > selectedToken.balance) {
-    //     toast.error('Insufficient balance');
-    //     return;
-    // }
-    setStep("confirm");
+
+    // Multi-sig flow doesn't use OTP
+    if (isMultiSig) {
+      setStep("confirm");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const res = await requestOtp();
+      if (!res) return;
+      if (res.status === 200) {
+        setVerificationToken(res.data.verificationToken);
+        setOtpValues(["", "", "", "", "", ""]);
+        setOtpError(false);
+        setStep("confirm");
+        setTimer(59);
+        setCanResend(false);
+        toast.success("The OTP will be sent yo your email shortly. Please check your email.");
+      } else {
+        toast.error(res.message || "Failed to request OTP");
+      }
+    } catch (error: any) {
+      if (error?.response?.data?.message) {
+        toast.error(error.response.data.message);
+      } else {
+        toast.error("Failed to request OTP");
+      }
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleConfirmMultiSig = async () => {
@@ -107,24 +213,30 @@ export default function SendTokenDialog({
   const handleConfirm = async () => {
     setLoading(true);
     try {
-      const bal =
-        typeof selectedToken?.balance === "number"
-          ? selectedToken?.balance
-          : parseFloat(String(selectedToken?.balance)) || 0;
-      if (parseFloat(amount) > bal) {
-        toast.error("Insufficient balance");
-        setLoading(false);
+      const otp = otpValues.join("");
+      if (otp.length !== 6) {
+        toast.error("Please enter OTP");
+        setOtpError(true);
         return;
       }
-      const res = await postTransferFunds({
-        walletId: "id" in selectedToken ? selectedToken.id : 0,
+      if (!verificationToken) {
+        toast.error("Verification token missing. Please resend code.");
+        setOtpError(true);
+        return;
+      }
+      const walletId = "id" in selectedToken ? selectedToken.id : 0;
+      const res = await postTransferFundsWithOtp({
+        walletId,
         to: address,
         amount: parseFloat(amount),
+        verificationToken,
+        otp,
       });
       if (res.status === 200) {
         toast.success("Transfer success");
         setStep("success");
       } else {
+        setOtpError(true);
         toast.error(res.message || "Transfer failed");
       }
     } catch (error: any) {
@@ -134,8 +246,10 @@ export default function SendTokenDialog({
           setLoading(false);
           return;
         }
+        setOtpError(true);
         toast.error(error.response.data.message);
       } else {
+        setOtpError(true);
         toast.error("Transfer failed");
       }
     } finally {
@@ -316,7 +430,7 @@ export default function SendTokenDialog({
               <div className="space-y-4">
                 <div className="space-y-3 rounded-xl bg-background-200 p-4 text-xs max-md:px-2">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-gray-600">You send</span>
+                    <span className="text-foreground">You withdraw</span>
                     <div className="flex items-center">
                       {selectedToken && (
                         <div className="relative mr-1 flex h-4 w-4 items-center justify-center rounded-full">
@@ -332,13 +446,7 @@ export default function SendTokenDialog({
                             height={16}
                           />
                           {selectedToken.network === "base" && (
-                            <Image
-                              src="/images/logo-base.png"
-                              alt="overlay-token-logo"
-                              className="absolute right-0 bottom-0 h-2 w-2"
-                              width={16}
-                              height={16}
-                            />
+                            <div className="absolute right-0 bottom-0 h-2 w-2 bg-[#0000FF]"></div>
                           )}
                         </div>
                       )}
@@ -347,22 +455,95 @@ export default function SendTokenDialog({
                     </div>
                   </div>
                   <div className="flex items-center justify-between text-xs max-md:gap-2">
-                    <span className="text-gray-600">To</span>
-                    <span className="max-w-3xs text-right font-semibold break-all max-md:text-[11px]">
+                    <span className="text-foreground">To</span>
+                    <span className="max-w-5xs text-right font-semibold break-all max-md:text-[11px]">
                       {address}
                     </span>
                   </div>
+                  <div className="flex items-center justify-between text-xs max-md:gap-2">
+                    <span className="text-foreground">Network</span>
+                    <div className="flex items-center gap-1.5">
+                      <div className="w-4 h-4 bg-[#0000FF]"></div>
+                      <span className="max-w-5xs text-right font-semibold break-all max-md:text-[11px]">
+                        Base
+                      </span>
+                    </div>
+                  </div>
                 </div>
-                <p className="text-sm text-[#344054] max-md:text-xs">
-                  You&#39;re about to send {amount} {selectedToken?.symbol} to{" "}
-                  <span className="break-all">{address}</span>. Do you want to proceed?
-                </p>
+
+                {!isMultiSig && (
+                  <div className="pt-2">
+                    <div className="mb-2 text-xl font-semibold text-[#344054] leading-[135%]">Enter code</div>
+                    <p className="mb-3 text-sm text-[#344054] leading-[135%]">
+                      Please enter the 6-digit code we sent to{" "}
+                      <span className="font-semibold">{user?.email || "your email"}</span> to confirm your
+                      withdrawal.
+                    </p>
+                    <div className="mb-2 flex justify-center gap-4">
+                      {otpValues.map((value, index) => (
+                        <input
+                          key={index}
+                          type="text"
+                          inputMode="numeric"
+                          maxLength={1}
+                          value={value}
+                          ref={(el) => {
+                            otpInputs.current[index] = el;
+                          }}
+                          onChange={(e) => handleOtpChange(index, e.target.value)}
+                          onKeyDown={(e) => handleOtpKeyDown(index, e)}
+                          onPaste={handleOtpPaste}
+                          className={`h-16 w-16 rounded-lg border text-center text-lg transition focus:outline-none ${
+                              otpError ? "border-[#990000] focus:border-[#990000" : "border-border focus:border-primary"
+                          }`}
+                        />
+                      ))}
+                    </div>
+
+                    <div className="flex items-center text-sm text-[#344054] mt-8">
+                      {otpError ? <div className="mr-1 text-[#990000]">Code invalid</div> : <span className="mr-1">Didn&apos;t receive the code?</span>}
+                      
+                      <button
+                        type="button"
+                        disabled={!canResend || loading}
+                        className={`underline ${
+                          !canResend || loading ? "cursor-not-allowed opacity-50" : "cursor-pointer"
+                        } ${otpError ? "text-[#990000]" : "text-primary"}`}
+                        onClick={async () => {
+                          if (!canResend) return;
+                          setLoading(true);
+                          try {
+                            const res = await requestOtp();
+                            if (res?.status === 200) {
+                              setVerificationToken(res.data.verificationToken);
+                              setOtpValues(["", "", "", "", "", ""]);
+                              setOtpError(false);
+                              setTimer(59);
+                              setCanResend(false);
+                              toast.success(
+                                "The OTP will be sent yo your email shortly. Please check your email."
+                              );
+                            } else if (res) {
+                              toast.error(res.message || "Failed to request OTP");
+                            }
+                          } catch (error: any) {
+                            toast.error(error?.response?.data?.message || "Failed to request OTP");
+                          } finally {
+                            setLoading(false);
+                          }
+                        }}
+                      >
+                        {canResend ? "Resend code" : `Resend code in ${timer}s`}
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
             <div className="flex justify-end space-x-3 border-t border-t-border-100 p-5">
               <Button
                 variant="outline"
-                className="cursor-pointer rounded-xl"
+                className="cursor-pointer rounded-xl hover:bg-background-100"
                 onClick={() => setStep("input")}
               >
                 Cancel
@@ -370,7 +551,7 @@ export default function SendTokenDialog({
               <Button
                 onClick={isMultiSig ? handleConfirmMultiSig : handleConfirm}
                 className="cursor-pointer rounded-xl bg-primary text-white hover:bg-emerald-700"
-                disabled={loading}
+                disabled={loading || (!isMultiSig && otpValues.join("").length !== 6)}
               >
                 {loading ? "Processing..." : "Withdraw"}
               </Button>
@@ -460,7 +641,7 @@ export default function SendTokenDialog({
             </button>
             <DialogHeader>
               <DialogTitle className="text-base">
-                {step === "input" ? "Withdrawal" : "Proceed Withdraw"}
+                {step === "input" ? "Withdrawal" : "Confirm withdrawal"}
               </DialogTitle>
             </DialogHeader>
           </div>

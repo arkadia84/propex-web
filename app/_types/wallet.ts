@@ -35,6 +35,14 @@ export interface ITransferFunds {
   amount: number;
 }
 
+export interface ITransferFundsV2 {
+  walletId: number;
+  to: string;
+  amount: number;
+  verificationToken: string;
+  otp: string;
+}
+
 export interface IResponseGetListNFT {
   id: number;
   transactionHash: string;
