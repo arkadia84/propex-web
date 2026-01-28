@@ -9,7 +9,7 @@ import Image from "next/image";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
-import { ChevronDownIcon, CloseIcon, Wallet2Icon } from "../Icons";
+import { ChevronDownIcon, CloseIcon } from "../Icons";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../ui/Dialog";
 import { Input } from "../ui/Input";
 import { Label } from "../ui/Label";
@@ -172,7 +172,7 @@ export default function SendTokenDialog({
           <>
             <div className="space-y-6 px-5 max-md:px-0">
               <div className="space-y-2">
-                <Label className="text-base font-semibold">Send</Label>
+                <Label className="text-base font-semibold">Withdraw</Label>
                 <div className="relative flex flex-col gap-4 rounded-lg border border-border-100 p-4">
                   <div className="flex flex-row justify-between">
                     <input
@@ -182,86 +182,73 @@ export default function SendTokenDialog({
                       className="w-2/3 text-4xl font-semibold focus:outline-none"
                       placeholder="0"
                     />
-                    <div className="inset-y-0 right-0 flex items-center">
-                      <div className="flex h-full items-center rounded-full bg-gray-100 p-1 pr-3 text-base font-semibold">
-                        <div className="relative">
-                          <div
-                            className="flex h-full cursor-pointer items-center rounded-full bg-gray-100 p-1 pr-3 text-base font-semibold"
-                            onClick={() => setIsDropdownOpen((prev) => !prev)}
-                          >
-                            {selectedToken && (
-                              <>
-                                <div className="relative mr-2 flex h-8 w-8 items-center justify-center rounded-full">
-                                  <Image
-                                    src={renderTokenImage(selectedToken.symbol)}
-                                    alt="token-logo"
-                                    className="h-8 w-8"
-                                    width={32}
-                                    height={32}
-                                  />
-                                  {selectedToken.network === "base" && (
-                                    <Image
-                                      src="/images/logo-base.png"
-                                      alt="overlay-token-logo"
-                                      className="absolute right-0 bottom-0 h-3 w-3"
-                                      width={32}
-                                      height={32}
-                                    />
-                                  )}
-                                </div>
-                                <span>{selectedToken.symbol}</span>
-                                <ChevronDownIcon
-                                  className={`ml-2 ${isDropdownOpen ? "rotate-180" : ""} transition-transform duration-300`}
-                                />
-                              </>
-                            )}
-                          </div>
-
-                          {isDropdownOpen && (
-                            <div className="absolute z-10 mt-2 w-full rounded border border-gray-200 bg-white shadow-lg">
-                              {token.map((t, idx) => (
+                    <div className="relative">
+                      <div
+                        className="flex cursor-pointer items-center gap-2 rounded-full bg-background-200 p-1 text-base font-semibold text-foreground leading-[24px]"
+                        onClick={() => setIsDropdownOpen((prev) => !prev)}
+                      >
+                        {selectedToken && (
+                          <>
+                            <div className="relative flex h-8 w-8 items-center justify-center rounded-full">
+                              <Image
+                                src={renderTokenImage(selectedToken.symbol)}
+                                alt="token-logo"
+                                className="h-8 w-8"
+                                width={32}
+                                height={32}
+                              />
+                              {selectedToken.network === "base" && (
                                 <div
-                                  key={idx}
-                                  className="flex cursor-pointer items-center px-3 py-2 hover:bg-gray-100"
-                                  onClick={() => {
-                                    setSelectedToken(t);
-                                    setIsDropdownOpen(false);
-                                  }}
-                                >
-                                  <div className="relative mr-2 flex h-8 w-8 items-center justify-center rounded-full">
-                                    <Image
-                                      src={renderTokenImage(t.symbol)}
-                                      alt="token-logo"
-                                      className="h-8 w-8"
-                                      width={32}
-                                      height={32}
-                                    />
-                                    {t.network === "base" && (
-                                      <Image
-                                        src="/images/logo-base.png"
-                                        alt="overlay-token-logo"
-                                        className="absolute right-0 bottom-0 h-3 w-3"
-                                        width={32}
-                                        height={32}
-                                      />
-                                    )}
-                                  </div>
-                                  <span>{t.symbol}</span>
-                                </div>
-                              ))}
+                                  className="absolute right-0 bottom-0 h-2 w-2 bg-[#0000FF]"
+                                />
+                              )}
                             </div>
-                          )}
-                        </div>
+                            <span>{selectedToken.symbol}</span>
+                            <ChevronDownIcon
+                              className={`ml-1 h-4 w-4 ${isDropdownOpen ? "rotate-180" : ""} transition-transform duration-300`}
+                            />
+                          </>
+                        )}
                       </div>
+
+                      {isDropdownOpen && (
+                        <div className="absolute right-0 z-10 mt-2 w-full min-w-[150px] rounded-lg border border-border-100 bg-white shadow-lg">
+                          {token.map((t, idx) => (
+                            <div
+                              key={idx}
+                              className="flex cursor-pointer items-center gap-2 px-3 py-2 hover:bg-gray-100"
+                              onClick={() => {
+                                setSelectedToken(t);
+                                setIsDropdownOpen(false);
+                              }}
+                            >
+                              <div className="relative flex h-8 w-8 items-center justify-center rounded-full">
+                                <Image
+                                  src={renderTokenImage(t.symbol)}
+                                  alt="token-logo"
+                                  className="h-8 w-8"
+                                  width={32}
+                                  height={32}
+                                />
+                                {t.network === "base" && (
+                                  <div
+                                    className="absolute right-0 bottom-0 h-3 w-3 bg-[#0000FF] rounded-full"
+                                  />
+                                )}
+                              </div>
+                              <span>{t.symbol}</span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between text-sm text-gray-500 max-md:flex-col max-md:items-start max-md:gap-2">
-                    <span className="flex items-center gap-1 text-sm">
-                      <Wallet2Icon />
-                      {selectedToken?.balance} {selectedToken?.symbol}
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-sm">
+                      {selectedToken?.balance?.toLocaleString()} {selectedToken?.symbol}
                     </span>
-                    <div className="space-x-2">
+                    <div className="flex gap-2">
                       {["25%", "50%", "75%", "Max"].map((percent) => {
                         const isMax = percent === "Max";
                         const bal =
@@ -273,13 +260,23 @@ export default function SendTokenDialog({
                         return (
                           <button
                             key={percent}
-                            className="cursor-pointer rounded-lg border border-border-100 px-3 py-1 text-xs transition-colors hover:bg-gray-200"
+                            className="border border-border cursor-pointer rounded-lg bg-white px-3 py-2 text-xs text-secondary-landing transition-colors hover:bg-gray-200 leading-[135%]"
                             onClick={() => setAmount(value.toString())}
                           >
                             {percent}
                           </button>
                         );
                       })}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between pt-2">
+                    <Label className="text-xs text-foreground leading-[135%]">Network</Label>
+                    <div className="flex items-center gap-1.5">
+                      <div className="w-4 h-4 bg-[#0000FF]"></div>
+                      <div className="text-xs text-foreground font-semibold leading-[135%]">
+                        {selectedToken?.network === "base" ? "Base" : selectedToken?.network || "Base"}
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -292,6 +289,13 @@ export default function SendTokenDialog({
                   placeholder="Input Wallet Address"
                   className="!focus:outline-none h-8 border-none bg-white p-0 text-base focus:border-none focus:ring-0 focus:ring-transparent focus:ring-offset-0 focus-visible:border-none focus-visible:ring-0 focus-visible:ring-transparent focus-visible:ring-offset-0"
                 />
+              </div>
+
+              <div className="flex items-start gap-2 rounded-lg bg-background-200 p-3">
+                <p className="text-sm text-[#344054]">
+                  ⚠️ <span className="font-semibold">This address must support the Base network.</span> <br/>
+                  Withdrawing to another network may result in permanent loss.
+                </p>
               </div>
             </div>
             <div className="flex justify-end border-t border-t-border-100 p-5">
@@ -456,7 +460,7 @@ export default function SendTokenDialog({
             </button>
             <DialogHeader>
               <DialogTitle className="text-base">
-                {step === "input" ? "Withdraw" : "Proceed Withdraw"}
+                {step === "input" ? "Withdrawal" : "Proceed Withdraw"}
               </DialogTitle>
             </DialogHeader>
           </div>
