@@ -363,7 +363,7 @@ const ModalOwnershipModel: React.FC<ModalOwnershipModelProps> = ({
   );
 
   return (
-    <Modal isOpen={true} onClose={onClose} title={getTitle()}>
+    <Modal isOpen={isOpen} onClose={onClose} title={getTitle()}>
       {viewState === "selection" && renderSelectionView()}
       {viewState === "single" && renderSingleOwnershipView()}
       {viewState === "fractional" && renderFractionalOwnershipView()}
