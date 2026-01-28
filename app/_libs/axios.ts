@@ -1,5 +1,5 @@
 import axios from "axios";
-import { getSession } from "next-auth/react";
+import { getSession, signOut } from "next-auth/react";
 
 const apiUrl = process.env.NEXT_PUBLIC_API_URL;
 
@@ -32,10 +32,28 @@ propexAPI.interceptors.request.use(
   }
 );
 
-// Add response interceptor to handle 401 errors
+// Add response interceptor to handle 401 errors and FAST_JWT_EXPIRED
 propexAPI.interceptors.response.use(
   (response) => response,
   async (error) => {
+    // Check for FAST_JWT_EXPIRED code in various possible response structures
+    const errorData = error.response?.data;
+    const errorCode = 
+      errorData?.code || 
+      errorData?.error?.code || 
+      errorData?.errorCode ||
+      errorData?.message?.code;
+
+    if (errorCode === "FAST_JWT_EXPIRED") {
+      // Immediately sign out the user
+      await signOut({ redirect: false });
+      // Redirect to login page
+      if (typeof window !== "undefined") {
+        window.location.href = "/login";
+      }
+      return Promise.reject(error);
+    }
+
     if (error.response?.status === 401) {
       // Don't automatically sign out - let the component handle it
     }
