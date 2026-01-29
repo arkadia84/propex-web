@@ -388,3 +388,18 @@ export interface IRequestCreateInvestorPayment {
 export interface IRequestWaitlist {
   id: number;
 }
+
+export interface WaitlistMember {
+  id: number;
+  propertyId: number;
+  userId: number;
+  createdAt: string;
+  user: {
+    id: number;
+    username: string;
+    name: string;
+    email: string;
+    profilePicture: string;
+    walletAddress: string;
+  }
+}
