@@ -379,7 +379,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
                         setForm({
                           ...form,
                           countryId: newCountryId,
-                          provinceId: 0,
+                          provinceId: newCountryId === 102 ? Object.values(INDONESIA_CITIES_MAP).find((c) => c.countryId === newCountryId)?.provinceId ?? 0 : Object.values(THAILAND_CITIES_MAP).find((c) => c.countryId === newCountryId)?.provinceId ?? 0,
                         });
                         setErrors((prev) => ({ ...prev, countryId: "" }));
                       }

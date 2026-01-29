@@ -44,7 +44,7 @@ propexAPI.interceptors.response.use(
       errorData?.errorCode ||
       errorData?.message?.code;
 
-    if (errorCode === "FAST_JWT_EXPIRED") {
+    if (errorCode === "FAST_JWT_EXPIRED" || errorCode === "VERSION_MISMATCH") {
       // Immediately sign out the user
       await signOut({ redirect: false });
       // Redirect to login page
