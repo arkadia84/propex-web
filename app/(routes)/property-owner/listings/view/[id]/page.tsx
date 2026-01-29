@@ -1,5 +1,5 @@
 "use client";
-import { ArrowLeftIcon, BathIcon, BedIcon, ChevronDownIcon, ExternalLinkIcon, GlobeIcon, InfoIcon, PenIcon, PieChartIcon, SizeIcon, Wallet2Icon, WalletIcon } from "@/app/_components/Icons";
+import { ArrowLeftIcon, BathIcon, BedIcon, ChevronDownIcon, ExternalLinkIcon, GlobeIcon, InfoIcon, PenIcon, PieChartIcon, SizeIcon, Wallet2Icon, WalletIcon, ClockIcon } from "@/app/_components/Icons";
 import ModalOwnershipModel from "@/app/_components/property-owner/payment/ModalOwnershipModel";
 import ModalNotifFractionalize from "@/app/_components/property-owner/payment/ModalNotif";
 import ImageGallery from "@/app/_components/property/ImageGallery";
@@ -241,7 +241,7 @@ const PropertyPage = () => {
       .then((res) => {
         setProperty(res.data as unknown as DataProperty);
       })
-      .catch((err) => {});
+      .catch((err) => { });
   }, [id]);
 
   useEffect(() => {
@@ -412,9 +412,9 @@ const PropertyPage = () => {
           </div>
         </section>
 
-        <div className="relative z-10 mx-auto -mt-4 grid max-w-6xl grid-cols-1 gap-8 rounded-2xl bg-white p-6 lg:mt-6 lg:max-w-6xl lg:grid-cols-3 lg:bg-[#FFFFFF33] lg:p-0">
+        <div className="relative z-30 mx-auto -mt-4 grid max-w-6xl grid-cols-1 gap-8 rounded-2xl bg-white p-6 lg:mt-6 lg:max-w-6xl lg:grid-cols-3 lg:bg-[#FFFFFF33] lg:p-0">
           {/* Left/Main Content */}
-          <div className="max-w-[614px] flex-1">
+          <div className="w-full lg:col-span-2 mb-12">
             {/* Title & Info */}
             <h1 className="mb-1 text-2xl font-bold">{property?.name}</h1>
             <div className="text-secondary mb-3 text-sm">
@@ -541,13 +541,13 @@ const PropertyPage = () => {
                       <span className="text-foreground font-semibold">
                         {property?.publishedAt && property?.financingDuration
                           ? new Date(
-                              new Date(property?.publishedAt).getTime() +
-                                property?.financingDuration * 24 * 60 * 60 * 1000
-                            ).toLocaleDateString("en-GB", {
-                              month: "long",
-                              day: "numeric",
-                              year: "numeric",
-                            })
+                            new Date(property?.publishedAt).getTime() +
+                            property?.financingDuration * 24 * 60 * 60 * 1000
+                          ).toLocaleDateString("en-GB", {
+                            month: "long",
+                            day: "numeric",
+                            year: "numeric",
+                          })
                           : "N/A"}
                       </span>
                     </div>
@@ -632,10 +632,12 @@ const PropertyPage = () => {
             <SectionFaq />
           </div>
           {/* Right/Sidebar */}
-          <div className="w-full flex-shrink-0 max-lg:hidden md:w-[340px]">
+          <div className="w-full max-lg:hidden">
             {property?.status === PropertyStatus.PUBLISHED && (
-              <div className="relative top-8 z-0 rounded-xl border border-[#F2F2F280] bg-white px-3 py-4 shadow-md">
-                <div className="text-secondary mb-2 text-sm">Ownership Token Price</div>
+              <div className="sticky top-8 z-10 rounded-xl border border-[#F2F2F280] bg-white p-6 shadow-md">
+                <div className="text-secondary mb-2 flex items-center justify-between text-sm">
+                  <span>Ownership Token Price</span>
+                </div>
                 <div className="mb-4 flex items-center gap-2">
                   <Image
                     src="https://assets.coingecko.com/coins/images/6319/standard/usdc.png?1696506694"
@@ -662,13 +664,13 @@ const PropertyPage = () => {
                     <span className="text-foreground font-semibold">
                       {property?.publishedAt && property?.financingDuration
                         ? new Date(
-                            new Date(property?.publishedAt).getTime() +
-                              property?.financingDuration * 24 * 60 * 60 * 1000
-                          ).toLocaleDateString("en-GB", {
-                            month: "long",
-                            day: "numeric",
-                            year: "numeric",
-                          })
+                          new Date(property?.publishedAt).getTime() +
+                          property?.financingDuration * 24 * 60 * 60 * 1000
+                        ).toLocaleDateString("en-GB", {
+                          month: "long",
+                          day: "numeric",
+                          year: "numeric",
+                        })
                         : "N/A"}
                     </span>
                   </div>
@@ -701,7 +703,19 @@ const PropertyPage = () => {
             <div className="flex items-start">{getStatusBadge(property?.status || 0)}</div>
           </div>
 
-          <div className="max-md:mt-2">
+          <div className="max-md:mt-2 flex items-center gap-2">
+
+            {property?.isComingSoon && (
+              <button
+              className="border-primary flex cursor-pointer items-center gap-2 rounded-[10px] border px-4 py-[9.5px] text-sm font-semibold text-black transition-all duration-300 hover:bg-gray-200/80"
+              onClick={(e) => {
+                e.stopPropagation();
+                router.push(`/property-owner/listings/multisig-wallet/${property.id}`);
+              }}
+            >
+              <ClockIcon className="h-4 w-4" /> Waitlist
+            </button>
+            )}
             {/* Action Buttons */}
             {property?.status === PropertyStatus.PENDING && (
               <div className="flex space-x-2">
