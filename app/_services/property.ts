@@ -15,7 +15,8 @@ import {
   IMultiSigWallet,
   IRequestMultisigTransferFunds,
   IRequestWaitlist,
-  WaitlistMember
+  WaitlistMember,
+  PropertyWaitlistParams
 } from "../_types/property";
 import { IResponseGetListNFTMultiSig } from "../_types/wallet";
 
@@ -73,4 +74,4 @@ export const checkWaitlist = async (data: IRequestWaitlist) =>
 
 export const sendNotification = async (payload: IRequestSendNotification) => await propexPublicAPI.post<IResponseData<IResponseSendNotification>>("/test/notification/send", payload).then((res) => res.data);
 
-export const getPropertyWaitlistMembers = async (id: string) => await propexAPI.get<IResponseData<Data<WaitlistMember[]>>>(`/property/${id}/waitlist`).then((res) => res.data);
+export const getPropertyWaitlist = async (id: string, params: PropertyWaitlistParams) => await propexAPI.get<IResponseData<Data<WaitlistMember>>>(`/property/${id}/waitlist`, { params }).then((res) => res.data);
