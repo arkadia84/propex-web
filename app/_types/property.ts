@@ -120,6 +120,7 @@ export interface DataProperty {
     email: string;
     isPartner: boolean;
   };
+  totalWaitlist?: number;
 }
 
 export interface DataOwners {

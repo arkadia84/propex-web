@@ -713,7 +713,7 @@ const PropertyPage = () => {
                 router.push(`/property-owner/listings/waitlist/${property.id}`);
               }}
             >
-              <WaitlistIcon className="h-4 w-4" /> View Waitlist
+              <WaitlistIcon className="h-4 w-4" /> View Waitlist ({property?.totalWaitlist || 0})
             </button>
             )}
             {/* Action Buttons */}
