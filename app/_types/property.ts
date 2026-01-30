@@ -120,6 +120,7 @@ export interface DataProperty {
     email: string;
     isPartner: boolean;
   };
+  totalWaitlist?: number;
 }
 
 export interface DataOwners {
@@ -391,15 +392,26 @@ export interface IRequestWaitlist {
 
 export interface WaitlistMember {
   id: number;
-  propertyId: number;
   userId: number;
   createdAt: string;
+  updatedAt: string;
   user: {
     id: number;
-    username: string;
     name: string;
     email: string;
-    profilePicture: string;
-    walletAddress: string;
+    joinDate: string;
+    verified: boolean;
   }
+}
+
+export interface PropertyWaitlistParams {
+  page?: number; 
+  limit?: number; 
+  sortBy?: string; 
+  sortOrder?: string;
+  nameSearch?: string;
+  emailSearch?: string;
+  joinDateStart?: string;
+  joinDateEnd?: string;
+  isVerified?: boolean;
 }
