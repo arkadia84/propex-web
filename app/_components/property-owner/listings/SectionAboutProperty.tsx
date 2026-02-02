@@ -25,7 +25,6 @@ import { SectionAboutPropertyProps } from "@/app/_types/property-owner-listing";
 import { photoStorage } from "@/app/_utils/photoStorage";
 import { hasQuillContent } from "@/app/_utils/quillUtils";
 import { validateAboutProperty } from "@/app/_utils/validation";
-import { THAILAND_CITIES_MAP } from "@/app/_constants/countries";
 
 const Select = dynamic(() => import("@/app/_components/ui/Select"), { ssr: false });
 
