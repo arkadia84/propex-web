@@ -43,6 +43,7 @@ const MyListings = () => {
       "An ERC-721 Token of your property has been successfully minted to your wallet. You need to fractionalized the token to ERC-1155 token to start listing your property in Propex.",
   });
   const [property, setProperty] = useState<DataPropertyOwner>({} as DataPropertyOwner);
+  const [failedImages, setFailedImages] = useState<Set<number>>(new Set());
 
   const fetchListings = async () => {
     try {
@@ -309,23 +310,27 @@ const MyListings = () => {
               >
                 {/* Property Image */}
                 <div className="h-[149px] w-full lg:w-[320px]">
-                  {listing.medias.length > 0 ? (
-                    <Image
-                      src={
-                        listing.medias[0]?.url &&
-                        typeof listing.medias[0]?.url === "string" &&
-                        listing.medias[0]?.url.startsWith("http")
-                          ? listing.medias[0].url
-                          : "/images/no-image.png"
-                      }
-                      alt={listing.name}
-                      width={320}
-                      height={149}
-                      onError={(e) => {
-                        e.currentTarget.src = "/images/no-image.png";
-                      }}
-                      className="h-[149px] w-full rounded-xl object-cover lg:w-[320px]"
-                    />
+                  {listing.medias.length > 0 && !failedImages.has(listing.id) ? (
+                    listing.medias[0]?.url &&
+                    typeof listing.medias[0]?.url === "string" &&
+                    listing.medias[0]?.url.startsWith("http") ? (
+                      <img
+                        src={listing.medias[0].url}
+                        alt={listing.name}
+                        onError={() => {
+                          setFailedImages((prev: Set<number>) => new Set(prev).add(listing.id));
+                        }}
+                        className="h-[149px] w-full rounded-xl object-cover lg:w-[320px]"
+                      />
+                    ) : (
+                      <Image
+                        src="/images/no-image.png"
+                        alt={listing.name}
+                        width={320}
+                        height={149}
+                        className="h-[149px] w-full rounded-xl object-cover lg:w-[320px]"
+                      />
+                    )
                   ) : (
                     <Image
                       src="/images/no-image.png"

@@ -19,12 +19,12 @@ import { QuillTextEditor } from "@/app/_components/quill/QuillTextEditor";
 import { Input } from "@/app/_components/ui/Input";
 import { InputNumber } from "@/app/_components/ui/InputNumber";
 import { Label } from "@/app/_components/ui/Label";
+import { THAILAND_CITIES_MAP } from "@/app/_constants/countries";
 import { formatNumber, parseFormattedNumber } from "@/app/_helpers";
 import { SectionAboutPropertyProps } from "@/app/_types/property-owner-listing";
 import { photoStorage } from "@/app/_utils/photoStorage";
 import { hasQuillContent } from "@/app/_utils/quillUtils";
 import { validateAboutProperty } from "@/app/_utils/validation";
-import { THAILAND_CITIES_MAP } from "@/app/_constants/countries";
 
 const Select = dynamic(() => import("@/app/_components/ui/Select"), { ssr: false });
 
@@ -213,7 +213,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
         await photoStorage.deletePhotoWithFallback(`property_photo_${idx}`);
         newPhotos[idx] = null;
         setForm({ ...form, photos: newPhotos });
-      } catch (error) {}
+      } catch (error) { }
     }
   };
 
@@ -293,7 +293,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
           // JANGAN fetch dan konversi ke File, cukup simpan string URL
           loadedPhotos[i] = form.photos[i];
         }
-      } catch (error) {}
+      } catch (error) { }
     }
     setForm({ ...form, photos: loadedPhotos });
   };
@@ -333,11 +333,11 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
               }
               onChange={
                 disabledProps
-                  ? () => {}
+                  ? () => { }
                   : (value: string | number) => {
-                      setForm({ ...form, propertyType: Number(value) });
-                      setErrors((prev) => ({ ...prev, propertyType: "" }));
-                    }
+                    setForm({ ...form, propertyType: Number(value) });
+                    setErrors((prev) => ({ ...prev, propertyType: "" }));
+                  }
               }
               options={[
                 { value: "1", label: "Villa" },
@@ -369,17 +369,17 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
                 value={form.countryId ? String(form.countryId) : undefined}
                 onChange={
                   disabledProps
-                    ? () => {}
+                    ? () => { }
                     : (value: string | number) => {
-                        const newCountryId = Number(value);
-                        // Reset city-related fields when country changes
-                        setForm({
-                          ...form,
-                          countryId: newCountryId,
-                          provinceId: 0,
-                        });
-                        setErrors((prev) => ({ ...prev, countryId: "" }));
-                      }
+                      const newCountryId = Number(value);
+                      // Reset city-related fields when country changes
+                      setForm({
+                        ...form,
+                        countryId: newCountryId,
+                        provinceId: Object.values(THAILAND_CITIES_MAP).find((c) => c.countryId === newCountryId)?.provinceId ?? 0,
+                      });
+                      setErrors((prev) => ({ ...prev, countryId: "" }));
+                    }
                 }
                 options={[
                   { value: "215", label: "Thailand" },
@@ -406,36 +406,35 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
                 value={form.provinceId ? String(form.provinceId) : undefined}
                 onChange={
                   disabledProps
-                    ? () => {}
+                    ? () => { }
                     : (value: string | number) => {
-                        const cityKey = String(value);
-                        // Get city data from the appropriate map based on selected country
-                        const citiesMap = THAILAND_CITIES_MAP;
-                        const cityData = citiesMap[cityKey];
-                        if (cityData) {
-                          setForm({
-                            ...form,
-                            city: cityData.label,
-                            countryId: cityData.countryId,
-                            provinceId: cityData.provinceId,
-                            cityId: cityData.cityId,
-                            subdistrictId: cityData.subdistrictId,
-                            location: {
-                              lat: cityData.lat,
-                              lng: cityData.lng,
-                            },
-                          });
-                        }
-                        setErrors((prev) => ({ ...prev, provinceId: "" }));
+                      const cityKey = String(value);
+                      // Get city data from the appropriate map based on selected country
+                      const citiesMap =
+                        THAILAND_CITIES_MAP;
+                      const cityData = citiesMap[cityKey];
+                      if (cityData) {
+                        setForm({
+                          ...form,
+                          city: cityData.label,
+                          countryId: cityData.countryId,
+                          provinceId: cityData.provinceId,
+                          cityId: cityData.cityId,
+                          subdistrictId: cityData.subdistrictId,
+                          location: {
+                            lat: cityData.lat,
+                            lng: cityData.lng,
+                          },
+                        });
                       }
+                      setErrors((prev) => ({ ...prev, provinceId: "" }));
+                    }
                 }
                 options={
-                  form.countryId === 215
-                      ? Object.entries(THAILAND_CITIES_MAP).map(([key, city]) => ({
-                          value: key,
-                          label: city.label.replace(", Thailand", ""),
-                        }))
-                      : []
+                  Object.entries(THAILAND_CITIES_MAP).map(([key, city]) => ({
+                    value: key,
+                    label: city.label.replace(", Thailand", ""),
+                  }))
                 }
                 placeholder={form.countryId ? "Select City" : "Select Country First"}
                 classNameSelect="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-tertiary h-auto bg-transparent text-base"
@@ -461,14 +460,14 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
                 value={form.leaseType}
                 onChange={
                   disabledProps
-                    ? () => {}
+                    ? () => { }
                     : (value: string | number) => {
-                        setForm({ ...form, leaseType: value as string });
-                        setErrors((prev) => ({ ...prev, leaseType: "" }));
-                        if (value === "freehold") {
-                          setErrorLeaseDuration("");
-                        }
+                      setForm({ ...form, leaseType: value as string });
+                      setErrors((prev) => ({ ...prev, leaseType: "" }));
+                      if (value === "freehold") {
+                        setErrorLeaseDuration("");
                       }
+                    }
                 }
                 options={[
                   { value: "freehold", label: "Freehold" },

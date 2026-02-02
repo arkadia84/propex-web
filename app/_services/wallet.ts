@@ -1,6 +1,6 @@
 import { propexAPI } from "../_libs/axios";
 import { IResponseData, IResponseList } from "../_types/global";
-import { ITransaction, IWallet, ITransferFunds, IResponseGetListNFT, ISafeTransaction } from "../_types/wallet";
+import { ITransaction, IWallet, ITransferFunds, IResponseGetListNFT, ISafeTransaction, ITransferFundsV2 } from "../_types/wallet";
 
 export const getWallet = async () =>
   await propexAPI.get<IResponseData<IWallet[]>>("/wallet").then((res) => res.data);
@@ -25,3 +25,9 @@ export const postApproveTransaction = async (data: { id: string }) =>
 
 export const postRejectTransaction = async (data: { id: string }) =>
   await propexAPI.post<IResponseData<ISafeTransaction>>(`/property/wallet/reject`, data).then((res) => res.data);
+
+export const postRequestWithdrawalOtp = async (data: { walletId: string, amount: number }) =>
+  await propexAPI.post<IResponseData<{ email: string, verificationToken: string}>>(`/wallet/request-otp`, data).then((res) => res.data);
+
+export const postTransferFundsWithOtp = async (data: ITransferFundsV2) =>
+  await propexAPI.post<IResponseData<string>>(`/wallet/transfer-new`, data).then((res) => res.data);
