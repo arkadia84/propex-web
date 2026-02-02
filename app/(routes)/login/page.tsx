@@ -269,9 +269,9 @@ export default function AuthPage() {
   return (
     <>
       {/* <LoadingState isLoading={true} /> */}
-      <div className="flex min-h-screen w-full flex-col bg-white lg:flex-row">
-        {/* SECTION KIRI */}
-        <div className="flex min-h-screen w-full flex-col items-center justify-center bg-white px-4 py-8 lg:w-1/2">
+      <div className="flex max-h-[calc(100vh-72px)] w-full flex-col bg-white lg:flex-row">
+        {/* LEFT SECTION */}
+        <div className="flex max-h-[calc(100vh-72px)] w-full flex-col items-center justify-center bg-white px-4 py-8 lg:w-1/2">
           <div className="w-full max-w-md">
             {/* Title & Subtitle */}
             <h1 className="mb-2 text-3xl font-bold">Sign in / Register</h1>
@@ -301,21 +301,13 @@ export default function AuthPage() {
 
                   <button
                     type="submit"
-                    className="mb-4 flex w-full cursor-pointer items-center justify-center rounded-lg bg-primary py-3 text-base font-semibold text-white transition hover:bg-[#004851] disabled:cursor-not-allowed disabled:opacity-50"
+                    className="mb-4 flex w-full cursor-pointer items-center justify-center rounded-lg bg-primary py-3 text-base font-semibold text-white transition hover:bg-primary/80 disabled:cursor-not-allowed disabled:opacity-50"
                     disabled={isLoading}
                   >
                     {isLoading ? "Loading..." : "Continue"}
                   </button>
 
-                  <p className="mb-4 text-center text-sm text-gray-500">
-                    <button
-                      type="button"
-                      onClick={() => setLoginMethod("whatsapp")}
-                      className="cursor-pointer text-[#004851] hover:underline"
-                    >
-                      Login with WhatsApp
-                    </button>
-                  </p>
+                  
                 </form>
               ) : (
                 // WhatsApp Input Form
@@ -339,7 +331,7 @@ export default function AuthPage() {
 
                   <button
                     type="submit"
-                    className="mb-4 flex w-full cursor-pointer items-center justify-center rounded-lg bg-primary py-3 text-base font-semibold text-white transition hover:bg-[#004851] disabled:cursor-not-allowed disabled:opacity-50"
+                    className="mb-4 flex w-full cursor-pointer items-center justify-center rounded-lg bg-primary py-3 text-base font-semibold text-white transition hover:bg-primary/80 disabled:cursor-not-allowed disabled:opacity-50"
                     disabled={isLoading}
                   >
                     {isLoading ? "Loading..." : "Continue"}
@@ -349,7 +341,7 @@ export default function AuthPage() {
                     <button
                       type="button"
                       onClick={() => setLoginMethod("email")}
-                      className="cursor-pointer text-[#004851] hover:underline"
+                      className="cursor-pointer text-primary/80 hover:underline"
                     >
                       Login with Email
                     </button>
@@ -405,7 +397,7 @@ export default function AuthPage() {
 
                 <button
                   type="submit"
-                  className="mb-4 flex w-full cursor-pointer items-center justify-center rounded-lg bg-primary py-3 text-base font-semibold text-white transition hover:bg-[#004851] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="mb-4 flex w-full cursor-pointer items-center justify-center rounded-lg bg-primary py-3 text-base font-semibold text-white transition hover:bg-primary/80 disabled:cursor-not-allowed disabled:opacity-50"
                   disabled={isLoading}
                 >
                   {isLoading ? "Loading..." : "Verify OTP"}
@@ -420,15 +412,16 @@ export default function AuthPage() {
           </div>
         </div>
 
-        {/* SECTION KANAN */}
-        <div className="hidden min-h-screen w-1/2 items-end justify-end rounded-tl-2xl bg-[url(/images/login-right-section.jpg)] bg-cover lg:flex">
-          <div className="max-w-4xl-2xl w-full overflow-hidden pl-[83px]">
-            <div className="relative flex h-[600px] w-full items-center justify-center">
+        {/* RIGHT SECTION */}
+        <div className="hidden max-h-[calc(100vh-72px)] w-1/2 items-center justify-end rounded-tl-2xl bg-[url(/images/login-right-section.png)] bg-cover lg:flex">
+          <div className="relative flex h-[96vh] w-full items-center justify-end pl-32 pt-24 pb-16">
+            <div className="relative h-full w-full max-w-5xl">
               <Image
-                src="/images/propex-marketplace-preview.jpg"
-                alt="Propex Marketplace Preview"
-                fill
-                className="rounded-tl-2xl object-cover"
+                src="/images/century21-marketplace-preview.png"
+                alt="Century21 Marketplace Preview"
+                width={1920}
+                height={1080}
+                className="h-full w-full object-fill"
                 priority
               />
             </div>

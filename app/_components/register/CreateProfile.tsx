@@ -162,7 +162,7 @@ export function CreateProfile({ formData, updateFormData, onNext }: CreateProfil
       <Button
         type="button"
         onClick={handleSubmit}
-        className="w-full bg-[#0F172A] text-white hover:bg-[#1E293B]"
+        className="w-full bg-primary text-white hover:bg-primary/90"
       >
         Next: Select your Role
       </Button>

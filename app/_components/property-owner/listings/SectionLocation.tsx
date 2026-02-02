@@ -54,8 +54,7 @@ const SectionLocation: React.FC<SectionLocationProps> = ({
 
   // Get country code based on selected countryId (ID for Indonesia, TH for Thailand)
   const getCountryCode = () => {
-    // CountryId 102 = Indonesia, CountryId 215 = Thailand
-    return form.countryId === 102 ? "ID" : "TH";
+    return "TH";
   };
 
   // Update lat/lng when user clicks on map or searches
@@ -119,8 +118,20 @@ const SectionLocation: React.FC<SectionLocationProps> = ({
     };
   }, [searchLocation, disabledProps, form.countryId]);
 
+  // Bangkok, Thailand coordinates
+  const BANGKOK_LAT = 13.7563;
+  const BANGKOK_LNG = 100.5018;
+
   useEffect(() => {
     setIsMounted(true);
+    // Initialize to Bangkok if location is not set or is using old default values
+    if (!form.location.lat || !form.location.lng || 
+        (form.location.lat === -8.7333 && form.location.lng === 115.1667)) {
+      setForm((prev) => ({
+        ...prev,
+        location: { lat: BANGKOK_LAT, lng: BANGKOK_LNG },
+      }));
+    }
   }, []);
 
   useEffect(() => {
@@ -170,8 +181,7 @@ const SectionLocation: React.FC<SectionLocationProps> = ({
   const getLocationDetails = async () => {
     if (disabledProps) return;
     try {
-      const countryCode = getCountryCode();
-      const language = countryCode === "ID" ? "id" : "th";
+      const language = "th";
       const response = await fetch(
         `https://api.mapbox.com/geocoding/v5/mapbox.places/${form.location.lng},${form.location.lat}.json?access_token=${process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN}&language=${language}`
       );

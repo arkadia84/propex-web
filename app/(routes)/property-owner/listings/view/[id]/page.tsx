@@ -357,8 +357,9 @@ const PropertyPage = () => {
   if (!isMounted) return null;
 
   return (
-    <div className="min-h-screen bg-white w-full">
-      <div className="mx-auto max-w-[1120px] rounded-lg bg-[#FFFFFF33] md:p-6">
+    <div className="min-h-screen bg-white w-full relative">
+      {/* Content */}
+      <div className="mx-auto max-w-[1120px] rounded-lg bg-[#FFFFFF33] md:p-6 z-0 md:pb-28">
         {/* Header */}
         <div className="hidden pt-6 md:block">
           <BackButton />
@@ -461,7 +462,7 @@ const PropertyPage = () => {
                   key={tab.key}
                   className={
                     activeTab === tab.key
-                      ? "border-primary text-primary cursor-pointer border-b-2 pb-2"
+                      ? "border-foreground text-foreground cursor-pointer border-b-2 pb-2"
                       : "text-secondary cursor-pointer pb-2"
                   }
                   onClick={() => handleTabClick(tab.key)}

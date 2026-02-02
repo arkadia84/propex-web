@@ -167,7 +167,7 @@ const SectionReview = ({
                   key={tab.key}
                   className={
                     activeTab === tab.key
-                      ? "border-b-2 border-primary pb-2 text-primary"
+                      ? "border-b-2 border-foreground pb-2 text-foreground"
                       : "pb-2 text-secondary"
                   }
                   onClick={() => handleTabClick(tab.key)}
