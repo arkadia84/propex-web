@@ -8,7 +8,7 @@ import { Label } from "@/app/_components/ui/Label";
 import {
   createFractionalizeExecute,
   createFractionalizeInquiry,
-  createPayment,
+  createPaymentV2 as createPayment,
   createPaymentInquiry,
   getPropertyOwnerById,
 } from "@/app/_services/property";
