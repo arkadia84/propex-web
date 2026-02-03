@@ -75,3 +75,9 @@ export const checkWaitlist = async (data: IRequestWaitlist) =>
 export const sendNotification = async (payload: IRequestSendNotification) => await propexPublicAPI.post<IResponseData<IResponseSendNotification>>("/test/notification/send", payload).then((res) => res.data);
 
 export const getPropertyWaitlist = async (id: string, params: PropertyWaitlistParams) => await propexAPI.get<IResponseData<Data<WaitlistMember>>>(`/property/${id}/waitlist`, { params }).then((res) => res.data);
+
+export const createPaymentV2 = async (data: IRequestCreatePaymentInquiry) =>
+  await propexAPI.post<IResponseData<IResponseCreatePaymentInquiry>>("/property-v2/payment/purchase", data).then((res) => res.data);
+
+export const createFractionalizeExecuteV2 = async (data: IRequestCreateFractionalizeInquiry) =>
+  await propexAPI.post<IResponseData<IResponseCreateFractionalizeInquiry>>("/property-v2/fractionalize/execute", data).then((res) => res.data);
