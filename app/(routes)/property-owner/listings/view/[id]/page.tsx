@@ -22,7 +22,7 @@ import {
 import { useClickOutside } from "@/app/_hooks/useClickOutside";
 import { useUser } from "@/app/_providers/UserProvider";
 import {
-  createFractionalizeExecute,
+  createFractionalizeExecuteV2 as createFractionalizeExecute,
   createFractionalizeInquiry,
   getPropertyOwnerById,
 } from "@/app/_services/property";

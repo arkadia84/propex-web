@@ -6,7 +6,7 @@ import { LoadingState } from "@/app/_components/ui/LoadingState";
 import { calculateValueSold, calculateValueSoldPercentage, formatNumber } from "@/app/_helpers";
 import { cn } from "@/app/_libs/utils";
 import {
-  createFractionalizeExecute,
+  createFractionalizeExecuteV2 as createFractionalizeExecute,
   createFractionalizeInquiry,
   getListPropertyOwner,
 } from "@/app/_services/property";
