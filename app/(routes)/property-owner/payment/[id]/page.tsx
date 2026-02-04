@@ -70,7 +70,7 @@ export default function PaymentPage() {
     type: "success",
     title: "Your payment has been received",
     description:
-      "An ERC-721 Token of your property has been successfully minted to your wallet. You need to fractionalized the token to ERC-1155 token to start listing your property in Propex.",
+      "An ERC-721 Token of your property has been successfully minted to your wallet. You need to fractionalized the token to ERC-1155 token to start listing your property in Century21.",
   });
   const [isModalFractionalizeOpen, setIsModalFractionalizeOpen] = useState(false);
   const [isFractionalize, setIsFractionalize] = useState(false);
@@ -212,7 +212,7 @@ export default function PaymentPage() {
         type: "success",
         title: "Your payment has been received",
         description:
-          "An ERC-721 Token of your property has been successfully minted to your wallet. You need to fractionalized the token to ERC-1155 token to start listing your property in Propex.",
+          "An ERC-721 Token of your property has been successfully minted to your wallet. You need to fractionalized the token to ERC-1155 token to start listing your property in Century21.",
       });
       setIsModalNotifOpen(true);
     } catch (error: unknown) {

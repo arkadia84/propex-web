@@ -220,7 +220,7 @@ function InfoSellPrice() {
             <div className="absolute top-full left-1/2 z-10 -mt-px w-[8.5px] -translate-x-1/2 border-b-2 border-background-100" />
 
             <p className="font-openSans font-regular text-center text-[10px] leading-[135%] text-foreground">
-              {"Propex charges a 2.5% transaction fee on each sale. If your property is listed at $100,000, you'll receive $97,500 after the fee is deducted."}
+              {"Century21 charges a 2.5% transaction fee on each sale. If your property is listed at $100,000, you'll receive $97,500 after the fee is deducted."}
             </p>
           </motion.div>
         )}
