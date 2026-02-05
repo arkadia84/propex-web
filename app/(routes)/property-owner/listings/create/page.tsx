@@ -46,7 +46,7 @@ const STEPS = [
 ];
 
 export default function CreateListingPage() {
-  const { state, dispatch } = useGlobalContext();
+  const { dispatch } = useGlobalContext();
   const router = useRouter();
   const imperativeAbout = useRef<ImperativeRef>(null);
   const imperativeContacts = useRef<ImperativeRef>(null);
@@ -65,20 +65,44 @@ export default function CreateListingPage() {
   });
   const [visibleModalNotif, setVisibleModalNotif] = useState(false);
   const [form, setForm] = useState<PropertyOwnerListingForm & { documents: DocumentType[] }>({
-    ...state.listingForm,
-    photos: state.listingForm?.photos ?? Array(7).fill(null),
+    countryId: 0,
+    cityId: 0,
+    provinceId: 0,
+    subdistrictId: 0,
+    propertyType: 0,
+    leaseType: "",
+    leaseDuration: "",
+    propertyName: "",
+    description: "",
+    bedroom: 0,
+    bathroom: 0,
+    area: 0,
+    airbnbLink: "",
+    propertyManager: "",
+    notary: "",
+    realtor: "",
+    photos: Array(7).fill(null),
     location: {
-      lat: state.listingForm?.location?.lat ?? DEFAULT_LAT,
-      lng: state.listingForm?.location?.lng ?? DEFAULT_LNG,
+      lat: DEFAULT_LAT,
+      lng: DEFAULT_LNG,
     },
-    documents: (state.listingForm?.documents as DocumentType[]) ?? [{ title: "", url: "" }],
-    perks: state.listingForm?.perks ?? [
+    documents: [{ title: "", url: "" }],
+    perks: [
       {
-        minimumToken: 0,
-        maximumToken: 0,
+        minToken: 0,
+        maxToken: 0,
         description: "",
       },
     ],
+    financingDuration: 0,
+    totalAmountNeeded: 0,
+    minimumRaise: 0,
+    address: "",
+    city: "",
+    country: "",
+    subdistrict: "",
+    region: "",
+    minPurchase: 0,
     performance: {
       averageDailyRate: 0,
       occupanceRate: 0,
@@ -101,8 +125,6 @@ export default function CreateListingPage() {
     // Use the updated form if provided, otherwise use the current form
     const formToValidate = updatedForm || form;
 
-    // Save to localStorage via dispatch
-    dispatch({ listingForm: formToValidate });
     setActiveStep((prev) => prev + 1);
   };
 
@@ -111,13 +133,6 @@ export default function CreateListingPage() {
   };
 
   const handleStepClick = (targetStep: number) => {
-    // Don't allow clicking forward beyond the next available step
-    // if (targetStep >= activeStep + 1) {
-    //   return;
-    // }
-
-    // Save current form state to localStorage
-    dispatch({ listingForm: form });
 
     // Update active step
     setActiveStep(targetStep);
@@ -216,8 +231,6 @@ export default function CreateListingPage() {
       return;
     }
 
-    // Save final form to localStorage before submission
-    dispatch({ listingForm: form });
     try {
       setIsLoading(true);
 
@@ -400,29 +413,24 @@ export default function CreateListingPage() {
     };
   }, [activeStep]);
 
+  // Clear persisted form data when component mounts
+  useEffect(() => {
+    dispatch({ listingForm: undefined });
+    photoStorage.completeCleanup();
+    documentStorage.completeCleanup();
+    for (let i = 0; i < 7; i++) {
+      localStorage.removeItem(`property_photo_${i}`);
+    }
+  }, []);
+
   useEffect(() => {
     return () => {
       for (let i = 0; i < 7; i++) {
         localStorage.removeItem(`property_photo_${i}`);
       }
       photoStorage.completeCleanup();
+      documentStorage.completeCleanup();
       dispatch({ listingForm: undefined });
-      setForm({
-        ...state.listingForm,
-        photos: state.listingForm?.photos ?? Array(7).fill(null),
-        location: {
-          lat: state.listingForm?.location?.lat ?? DEFAULT_LAT,
-          lng: state.listingForm?.location?.lng ?? DEFAULT_LNG,
-        },
-        documents: (state.listingForm?.documents as DocumentType[]) ?? [{ title: "", url: "" }],
-        perks: state.listingForm?.perks ?? [
-          {
-            minimumToken: 0,
-            maximumToken: 0,
-            description: "",
-          },
-        ],
-      });
     };
   }, []);
 
@@ -454,9 +462,6 @@ export default function CreateListingPage() {
         setIsLoading(false);
         return;
       }
-
-      // Save current form state to localStorage before saving draft
-      dispatch({ listingForm: form });
 
       const formData = new FormData();
 

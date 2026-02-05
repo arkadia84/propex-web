@@ -123,11 +123,8 @@ const SectionPerformance: React.FC<SectionPerformanceProps> = ({
 
   useEffect(() => {
     setIsMounted(true);
-  }, []);
-
-  useEffect(() => {
     setPerformanceValues(getInitialPerformanceValues());
-  }, [form.performance.averageDailyRate, form.performance.occupanceRate, form.performance.pastAPY, form.performance.grossRentalIncome, form.performance.netOperatingIncome, form.performance.expensesAnnual]);
+  }, []);
 
   const validateForm = () => {
     const result = validatePerformance(form);
