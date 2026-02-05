@@ -46,7 +46,7 @@ const STEPS = [
 ];
 
 export default function CreateListingPage() {
-  const { state, dispatch } = useGlobalContext();
+  const { dispatch } = useGlobalContext();
   const router = useRouter();
   const imperativeAbout = useRef<ImperativeRef>(null);
   const imperativeContacts = useRef<ImperativeRef>(null);
@@ -133,10 +133,6 @@ export default function CreateListingPage() {
   };
 
   const handleStepClick = (targetStep: number) => {
-    // Don't allow clicking forward beyond the next available step
-    // if (targetStep >= activeStep + 1) {
-    //   return;
-    // }
 
     // Update active step
     setActiveStep(targetStep);
