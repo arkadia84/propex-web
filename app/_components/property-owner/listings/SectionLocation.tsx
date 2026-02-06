@@ -52,11 +52,6 @@ const SectionLocation: React.FC<SectionLocationProps> = ({
   const debounceRef = useRef<NodeJS.Timeout | null>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
 
-  // Get country code based on selected countryId (ID for Indonesia, TH for Thailand)
-  const getCountryCode = () => {
-    return "TH";
-  };
-
   // Update lat/lng when user clicks on map or searches
   const handleMapChange = ({ lat, lng }: { lat: number; lng: number }) => {
     if (disabledProps) return;
@@ -101,9 +96,8 @@ const SectionLocation: React.FC<SectionLocationProps> = ({
     if (debounceRef.current) clearTimeout(debounceRef.current);
     debounceRef.current = setTimeout(async () => {
       try {
-        const countryCode = getCountryCode();
         const res = await fetch(
-          `https://api.mapbox.com/search/searchbox/v1/suggest?q=${encodeURIComponent(searchLocation)}&access_token=${process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN}&session_token=${process.env.NEXT_PUBLIC_MAPBOX_SESSION_TOKEN}&proximity=${form.location.lng},${form.location.lat}&country=${countryCode}`
+          `https://api.mapbox.com/search/searchbox/v1/suggest?q=${encodeURIComponent(searchLocation)}&access_token=${process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN}&session_token=${process.env.NEXT_PUBLIC_MAPBOX_SESSION_TOKEN}&proximity=${form.location.lng},${form.location.lat}&country=TH`
         );
         const data = await res.json();
         setSuggestions(data.suggestions || []);
@@ -126,7 +120,7 @@ const SectionLocation: React.FC<SectionLocationProps> = ({
     setIsMounted(true);
     // Initialize to Bangkok if location is not set or is using old default values
     if (!form.location.lat || !form.location.lng || 
-        (form.location.lat === -8.7333 && form.location.lng === 115.1667)) {
+        (form.location.lat === 13.7563 && form.location.lng === 100.5018)) {
       setForm((prev) => ({
         ...prev,
         location: { lat: BANGKOK_LAT, lng: BANGKOK_LNG },
@@ -181,9 +175,8 @@ const SectionLocation: React.FC<SectionLocationProps> = ({
   const getLocationDetails = async () => {
     if (disabledProps) return;
     try {
-      const language = "th";
       const response = await fetch(
-        `https://api.mapbox.com/geocoding/v5/mapbox.places/${form.location.lng},${form.location.lat}.json?access_token=${process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN}&language=${language}`
+        `https://api.mapbox.com/geocoding/v5/mapbox.places/${form.location.lng},${form.location.lat}.json?access_token=${process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN}&language=th`
       );
       const data: MapboxResponse = await response.json();
       if (data.features && data.features.length > 0) {
