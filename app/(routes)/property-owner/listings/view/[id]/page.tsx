@@ -8,7 +8,7 @@ import ModalNotif from "@/app/_components/property/ModalNotif";
 import ModalProceedPayment from "@/app/_components/property/ModalProceedPayment";
 import SectionContacts from "@/app/_components/property/SectionContacts";
 import SectionDocuments from "@/app/_components/property/SectionDocuments";
-import SectionFaq from "@/app/_components/property/SectionFaq";
+// import SectionFaq from "@/app/_components/property/SectionFaq";
 import PropertyExtraContent from "@/app/_components/property/SectionLinks";
 import SectionPerks from "@/app/_components/property/SectionPerks";
 import SectionPropertyPerformance from "@/app/_components/property/SectionPropertyPerformance";
@@ -627,9 +627,9 @@ const PropertyPage = () => {
               />
             </div>
 
-            <hr className="border-border-200 my-6" />
+            {/* <hr className="border-border-200 my-6" />
 
-            <SectionFaq />
+            <SectionFaq /> */}
           </div>
           {/* Right/Sidebar */}
           <div className="w-full max-lg:hidden">
