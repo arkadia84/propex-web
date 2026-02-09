@@ -454,7 +454,7 @@ const PropertyPage = () => {
                     key={tab.key}
                     className={
                       activeTab === tab.key
-                        ? "border-primary text-primary cursor-pointer border-b-2 pb-2"
+                        ? "border-foreground text-foreground cursor-pointer border-b-2 pb-2"
                         : "text-secondary cursor-pointer pb-2"
                     }
                     onClick={() => handleTabClick(tab.key)}
@@ -853,7 +853,7 @@ const PropertyPage = () => {
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   disabled={property?.isSoldOut || (property?.isComingSoon && isInWaitingList)}
-                  className="bg-primary mb-4 w-full cursor-pointer rounded-lg px-5 py-3 text-sm font-semibold text-white hover:bg-[#003740] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="bg-primary mb-4 w-full cursor-pointer rounded-lg px-5 py-3 text-sm font-semibold text-white hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {property?.isComingSoon ? (
                     <span className="flex items-center justify-center gap-2">

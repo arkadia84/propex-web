@@ -83,7 +83,7 @@ const ModalNotif: React.FC<ModalNotifProps> = ({ isOpen, onClose, data, onFracti
                     router.push("/property-owner/listings");
                     onClose(false);
                   }}
-                  className={`cursor-pointer rounded-xl bg-primary hover:bg-[#001a1e] text-white border border-primary px-4 py-2 font-semibold text-primary flex items-center gap-2`}
+                  className={`cursor-pointer rounded-xl bg-primary hover:bg-primary-hover text-white border border-primary px-4 py-2 font-semibold text-primary flex items-center gap-2`}
                 >
                   Close
                 </button>
@@ -111,7 +111,7 @@ const ModalNotif: React.FC<ModalNotifProps> = ({ isOpen, onClose, data, onFracti
                       window.location.href = "mailto:hello@propex.app";
                     }
                   }}
-                  className={`text-sm cursor-pointer rounded-xl ${data.type === "success" ? "bg-primary hover:bg-[#001a1e]" : "bg-white !text-black border border-primary hover:opacity-50"} px-4 py-[9.5px] font-semibold text-white flex items-center gap-2`}
+                  className={`text-sm cursor-pointer rounded-xl ${data.type === "success" ? "bg-primary hover:bg-primary-hover" : "bg-white !text-black border border-primary hover:opacity-50"} px-4 py-[9.5px] font-semibold text-white flex items-center gap-2`}
                 >
                   {data.type === "success" ? <PieChartIcon className="size-4" /> : null }
                   {data.type === "success" ? "Put on sale" : "Contact Us"}
@@ -122,7 +122,7 @@ const ModalNotif: React.FC<ModalNotifProps> = ({ isOpen, onClose, data, onFracti
               <button
                 onClick={onProceed}
                 disabled={isLoading}
-                className={`text-sm cursor-pointer rounded-xl bg-primary hover:bg-[#001a1e] px-4 py-[9.5px] font-semibold text-white hover:bg-[#001a1e] flex items-center gap-2 disabled:opacity-50`}
+                className={`text-sm cursor-pointer rounded-xl bg-primary hover:bg-primary-hover px-4 py-[9.5px] font-semibold text-white hover:bg-primary-hover flex items-center gap-2 disabled:opacity-50`}
               >
                 {isLoading ? "Processing your Payment..." : "Retry"}
               </button>

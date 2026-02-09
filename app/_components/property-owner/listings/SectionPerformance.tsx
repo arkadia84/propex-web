@@ -181,7 +181,7 @@ const SectionPerformance: React.FC<SectionPerformanceProps> = ({
           >
             <div className="w-full flex-1">
               <Label className="text-xs text-secondary" htmlFor="averageDailyRate">
-                Average Daily Rate (USD) <span className="text-red-500">*</span>
+                Average Daily Rate (USD)
               </Label>
               <InputNumber
                 id="averageDailyRate"
@@ -205,7 +205,7 @@ const SectionPerformance: React.FC<SectionPerformanceProps> = ({
           >
             <div className="w-full flex-1">
               <Label className="text-xs text-secondary" htmlFor="occupanceRate">
-                Occupance Rate (%) <span className="text-red-500">*</span>
+                Occupance Rate (%)
               </Label>
               <InputNumber
                 id="occupanceRate"
@@ -230,7 +230,7 @@ const SectionPerformance: React.FC<SectionPerformanceProps> = ({
           >
             <div className="w-full flex-1">
               <Label className="text-xs text-secondary" htmlFor="pastAPY">
-                Past APY (%) <span className="text-red-500">*</span>
+                Past APY (%)
               </Label>
               <InputNumber
                 id="pastAPY"
@@ -253,7 +253,7 @@ const SectionPerformance: React.FC<SectionPerformanceProps> = ({
           >
             <div className="w-full flex-1">
               <Label className="text-xs text-secondary" htmlFor="grossRentalIncome">
-                Gross Rental Income (USD) <span className="text-red-500">*</span>
+                Gross Rental Income (USD)
               </Label>
               <InputNumber
                 id="grossRentalIncome"
@@ -277,7 +277,7 @@ const SectionPerformance: React.FC<SectionPerformanceProps> = ({
           >
             <div className="w-full flex-1">
               <Label className="text-xs text-secondary" htmlFor="netOperatingIncome">
-                Net Operating Income (USD) <span className="text-red-500">*</span>
+                Net Operating Income (USD)
               </Label>
               <InputNumber
                 id="netOperatingIncome"
@@ -301,7 +301,7 @@ const SectionPerformance: React.FC<SectionPerformanceProps> = ({
           >
             <div className="w-full flex-1">
               <Label className="text-xs text-secondary" htmlFor="expensesAnnual">
-                Expenses Annual (USD) <span className="text-red-500">*</span>
+                Expenses Annual (USD)
               </Label>
               <InputNumber
                 id="expensesAnnual"

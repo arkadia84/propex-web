@@ -108,7 +108,8 @@ export function SelectRole({ formData, updateFormData, onNext, onPrevious }: Sel
           type="button"
           variant="outline"
           onClick={onPrevious}
-          className="hover:text-white md:w-[200px]"
+          size="xl"
+          className="hover:text-white"
         >
           Previous: Create your Profile
         </Button>
@@ -166,7 +167,8 @@ export function SelectRole({ formData, updateFormData, onNext, onPrevious }: Sel
               }
             }
           }}
-          className="text-white md:w-[200px]"
+          size="xl"
+          className="text-white"
           disabled={!formData.role}
         >
           Finish Registration

@@ -237,7 +237,7 @@ export default function HomePage() {
             {/* Handle */}
             <button
               onClick={toggleMobileExpand}
-              className={`absolute -top-5 right-5 z-20 cursor-pointer rounded-full bg-accent p-3`}
+              className={`absolute -top-5 right-5 z-20 cursor-pointer rounded-full bg-accent border border-[#E2DCC5] p-3`}
             >
               {isMobileExpanded ? (
                 <DoubleArrowRight className="w-6 h-6 rotate-90 transition-transform duration-300" />
@@ -298,13 +298,13 @@ export default function HomePage() {
       {/* <div className={`bg-white rounded-2xl p-3 grid ${isMinimized ? "grid-cols-1 md:grid-cols-[272px_auto]" : "grid-cols-1 max-sm:grid-cols-1 max-lg:grid-cols-[522px_auto] lg:grid-cols-[784px_auto]"} gap-4 bg-[#D9E0EC33] max-md:hidden`}></div> */}
       <div
         style={{ height: `calc(100vh - 72px)` }}
-        className={`hidden overflow-hidden transition-all duration-500 md:grid ${isMinimized ? "grid-cols-1 md:grid-cols-[272px_auto]" : "grid-cols-1 max-lg:grid-cols-[522px_1fr] max-sm:grid-cols-1 lg:grid-cols-[784px_1fr]"} gap-y-4 bg-[#D9E0EC33]`}
+        className={`hidden overflow-hidden transition-all duration-500 md:grid ${isMinimized ? "grid-cols-1 md:grid-cols-[272px_1fr]" : "grid-cols-1 max-lg:grid-cols-[522px_1fr] max-sm:grid-cols-1 lg:grid-cols-[784px_1fr]"} gap-y-4 bg-[#D9E0EC33]`}
       >
         {/* Left Section */}
         <div className={`relative w-full px-4 ${isMinimized ? "mt-6" : "mt-6"} mb-4`}>
           <button
             onClick={() => setIsMinimized(!isMinimized)}
-            className={`absolute top-0 ${isMinimized ? "-right-[24px]" : "-right-[24px]"} z-20 cursor-pointer rounded-full bg-accent p-3 shadow-md`}
+            className={`absolute top-0 ${isMinimized ? "-right-[24px]" : "-right-[24px]"} z-20 cursor-pointer rounded-full  bg-accent border border-[#E2DCC5] p-3 shadow-md`}
           >
             {isMinimized ? (
               <DoubleArrowRight className="w-6 h-6 transition-transform duration-300" />
@@ -373,7 +373,7 @@ export default function HomePage() {
         </div>
 
         {/* Right Section */}
-        <div className="h-[calc(100vh-72px)] w-full">
+        <div className="h-[calc(100vh-72px)] w-full min-w-0">
           <PropertyMap
             properties={properties}
             selectedPropertyId={selectedPropertyId}

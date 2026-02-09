@@ -125,10 +125,10 @@ const Header = () => {
           }}
         >
           <Image
-            width={120}
-            height={32}
-            src="/images/balirealtx-logo.png"
-            alt="Propex Logo"
+            width={400}
+            height={144}
+            src="/images/LogoCentury21.png"
+            alt="Century21 Logo"
             className="h-6 w-auto"
           />
           {userInfo?.role === 2 && (
@@ -147,7 +147,7 @@ const Header = () => {
                 onClick={() => {
                   if (!menu.isDisabled) router.push(menu.href);
                 }}
-                className={`hover:bg-background-200 flex cursor-pointer items-center rounded-lg px-4 py-[10px] text-sm text-gray-700 hover:text-gray-900 ${pathname === menu.href ? "font-openSans bg-background-200 text-primary font-semibold" : ""} ${menu.isDisabled ? "!hover:text-[#999999] !cursor-not-allowed !text-[#999999] opacity-50 hover:bg-transparent" : ""}`}
+                  className={`flex cursor-pointer items-center rounded-lg px-4 py-[10px] text-sm text-gray-700 hover:bg-background-200 hover:text-gray-900 ${pathname === menu.href ? "font-openSans bg-background-200 font-semibold text-[#31251B]" : ""} ${menu.isDisabled ? "!hover:text-[#999999] !cursor-not-allowed !text-[#999999] opacity-50 hover:bg-transparent" : ""}`}
                 key={menu.title}
               >
                 <div className="mr-3 h-5 w-5">{menu.icon}</div>

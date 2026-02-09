@@ -115,7 +115,7 @@ export default function ProfileCard({
         style={{
           backgroundImage:
             image !== "/images/bg-profile-card.png"
-              ? `linear-gradient(269.96deg, #00272CCC, #00272CCC), url(${image})`
+              ? `linear-gradient(269.96deg, #C2AF82CC, #C2AF82CC), url(${image})`
               : `url(${image})`,
           backgroundSize: "cover",
           backgroundPosition: "center",
@@ -127,8 +127,8 @@ export default function ProfileCard({
               <Image
                 width={126}
                 height={32}
-                src="/images/balirealtx-logo-inverted.png"
-                alt="Propex Logo"
+                src="/images/century21-inverted.png"
+                alt="Century21 Logo"
                 className="h-7 w-auto"
               />
             </div>

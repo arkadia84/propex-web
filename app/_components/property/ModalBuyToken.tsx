@@ -265,7 +265,7 @@ const TokenCounter: FC<{
     <button
       onClick={onIncrement}
       disabled={tokenCount >= maxAvailable}
-      className="border-border text-primary flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-60"
+      className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-border text-foreground hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-60"
     >
       <PlusIcon className="size-5" />
     </button>
@@ -279,29 +279,50 @@ const TokenSlider: FC<{
   maxAvailable: number;
   minPurchase: number;
   soldPercentage: string;
-}> = ({ sliderValue, onChange, maxAvailable, minPurchase, soldPercentage }) => (
-  <>
-    <div className="mb-2 flex items-center justify-between text-xs">
-      <span className="text-secondary">Min {safePercent(minPurchase, maxAvailable)}%</span>
-      <span className="border-border text-foreground rounded-full border bg-white px-3 py-1 text-sm font-semibold shadow">
-        {isFinite(sliderValue) && !isNaN(sliderValue) ? sliderValue.toFixed(2) : "0.00"}%
-      </span>
-      <span className="text-secondary">Max {(100 - Number(soldPercentage)).toFixed(2)}%</span>
-    </div>
-    <div className="flex w-full items-center">
-      <input
-        type="range"
-        min={Number(safePercent(minPurchase, maxAvailable))}
-        max={100 - Number(soldPercentage)}
-        step={0.01}
-        value={isFinite(sliderValue) && !isNaN(sliderValue) ? sliderValue : 0}
-        onChange={onChange}
-        className="accent-primary h-[14px] w-full"
-        style={{ accentColor: "#00272C" }}
-      />
-    </div>
-  </>
-);
+}> = ({ sliderValue, onChange, maxAvailable, minPurchase, soldPercentage }) => {
+  const currentValue = isFinite(sliderValue) && !isNaN(sliderValue) ? sliderValue : 0;
+  const minValue = Number(safePercent(minPurchase, maxAvailable));
+  const maxValue = 100 - Number(soldPercentage);
+  const percentage = maxValue - minValue > 0 ? ((currentValue - minValue) / (maxValue - minValue)) * 100 : 0;
+  
+  return (
+    <>
+      <div className="mb-2 flex items-center justify-between text-xs">
+        <span className="text-secondary">Min {safePercent(minPurchase, maxAvailable)}%</span>
+        <span className="rounded-full border border-border bg-white px-3 py-1 text-sm font-semibold text-foreground shadow">
+          {currentValue.toFixed(2)}%
+        </span>
+        <span className="text-secondary">Max {maxValue.toFixed(2)}%</span>
+      </div>
+      <div className="relative flex w-full items-center">
+        {/* Custom slider track background */}
+        <div 
+          className="absolute h-3 w-full rounded-full bg-white"
+          style={{ boxShadow: '0 2px 4px rgba(0, 0, 0, 0.1)' }}
+        />
+        {/* Filled portion with brown color */}
+        <div
+          className="absolute left-0 top-0 h-3 rounded-full"
+          style={{
+            width: `${percentage}%`,
+            backgroundColor: '#C2AF82',
+            borderRadius: percentage >= 99.9 ? '6px' : '6px 0 0 6px',
+          }}
+        />
+        {/* Range input */}
+        <input
+          type="range"
+          min={minValue}
+          max={maxValue}
+          step={0.01}
+          value={currentValue}
+          onChange={onChange}
+          className="token-slider relative z-10"
+        />
+      </div>
+    </>
+  );
+};
 
 // Price Summary Component
 const PriceSummary: FC<{
@@ -309,7 +330,7 @@ const PriceSummary: FC<{
   ownershipPercentage: string;
   balance: number | string;
 }> = ({ totalPrice, ownershipPercentage, balance }) => (
-  <div className="bg-background-100 flex flex-col gap-2 rounded-lg px-5 py-4">
+  <div className="flex flex-col gap-2 rounded-lg bg-background-200 px-5 py-4">
     <div className="flex items-center justify-between text-xs">
       <span className="text-foreground">Balance</span>
       <span className="text-foreground flex items-center gap-1 font-semibold">
@@ -420,7 +441,7 @@ const FooterActions: FC<{
     <motion.button
       whileHover={{ scale: 1.05 }}
       whileTap={{ scale: 0.95 }}
-      className="bg-primary cursor-pointer rounded-lg px-8 py-3 text-base font-semibold text-white transition-colors hover:bg-[#003740] disabled:cursor-not-allowed disabled:opacity-60"
+      className="cursor-pointer rounded-lg bg-primary px-8 py-3 text-base font-semibold text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-primary"
       disabled={!agreedTermsAndConditions || !agreedPurchaseAgreement || tokenCount <= 0}
       onClick={onBuyClick}
     >

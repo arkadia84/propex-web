@@ -71,7 +71,7 @@ const ModalAddFunds: React.FC<ModalAddFundsProps> = ({
           <button
             onClick={handleCopyAddress}
             disabled={!walletAddress}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-[10px] text-sm font-semibold text-white transition hover:bg-[#001a1e] disabled:cursor-not-allowed disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-[10px] text-sm font-semibold text-white transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
           >
             {copied ? "Address Copied" : "Copy Address"}
           </button>

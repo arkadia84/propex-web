@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Image from "next/image";
 import React, { useEffect, useImperativeHandle, useState } from "react";
 import { useDropzone } from "react-dropzone";
 
@@ -18,7 +19,7 @@ import { QuillTextEditor } from "@/app/_components/quill/QuillTextEditor";
 import { Input } from "@/app/_components/ui/Input";
 import { InputNumber } from "@/app/_components/ui/InputNumber";
 import { Label } from "@/app/_components/ui/Label";
-import { INDONESIA_CITIES_MAP, THAILAND_CITIES_MAP } from "@/app/_constants/countries";
+import { THAILAND_CITIES_MAP } from "@/app/_constants/countries";
 import { formatNumber, parseFormattedNumber } from "@/app/_helpers";
 import { SectionAboutPropertyProps } from "@/app/_types/property-owner-listing";
 import { photoStorage } from "@/app/_utils/photoStorage";
@@ -36,7 +37,6 @@ export const COUNTRIES_MAP: Record<
     name: string;
   }
 > = {
-  "1": { id: 102, name: "Indonesia" },
   "2": { id: 215, name: "Thailand" },
 };
 
@@ -129,9 +129,11 @@ const PhotoDropzone = ({
           className={`flex h-full w-full cursor-pointer flex-col items-center justify-center ${disabled ? "cursor-not-allowed" : ""}`}
         >
           {photoUrl ? (
-            <img
+            <Image
               src={photoUrl ?? photo}
               alt={`Photo ${idx + 1}`}
+              width={196}
+              height={196}
               className="h-full w-full rounded-lg object-cover"
             />
           ) : (
@@ -140,7 +142,7 @@ const PhotoDropzone = ({
               <span className="text-xs text-gray-400">
                 {idx === 0 ? "Main Photo" : `Photo ${idx + 1}`}
               </span>
-              <span className="text-xs text-gray-400">{idx < 3 ? "(Required)" : ""}</span>
+              <span className="text-xs text-gray-400"></span>
               <span className="mt-1 text-[8px] text-gray-400 max-md:text-center">
                 Max file size: 10MB
               </span>
@@ -149,11 +151,6 @@ const PhotoDropzone = ({
         </label>
       </div>
       {fileSizeError && <span className="mt-1 text-xs text-red-500">{fileSizeError}</span>}
-      {showError && idx < 3 && (
-        <span className="mt-1 text-xs text-red-500">
-          <span>{idx === 0 ? "Main Photo" : `Photo ${idx + 1}`}</span> is required
-        </span>
-      )}
     </div>
   );
 };
@@ -216,7 +213,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
         await photoStorage.deletePhotoWithFallback(`property_photo_${idx}`);
         newPhotos[idx] = null;
         setForm({ ...form, photos: newPhotos });
-      } catch (error) {}
+      } catch (error) { }
     }
   };
 
@@ -296,7 +293,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
           // JANGAN fetch dan konversi ke File, cukup simpan string URL
           loadedPhotos[i] = form.photos[i];
         }
-      } catch (error) {}
+      } catch (error) { }
     }
     setForm({ ...form, photos: loadedPhotos });
   };
@@ -336,11 +333,11 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
               }
               onChange={
                 disabledProps
-                  ? () => {}
+                  ? () => { }
                   : (value: string | number) => {
-                      setForm({ ...form, propertyType: Number(value) });
-                      setErrors((prev) => ({ ...prev, propertyType: "" }));
-                    }
+                    setForm({ ...form, propertyType: Number(value) });
+                    setErrors((prev) => ({ ...prev, propertyType: "" }));
+                  }
               }
               options={[
                 { value: "1", label: "Villa" },
@@ -372,7 +369,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
                 value={form.countryId ? String(form.countryId) : undefined}
                 onChange={
                   disabledProps
-                    ? () => {}
+                    ? () => { }
                     : (value: string | number) => {
                         const newCountryId = Number(value);
                         // Reset city-related fields when country changes
@@ -387,7 +384,6 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
                       }
                 }
                 options={[
-                  { value: "102", label: "Indonesia" },
                   { value: "215", label: "Thailand" },
                 ]}
                 placeholder="Select Country"
@@ -412,42 +408,35 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
                 value={form.provinceId ? String(form.provinceId) : undefined}
                 onChange={
                   disabledProps
-                    ? () => {}
+                    ? () => { }
                     : (value: string | number) => {
-                        const cityKey = String(value);
-                        // Get city data from the appropriate map based on selected country
-                        const citiesMap =
-                          form.countryId === 102 ? INDONESIA_CITIES_MAP : THAILAND_CITIES_MAP;
-                        const cityData = citiesMap[cityKey];
-                        if (cityData) {
-                          setForm({
-                            ...form,
-                            city: cityData.label,
-                            countryId: cityData.countryId,
-                            provinceId: cityData.provinceId,
-                            cityId: cityData.cityId,
-                            subdistrictId: cityData.subdistrictId,
-                            location: {
-                              lat: cityData.lat,
-                              lng: cityData.lng,
-                            },
-                          });
-                        }
-                        setErrors((prev) => ({ ...prev, provinceId: "" }));
+                      const cityKey = String(value);
+                      // Get city data from the appropriate map based on selected country
+                      const citiesMap =
+                        THAILAND_CITIES_MAP;
+                      const cityData = citiesMap[cityKey];
+                      if (cityData) {
+                        setForm({
+                          ...form,
+                          city: cityData.label,
+                          countryId: cityData.countryId,
+                          provinceId: cityData.provinceId,
+                          cityId: cityData.cityId,
+                          subdistrictId: cityData.subdistrictId,
+                          location: {
+                            lat: cityData.lat,
+                            lng: cityData.lng,
+                          },
+                        });
                       }
+                      setErrors((prev) => ({ ...prev, provinceId: "" }));
+                    }
                 }
                 options={
-                  form.countryId === 102
-                    ? Object.entries(INDONESIA_CITIES_MAP).map(([key, city]) => ({
-                        value: key,
-                        label: city.label.replace(", Indonesia", ""),
-                      }))
-                    : form.countryId === 215
-                      ? Object.entries(THAILAND_CITIES_MAP).map(([key, city]) => ({
-                          value: key,
-                          label: city.label.replace(", Thailand", ""),
-                        }))
-                      : []
+                  Object.entries(THAILAND_CITIES_MAP).map(([key, city]) => ({
+                    value: key,
+                    label: city.label.replace(", Thailand", ""),
+                  }))
                 }
                 placeholder={form.countryId ? "Select City" : "Select Country First"}
                 classNameSelect="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-tertiary h-auto bg-transparent text-base"
@@ -467,20 +456,20 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
           >
             <div className="w-full flex-1">
               <Label className="text-secondary text-xs" htmlFor="leaseType">
-                Lease Type <span className="text-red-500">*</span>
+                Lease Type
               </Label>
               <Select
                 value={form.leaseType}
                 onChange={
                   disabledProps
-                    ? () => {}
+                    ? () => { }
                     : (value: string | number) => {
-                        setForm({ ...form, leaseType: value as string });
-                        setErrors((prev) => ({ ...prev, leaseType: "" }));
-                        if (value === "freehold") {
-                          setErrorLeaseDuration("");
-                        }
+                      setForm({ ...form, leaseType: value as string });
+                      setErrors((prev) => ({ ...prev, leaseType: "" }));
+                      if (value === "freehold") {
+                        setErrorLeaseDuration("");
                       }
+                    }
                 }
                 options={[
                   { value: "freehold", label: "Freehold" },
@@ -502,7 +491,6 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
             <div className="w-full flex-1">
               <Label className="text-secondary text-xs whitespace-nowrap" htmlFor="leaseDuration">
                 Lease Duration (Years){" "}
-                {form.leaseType === "leasehold" ? <span className="text-red-500">*</span> : ""}
               </Label>
               <InputNumber
                 id="leaseDuration"
@@ -551,7 +539,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
           >
             <div className="w-full flex-1">
               <Label className="text-secondary text-xs" htmlFor="description">
-                Description <span className="text-red-500">*</span>
+                Description
               </Label>
               <QuillTextEditor
                 value={form.description}
@@ -628,7 +616,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
             </div>
             <div className="w-full flex-1">
               <Label className="text-secondary text-xs whitespace-nowrap" htmlFor="area">
-                Area (m²) <span className="text-red-500">*</span>
+                Area (m²)
               </Label>
               <InputNumber
                 id="area"

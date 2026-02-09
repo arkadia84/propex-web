@@ -106,7 +106,7 @@ const Header = () => {
                     ? "/images/balirealtx-logo-inverted.png"
                     : "/images/balirealtx-logo.png"
                 }
-                alt="Propex Logo"
+                alt="Century21 Logo"
                 className="h-10 w-auto max-w-32 object-contain"
               />
             </div>

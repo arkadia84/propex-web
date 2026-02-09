@@ -2,9 +2,8 @@
 import { FC, useEffect, useState } from "react";
 import { FiltersIcon } from "../../_components/Icons";
 import { PropertyParams } from "../../_types/property";
-import { getListCountries } from "../../_services/locations";
-import { DataCountry } from "../../_types/locations";
 import { motion, AnimatePresence } from "framer-motion";
+import { THAILAND_CITIES_MAP } from "../../_constants/countries";
 
 interface IFilterTabsProps {
   isMinimized: boolean;
@@ -22,42 +21,24 @@ const FilterTabs: FC<IFilterTabsProps> = ({
   countProperties,
 }) => {
   const [selectedLocation, setSelectedLocation] = useState("All");
-  const [countries, setCountries] = useState<DataCountry[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading] = useState(false);
 
-  useEffect(() => {
-    const fetchCountries = async () => {
-      setIsLoading(true);
-      try {
-        const response = await getListCountries();
-        const filteredCountries = response?.data?.filter(
-          (country) =>
-            country.name.toLocaleLowerCase() === "indonesia" ||
-            country.name.toLocaleLowerCase() === "malaysia" ||
-            country.name.toLocaleLowerCase() === "thailand"
-        );
-        setCountries(Array.isArray(filteredCountries) ? filteredCountries : []);
-      } catch (error) {
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchCountries();
-  }, []);
+  // Get cities from THAILAND_CITIES_MAP
+  const cities = Object.values(THAILAND_CITIES_MAP);
 
   useEffect(() => {
     const currentFilterKeys = currentParams.filterKeys.split(",");
     const currentFilterValues = currentParams.filterValues.split(",");
-    const countryIndex = currentFilterKeys.indexOf("countryId");
+    const cityIndex = currentFilterKeys.indexOf("cityId");
 
-    if (countryIndex !== -1) {
-      const countryId = parseInt(currentFilterValues[countryIndex]);
-      setSelectedLocation(countries.find((p) => p.id === countryId)?.name ?? "All");
+    if (cityIndex !== -1) {
+      const cityId = parseInt(currentFilterValues[cityIndex]);
+      const city = cities.find((c) => c.cityId === cityId);
+      setSelectedLocation(city?.label ?? "All");
     } else {
       setSelectedLocation("All");
     }
-  }, [currentParams]);
+  }, [currentParams, cities]);
 
   const handleLocationChange = (location: string) => {
     setSelectedLocation(location);
@@ -65,7 +46,7 @@ const FilterTabs: FC<IFilterTabsProps> = ({
     const newParams = { ...currentParams };
 
     if (location === "All") {
-      // Reset country filter
+      // Reset city filter
       const filterKeysArray = newParams.filterKeys.split(",");
       const filterValuesArray = newParams.filterValues.split(",");
       const filterOperatorsArray = newParams.filterOperators.split(",");
@@ -75,7 +56,7 @@ const FilterTabs: FC<IFilterTabsProps> = ({
       const newFilterOperators: string[] = [];
 
       for (let i = 0; i < filterKeysArray.length; i++) {
-        if (filterKeysArray[i] !== "countryId") {
+        if (filterKeysArray[i] !== "cityId") {
           newFilterKeys.push(filterKeysArray[i]);
           newFilterValues.push(filterValuesArray[i]);
           newFilterOperators.push(filterOperatorsArray[i]);
@@ -86,29 +67,29 @@ const FilterTabs: FC<IFilterTabsProps> = ({
       newParams.filterValues = newFilterValues.join(",");
       newParams.filterOperators = newFilterOperators.join(",");
     } else {
-      // Find country by name
-      const country = countries.find((c) => c.name === location);
-      if (country) {
-        const countryId = country.id.toString();
+      // Find city by label
+      const city = cities.find((c) => c.label === location);
+      if (city) {
+        const cityId = city.cityId.toString();
         const existingFilterKeys = newParams.filterKeys.split(",");
-        const countryIndex = existingFilterKeys.indexOf("countryId");
+        const cityIndex = existingFilterKeys.indexOf("cityId");
 
-        if (countryIndex !== -1) {
-          // Update existing country filter
+        if (cityIndex !== -1) {
+          // Update existing city filter
           const filterValues = newParams.filterValues.split(",");
-          filterValues[countryIndex] = countryId;
+          filterValues[cityIndex] = cityId;
           newParams.filterValues = filterValues.join(",");
         } else {
-          // Add new country filter
+          // Add new city filter
           newParams.filterValues = newParams.filterValues
-            ? `${newParams.filterValues},${countryId}`
-            : countryId;
+            ? `${newParams.filterValues},${cityId}`
+            : cityId;
           newParams.filterOperators = newParams.filterOperators
             ? `${newParams.filterOperators},=`
             : "=";
           newParams.filterKeys = newParams.filterKeys
-            ? `${newParams.filterKeys},countryId`
-            : "countryId";
+            ? `${newParams.filterKeys},cityId`
+            : "cityId";
         }
       }
     }
@@ -116,8 +97,8 @@ const FilterTabs: FC<IFilterTabsProps> = ({
     onFilterChange(newParams);
   };
 
-  // Get available locations from countries data
-  const locations = ["All", ...countries.map((country) => country.name)];
+  // Get available locations from cities data
+  const locations = ["All", ...cities.map((city) => city.label)];
 
   const containerVariants = {
     hidden: { opacity: 0, x: -20 },
@@ -137,7 +118,7 @@ const FilterTabs: FC<IFilterTabsProps> = ({
       opacity: 1,
       y: 0,
       transition: {
-        type: "spring",
+        type: "spring" as const,
         stiffness: 300,
         damping: 24,
       },
@@ -174,7 +155,7 @@ const FilterTabs: FC<IFilterTabsProps> = ({
           <span className="max-md:hidden">Filters</span>
         </motion.button>
         <motion.div
-          className={`font-openSans flex gap-3 rounded-full border border-border bg-border-300 p-1 font-semibold ${isMinimized ? "hidden" : ""} scrollbar-hide max-w-[306px] overflow-x-auto max-md:max-w-[280px]`}
+          className={`font-openSans flex gap-3 rounded-full border border-accent bg-background-200 p-1 font-semibold ${isMinimized ? "hidden" : ""} scrollbar-hide max-w-[306px] overflow-x-auto max-md:max-w-[280px]`}
           variants={containerVariants}
           initial="hidden"
           animate="visible"
@@ -193,10 +174,10 @@ const FilterTabs: FC<IFilterTabsProps> = ({
                 <button
                   key={location}
                   onClick={() => handleLocationChange(location)}
-                  className={`px-4 py-2 ${location === selectedLocation ? "border border-border bg-white text-primary" : "border border-transparent !px-2 text-secondary"} max-w-[250px] cursor-pointer rounded-full text-xs`}
+                  className={`px-4 py-2 ${location === selectedLocation ? "border border-border bg-white text-foreground" : "border border-transparent !px-2 text-secondary"} max-w-[250px] cursor-pointer rounded-full text-xs`}
                 >
                   <motion.p
-                    className={`line-clamp-1 ${location.length >= 10 ? "w-[80px]" : ""}`}
+                    className="whitespace-nowrap"
                     whileHover={{ scale: 1.02 }}
                   >
                     {location}
