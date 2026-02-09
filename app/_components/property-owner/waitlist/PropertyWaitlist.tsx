@@ -402,7 +402,7 @@ export function PropertyWaitlist({ propertyId }: PropertyWaitlistProps) {
                     </td>
                     <td className="text-foreground px-5 py-[18.5px] whitespace-nowrap">{entry.user.name || "-"}</td>
                     <td className="text-foreground px-5 py-[18.5px] whitespace-nowrap">{entry.user.email || "-"}</td>
-                    <td className="text-foreground px-5 py-[18.5px] whitespace-nowrap">{formatDate(entry.user.joinDate)}</td>
+                    <td className="text-foreground px-5 py-[18.5px] whitespace-nowrap">{formatDate(entry.createdAt)}</td>
                     <td className="text-foreground px-5 py-[18.5px] whitespace-nowrap">
                       <span
                         className={

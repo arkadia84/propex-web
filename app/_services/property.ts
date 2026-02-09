@@ -81,3 +81,6 @@ export const createPaymentV2 = async (data: IRequestCreatePaymentInquiry) =>
 
 export const createFractionalizeExecuteV2 = async (data: IRequestCreateFractionalizeInquiry) =>
   await propexAPI.post<IResponseData<IResponseCreateFractionalizeInquiry>>("/property-v2/fractionalize/execute", data).then((res) => res.data);
+
+export const upadePropertyStatus = async (id: string, isComingSoon: boolean) =>
+  await propexAPI.put<IResponseData<null>>(`/property/${id}`, { isComingSoon }).then((res) => res.data);

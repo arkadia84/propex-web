@@ -380,6 +380,8 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
                           ...form,
                           countryId: newCountryId,
                           provinceId: newCountryId === 102 ? Object.values(INDONESIA_CITIES_MAP).find((c) => c.countryId === newCountryId)?.provinceId ?? 0 : Object.values(THAILAND_CITIES_MAP).find((c) => c.countryId === newCountryId)?.provinceId ?? 0,
+                          cityId: newCountryId === 102 ? Object.values(INDONESIA_CITIES_MAP).find((c) => c.countryId === newCountryId)?.cityId ?? 0 : Object.values(THAILAND_CITIES_MAP).find((c) => c.countryId === newCountryId)?.cityId ?? 0,
+                          subdistrictId: newCountryId === 102 ? Object.values(INDONESIA_CITIES_MAP).find((c) => c.countryId === newCountryId)?.subdistrictId ?? 0 : Object.values(THAILAND_CITIES_MAP).find((c) => c.countryId === newCountryId)?.subdistrictId ?? 0,
                         });
                         setErrors((prev) => ({ ...prev, countryId: "" }));
                       }
