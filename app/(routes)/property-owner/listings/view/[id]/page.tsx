@@ -1,5 +1,5 @@
 "use client";
-import { ArrowLeftIcon, BathIcon, BedIcon, ChevronDownIcon, ExternalLinkIcon, GlobeIcon, InfoIcon, PenIcon, PieChartIcon, SizeIcon, Wallet2Icon, WalletIcon, ClockIcon, WaitlistIcon } from "@/app/_components/Icons";
+import { ArrowLeftIcon, BathIcon, BedIcon, ChevronDownIcon, ExternalLinkIcon, GlobeIcon, InfoIcon, PenIcon, PieChartIcon, SizeIcon, Wallet2Icon, WalletIcon, ClockIcon, WaitlistIcon, ComingSoonIcon } from "@/app/_components/Icons";
 import ModalOwnershipModel from "@/app/_components/property-owner/payment/ModalOwnershipModel";
 import ModalNotifFractionalize from "@/app/_components/property-owner/payment/ModalNotif";
 import ImageGallery from "@/app/_components/property/ImageGallery";
@@ -8,7 +8,7 @@ import ModalNotif from "@/app/_components/property/ModalNotif";
 import ModalProceedPayment from "@/app/_components/property/ModalProceedPayment";
 import SectionContacts from "@/app/_components/property/SectionContacts";
 import SectionDocuments from "@/app/_components/property/SectionDocuments";
-// import SectionFaq from "@/app/_components/property/SectionFaq";
+import SectionFaq from "@/app/_components/property/SectionFaq";
 import PropertyExtraContent from "@/app/_components/property/SectionLinks";
 import SectionPerks from "@/app/_components/property/SectionPerks";
 import SectionPropertyPerformance from "@/app/_components/property/SectionPropertyPerformance";
@@ -22,9 +22,10 @@ import {
 import { useClickOutside } from "@/app/_hooks/useClickOutside";
 import { useUser } from "@/app/_providers/UserProvider";
 import {
-  createFractionalizeExecuteV2 as createFractionalizeExecute,
+  createFractionalizeExecute,
   createFractionalizeInquiry,
   getPropertyOwnerById,
+  upadePropertyStatus,
 } from "@/app/_services/property";
 import { IModalNotif } from "@/app/_types/modalNotif";
 import {
@@ -42,6 +43,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import React, { useEffect, useRef, useState } from "react";
+import toast from "react-hot-toast";
 
 const MapBoxLocation = dynamic(() => import("@/app/_components/property/MapboxLocation"), {
   ssr: false,
@@ -310,6 +312,27 @@ const PropertyPage = () => {
     }
   };
 
+  const handleComingSoon = async (isComingSoon: boolean) => {
+    if (!property) return;
+
+    try {
+      await upadePropertyStatus(property?.id.toString(), isComingSoon);
+      toast.success(
+        isComingSoon
+          ? "Success set property as coming soon"
+          : "Success unset property as coming soon"
+      );
+      // Refresh property data
+      getPropertyOwnerById(id as string)
+        .then((res) => {
+          setProperty(res.data as unknown as DataProperty);
+        })
+        .catch((err) => { });
+    } catch (error) {
+      console.error(error);
+      toast.error("Failed to set/unset coming soon property");
+    }
+  };
 
   const handleSingleOwnership = async () => {
     setIsLoadingFractionalize(true);
@@ -357,8 +380,9 @@ const PropertyPage = () => {
   if (!isMounted) return null;
 
   return (
-    <div className="min-h-screen bg-white w-full">
-      <div className="mx-auto max-w-[1120px] rounded-lg bg-[#FFFFFF33] md:p-6">
+    <div className="min-h-screen bg-white w-full relative">
+      {/* Content */}
+      <div className="mx-auto max-w-[1120px] rounded-lg bg-[#FFFFFF33] md:p-6 z-0 md:pb-28">
         {/* Header */}
         <div className="hidden pt-6 md:block">
           <BackButton />
@@ -461,7 +485,7 @@ const PropertyPage = () => {
                   key={tab.key}
                   className={
                     activeTab === tab.key
-                      ? "border-primary text-primary cursor-pointer border-b-2 pb-2"
+                      ? "border-foreground text-foreground cursor-pointer border-b-2 pb-2"
                       : "text-secondary cursor-pointer pb-2"
                   }
                   onClick={() => handleTabClick(tab.key)}
@@ -627,9 +651,9 @@ const PropertyPage = () => {
               />
             </div>
 
-            {/* <hr className="border-border-200 my-6" />
+            <hr className="border-border-200 my-6" />
 
-            <SectionFaq /> */}
+            <SectionFaq />
           </div>
           {/* Right/Sidebar */}
           <div className="w-full max-lg:hidden">
@@ -704,76 +728,98 @@ const PropertyPage = () => {
           </div>
 
           <div className="max-md:mt-2 flex items-center gap-2">
-
             {property?.isComingSoon && (
               <button
-              className="border-primary flex cursor-pointer items-center gap-2 rounded-[10px] border px-4 py-[9.5px] text-sm font-semibold text-black transition-all duration-300 hover:bg-gray-200/80"
-              onClick={(e) => {
-                e.stopPropagation();
-                router.push(`/property-owner/listings/waitlist/${property.id}`);
-              }}
-            >
-              <WaitlistIcon className="h-4 w-4" /> View Waitlist ({property?.totalWaitlist || 0})
-            </button>
+                className="border-primary flex cursor-pointer items-center gap-2 rounded-[10px] border px-4 py-[9.5px] text-sm font-semibold text-black transition-all duration-300 hover:bg-gray-200/80"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  router.push(`/property-owner/listings/waitlist/${property.id}`);
+                }}
+              >
+                <WaitlistIcon className="h-4 w-4" /> View Waitlist ({property?.totalWaitlist || 0})
+              </button>
             )}
             {/* Action Buttons */}
-            {property?.status === PropertyStatus.PENDING && (
-              <div className="flex space-x-2">
-                <button
-                  className="border-primary flex cursor-pointer items-center gap-2 rounded-[10px] border px-4 py-[9.5px] text-sm font-semibold text-black transition-all duration-300 hover:bg-gray-200/80"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    router.push(`/property-owner/listings/edit/${property.id}`);
-                  }}
-                >
-                  <PenIcon className="size-4" /> Edit
-                </button>
-              </div>
-            )}
-            {property?.status === PropertyStatus.APPROVED && (
-              <button
-                className="border-primary flex cursor-pointer items-center gap-2 rounded-[10px] border px-4 py-[9.5px] text-sm font-semibold text-black transition-all duration-300 hover:bg-gray-200/80"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  router.push(`/property-owner/payment/${property.id}`);
-                }}
-              >
-                <Wallet2Icon className="size-4" /> Payment
-              </button>
-            )}
-            {property?.status === PropertyStatus.PAID && (
-              <button
-                className="border-primary flex cursor-pointer items-center gap-2 rounded-[10px] border px-4 py-[9.5px] text-sm font-semibold text-black transition-all duration-300 hover:bg-gray-200/80"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleOpenFractionalize();
-                }}
-              >
-                <PieChartIcon className="size-4" /> Put on sale
-              </button>
-            )}
-            {property?.status === PropertyStatus.PUBLISHED && (
-              <button
-                className="border-primary flex cursor-pointer items-center gap-2 rounded-[10px] border px-4 py-[9.5px] text-sm font-semibold text-black transition-all duration-300 hover:bg-gray-200/80"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  router.push(`/property-owner/listings/multisig-wallet/${property.id}`);
-                }}
-              >
-                <WalletIcon className="h-4 w-4" /> Property Wallet
-              </button>
-            )}
-            {property?.status === PropertyStatus.REJECTED && (
-              <button
-                className="border-primary flex cursor-pointer items-center gap-[10px] rounded-[10px] border px-6 py-[10px] font-semibold text-black transition-all duration-300 hover:bg-gray-200/80"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  router.push(`/property-owner/listings/edit/${property.id}`);
-                }}
-              >
-                <PenIcon className="size-4" /> Revise
-              </button>
-            )}
+            {(() => {
+              switch (property?.status) {
+                case PropertyStatus.PENDING:
+                  return (
+                    <div className="flex space-x-2">
+                      <button
+                        className="border-primary flex cursor-pointer items-center gap-2 rounded-[10px] border px-4 py-[9.5px] text-sm font-semibold text-black transition-all duration-300 hover:bg-gray-200/80"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          router.push(`/property-owner/listings/edit/${property.id}`);
+                        }}
+                      >
+                        <PenIcon className="size-4" /> Edit
+                      </button>
+                    </div>
+                  );
+                case PropertyStatus.APPROVED:
+                  return (
+                    <button
+                      className="border-primary flex cursor-pointer items-center gap-2 rounded-[10px] border px-4 py-[9.5px] text-sm font-semibold text-black transition-all duration-300 hover:bg-gray-200/80"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        router.push(`/property-owner/payment/${property.id}`);
+                      }}
+                    >
+                      <Wallet2Icon className="size-4" /> Payment
+                    </button>
+                  );
+                case PropertyStatus.PAID:
+                  return (
+                    <button
+                      className="border-primary flex cursor-pointer items-center gap-2 rounded-[10px] border px-4 py-[9.5px] text-sm font-semibold text-black transition-all duration-300 hover:bg-gray-200/80"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleOpenFractionalize();
+                      }}
+                    >
+                      <PieChartIcon className="size-4" /> Put on sale
+                    </button>
+                  );
+                case PropertyStatus.PUBLISHED:
+                  return (
+                    <>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleComingSoon(!property?.isComingSoon);
+                        }}
+                        className="border-primary flex cursor-pointer items-center gap-2 rounded-[10px] border px-4 py-[9.5px] text-sm font-semibold text-black transition-all duration-300 hover:bg-gray-200/80"
+                      >
+                        <ComingSoonIcon className="h-4 w-4" />
+                        {property?.isComingSoon ? "Unset as Coming Soon" : "Set as Coming Soon"}
+                      </button>
+                      <button
+                        className="border-primary flex cursor-pointer items-center gap-2 rounded-[10px] border px-4 py-[9.5px] text-sm font-semibold text-black transition-all duration-300 hover:bg-gray-200/80"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          router.push(`/property-owner/listings/multisig-wallet/${property.id}`);
+                        }}
+                      >
+                        <WalletIcon className="h-4 w-4" /> Property Wallet
+                      </button>
+                    </>
+                  );
+                case PropertyStatus.REJECTED:
+                  return (
+                    <button
+                      className="border-primary flex cursor-pointer items-center gap-[10px] rounded-[10px] border px-6 py-[10px] font-semibold text-black transition-all duration-300 hover:bg-gray-200/80"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        router.push(`/property-owner/listings/edit/${property.id}`);
+                      }}
+                    >
+                      <PenIcon className="size-4" /> Revise
+                    </button>
+                  );
+                default:
+                  return null;
+              }
+            })()}
           </div>
         </div>
       </div>
