@@ -25,7 +25,7 @@ import {
   createFractionalizeExecute,
   createFractionalizeInquiry,
   getPropertyOwnerById,
-  updatePropertyOwnerListing,
+  upadePropertyStatus,
 } from "@/app/_services/property";
 import { IModalNotif } from "@/app/_types/modalNotif";
 import {
@@ -43,7 +43,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import React, { useEffect, useRef, useState } from "react";
-import { Button } from "@/app/_components/ui/Button";
 import toast from "react-hot-toast";
 
 const MapBoxLocation = dynamic(() => import("@/app/_components/property/MapboxLocation"), {
@@ -313,17 +312,13 @@ const PropertyPage = () => {
     }
   };
 
-  const handleComingSoon = async (setAsComingSoon: boolean) => {
+  const handleComingSoon = async (isComingSoon: boolean) => {
     if (!property) return;
 
-    const formData = new FormData();
-    formData.append("id", property?.id.toString());
-    formData.set("isComingSoon", setAsComingSoon ? "true" : "false");
-
     try {
-      await updatePropertyOwnerListing(formData);
+      await upadePropertyStatus(property?.id.toString(), isComingSoon);
       toast.success(
-        setAsComingSoon
+        isComingSoon
           ? "Success set property as coming soon"
           : "Success unset property as coming soon"
       );
@@ -791,7 +786,7 @@ const PropertyPage = () => {
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
-                          handleComingSoon(property?.isComingSoon);
+                          handleComingSoon(!property?.isComingSoon);
                         }}
                         className="border-primary flex cursor-pointer items-center gap-2 rounded-[10px] border px-4 py-[9.5px] text-sm font-semibold text-black transition-all duration-300 hover:bg-gray-200/80"
                       >
