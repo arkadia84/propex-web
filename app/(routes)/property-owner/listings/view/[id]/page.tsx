@@ -788,18 +788,16 @@ const PropertyPage = () => {
                 case PropertyStatus.PUBLISHED:
                   return (
                     <>
-                      {!property?.isComingSoon && (
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleComingSoon(true);
-                          }}
-                          className="border-primary flex cursor-pointer items-center gap-2 rounded-[10px] border px-4 py-[9.5px] text-sm font-semibold text-black transition-all duration-300 hover:bg-gray-200/80"
-                        >
-                          <ComingSoonIcon className="h-4 w-4" />
-                          Set as Coming Soon
-                        </button>
-                      )}
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleComingSoon(property?.isComingSoon);
+                        }}
+                        className="border-primary flex cursor-pointer items-center gap-2 rounded-[10px] border px-4 py-[9.5px] text-sm font-semibold text-black transition-all duration-300 hover:bg-gray-200/80"
+                      >
+                        <ComingSoonIcon className="h-4 w-4" />
+                        {property?.isComingSoon ? "Unset as Coming Soon" : "Set as Coming Soon"}
+                      </button>
                       <button
                         className="border-primary flex cursor-pointer items-center gap-2 rounded-[10px] border px-4 py-[9.5px] text-sm font-semibold text-black transition-all duration-300 hover:bg-gray-200/80"
                         onClick={(e) => {
