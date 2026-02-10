@@ -2,6 +2,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useGlobalContext } from "../_providers/GlobalContextProvider";
 import { useEffect, useRef, useState } from "react";
 import {
   HomeIcon,
@@ -62,6 +63,7 @@ const Header = () => {
   const pathname = usePathname();
   const params = useSearchParams();
   const referralCode = params.get("ref");
+  const { state: globalState, dispatch: dispatchGlobalState } = useGlobalContext();
   // Drawer state
   const drawerRef = useRef<HTMLDivElement>(null);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -74,6 +76,8 @@ const Header = () => {
   // Auth state
   const { userInfo } = useUnifiedAuth();
   const isAuthenticated = status === "authenticated";
+
+  const isSellerPage = pathname.includes("/property-owner") || pathname === "/wallet";
 
   useEffect(() => {
     setIsMounted(true);
@@ -102,6 +106,19 @@ const Header = () => {
   }, [isDrawerOpen]);
 
   if (!isMounted) return <></>;
+
+
+  const handleBrowseAsBuyer = () => {
+    const newValue = !globalState.isSellerAccessingBuyerPages;
+    dispatchGlobalState({
+      isSellerAccessingBuyerPages: newValue,
+    });
+    if (newValue) {
+      router.push("/home");
+    } else {
+      router.push("/property-owner/listings");
+    }
+  };
 
   return (
     <header className="border-border-200 relative z-20 flex max-h-[72px] items-center justify-between border-b bg-white p-4 sm:p-2 md:p-4">
@@ -159,6 +176,16 @@ const Header = () => {
 
         {/* Right: User Profile & Wallet (Desktop) */}
         <div className="flex min-w-[120px] items-center justify-end gap-2 sm:min-w-[180px]">
+          {userInfo?.role === 2 && (
+            <button
+              className="border-border text-foreground hover:bg-background-200 hidden cursor-pointer items-center gap-2 rounded-lg border bg-white px-2 py-2 text-sm transition sm:flex"
+              onClick={handleBrowseAsBuyer}
+            >
+
+              <span className="text-sm">{isSellerPage ? "Browse as Buyer" : "Back to Seller Mode"}</span>
+            </button>
+          )}
+
           {/* Wallet Address or Connect Wallet Button */}
           {userInfo && (
             <button
@@ -297,11 +324,10 @@ const Header = () => {
                               setIsDrawerOpen(false);
                             }
                           }}
-                          className={`flex items-center rounded-lg p-3 ${
-                            pathname === menu.href
+                          className={`flex items-center rounded-lg p-3 ${pathname === menu.href
                               ? "bg-background-200 text-primary font-semibold"
                               : "text-gray-700 hover:bg-gray-100"
-                          } ${menu.isDisabled ? "cursor-not-allowed opacity-50" : ""}`}
+                            } ${menu.isDisabled ? "cursor-not-allowed opacity-50" : ""}`}
                         >
                           <div className="mr-3 !h-5 !w-5">{menu.icon}</div>
                           <div className="line-clamp-1">{menu.title}</div>

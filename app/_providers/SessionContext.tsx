@@ -26,7 +26,6 @@ const SessionContext = createContext<SessionContextType | undefined>(undefined);
  */
 export function SessionContextProvider({ children }: { children: ReactNode }) {
   const { data: session, status } = useSession();
-
   const value: SessionContextType = {
     session: session || null,
     status,

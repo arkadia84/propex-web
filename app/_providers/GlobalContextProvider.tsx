@@ -11,6 +11,7 @@ export const persistentStateConfig: MinimizedStatePersistentConfig<GlobalState> 
     type: "object",
     properties: {
       listingForm: { type: "object", nullable: true },
+      isSellerAccessingBuyerPages: { type: "boolean", nullable: true },
     },
   },
 };
@@ -22,6 +23,10 @@ export const schema: Schema | JSONSchemaType<GlobalState> = {
       default: {},
       nullable: false,
     },
+    isSellerAccessingBuyerPages: {
+      type: "boolean",
+      nullable: true,
+    },
   },
 };
 
@@ -31,6 +36,7 @@ export interface GlobalState {
   isModalOpen: boolean;
   listingForm: PropertyOwnerListingForm;
   user: Partial<DataUserInfo>;
+  isSellerAccessingBuyerPages?: boolean;
 }
 
 export const DEFAULT_LAT = -8.7333;
@@ -38,6 +44,7 @@ export const DEFAULT_LNG = 115.1667;
 
 export const initialGlobalState: GlobalState = {
   isModalOpen: false,
+  isSellerAccessingBuyerPages: false,
   listingForm: {
     countryId: 0,
     cityId: 0,
