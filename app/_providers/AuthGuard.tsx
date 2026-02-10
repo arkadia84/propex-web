@@ -85,8 +85,9 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
 
       // If role is property owner (2) and trying to access investor menu
       if (role === 2 && menuInvestor.some((path) => pathname.startsWith(path))) {
-        // Allow access if seller is explicitly accessing buyer pages
-        if (!globalState.isSellerAccessingBuyerPages) {
+        // Allow access only if seller is explicitly accessing buyer pages (must be true)
+        // If undefined or false, redirect immediately
+        if (globalState.isSellerAccessingBuyerPages !== true) {
           hasRedirected.current = true;
           window.location.href = "/property-owner/listings";
           return;
