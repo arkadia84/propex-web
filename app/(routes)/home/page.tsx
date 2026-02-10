@@ -285,6 +285,7 @@ export default function HomePage() {
                         }
                       }}
                       onWaitlistSuccess={() => setVisibleModalWaitlistSuccess(true)}
+                      isSellerAccessingBuyerPages={state.isSellerAccessingBuyerPages}
                     />
                   ))}
                 </div>
@@ -353,6 +354,7 @@ export default function HomePage() {
                     }
                   }}
                   onWaitlistSuccess={() => setVisibleModalWaitlistSuccess(true)}
+                  isSellerAccessingBuyerPages={state.isSellerAccessingBuyerPages}
                 />
               ))
             ) : (
