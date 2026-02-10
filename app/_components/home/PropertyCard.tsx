@@ -47,11 +47,14 @@ interface Property {
 const PropertyCard = ({
   property,
   onShowBuy,
+  onWaitlistSuccess,
+  isSellerAccessingBuyerPages,
 }: {
   property: Property;
   onShowKYC?: () => void;
   onShowBuy?: () => void;
   onWaitlistSuccess?: () => void;
+  isSellerAccessingBuyerPages?: boolean;
 }) => {
   const router = useRouter();
 
@@ -92,10 +95,10 @@ const PropertyCard = ({
     const isRightSwipe = distance < -minSwipeDistance;
 
     if (isLeftSwipe) {
-      handleNext({ stopPropagation: () => {} } as React.MouseEvent);
+      handleNext({ stopPropagation: () => { } } as React.MouseEvent);
     }
     if (isRightSwipe) {
-      handlePrev({ stopPropagation: () => {} } as React.MouseEvent);
+      handlePrev({ stopPropagation: () => { } } as React.MouseEvent);
     }
   };
 
@@ -321,9 +324,9 @@ const PropertyCard = ({
                     ? "soldOut"
                     : property.publishedAt
                       ? calculateFinancingDuration(
-                          property.publishedAt,
-                          property.financingDuration
-                        ) >= 7
+                        property.publishedAt,
+                        property.financingDuration
+                      ) >= 7
                         ? "primary"
                         : "danger"
                       : "default"
@@ -335,9 +338,9 @@ const PropertyCard = ({
                   ? "Sold Out"
                   : property.publishedAt
                     ? calculateFinancingDuration(
-                        property.publishedAt,
-                        property.financingDuration
-                      ) <= 1
+                      property.publishedAt,
+                      property.financingDuration
+                    ) <= 1
                       ? "1 Day Left"
                       : `${calculateFinancingDuration(property.publishedAt, property.financingDuration)} Days Left`
                     : `${property.financingDuration} Days Left`}
@@ -418,24 +421,26 @@ const PropertyCard = ({
         </p>
       </div>
       {/* BUY NOW BUTTON */}
-      {isMobile ? (
-        /* --- MOBILE VERSION  --- */
-        <div className="mt-4">{buyButton()}</div>
-      ) : (
-        /* --- DESKTOP VERSION --- */
-        <motion.div
-          initial={{ y: 60, opacity: 0 }}
-          animate={hovered ? { y: 0, opacity: 1 } : { y: 15, opacity: 0 }}
-          transition={{ duration: 0.25, ease: "easeOut" }}
-          className="absolute right-0 bottom-0 left-0 z-30 px-2 pb-2"
-        >
-          {/* Gradient background (desktop only) */}
-          <div className="pointer-events-none absolute right-0 bottom-[46px] left-0 h-[36px] bg-gradient-to-b from-white/0 to-white" />
+      {isSellerAccessingBuyerPages ? (<></>) :
+        isMobile ? (
+          /* --- MOBILE VERSION  --- */
+          <div className="mt-4">{buyButton()}</div>
+        ) : (
+          /* --- DESKTOP VERSION --- */
+          <motion.div
+            initial={{ y: 60, opacity: 0 }}
+            animate={hovered ? { y: 0, opacity: 1 } : { y: 15, opacity: 0 }}
+            transition={{ duration: 0.25, ease: "easeOut" }}
+            className="absolute right-0 bottom-0 left-0 z-30 px-2 pb-2"
+          >
+            {/* Gradient background (desktop only) */}
+            <div className="pointer-events-none absolute right-0 bottom-[46px] left-0 h-[36px] bg-gradient-to-b from-white/0 to-white" />
 
-          {/* Button */}
-          {buyButton()}
-        </motion.div>
-      )}
+            {/* Button */}
+            {buyButton()}
+          </motion.div>
+        )
+      }
     </div>
   );
 };

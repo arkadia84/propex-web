@@ -1,16 +1,18 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { menuInvestor, menuPropertyOwner } from "../_constants/menu";
 import { useAppSession } from "./SessionContext";
 import { useUser } from "./UserProvider";
+import { useGlobalContext } from "./GlobalContextProvider";
 
 // redirecting with window.location.href to avoid page cache issue
 export default function AuthGuard({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const { status } = useAppSession();
-  const { user, isLoading: isUserLoading, getTmpPath, removeTmpPath } = useUser();
+  const { user, isLoading: isUserLoading, getTmpPath } = useUser();
+  const { state: globalState } = useGlobalContext();
   const params = useSearchParams();
   const referralCode = params.get("ref");
 
@@ -79,11 +81,16 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
     if (user.role) {
       const role = user.role;
 
-      // If role is property owner (2) and trying to access investor menu, redirect
+      // If role is property owner (2) and trying to access investor menu
       if (role === 2 && menuInvestor.some((path) => pathname.startsWith(path))) {
-        hasRedirected.current = true;
-        window.location.href = "/property-owner/listings";
-        return;
+        // Allow access only if seller is explicitly accessing buyer pages (must be true)
+        // If undefined or false, redirect immediately
+        if (globalState.isSellerAccessingBuyerPages !== true) {
+          hasRedirected.current = true;
+          window.location.href = "/property-owner/listings";
+          return;
+        }
+        // If isSellerAccessingBuyerPages is true, allow access to buyer pages
       }
 
       // If role is investor (1) and trying to access property owner menu, redirect
@@ -112,7 +119,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
       }
       return;
     }
-  }, [router, pathname, isAuthenticated, user, isLoading, referralCode]);
+  }, [router, pathname, isAuthenticated, user, isLoading, referralCode, globalState.isSellerAccessingBuyerPages]);
 
   return <>{children}</>;
 }

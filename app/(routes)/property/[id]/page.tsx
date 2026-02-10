@@ -37,6 +37,7 @@ import {
 } from "@/app/_helpers";
 import { useClickOutside } from "@/app/_hooks/useClickOutside";
 import { calculateFinancingDuration, getInitials } from "@/app/_libs/utils";
+import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
 import { useUser } from "@/app/_providers/UserProvider";
 import { postVerifiedStatus } from "@/app/_services/auth";
 import {
@@ -89,7 +90,7 @@ const PropertyPage = () => {
   const router = useRouter();
   const { id } = useParams();
   const { user, setTmpPath } = useUser();
-
+  const { state: globalState } = useGlobalContext();
   const [visibleModalBuyToken, setVisibleModalBuyToken] = useState(false);
   const [visibleModalProceedPayment, setVisibleModalProceedPayment] = useState(false);
   const [visibleModalNotif, setVisibleModalNotif] = useState(false);
@@ -174,7 +175,7 @@ const PropertyPage = () => {
           setIsInWaitingList(res.data);
           setShowWaitlistAnimation(false);
         })
-        .catch((err) => {});
+        .catch((err) => { });
     } else {
       joinWaitlist(data)
         .then((res) => {
@@ -185,7 +186,7 @@ const PropertyPage = () => {
             setVisibleModalWaitlistSuccess(true);
           }
         })
-        .catch((err) => {});
+        .catch((err) => { });
     }
   };
 
@@ -244,7 +245,7 @@ const PropertyPage = () => {
       .then((res) => {
         setProperty(res.data);
       })
-      .catch((err) => {});
+      .catch((err) => { });
   }, [id]);
 
   useEffect(() => {
@@ -409,9 +410,9 @@ const PropertyPage = () => {
                             ? "soldOut"
                             : property?.publishedAt
                               ? calculateFinancingDuration(
-                                  property?.publishedAt,
-                                  property?.financingDuration
-                                ) >= 7
+                                property?.publishedAt,
+                                property?.financingDuration
+                              ) >= 7
                                 ? "primary"
                                 : "danger"
                               : "default"
@@ -424,9 +425,9 @@ const PropertyPage = () => {
                           ? "Sold Out"
                           : property?.publishedAt
                             ? calculateFinancingDuration(
-                                property?.publishedAt,
-                                property?.financingDuration
-                              ) <= 1
+                              property?.publishedAt,
+                              property?.financingDuration
+                            ) <= 1
                               ? "1 Day Left"
                               : `${calculateFinancingDuration(property?.publishedAt, property?.financingDuration)} Days Left`
                             : `${property?.financingDuration} Days Left`}
@@ -580,13 +581,13 @@ const PropertyPage = () => {
                       <span className="text-foreground font-semibold">
                         {property?.publishedAt && property?.financingDuration
                           ? new Date(
-                              new Date(property?.publishedAt).getTime() +
-                                property?.financingDuration * 24 * 60 * 60 * 1000
-                            ).toLocaleDateString("en-GB", {
-                              month: "long",
-                              day: "numeric",
-                              year: "numeric",
-                            })
+                            new Date(property?.publishedAt).getTime() +
+                            property?.financingDuration * 24 * 60 * 60 * 1000
+                          ).toLocaleDateString("en-GB", {
+                            month: "long",
+                            day: "numeric",
+                            year: "numeric",
+                          })
                           : "N/A"}
                       </span>
                     </div>
@@ -723,11 +724,15 @@ const PropertyPage = () => {
 
               <SectionTimeline timeline={property?.timeline} />
 
-              <hr className="border-border-200 my-6" />
+              {!globalState.isSellerAccessingBuyerPages && (
+                <>
+                  <hr className="border-border-200 my-6" />
 
-              <div ref={recommendationRef} className="scroll-mt-32">
-                <SectionRecommendation propertyId={id as string} />
-              </div>
+                  <div ref={recommendationRef} className="scroll-mt-32">
+                    <SectionRecommendation propertyId={id as string} />
+                  </div>
+                </>
+              )}
 
               {/* <hr className="border-border-200 my-6" />
 
@@ -810,13 +815,13 @@ const PropertyPage = () => {
                     <span className="text-foreground font-semibold">
                       {property?.publishedAt && property?.financingDuration
                         ? new Date(
-                            new Date(property?.publishedAt).getTime() +
-                              property?.financingDuration * 24 * 60 * 60 * 1000
-                          ).toLocaleDateString("en-GB", {
-                            month: "long",
-                            day: "numeric",
-                            year: "numeric",
-                          })
+                          new Date(property?.publishedAt).getTime() +
+                          property?.financingDuration * 24 * 60 * 60 * 1000
+                        ).toLocaleDateString("en-GB", {
+                          month: "long",
+                          day: "numeric",
+                          year: "numeric",
+                        })
                         : "N/A"}
                     </span>
                   </div>
@@ -839,59 +844,64 @@ const PropertyPage = () => {
                     ? "Join the waitlist today for early access to property co-ownership."
                     : "Co-own this property and enjoy access rights like personal stays or voting on usage"}
                 </div>
-                <motion.button
-                  onClick={() => {
-                    if (property?.isComingSoon && !isInWaitingList) {
-                      handleWaitlist();
-                    } else if (!user?.verified) {
-                      // Show KYC dialog to force verification
-                      setVisibleKYCDialog(true);
-                    } else {
-                      setVisibleModalBuyToken(true);
-                    }
-                  }}
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  disabled={property?.isSoldOut || (property?.isComingSoon && isInWaitingList)}
-                  className="bg-primary mb-4 w-full cursor-pointer rounded-lg px-5 py-3 text-sm font-semibold text-white hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {property?.isComingSoon ? (
-                    <span className="flex items-center justify-center gap-2">
-                      {showWaitlistAnimation ? (
-                        <>
-                          <span className="h-6 w-6">
-                            <Lottie
-                              key={waitlistAnimationKey}
-                              animationData={checkAnimation}
-                              loop={false}
-                            />
-                          </span>
-                        </>
-                      ) : isInWaitingList ? (
-                        "Joined Waitlist"
+                {globalState.isSellerAccessingBuyerPages ? (<></>) : (
+                  <>
+                    <motion.button
+                      onClick={() => {
+                        if (property?.isComingSoon && !isInWaitingList) {
+                          handleWaitlist();
+                        } else if (!user?.verified) {
+                          // Show KYC dialog to force verification
+                          setVisibleKYCDialog(true);
+                        } else {
+                          setVisibleModalBuyToken(true);
+                        }
+                      }}
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                      disabled={property?.isSoldOut || (property?.isComingSoon && isInWaitingList)}
+                      className="bg-primary mb-4 w-full cursor-pointer rounded-lg px-5 py-3 text-sm font-semibold text-white hover:bg-[#003740] disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {property?.isComingSoon ? (
+                        <span className="flex items-center justify-center gap-2">
+                          {showWaitlistAnimation ? (
+                            <>
+                              <span className="h-6 w-6">
+                                <Lottie
+                                  key={waitlistAnimationKey}
+                                  animationData={checkAnimation}
+                                  loop={false}
+                                />
+                              </span>
+                            </>
+                          ) : isInWaitingList ? (
+                            "Joined Waitlist"
+                          ) : (
+                            "Join Waitlist"
+                          )}
+                        </span>
+                      ) : property?.isSoldOut ? (
+                        "Sold Out"
+                      ) : !user?.verified ? (
+                        "Verify your account"
                       ) : (
-                        "Join Waitlist"
+                        "Purchase"
                       )}
-                    </span>
-                  ) : property?.isSoldOut ? (
-                    "Sold Out"
-                  ) : !user?.verified ? (
-                    "Verify your account"
-                  ) : (
-                    "Purchase"
-                  )}
-                </motion.button>
-                <p className="mb-4 text-center text-xs">
-                  Need help buying without crypto? Contact us.
-                </p>
-                <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  onClick={handleContactUs}
-                  className="border-border text-primary hover:bg-border w-full cursor-pointer rounded-lg border py-3 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  Contact Us
-                </motion.button>
+                    </motion.button>
+                    <p className="mb-4 text-center text-xs">
+                      Need help buying without crypto? Contact us.
+                    </p>
+                    <motion.button
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                      onClick={handleContactUs}
+                      className="border-border text-primary hover:bg-border w-full cursor-pointer rounded-lg border py-3 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      Contact Us
+                    </motion.button>
+                  </>
+                )}
+
               </div>
             </div>
           </div>
