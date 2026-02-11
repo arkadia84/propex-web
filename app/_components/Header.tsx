@@ -144,8 +144,8 @@ const Header = () => {
           <Image
             width={400}
             height={144}
-            src="/images/LogoCentury21.png"
-            alt="Century21 Logo"
+            src="/images/LogoPropex.png"
+            alt="Propex Logo"
             className="h-6 w-auto"
           />
           {userInfo?.role === 2 && (
@@ -306,9 +306,9 @@ const Header = () => {
                   <Image
                     width={126}
                     height={32}
-                    src="/images/balirealtx-logo.png"
-                    alt="Balirealtx Logo"
-                    className="h-8 w-auto"
+                    src="/images/LogoPropex.png"
+                    alt="Propex Logo"
+                    className="h-9 w-auto"
                   />
                 </div>
                 <div className="flex h-full flex-col justify-between">

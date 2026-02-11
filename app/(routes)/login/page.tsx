@@ -417,8 +417,8 @@ export default function AuthPage() {
           <div className="relative flex h-[96vh] w-full items-center justify-end pl-32 pt-24 pb-16">
             <div className="relative h-full w-full max-w-5xl">
               <Image
-                src="/images/century21-marketplace-preview.png"
-                alt="Century21 Marketplace Preview"
+                src="/images/propex-marketplace-preview.jpg"
+                alt="Propex Marketplace Preview"
                 width={1920}
                 height={1080}
                 className="h-full w-full object-fill"

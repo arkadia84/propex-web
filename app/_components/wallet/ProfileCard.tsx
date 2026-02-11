@@ -127,8 +127,8 @@ export default function ProfileCard({
               <Image
                 width={126}
                 height={32}
-                src="/images/century21-inverted.png"
-                alt="Century21 Logo"
+                src="/images/LogoPropexInverted.png"
+                alt="Propex Logo"
                 className="h-7 w-auto"
               />
             </div>
