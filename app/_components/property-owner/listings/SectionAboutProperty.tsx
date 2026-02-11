@@ -384,6 +384,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
                       }
                 }
                 options={[
+                  { value: "102", label: "Indonesia" },
                   { value: "215", label: "Thailand" },
                 ]}
                 placeholder="Select Country"
