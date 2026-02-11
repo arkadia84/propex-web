@@ -19,7 +19,7 @@ import { QuillTextEditor } from "@/app/_components/quill/QuillTextEditor";
 import { Input } from "@/app/_components/ui/Input";
 import { InputNumber } from "@/app/_components/ui/InputNumber";
 import { Label } from "@/app/_components/ui/Label";
-import { THAILAND_CITIES_MAP } from "@/app/_constants/countries";
+import { THAILAND_CITIES_MAP, INDONESIA_CITIES_MAP } from "@/app/_constants/countries";
 import { formatNumber, parseFormattedNumber } from "@/app/_helpers";
 import { SectionAboutPropertyProps } from "@/app/_types/property-owner-listing";
 import { photoStorage } from "@/app/_utils/photoStorage";
@@ -376,9 +376,9 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
                         setForm({
                           ...form,
                           countryId: newCountryId,
-                          provinceId: newCountryId === 102 ? Object.values(INDONESIA_CITIES_MAP).find((c) => c.countryId === newCountryId)?.provinceId ?? 0 : Object.values(THAILAND_CITIES_MAP).find((c) => c.countryId === newCountryId)?.provinceId ?? 0,
-                          cityId: newCountryId === 102 ? Object.values(INDONESIA_CITIES_MAP).find((c) => c.countryId === newCountryId)?.cityId ?? 0 : Object.values(THAILAND_CITIES_MAP).find((c) => c.countryId === newCountryId)?.cityId ?? 0,
-                          subdistrictId: newCountryId === 102 ? Object.values(INDONESIA_CITIES_MAP).find((c) => c.countryId === newCountryId)?.subdistrictId ?? 0 : Object.values(THAILAND_CITIES_MAP).find((c) => c.countryId === newCountryId)?.subdistrictId ?? 0,
+                          provinceId: newCountryId === 102 ? Object.values(INDONESIA_CITIES_MAP).find((c) => c.countryId === newCountryId)?.provinceId ?? 0 : Object.values(THAILAND_CITIES_MAP).find((c: any) => c.countryId === newCountryId)?.provinceId ?? 0,
+                          cityId: newCountryId === 102 ? Object.values(INDONESIA_CITIES_MAP).find((c) => c.countryId === newCountryId)?.cityId ?? 0 : Object.values(THAILAND_CITIES_MAP).find((c: any) => c.countryId === newCountryId)?.cityId ?? 0,
+                          subdistrictId: newCountryId === 102 ? Object.values(INDONESIA_CITIES_MAP).find((c) => c.countryId === newCountryId)?.subdistrictId ?? 0 : Object.values(THAILAND_CITIES_MAP).find((c: any) => c.countryId === newCountryId)?.subdistrictId ?? 0,
                         });
                         setErrors((prev) => ({ ...prev, countryId: "" }));
                       }

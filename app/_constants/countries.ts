@@ -1,5 +1,28 @@
 export type CityMap = typeof THAILAND_CITIES_MAP;
 
+export const INDONESIA_CITIES_MAP: Record<
+  string,
+  {
+    countryId: number;
+    provinceId: number;
+    cityId: number;
+    subdistrictId: number;
+    lat: number;
+    lng: number;
+    label: string;
+  }
+> = {
+  "51": {
+    countryId: 102,
+    provinceId: 51,
+    cityId: 5171,
+    subdistrictId: 517101,
+    lat: -8.7333,
+    lng: 115.1667,
+    label: "Bali, Indonesia",
+  },
+};
+
 export const THAILAND_CITIES_MAP: Record<
   string,
   {
