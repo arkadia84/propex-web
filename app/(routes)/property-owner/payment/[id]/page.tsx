@@ -6,7 +6,7 @@ import ModalProceedPayment from "@/app/_components/property-owner/payment/ModalP
 import { Input } from "@/app/_components/ui/Input";
 import { Label } from "@/app/_components/ui/Label";
 import {
-  createFractionalizeExecute,
+  createFractionalizeExecuteV2 as createFractionalizeExecute,
   createFractionalizeInquiry,
   createPaymentV2 as createPayment,
   createPaymentInquiry,
