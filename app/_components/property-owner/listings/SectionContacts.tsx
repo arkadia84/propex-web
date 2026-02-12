@@ -74,7 +74,7 @@ export default function SectionContacts({
           >
             <div className="w-full flex-1">
               <Label className="text-xs text-secondary" htmlFor="propertyManager">
-                Property Manager <span className="text-red-500">*</span>
+                Property Manager
               </Label>
               <Input
                 id="propertyManager"
@@ -97,7 +97,7 @@ export default function SectionContacts({
           >
             <div className="w-full flex-1">
               <Label className="text-xs text-secondary" htmlFor="notary">
-                Notary <span className="text-red-500">*</span>
+                Notary
               </Label>
               <Input
                 id="notary"
@@ -118,7 +118,7 @@ export default function SectionContacts({
           >
             <div className="w-full flex-1">
               <Label className="text-xs text-secondary" htmlFor="realtor">
-                Property Owner <span className="text-red-500">*</span>
+                Property Owner
               </Label>
               <Input
                 id="realtor"

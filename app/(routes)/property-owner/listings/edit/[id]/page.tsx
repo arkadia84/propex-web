@@ -1,7 +1,7 @@
 "use client";
 import React, { useEffect, useState, useRef } from "react";
 import SectionAboutProperty from "@/app/_components/property-owner/listings/SectionAboutProperty";
-import { INDONESIA_CITIES_MAP, THAILAND_CITIES_MAP } from "@/app/_constants/countries";
+import { THAILAND_CITIES_MAP } from "@/app/_constants/countries";
 import {
   ImperativeRef,
   PerkProperty,
@@ -20,6 +20,7 @@ import {
   validatePerks,
   validateListingInfo,
   validatePerformance,
+  validatePropertyListing,
 } from "@/app/_utils/validation";
 import { toast } from "react-hot-toast";
 import SectionLocation from "@/app/_components/property-owner/listings/SectionLocation";
@@ -137,7 +138,7 @@ export default function EditListingPage() {
     ...state.listingForm,
     photos: state.listingForm?.photos ?? Array(7).fill(null),
     countryId: state.listingForm?.countryId ?? 0,
-    provinceId: state.listingForm?.provinceId ?? (state.listingForm?.countryId === 102 ? Object.values(INDONESIA_CITIES_MAP).find((c) => c.cityId === state.listingForm?.cityId)?.provinceId : Object.values(THAILAND_CITIES_MAP).find((c) => c.cityId === state.listingForm?.cityId)?.provinceId),
+    provinceId: state.listingForm?.provinceId ?? Object.values(THAILAND_CITIES_MAP).find((c) => c.cityId === state.listingForm?.cityId)?.provinceId,
     location: {
       lat: state.listingForm?.location?.lat ?? DEFAULT_LAT,
       lng: state.listingForm?.location?.lng ?? DEFAULT_LNG,
@@ -175,11 +176,7 @@ export default function EditListingPage() {
 
           // Get city label from the appropriate map
           const getCityLabel = (countryId: number, cityId: number): string => {
-            if (countryId === 102) {
-              // Indonesia
-              const cityData = Object.values(INDONESIA_CITIES_MAP).find((c) => c.cityId === cityId);
-              return cityData?.label ?? "";
-            } else if (countryId === 215) {
+            if (countryId === 215) {
               // Thailand
               const cityData = Object.values(THAILAND_CITIES_MAP).find((c) => c.cityId === cityId);
               return cityData?.label ?? "";
@@ -187,7 +184,7 @@ export default function EditListingPage() {
             return "";
           };
 
-          const provinceId = d.countryId === 102 ? Object.values(INDONESIA_CITIES_MAP).find((c) => c.cityId === d.cityId)?.provinceId : Object.values(THAILAND_CITIES_MAP).find((c) => c.cityId === d.cityId)?.provinceId;
+          const provinceId = Object.values(THAILAND_CITIES_MAP).find((c) => c.cityId === d.cityId)?.provinceId;
 
           const transformedData: PropertyOwnerListingForm = {
             airbnbLink: d.airbnbListingLink,
@@ -354,13 +351,19 @@ export default function EditListingPage() {
 
   const handleSubmit = async () => {
     handleValidateForm();
+    // Validate required fields before submit
     const sectionValidators = [
       validateAboutProperty,
-      () => ({ success: true, errors: {} }), // Location (skip for now)
+      () => {
+        return {
+          success: true,
+          errors: {},
+        };
+      },
+      // validateLocation,
       validateContacts,
       validateDocuments,
       validatePerks,
-      validatePerformance,
       validateListingInfo,
     ];
     for (let i = 0; i < sectionValidators.length; i++) {
@@ -368,7 +371,6 @@ export default function EditListingPage() {
       const result = sectionValidators[i](form);
       if (!result.success) {
         setActiveStep(i);
-
         toast.error("Please fill in all required fields.");
         setVisibleModalSubmitListing(false);
         Object.values(result.errors)
@@ -376,22 +378,13 @@ export default function EditListingPage() {
           .forEach((error) => toast.error(error));
         return;
       }
-
-      if (i === sectionValidators.length - 1) {
-        if (form.leaseType === "leasehold") {
-          if (
-            form.leaseDuration === 0 ||
-            form.leaseDuration === null ||
-            form.leaseDuration === undefined ||
-            form.leaseDuration === ""
-          ) {
-            toast.error("Lease duration is required.");
-            setActiveStep(0);
-            setErrorLeaseDuration("Lease duration is required.");
-            return;
-          }
-        }
-      }
+    }
+    // Validate final form
+    const resultValidate = validatePropertyListing(form);
+    if (!resultValidate.success) {
+      Object.values(resultValidate.errors).forEach((error) => toast.error(error));
+      setVisibleModalSubmitListing(false);
+      return;
     }
     // Ambil data lokasi terbaru dari Mapbox
     const updatedFormRaw = await getLocationDetails(form);
@@ -451,30 +444,39 @@ export default function EditListingPage() {
       formData.append("minPurchase", String(updatedForm.minPurchase));
       formData.append("minimumRaise", String(form.minimumRaise));
 
-      // Add documents (edit/create logic)
-      updatedForm.documents.forEach((document: DocumentType, index: number) => {
-        if (document && document.id !== null && document.id !== undefined) {
-          formData.append(`documents.${index}.id`, String(document.id));
+      // Add documents (only if there are valid documents)
+      if (updatedForm.documents && updatedForm.documents.length > 0) {
+        let documentIndex = 0;
+        updatedForm.documents.forEach((document: DocumentType) => {
+          // Only add documents that have a title and either a file or url
+          if (!document.title || (!document.file && (!document.url || document.url.trim() === ""))) {
+            return;
+          }
 
-          // If document has file (new upload), send file and title
-          if (document.file) {
-            formData.append(`documents.${index}.title`, document.title);
-            formData.append(`documents.${index}.file`, document.file);
+          if (document && document.id !== null && document.id !== undefined) {
+            formData.append(`documents.${documentIndex}.id`, String(document.id));
+
+            // If document has file (new upload), send file and title
+            if (document.file) {
+              formData.append(`documents.${documentIndex}.title`, document.title);
+              formData.append(`documents.${documentIndex}.file`, document.file);
+            } else if (document.url) {
+              // If document has URL (existing document), send id, title, and url
+              formData.append(`documents.${documentIndex}.title`, document.title);
+              formData.append(`documents.${documentIndex}.url`, document.url);
+            }
           } else {
-            // If document has URL (existing document), send id, title, and
-            formData.append(`documents.${index}.title`, document.title);
-            if (document.url) {
-              formData.append(`documents.${index}.file`, document.url);
+            // New document - send title and file only
+            formData.append(`documents.${documentIndex}.title`, document.title);
+            if (document.file) {
+              formData.append(`documents.${documentIndex}.file`, document.file);
+            } else if (document.url) {
+              formData.append(`documents.${documentIndex}.url`, document.url);
             }
           }
-        } else {
-          // New document - send title and file only
-          formData.append(`documents.${index}.title`, document.title);
-          if (document.file) {
-            formData.append(`documents.${index}.file`, document.file);
-          }
-        }
-      });
+          documentIndex++;
+        });
+      }
       if (deletedDocumentIds.length > 0) {
         formData.append("deletedDocumentId", getCommaSeparatedIds(deletedDocumentIds));
       }
@@ -507,33 +509,45 @@ export default function EditListingPage() {
       formData.append("expensesAnnual", String(form.performance.expensesAnnual));
       formData.append("isDraft", "false");
 
-      // Add photos (edit/create logic)
-      updatedForm.photos.forEach(
-        (photo: { id?: number | string; url?: string } | string | File | null, index: number) => {
-          if (!photo) return;
-          if (photo instanceof File) {
-            formData.append(`photos.${index}`, photo);
-          } else if (typeof photo === "string") {
-            if (photo.startsWith("data:image")) {
-              const base64Data = photo.split(",")[1];
-              if (!base64Data) return;
-              try {
-                const byteCharacters = atob(base64Data);
-                const byteArrays = [];
-                for (let i = 0; i < byteCharacters.length; i++) {
-                  byteArrays.push(byteCharacters.charCodeAt(i));
+      // Add photos (only if there are valid photos)
+      if (updatedForm.photos && updatedForm.photos.length > 0) {
+        let photoIndex = 0;
+        updatedForm.photos.forEach(
+          (photo: { id?: number | string; url?: string } | string | File | null) => {
+            if (!photo) return;
+            if (photo instanceof File) {
+              formData.append(`photos.${photoIndex}`, photo);
+              photoIndex++;
+            } else if (typeof photo === "string" && photo.trim() !== "") {
+              if (photo.startsWith("data:image")) {
+                const base64Data = photo.split(",")[1];
+                if (!base64Data) return;
+                try {
+                  const byteCharacters = atob(base64Data);
+                  const byteArrays = [];
+                  for (let i = 0; i < byteCharacters.length; i++) {
+                    byteArrays.push(byteCharacters.charCodeAt(i));
+                  }
+                  const byteArray = new Uint8Array(byteArrays);
+                  const blob = new Blob([byteArray], { type: "image/jpeg" });
+                  const file = new File([blob], `photo_${photoIndex}.jpg`, { type: "image/jpeg" });
+                  formData.append(`photos.${photoIndex}`, file);
+                  photoIndex++;
+                } catch (e) {
+                  return;
                 }
-                const byteArray = new Uint8Array(byteArrays);
-                const blob = new Blob([byteArray], { type: "image/jpeg" });
-                const file = new File([blob], `photo_${index}.jpg`, { type: "image/jpeg" });
-                formData.append(`photos.${index}`, file);
-              } catch (e) {
-                return;
               }
+            } else if (typeof photo === "object" && photo !== null && "url" in photo && photo.url) {
+              // Handle photo objects with URL (existing photos)
+              formData.append(`photos.${photoIndex}.url`, photo.url);
+              if (photo.id) {
+                formData.append(`photos.${photoIndex}.id`, String(photo.id));
+              }
+              photoIndex++;
             }
           }
-        }
-      );
+        );
+      }
       if (deletedMediaIds.length > 0) {
         formData.append("deletedMediaId", getCommaSeparatedIds(deletedMediaIds));
       }

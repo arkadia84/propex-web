@@ -156,7 +156,7 @@ export const UnifiedAuthProvider = ({ children }: { children: React.ReactNode })
       const message = new SiweMessage({
         domain: window.location.host,
         address,
-        statement: "Sign in to access Propex",
+        statement: "Sign in to access Century21",
         uri: window.location.origin,
         version: "1",
         chainId,

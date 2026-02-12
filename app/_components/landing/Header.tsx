@@ -103,8 +103,8 @@ const Header = () => {
                 height={200}
                 src={
                   pathname === "/"
-                    ? "/images/balirealtx-logo-inverted.png"
-                    : "/images/balirealtx-logo.png"
+                    ? "/images/LogoPropexInverted.png"
+                    : "/images/LogoPropex.png"
                 }
                 alt="Propex Logo"
                 className="h-10 w-auto max-w-32 object-contain"

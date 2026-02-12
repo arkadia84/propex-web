@@ -84,7 +84,7 @@ const ModalConfirmProposal: React.FC<ModalConfirmProposalProps> = ({
             whileTap={{ scale: 0.95 }}
             onClick={handleSubmit}
             disabled={isLoading}
-            className="flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary px-4 py-[11px] text-sm font-semibold text-white transition hover:bg-[#00363d] hover:bg-[#003740] disabled:cursor-not-allowed disabled:opacity-60"
+            className="flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary px-4 py-[11px] text-sm font-semibold text-white transition hover:bg-primary-hover hover:bg-[#003740] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isLoading ? (
               <>

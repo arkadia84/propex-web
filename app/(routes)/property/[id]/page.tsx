@@ -455,7 +455,7 @@ const PropertyPage = () => {
                     key={tab.key}
                     className={
                       activeTab === tab.key
-                        ? "border-primary text-primary cursor-pointer border-b-2 pb-2"
+                        ? "border-foreground text-foreground cursor-pointer border-b-2 pb-2"
                         : "text-secondary cursor-pointer pb-2"
                     }
                     onClick={() => handleTabClick(tab.key)}

@@ -115,7 +115,7 @@ export default function ProfileCard({
         style={{
           backgroundImage:
             image !== "/images/bg-profile-card.png"
-              ? `linear-gradient(269.96deg, #00272CCC, #00272CCC), url(${image})`
+              ? `linear-gradient(269.96deg, #C2AF82CC, #C2AF82CC), url(${image})`
               : `url(${image})`,
           backgroundSize: "cover",
           backgroundPosition: "center",
