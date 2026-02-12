@@ -57,6 +57,7 @@ export interface PortfolioProperty {
   tokenTotal: number;
   totalInvestors: number;
   ownerships: PortfolioOwnership[];
+  isArchive: boolean;
 }
 
 export interface PortfolioItem {
