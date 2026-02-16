@@ -18,7 +18,7 @@ import { PropertyStatus as PropertyStatusType } from "@/app/_types/property";
 import Modal from "@/app/_components/ui/Modal";
 import ModalBuyToken from "@/app/_components/property/ModalBuyToken";
 import ModalProceedPayment from "@/app/_components/property/ModalProceedPayment";
-import KYCDialog from "@/app/_components/register/KYCDialog";
+import KYCDialog from "@/app/_components/register/KYCDialogV2";
 import { IModalNotif } from "@/app/_types/modalNotif";
 import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
 import ModalNotif from "@/app/_components/property/ModalNotif";
@@ -458,8 +458,6 @@ export default function HomePage() {
       <KYCDialog
         isOpen={visibleKYCDialog}
         onClose={() => setVisibleKYCDialog(false)}
-        formData={kycFormData}
-        updateFormData={handleKYCFormDataUpdate}
       />
     </div>
   );

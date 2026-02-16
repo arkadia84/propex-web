@@ -4,7 +4,6 @@ import { useEffect, useState, useRef } from "react";
 import { Button } from "@/app/_components/ui/NewButton";
 import Image from "next/image";
 import { postVerifiedStatus } from "@/app/_services/auth";
-import { useRouter } from "next/navigation";
 import { toast } from "react-hot-toast";
 import { useUser } from "@/app/_providers/UserProvider";
 
@@ -34,10 +33,9 @@ interface WindowWithBlockpass extends Window {
 }
 
 export function KYCVerification({ formData, updateFormData, onClose }: KYCVerificationProps) {
-  const router = useRouter();
   const [blockpassReady, setBlockpassReady] = useState(false);
   const blockpassInstance = useRef<BlockpassKYCConnectInstance | null>(null);
-  const { user, refetchUser } = useUser();
+  const { refetchUser } = useUser();
 
   useEffect(() => {
     const script = document.createElement("script");
