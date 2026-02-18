@@ -372,13 +372,12 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
                     ? () => { }
                     : (value: string | number) => {
                         const newCountryId = Number(value);
-                        // Reset city-related fields when country changes
                         setForm({
                           ...form,
                           countryId: newCountryId,
-                          provinceId: newCountryId === 102 ? Object.values(INDONESIA_CITIES_MAP).find((c) => c.countryId === newCountryId)?.provinceId ?? 0 : Object.values(THAILAND_CITIES_MAP).find((c: any) => c.countryId === newCountryId)?.provinceId ?? 0,
-                          cityId: newCountryId === 102 ? Object.values(INDONESIA_CITIES_MAP).find((c) => c.countryId === newCountryId)?.cityId ?? 0 : Object.values(THAILAND_CITIES_MAP).find((c: any) => c.countryId === newCountryId)?.cityId ?? 0,
-                          subdistrictId: newCountryId === 102 ? Object.values(INDONESIA_CITIES_MAP).find((c) => c.countryId === newCountryId)?.subdistrictId ?? 0 : Object.values(THAILAND_CITIES_MAP).find((c: any) => c.countryId === newCountryId)?.subdistrictId ?? 0,
+                          provinceId: newCountryId === 102 ? Object.values(INDONESIA_CITIES_MAP).find((c: any) => c.countryId === newCountryId)?.provinceId ?? 0 : Object.values(THAILAND_CITIES_MAP).find((c: any) => c.countryId === newCountryId)?.provinceId ?? 0,
+                          cityId: newCountryId === 102 ? Object.values(INDONESIA_CITIES_MAP).find((c: any) => c.countryId === newCountryId)?.cityId ?? 0 : Object.values(THAILAND_CITIES_MAP).find((c: any) => c.countryId === newCountryId)?.cityId ?? 0,
+                          subdistrictId: newCountryId === 102 ? Object.values(INDONESIA_CITIES_MAP).find((c: any) => c.countryId === newCountryId)?.subdistrictId ?? 0 : Object.values(THAILAND_CITIES_MAP).find((c: any) => c.countryId === newCountryId)?.subdistrictId ?? 0,
                         });
                         setErrors((prev) => ({ ...prev, countryId: "" }));
                       }
@@ -413,8 +412,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
                     : (value: string | number) => {
                       const cityKey = String(value);
                       // Get city data from the appropriate map based on selected country
-                      const citiesMap =
-                        THAILAND_CITIES_MAP;
+                      const citiesMap = form.countryId === 102 ? INDONESIA_CITIES_MAP : THAILAND_CITIES_MAP;
                       const cityData = citiesMap[cityKey];
                       if (cityData) {
                         setForm({
@@ -434,9 +432,12 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
                     }
                 }
                 options={
-                  Object.entries(THAILAND_CITIES_MAP).map(([key, city]) => ({
+                  form.countryId === 102 ? Object.entries(INDONESIA_CITIES_MAP).map(([key, city]) => ({
                     value: key,
-                    label: city.label.replace(", Thailand", ""),
+                    label: city.label,
+                  })) : Object.entries(THAILAND_CITIES_MAP).map(([key, city]) => ({
+                    value: key,
+                    label: city.label,
                   }))
                 }
                 placeholder={form.countryId ? "Select City" : "Select Country First"}
