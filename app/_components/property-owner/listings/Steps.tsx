@@ -23,12 +23,12 @@ export function Steps({ steps, onStepClick }: StepsProps) {
               <div className="relative">
                 <div className={
                   `flex h-6 w-6 items-center justify-center rounded-full shrink-0 text-xs
-                  ${step.status === "complete" ? "bg-accent text-white" : ""}
+                  ${step.status === "complete" ? "bg-accent text-secondary" : ""}
                   ${step.status === "current" ? "bg-primary text-white font-semibold" : ""}
                   ${step.status === "upcoming" ? "bg-background-200 text-secondary" : ""}`
                 }>
                   {step.status === "complete" ? (
-                    <CheckIcon className="h-4 w-4" />
+                    <CheckIcon className="h-4 w-4 text-secondary" />
                   ) : (
                     <span>{step.id}</span>
                   )}
