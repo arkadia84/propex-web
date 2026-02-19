@@ -957,8 +957,6 @@ export default function EditListingPage() {
               onNext={handleNext}
               minimumRaise={minimumRaise}
               disabledProps={
-                status === PropertyStatus.APPROVED ||
-                status === PropertyStatus.PAID ||
                 status === PropertyStatus.PUBLISHED
               }
               handleSaveAsDraft={handleSaveAsDraft}
