@@ -25,7 +25,7 @@ import SectionPropertyPerformance from "@/app/_components/property/SectionProper
 import SectionRecommendation from "@/app/_components/property/SectionRecommendation";
 import SectionTimeline from "@/app/_components/property/SectionTimeline";
 import { QuillReadOnlyRenderer } from "@/app/_components/quill/QuillReadOnlyRenderer";
-import KYCDialog from "@/app/_components/register/KYCDialog";
+import KYCDialog from "@/app/_components/register/KYCDialogV2";
 import Modal from "@/app/_components/ui/Modal";
 import { Pil } from "@/app/_components/ui/Pil";
 import {
@@ -39,7 +39,6 @@ import { useClickOutside } from "@/app/_hooks/useClickOutside";
 import { calculateFinancingDuration, getInitials } from "@/app/_libs/utils";
 import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
 import { useUser } from "@/app/_providers/UserProvider";
-import { postVerifiedStatus } from "@/app/_services/auth";
 import {
   checkWaitlist,
   getDetailProperty,
@@ -87,7 +86,6 @@ const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "628810379586
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://dev.propex.app";
 
 const PropertyPage = () => {
-  const router = useRouter();
   const { id } = useParams();
   const { user, setTmpPath } = useUser();
   const { state: globalState } = useGlobalContext();
@@ -268,30 +266,6 @@ const PropertyPage = () => {
       setWaitinglistStatus();
     }
   }, [property?.id, property?.isComingSoon, user]);
-
-  // Handler for KYC form data updates
-  const handleKYCFormDataUpdate = async (data: Partial<{ isVerified: boolean }>) => {
-    setKycFormData((prev) => ({ ...prev, ...data }));
-
-    // If verification is complete, update backend and proceed with purchase
-    if (data.isVerified) {
-      try {
-        // Update verification status in backend
-        await postVerifiedStatus({ verified: true });
-
-        // Close KYC dialog
-        setVisibleKYCDialog(false);
-
-        // Show success message
-        toast.success("Account verified successfully! You can now purchase tokens.");
-
-        // Refresh the page to update session
-        router.refresh();
-      } catch (error: any) {
-        toast.error(error?.response?.data?.message || "Failed to update verification status");
-      }
-    }
-  };
 
   useEffect(() => {
     setTmpPath(`/property/${id}`);
@@ -971,8 +945,6 @@ const PropertyPage = () => {
         <KYCDialog
           isOpen={visibleKYCDialog}
           onClose={() => setVisibleKYCDialog(false)}
-          formData={kycFormData}
-          updateFormData={handleKYCFormDataUpdate}
         />
       </div>
     </>
