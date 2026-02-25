@@ -413,8 +413,8 @@ export default function AuthPage() {
         </div>
 
         {/* RIGHT SECTION */}
-        <div className="hidden max-h-[calc(100vh-72px)] w-1/2 items-center justify-end rounded-tl-2xl bg-[url(/images/login-right-section.png)] bg-cover lg:flex">
-          <div className="relative flex h-[96vh] w-full items-center justify-end pl-32 pt-24 pb-16">
+        <div className="hidden min-h-0 max-h-[calc(100vh-72px)] w-1/2 items-center justify-end overflow-hidden rounded-tl-2xl bg-[url(/images/login-right-section.png)] bg-cover lg:flex">
+          <div className="relative flex h-full min-h-0 w-full items-center justify-end pl-32 pt-24 pb-16">
             <div className="relative h-full w-full max-w-5xl">
               <Image
                 src="/images/propex-marketplace-preview.jpg"
