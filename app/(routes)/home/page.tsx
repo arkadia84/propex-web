@@ -98,7 +98,6 @@ export default function HomePage() {
   });
   const { state, dispatch } = useGlobalContext();
   const [showWaitlistAnimation, setShowWaitlistAnimation] = useState(false);
-  const [kycFormData, setKycFormData] = useState({ isVerified: false });
   const { user: userInfo } = useUser();
   const [params, setParams] = useState<PropertyParams>({
     filterKeys: "",
@@ -168,35 +167,6 @@ export default function HomePage() {
   useEffect(() => {
     getData(params);
   }, [params]);
-
-  // Handler for KYC form data updates
-  const handleKYCFormDataUpdate = async (data: Partial<{ isVerified: boolean }>) => {
-    setKycFormData((prev) => ({ ...prev, ...data }));
-
-    // If verification is complete, update backend and proceed with purchase
-    if (data.isVerified) {
-      try {
-        // Update verification status in backend
-        await postVerifiedStatus({ verified: true });
-
-        // Refresh user info to get updated verification status
-        const userInfo = await getInfo();
-
-        // Update global state with new user info
-        dispatch({ user: userInfo.data });
-
-        // Close KYC dialog
-        setVisibleKYCDialog(false);
-
-        // Show success message
-        toast.success("Account verified successfully! You can now purchase tokens.");
-
-        router.refresh();
-      } catch (error: any) {
-        toast.error(error?.response?.data?.message || "Failed to update verification status");
-      }
-    }
-  };
 
   const handleCloseWaitlistModal = () => {
     setVisibleModalWaitlistSuccess(false);

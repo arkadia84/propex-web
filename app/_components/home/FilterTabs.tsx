@@ -3,7 +3,7 @@ import { FC, useEffect, useState } from "react";
 import { FiltersIcon } from "../../_components/Icons";
 import { PropertyParams } from "../../_types/property";
 import { motion, AnimatePresence } from "framer-motion";
-import { THAILAND_CITIES_MAP } from "../../_constants/countries";
+import { INDONESIA_CITIES_MAP } from "../../_constants/countries";
 
 interface IFilterTabsProps {
   isMinimized: boolean;
@@ -23,8 +23,17 @@ const FilterTabs: FC<IFilterTabsProps> = ({
   const [selectedLocation, setSelectedLocation] = useState("All");
   const [isLoading] = useState(false);
 
-  // Get cities from THAILAND_CITIES_MAP
-  const cities = Object.values(THAILAND_CITIES_MAP);
+  // Get cities from INDONESIA_CITIES_MAP
+  const cities = Object.values([{
+    cityId: 5171,
+    label: "Denpasar",
+  }, {
+    cityId: 5103,
+    label: "Badung",
+  }, {
+    cityId: 5104,
+    label: "Gianyar",
+  }]);
 
   useEffect(() => {
     const currentFilterKeys = currentParams.filterKeys.split(",");
