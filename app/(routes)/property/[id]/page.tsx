@@ -25,7 +25,7 @@ import SectionPropertyPerformance from "@/app/_components/property/SectionProper
 import SectionRecommendation from "@/app/_components/property/SectionRecommendation";
 import SectionTimeline from "@/app/_components/property/SectionTimeline";
 import { QuillReadOnlyRenderer } from "@/app/_components/quill/QuillReadOnlyRenderer";
-import KYCDialog from "@/app/_components/register/KYCDialog";
+import KYCDialog from "@/app/_components/register/KYCDialogV2";
 import Modal from "@/app/_components/ui/Modal";
 import { Pil } from "@/app/_components/ui/Pil";
 import {
@@ -971,8 +971,6 @@ const PropertyPage = () => {
         <KYCDialog
           isOpen={visibleKYCDialog}
           onClose={() => setVisibleKYCDialog(false)}
-          formData={kycFormData}
-          updateFormData={handleKYCFormDataUpdate}
         />
       </div>
     </>

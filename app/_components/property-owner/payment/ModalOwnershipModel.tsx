@@ -55,15 +55,6 @@ const ModalOwnershipModel: React.FC<ModalOwnershipModelProps> = ({
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const handleOwnershipSelect = (type: OwnershipType) => {
-    setOwnershipType(type);
-    if (type === "single") {
-      setViewState("single");
-    } else if (type === "fractional") {
-      setViewState("fractional");
-    }
-  };
-
   const handleContinue = () => {
     if (ownershipType === "single") {
       setViewState("single");

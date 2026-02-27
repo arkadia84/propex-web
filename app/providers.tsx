@@ -1,4 +1,5 @@
 "use client";
+
 import { ReactQueryProvider } from "./_providers/ReactQueryProvider";
 import { GlobalContextProvider } from "./_providers/GlobalContextProvider";
 import { Web3Provider } from "./_providers/Web3Provider";
@@ -10,6 +11,7 @@ import AuthGuard from "./_providers/AuthGuard";
 import { Suspense } from "react";
 import { LoadingState } from "./_components/ui/LoadingState";
 import { SessionProvider } from "next-auth/react";
+
 
 export const Providers = ({ children }: { children: React.ReactNode }) => {
   return (
