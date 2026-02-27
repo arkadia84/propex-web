@@ -75,7 +75,7 @@ export default function DepositOptionsDialog({
         </div>
 
         <div className="flex flex-col pt-6 pb-0 w-full px-0">
-          <div className="px-[20px] mb-6">
+          <div className="px-2 mb-6">
             {/* Crypto Transfer Option */}
             <button
               onClick={() => setDepositOption("crypto")}
@@ -136,7 +136,7 @@ export default function DepositOptionsDialog({
             </button>
           </div>
 
-          <div className="flex justify-end w-full gap-3 pb-6 px-[20px]">
+          <div className="flex justify-end w-full gap-3 pb-6 px-2">
             <button
               onClick={handleContinue}
               disabled={!depositOption || isLoading}
