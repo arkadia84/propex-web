@@ -136,7 +136,7 @@ const ModalNotif: React.FC<ModalNotifProps> = ({ isOpen, onClose, data, proposal
                   window.location.href = "mailto:hello@propex.app";
                 }
               }}
-              className={`cursor-pointer rounded-xl bg-primary px-4 py-2 font-semibold text-white hover:bg-[#001a1e] flex items-center gap-2`}
+              className={`cursor-pointer rounded-xl bg-primary px-4 py-2 font-semibold text-white hover:bg-primary-hover flex items-center gap-2`}
             >
               {data.type === "success" ? "View Proposal Page" : "Contact Us"}
             </button>

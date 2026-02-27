@@ -46,7 +46,6 @@ interface Property {
 
 const PropertyCard = ({
   property,
-  onShowKYC,
   onShowBuy,
   onWaitlistSuccess,
   isSellerAccessingBuyerPages,

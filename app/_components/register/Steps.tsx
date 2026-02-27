@@ -17,7 +17,7 @@ export function Steps({ steps }: StepsProps) {
             <div className="relative">
               <div className={`
                 flex h-6 w-6 items-center justify-center rounded-full shrink-0 text-xs
-                ${step.status === "complete" ? "bg-border text-white" : ""}
+                ${step.status === "complete" ? "bg-accent text-foreground" : ""}
                 ${step.status === "current" ? "bg-primary text-white font-semibold" : ""}
                 ${step.status === "upcoming" ? "bg-background-200 text-secondary" : ""}
               `}>
@@ -35,9 +35,9 @@ export function Steps({ steps }: StepsProps) {
             <div className="flex flex-col">
               <span className={`
                 text-sm
-                ${step.status === "complete" ? "text-primary" : ""}
-                ${step.status === "current" ? "text-primary font-medium" : ""}
-                ${step.status === "upcoming" ? "text-secondary" : ""}
+                ${step.status === "complete" ? "text-foreground" : ""}
+                ${step.status === "current" ? "text-foreground font-semibold" : ""}
+                ${step.status === "upcoming" ? "text-foreground" : ""}
               `}>
                 {step.name}
               </span>

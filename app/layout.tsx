@@ -8,7 +8,7 @@ import { appConfig } from "./_libs/config";
 const favicon = "/favicon-dev.ico";
 export function generateMetadata(): Metadata {
   return {
-    title: "Balirealtx",
+    title: "Propex",
     description: "Revolutionize real estate investment",
     metadataBase: new URL(appConfig.appUrl || "https://propex.app"),
     icons: {

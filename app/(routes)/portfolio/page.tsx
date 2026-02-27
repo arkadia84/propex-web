@@ -95,8 +95,13 @@ const MyPortfolio = () => {
                     <h2 className="font-openSans font-semibold text-foreground">{property.name}</h2>
                     <p className="text-sm text-secondary">
                       {/* You can add more info here if needed */}
-                      {toTitleCaseLocation(property.city.name)},{" "}
-                      {toTitleCaseLocation(property.country.name)} |{" "}
+                      {property.province && (
+                        <>
+                          {toTitleCaseLocation(property.city.name)},{" "}
+                          {toTitleCaseLocation(property.country.name)} |{" "}
+                        </>
+                      )}
+                      
                       {property.leaseType === 1 ? "Freehold" : "Leasehold"}
                     </p>
 
@@ -150,14 +155,23 @@ const MyPortfolio = () => {
                         </div>
                       </div>
 
-                      <motion.button
-                        whileHover={{ scale: 1.05 }}
-                        whileTap={{ scale: 0.95 }}
-                        className="font-openSans cursor-pointer rounded-xl bg-primary px-6 py-[9.5px] text-sm font-semibold whitespace-nowrap text-white hover:bg-[#003740]"
-                        onClick={() => router.push(`/property/${property.id}#documents`)}
-                      >
-                        View Documents
-                      </motion.button>
+                      <div className="relative group">
+                        <motion.button
+                          whileHover={{ scale: property.isArchive ? 1 : 1.05 }}
+                          whileTap={{ scale: property.isArchive ? 1 : 0.95 }}
+                          className="font-openSans cursor-pointer rounded-xl bg-primary px-6 py-[9.5px] text-sm font-semibold whitespace-nowrap text-white hover:bg-[#003740] disabled:bg-gray-500 disabled:cursor-not-allowed"
+                          onClick={() => router.push(`/property/${property.id}#documents`)}
+                          disabled={property.isArchive}
+                        >
+                          View Documents
+                        </motion.button>
+                        {property.isArchive && (
+                          <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-2 bg-gray-900 text-white text-xs rounded-lg whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none z-50">
+                            This property is being archived
+                            <div className="absolute top-full left-1/2 -translate-x-1/2 -mt-1 border-4 border-transparent border-t-gray-900"></div>
+                          </div>
+                        )}
+                      </div>
                     </div>
                   </div>
                 </div>

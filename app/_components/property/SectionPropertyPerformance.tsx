@@ -11,7 +11,7 @@ const SectionPropertyPerformance: FC<ISectionPropertyPerformance> = ({ propertyP
   return (
     <section>
       <h2 className="mb-4 text-lg font-semibold">Property Performance</h2>
-      <div className="gap-4 space-y-3 rounded-lg bg-[#F9F9F9] p-3">
+      <div className="gap-4 space-y-3 rounded-lg bg-background-200 p-3">
         <div className="flex items-center justify-between">
           <div className="font-openSans font-regular text-xs lg:text-sm">Average Daily Rate (ADR)</div>
           <div className="font-openSans text-xs lg:text-sm font-semibold">

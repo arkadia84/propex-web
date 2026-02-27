@@ -21,7 +21,6 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
 
   const isAuthenticated = status === "authenticated";
   const isBasePath = pathname === "/";
-  const isPersonalPath = pathname === "/personal";
   // Also wait if authenticated but user data hasn't loaded yet
   const isLoading = status === "loading" || isUserLoading || (isAuthenticated && !user);
 
@@ -41,8 +40,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
       return;
     }
 
-    // Redirect '/' or '/personal' to '/home'
-    if (isBasePath || isPersonalPath) {
+    if (isBasePath) {
       hasRedirected.current = true;
       window.location.href = "/home";
       return;
