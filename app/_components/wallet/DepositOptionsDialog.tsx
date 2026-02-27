@@ -4,9 +4,6 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/app/_compone
 import React, { useEffect, useState } from "react";
 import { CloseIcon } from "../Icons";
 import Image from "next/image";
-import { MOONPAY_URL } from "@/app/_config/appConfig";
-import { getSignedUrl } from "@/app/_services/payment";
-import { useUnifiedAuth } from "@/app/_providers/UnifiedAuthProvider";
 
 type DepositOption = "crypto" | "moonpay" | null;
 
@@ -14,16 +11,16 @@ interface DepositOptionsDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSelectCryptoTransfer: () => void;
+  onSelectMoonPay: () => void;
 }
 
 export default function DepositOptionsDialog({
   open,
   onOpenChange,
   onSelectCryptoTransfer,
+  onSelectMoonPay,
 }: DepositOptionsDialogProps) {
   const [depositOption, setDepositOption] = useState<DepositOption>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const { userInfo } = useUnifiedAuth();
 
   useEffect(() => {
     if (!open) {
@@ -31,30 +28,13 @@ export default function DepositOptionsDialog({
     }
   }, [open]);
 
-  const handleContinue = async () => {
+  const handleContinue = () => {
     if (depositOption === "crypto") {
       onOpenChange(false);
       onSelectCryptoTransfer();
     } else if (depositOption === "moonpay") {
-      try {
-        setIsLoading(true);
-        const walletAddress = userInfo?.baseAddress;
-        let moonpayUrl = MOONPAY_URL || "";
-        if (walletAddress) {
-          const separator = moonpayUrl.includes("?") ? "&" : "?";
-          moonpayUrl = `${moonpayUrl}${separator}walletAddress=${walletAddress}`;
-        }
-        const { signedUrl } = await getSignedUrl(moonpayUrl);
-        window.open(signedUrl, "_blank");
-        onOpenChange(false);
-      } catch {
-        if (MOONPAY_URL) {
-          window.open(MOONPAY_URL, "_blank");
-        }
-        onOpenChange(false);
-      } finally {
-        setIsLoading(false);
-      }
+      onOpenChange(false);
+      onSelectMoonPay();
     }
   };
 
@@ -139,17 +119,10 @@ export default function DepositOptionsDialog({
           <div className="flex justify-end w-full gap-3 pb-6 px-2">
             <button
               onClick={handleContinue}
-              disabled={!depositOption || isLoading}
+              disabled={!depositOption}
               className="bg-primary disabled:opacity-60 disabled:cursor-not-allowed text-white py-[11px] px-4 rounded-xl font-semibold text-sm hover:bg-[#00363d] transition cursor-pointer"
             >
-              {isLoading ? (
-                <>
-                  <div className="h-[14px] w-[14px] animate-spin rounded-full border-b-2 border-white inline-block mr-2" />
-                  Loading...
-                </>
-              ) : (
-                "Continue"
-              )}
+              Continue
             </button>
           </div>
         </div>

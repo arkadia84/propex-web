@@ -1,9 +1,10 @@
 "use client";
 
+import dynamic from "next/dynamic";
+
 import ProfileCard from "@/app/_components/wallet/ProfileCard";
 import PropertyCard from "@/app/_components/wallet/PropertyCard";
-import DepositOptionsDialog from "@/app/_components/wallet/DepositOptionsDialog";
-import ReceiveTokenDialog from "@/app/_components/wallet/ReceiveTokenDialog";
+import ReceiveTokenDialogV2 from "@/app/_components/wallet/ReceiveTokenDialogV2";
 import SendTokenDialog from "@/app/_components/wallet/SendTokenDialog";
 import TabNavigation from "@/app/_components/wallet/TabNavigation";
 import TokenCard from "@/app/_components/wallet/TokenCard";
@@ -13,6 +14,8 @@ import { getTransaction, getWallet, getListNFT, getWalletRefresh } from "@/app/_
 import { ITransaction, IWallet, IResponseGetListNFT } from "@/app/_types/wallet";
 import React, { useEffect, useState, useMemo } from "react";
 import { useUser } from "@/app/_providers/UserProvider";
+
+const MoonPayProvider = dynamic(() => import('@moonpay/moonpay-react').then(mod => mod.MoonPayProvider), { ssr: false });
 
 const Wallet = () => {
   const [activeTab, setActiveTab] = useState<"token" | "nft" | "transactions">("token");
@@ -30,7 +33,6 @@ const Wallet = () => {
   const [nfts, setNfts] = useState<IResponseGetListNFT[] | undefined>();
 
   const [showSendDialog, setShowSendDialog] = useState(false);
-  const [showDepositOptionsDialog, setShowDepositOptionsDialog] = useState(false);
   const [showReceiveDialog, setShowReceiveDialog] = useState(false);
 
   // Memoize balance calculation to avoid re-computing
@@ -104,7 +106,7 @@ const Wallet = () => {
                   user={userInfo}
                   amount={balance}
                   onSendClick={() => setShowSendDialog(true)}
-                  onReceiveClick={() => setShowDepositOptionsDialog(true)}
+                  onReceiveClick={() => setShowReceiveDialog(true)}
                   image="/images/bg-profile-card.png"
                 />
               )}
@@ -223,14 +225,15 @@ const Wallet = () => {
         onOpenChange={setShowSendDialog}
         token={wallets || []}
       />
-      <DepositOptionsDialog
-        open={showDepositOptionsDialog}
-        onOpenChange={setShowDepositOptionsDialog}
-        onSelectCryptoTransfer={() => setShowReceiveDialog(true)}
-      />
-      <ReceiveTokenDialog open={showReceiveDialog} onOpenChange={setShowReceiveDialog} />
+      <ReceiveTokenDialogV2 open={showReceiveDialog} onOpenChange={setShowReceiveDialog} />
     </div>
   );
 };
 
-export default Wallet;
+export default function WalletContainer({ children }: { children: React.ReactNode }) {
+  return (
+    <MoonPayProvider apiKey={process.env.NEXT_PUBLIC_MOONPAY_API_KEY ?? ""}>
+      <Wallet />
+    </MoonPayProvider>
+  );
+}
