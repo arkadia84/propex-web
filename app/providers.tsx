@@ -1,4 +1,6 @@
 "use client";
+
+import dynamic from "next/dynamic";
 import { ReactQueryProvider } from "./_providers/ReactQueryProvider";
 import { GlobalContextProvider } from "./_providers/GlobalContextProvider";
 import { Web3Provider } from "./_providers/Web3Provider";
@@ -11,26 +13,30 @@ import { Suspense } from "react";
 import { LoadingState } from "./_components/ui/LoadingState";
 import { SessionProvider } from "next-auth/react";
 
+const MoonPayProvider = dynamic(() => import('@moonpay/moonpay-react').then(mod => mod.MoonPayProvider), { ssr: false });
+
 export const Providers = ({ children }: { children: React.ReactNode }) => {
   return (
-    <SessionProvider refetchInterval={0} refetchOnWindowFocus={false}>
-      <SessionContextProvider>
-        <ReactQueryProvider>
-          <UserProvider>
-            <GlobalContextProvider>
-              <Web3Provider>
-                <Suspense fallback={<LoadingState isLoading={true} message="Loading..." />}>
-                  <UnifiedAuthProvider>
-                    <ChatProvider>
-                      <AuthGuard>{children}</AuthGuard>
-                    </ChatProvider>
-                  </UnifiedAuthProvider>
-                </Suspense>
-              </Web3Provider>
-            </GlobalContextProvider>
-          </UserProvider>
-        </ReactQueryProvider>
-      </SessionContextProvider>
-    </SessionProvider>
+    <MoonPayProvider apiKey={process.env.NEXT_PUBLIC_MOONPAY_API_KEY ?? ""}>
+      <SessionProvider refetchInterval={0} refetchOnWindowFocus={false}>
+        <SessionContextProvider>
+          <ReactQueryProvider>
+            <UserProvider>
+              <GlobalContextProvider>
+                <Web3Provider>
+                  <Suspense fallback={<LoadingState isLoading={true} message="Loading..." />}>
+                    <UnifiedAuthProvider>
+                      <ChatProvider>
+                        <AuthGuard>{children}</AuthGuard>
+                      </ChatProvider>
+                    </UnifiedAuthProvider>
+                  </Suspense>
+                </Web3Provider>
+              </GlobalContextProvider>
+            </UserProvider>
+          </ReactQueryProvider>
+        </SessionContextProvider>
+      </SessionProvider>
+    </MoonPayProvider>
   );
 };

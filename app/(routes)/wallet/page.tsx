@@ -2,6 +2,7 @@
 
 import ProfileCard from "@/app/_components/wallet/ProfileCard";
 import PropertyCard from "@/app/_components/wallet/PropertyCard";
+import DepositOptionsDialog from "@/app/_components/wallet/DepositOptionsDialog";
 import ReceiveTokenDialog from "@/app/_components/wallet/ReceiveTokenDialog";
 import SendTokenDialog from "@/app/_components/wallet/SendTokenDialog";
 import TabNavigation from "@/app/_components/wallet/TabNavigation";
@@ -29,6 +30,7 @@ const Wallet = () => {
   const [nfts, setNfts] = useState<IResponseGetListNFT[] | undefined>();
 
   const [showSendDialog, setShowSendDialog] = useState(false);
+  const [showDepositOptionsDialog, setShowDepositOptionsDialog] = useState(false);
   const [showReceiveDialog, setShowReceiveDialog] = useState(false);
 
   // Memoize balance calculation to avoid re-computing
@@ -102,7 +104,7 @@ const Wallet = () => {
                   user={userInfo}
                   amount={balance}
                   onSendClick={() => setShowSendDialog(true)}
-                  onReceiveClick={() => setShowReceiveDialog(true)}
+                  onReceiveClick={() => setShowDepositOptionsDialog(true)}
                   image="/images/bg-profile-card.png"
                 />
               )}
@@ -220,6 +222,11 @@ const Wallet = () => {
         open={showSendDialog}
         onOpenChange={setShowSendDialog}
         token={wallets || []}
+      />
+      <DepositOptionsDialog
+        open={showDepositOptionsDialog}
+        onOpenChange={setShowDepositOptionsDialog}
+        onSelectCryptoTransfer={() => setShowReceiveDialog(true)}
       />
       <ReceiveTokenDialog open={showReceiveDialog} onOpenChange={setShowReceiveDialog} />
     </div>

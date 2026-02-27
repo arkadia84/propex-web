@@ -9,3 +9,5 @@ export const APP_URL = process.env.NEXT_PUBLIC_APP_URL;
 export const BOOK_DEMO_URL =
   process.env.NEXT_PUBLIC_BOOK_DEMO_URL ||
   "https://cal.com/yacine-terai/propex-app-demo-call";
+
+export const MOONPAY_URL = process.env.NEXT_PUBLIC_MOONPAY_URL;
