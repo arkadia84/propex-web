@@ -7,13 +7,17 @@ import Image from "next/image";
 import { FC, useEffect, useState } from "react";
 import { CheckIcon, MinusIcon, PlusIcon } from "../Icons";
 import Modal from "../ui/Modal";
+import { useQuery } from "@tanstack/react-query";
+import { getDetailProperty } from "@/app/_services/property";
 
 interface IModalBuyTokenProps {
   visible: boolean;
   setVisible: (visible: boolean) => void;
   setVisibleModalProceedPayment: (visible: boolean) => void;
-  property: DataProperty;
+  propertyId: string | number;
+  property?: DataProperty | null;
   setDataBuyToken: (data: IDataBuyToken) => void;
+  onPropertyLoaded?: (property: DataProperty) => void;
   isInvestor?: boolean;
 }
 
@@ -21,10 +25,32 @@ const ModalBuyToken: FC<IModalBuyTokenProps> = ({
   visible,
   setVisible,
   setVisibleModalProceedPayment,
-  property,
+  propertyId,
+  property: initialProperty,
   setDataBuyToken,
+  onPropertyLoaded,
   isInvestor = false,
 }) => {
+  const {
+    data: propertyData,
+    isLoading: isLoadingProperty,
+    isFetching: isFetchingProperty,
+  } = useQuery({
+    queryKey: ["property", String(propertyId)],
+    queryFn: () => getDetailProperty(String(propertyId)).then((res) => res.data),
+    enabled: visible && !!propertyId && propertyId !== 0,
+    initialData: initialProperty ?? undefined,
+  });
+
+  const property = propertyData ?? initialProperty;
+  const isLoading = (isLoadingProperty || isFetchingProperty) && !property;
+
+  useEffect(() => {
+    if (property && onPropertyLoaded) {
+      onPropertyLoaded(property);
+    }
+  }, [property, onPropertyLoaded]);
+
   // State
   const [tokenCount, setTokenCount] = useState<number | string>(property?.minPurchase || 1);
   const [sliderValue, setSliderValue] = useState(0);
@@ -33,7 +59,7 @@ const ModalBuyToken: FC<IModalBuyTokenProps> = ({
 
   const { user } = useUser();
   // Calculate max token available for purchase
-  const maxAvailableTokens = property?.tokenTotal - property?.tokenPurchased || 0;
+  const maxAvailableTokens = (property?.tokenTotal ?? 0) - (property?.tokenPurchased ?? 0);
 
   // Calculate ownership percentage
   const ownershipPercentage = property
@@ -128,58 +154,70 @@ const ModalBuyToken: FC<IModalBuyTokenProps> = ({
 
   return (
     <Modal isOpen={visible} onClose={() => setVisible(false)} title="Buy Token">
-      <div className="mb-[13px] px-5 py-6 pb-0">
+      <div className={`relative mb-[13px] px-5 py-6 pb-0 ${isLoading ? "min-h-[300px]" : ""}`}>
+        {/* Loading overlay */}
+        {isLoading && (
+          <div className="absolute inset-0 z-10 flex items-center justify-center rounded-xl bg-white/80 backdrop-blur-sm">
+            <div className="h-10 w-10 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+          </div>
+        )}
+
         {/* Property Card */}
-        <PropertyCard property={property} soldPercentage={soldPercentage} />
+        {property && <PropertyCard property={property} soldPercentage={soldPercentage} />}
 
-        {/* Buy Ownership Token */}
-        <div className="mb-4">
-          <div className="text-foreground mb-2 font-semibold">Buy Ownership Token</div>
+        {/* Buy Ownership Token - only show when property is loaded */}
+        {property && (
+          <>
+            <div className="mb-4">
+              <div className="text-foreground mb-2 font-semibold">Buy Ownership Token</div>
 
-          {/* Token Counter */}
-          <TokenCounter
-            tokenCount={Number(tokenCount)}
-            onDecrement={decrementToken}
-            onIncrement={incrementToken}
-            onChange={handleTokenInput}
-            minPurchase={property?.minPurchase || 0}
-            maxAvailable={maxAvailableTokens}
-          />
+              {/* Token Counter */}
+              <TokenCounter
+                tokenCount={Number(tokenCount)}
+                onDecrement={decrementToken}
+                onIncrement={incrementToken}
+                onChange={handleTokenInput}
+                minPurchase={property?.minPurchase || 0}
+                maxAvailable={maxAvailableTokens}
+              />
 
-          {/* Slider */}
-          <TokenSlider
-            sliderValue={property?.tokenTotal === 1 ? 100 : sliderValue}
-            soldPercentage={soldPercentage}
-            onChange={handleSliderChange}
-            maxAvailable={maxAvailableTokens}
-            minPurchase={property?.tokenTotal === 1 ? 0 : property?.minPurchase || 0}
-          />
-        </div>
+              {/* Slider */}
+              <TokenSlider
+                sliderValue={property?.tokenTotal === 1 ? 100 : sliderValue}
+                soldPercentage={soldPercentage}
+                onChange={handleSliderChange}
+                maxAvailable={maxAvailableTokens}
+                minPurchase={property?.tokenTotal === 1 ? 0 : property?.minPurchase || 0}
+              />
+            </div>
 
-        {/* Price & Shares Summary */}
-        {}
-        <PriceSummary
-          totalPrice={totalPrice}
-          ownershipPercentage={ownershipPercentage}
-          balance={user?.wallets?.find((wallet: any) => wallet.symbol === "USDC")?.balance || 0}
-        />
+            {/* Price & Shares Summary */}
+            <PriceSummary
+              totalPrice={totalPrice}
+              ownershipPercentage={ownershipPercentage}
+              balance={user?.wallets?.find((wallet: any) => wallet.symbol === "USDC")?.balance || 0}
+            />
+          </>
+        )}
       </div>
 
       {/* Terms & Buy Button */}
-      <FooterActions
-        agreedTermsAndConditions={agreedTermsAndConditions}
-        setAgreedTermsAndConditions={setAgreedTermsAndConditions}
-        agreedPurchaseAgreement={agreedPurchaseAgreement}
-        setAgreedPurchaseAgreement={setAgreedPurchaseAgreement}
-        tokenCount={Number(tokenCount)}
-        onBuyClick={() => {
-          setVisibleModalProceedPayment(true);
-          setVisible(false);
-        }}
-        setVisibleModalTermsAndConditions={() => {
-          setVisible(false);
-        }}
-      />
+      {property && (
+        <FooterActions
+          agreedTermsAndConditions={agreedTermsAndConditions}
+          setAgreedTermsAndConditions={setAgreedTermsAndConditions}
+          agreedPurchaseAgreement={agreedPurchaseAgreement}
+          setAgreedPurchaseAgreement={setAgreedPurchaseAgreement}
+          tokenCount={Number(tokenCount)}
+          onBuyClick={() => {
+            setVisibleModalProceedPayment(true);
+            setVisible(false);
+          }}
+          setVisibleModalTermsAndConditions={() => {
+            setVisible(false);
+          }}
+        />
+      )}
     </Modal>
   );
 };

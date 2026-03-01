@@ -112,7 +112,6 @@ const PropertyPage = () => {
   const [showWaitlistAnimation, setShowWaitlistAnimation] = useState(false);
   const [waitlistAnimationKey, setWaitlistAnimationKey] = useState(0);
   const [visibleKYCDialog, setVisibleKYCDialog] = useState(false);
-  const [kycFormData, setKycFormData] = useState({ isVerified: false });
   const [currentImage, setCurrentImage] = useState(1);
 
   // Section refs
@@ -200,6 +199,13 @@ const PropertyPage = () => {
   const handleCloseWaitlistModal = () => {
     setVisibleModalWaitlistSuccess(false);
     setShowWaitlistAnimation(false);
+  };
+
+  const handleSuccessVerification = () => {
+    setTimeout(() => {
+      setVisibleKYCDialog(false);
+      setVisibleModalBuyToken(true);
+    }, 2500);
   };
 
   // Update active tab on scroll
@@ -905,7 +911,8 @@ const PropertyPage = () => {
         <ModalBuyToken
           visible={visibleModalBuyToken}
           setVisible={setVisibleModalBuyToken}
-          property={property as DataProperty}
+          propertyId={id as string}
+          property={property}
           setDataBuyToken={setDataBuyToken}
           setVisibleModalProceedPayment={setVisibleModalProceedPayment}
           isInvestor={true}
@@ -945,6 +952,7 @@ const PropertyPage = () => {
         <KYCDialog
           isOpen={visibleKYCDialog}
           onClose={() => setVisibleKYCDialog(false)}
+          onSuccessVerification={handleSuccessVerification}
         />
       </div>
     </>
