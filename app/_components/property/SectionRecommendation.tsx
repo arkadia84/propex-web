@@ -6,7 +6,6 @@ import { DataProperty, IDataBuyToken } from "@/app/_types/property";
 import { SellingFastIcon } from "@/app/_components/Icons";
 import { getPropertyType } from "@/app/_helpers";
 import ModalBuyToken from "@/app/_components/property/ModalBuyToken";
-import { getDetailProperty } from "@/app/_services/property";
 
 interface PropertyStatus {
   title: string;
@@ -52,7 +51,7 @@ export default function SectionRecommendation({ propertyId }: SectionRecommendat
   const [error, setError] = useState<string | null>(null);
   const [visibleModalBuyToken, setVisibleModalBuyToken] = useState(false);
   const [visibleModalProceedPayment, setVisibleModalProceedPayment] = useState(false);
-  const [activeProperty, setActiveProperty] = useState<DataProperty | undefined>();
+  const [activePropertyId, setActivePropertyId] = useState<number | undefined>();
   const [dataBuyToken, setDataBuyToken] = useState<IDataBuyToken | undefined>({
     tokenCount: 0,
     price: 0,
@@ -126,14 +125,15 @@ export default function SectionRecommendation({ propertyId }: SectionRecommendat
     fetchRecommendations();
   }, [propertyId]);
 
-  const renderLinkItem = (item: Property) => <PropertyCard property={item} onShowBuy={() => {
-    getDetailProperty(item.id.toString())
-      .then((res) => {
-        setActiveProperty(res.data);
-      })
-      .catch((err) => {});
-    setVisibleModalBuyToken(true);
-  }} />;
+  const renderLinkItem = (item: Property) => (
+    <PropertyCard
+      property={item}
+      onShowBuy={() => {
+        setActivePropertyId(item.id);
+        setVisibleModalBuyToken(true);
+      }}
+    />
+  );
 
   if (isLoading) {
     return (
@@ -172,8 +172,8 @@ export default function SectionRecommendation({ propertyId }: SectionRecommendat
     <ModalBuyToken
       visible={visibleModalBuyToken}
       setVisible={setVisibleModalBuyToken}
+      propertyId={activePropertyId ?? 0}
       setVisibleModalProceedPayment={setVisibleModalProceedPayment}
-      property={activeProperty as DataProperty}
       setDataBuyToken={setDataBuyToken}
     />
     </section>

@@ -39,7 +39,6 @@ import { useClickOutside } from "@/app/_hooks/useClickOutside";
 import { calculateFinancingDuration, getInitials } from "@/app/_libs/utils";
 import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
 import { useUser } from "@/app/_providers/UserProvider";
-import { postVerifiedStatus } from "@/app/_services/auth";
 import {
   checkWaitlist,
   getDetailProperty,
@@ -114,7 +113,6 @@ const PropertyPage = () => {
   const [showWaitlistAnimation, setShowWaitlistAnimation] = useState(false);
   const [waitlistAnimationKey, setWaitlistAnimationKey] = useState(0);
   const [visibleKYCDialog, setVisibleKYCDialog] = useState(false);
-  const [kycFormData, setKycFormData] = useState({ isVerified: false });
   const [currentImage, setCurrentImage] = useState(1);
 
   // Section refs
@@ -204,6 +202,10 @@ const PropertyPage = () => {
     setShowWaitlistAnimation(false);
   };
 
+  const handleSuccessVerification = () => {
+    setVisibleKYCDialog(false);
+  };
+
   // Update active tab on scroll
   useEffect(() => {
     const handleScroll = () => {
@@ -268,30 +270,6 @@ const PropertyPage = () => {
       setWaitinglistStatus();
     }
   }, [property?.id, property?.isComingSoon, user]);
-
-  // Handler for KYC form data updates
-  const handleKYCFormDataUpdate = async (data: Partial<{ isVerified: boolean }>) => {
-    setKycFormData((prev) => ({ ...prev, ...data }));
-
-    // If verification is complete, update backend and proceed with purchase
-    if (data.isVerified) {
-      try {
-        // Update verification status in backend
-        await postVerifiedStatus({ verified: true });
-
-        // Close KYC dialog
-        setVisibleKYCDialog(false);
-
-        // Show success message
-        toast.success("Account verified successfully! You can now purchase tokens.");
-
-        // Refresh the page to update session
-        router.refresh();
-      } catch (error: any) {
-        toast.error(error?.response?.data?.message || "Failed to update verification status");
-      }
-    }
-  };
 
   useEffect(() => {
     setTmpPath(`/property/${id}`);
@@ -931,7 +909,8 @@ const PropertyPage = () => {
         <ModalBuyToken
           visible={visibleModalBuyToken}
           setVisible={setVisibleModalBuyToken}
-          property={property as DataProperty}
+          propertyId={id as string}
+          property={property}
           setDataBuyToken={setDataBuyToken}
           setVisibleModalProceedPayment={setVisibleModalProceedPayment}
           isInvestor={true}
@@ -971,6 +950,7 @@ const PropertyPage = () => {
         <KYCDialog
           isOpen={visibleKYCDialog}
           onClose={() => setVisibleKYCDialog(false)}
+          onSuccessVerification={handleSuccessVerification}
         />
       </div>
     </>

@@ -2,15 +2,13 @@
 import React, { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import toast from "react-hot-toast";
 
 import PropertyCard from "../../_components/home/PropertyCard";
 import FilterTabs from "../../_components/home/FilterTabs";
 import { SellingFastIcon } from "@/app/_components/Icons";
 import FilterModal from "@/app/_components/home/FilterModal";
-import { getDetailProperty, getProperty } from "../../_services/property";
+import { getProperty } from "../../_services/property";
 import { DataProperty, IDataBuyToken, PropertyParams } from "../../_types/property";
 import PropertyCardSkeleton from "../../_components/home/PropertyCardSkeleton";
 import { formatNumber, getPropertyType } from "@/app/_helpers";
@@ -22,8 +20,6 @@ import KYCDialog from "@/app/_components/register/KYCDialogV2";
 import { IModalNotif } from "@/app/_types/modalNotif";
 import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
 import ModalNotif from "@/app/_components/property/ModalNotif";
-import { postVerifiedStatus } from "@/app/_services/auth";
-import { getInfo } from "@/app/_services/auth";
 import { useUser } from "@/app/_providers/UserProvider";
 import ModalAddFunds from "@/app/_components/property/ModalAddFunds";
 import { DoubleArrowRight } from "@/app/_components/Icons";
@@ -68,7 +64,6 @@ interface Property {
 }
 
 export default function HomePage() {
-  const router = useRouter();
   const [isMinimized, setIsMinimized] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedPropertyId, setSelectedPropertyId] = useState<number | undefined>(undefined);
@@ -76,6 +71,8 @@ export default function HomePage() {
   const [isLoading, setIsLoading] = useState(true);
   const [isMobileExpanded, setIsMobileExpanded] = useState(false);
   const [isHidePropList, setIsHidePropList] = useState(false);
+  // Only when the user clicks on the "Buy" button and the user is not verified, we will set the chosen property id
+  const [chosenPropertyId, setChosenPropertyId] = useState<number | undefined>(undefined);
 
   // Modal State
   const [visibleModalBuyToken, setVisibleModalBuyToken] = useState(false);
@@ -98,7 +95,6 @@ export default function HomePage() {
   });
   const { state, dispatch } = useGlobalContext();
   const [showWaitlistAnimation, setShowWaitlistAnimation] = useState(false);
-  const [kycFormData, setKycFormData] = useState({ isVerified: false });
   const { user: userInfo } = useUser();
   const [params, setParams] = useState<PropertyParams>({
     filterKeys: "",
@@ -169,35 +165,6 @@ export default function HomePage() {
     getData(params);
   }, [params]);
 
-  // Handler for KYC form data updates
-  const handleKYCFormDataUpdate = async (data: Partial<{ isVerified: boolean }>) => {
-    setKycFormData((prev) => ({ ...prev, ...data }));
-
-    // If verification is complete, update backend and proceed with purchase
-    if (data.isVerified) {
-      try {
-        // Update verification status in backend
-        await postVerifiedStatus({ verified: true });
-
-        // Refresh user info to get updated verification status
-        const userInfo = await getInfo();
-
-        // Update global state with new user info
-        dispatch({ user: userInfo.data });
-
-        // Close KYC dialog
-        setVisibleKYCDialog(false);
-
-        // Show success message
-        toast.success("Account verified successfully! You can now purchase tokens.");
-
-        router.refresh();
-      } catch (error: any) {
-        toast.error(error?.response?.data?.message || "Failed to update verification status");
-      }
-    }
-  };
-
   const handleCloseWaitlistModal = () => {
     setVisibleModalWaitlistSuccess(false);
     setShowWaitlistAnimation(false);
@@ -209,6 +176,11 @@ export default function HomePage() {
 
   const toggleMobileExpand = () => {
     setIsMobileExpanded(!isMobileExpanded);
+  };
+
+  const handleSuccessVerification = () => {
+    setVisibleKYCDialog(false);
+    setVisibleModalBuyToken(true);
   };
 
   return (
@@ -268,19 +240,14 @@ export default function HomePage() {
                       key={property.id}
                       property={property}
                       onShowKYC={() => setVisibleKYCDialog(true)}
-                      onShowBuy={async () => {
+                      onShowBuy={() => {
                         if (!userInfo) {
                           window.location.href = "/login";
+                        } else if (!userInfo.verified) {
+                          setChosenPropertyId(property.id);
+                          setVisibleKYCDialog(true);
                         } else {
-                          if (!userInfo.verified) {
-                            setVisibleKYCDialog(true);
-                            return;
-                          }
-                          getDetailProperty(property.id.toString())
-                            .then((res) => {
-                              setProperty(res.data);
-                            })
-                            .catch((err) => {});
+                          setChosenPropertyId(property.id);
                           setVisibleModalBuyToken(true);
                         }
                       }}
@@ -337,19 +304,14 @@ export default function HomePage() {
                   key={property.id}
                   property={property}
                   onShowKYC={() => setVisibleKYCDialog(true)}
-                  onShowBuy={async () => {
+                  onShowBuy={() => {
                     if (!userInfo) {
                       window.location.href = "/login";
+                    } else if (!userInfo.verified) {
+                      setChosenPropertyId(property.id);
+                      setVisibleKYCDialog(true);
                     } else {
-                      if (!userInfo.verified) {
-                        setVisibleKYCDialog(true);
-                        return;
-                      }
-                      getDetailProperty(property.id.toString())
-                        .then((res) => {
-                          setProperty(res.data);
-                        })
-                        .catch((err) => {});
+                      setChosenPropertyId(property.id);
                       setVisibleModalBuyToken(true);
                     }
                   }}
@@ -418,8 +380,9 @@ export default function HomePage() {
       <ModalBuyToken
         visible={visibleModalBuyToken}
         setVisible={setVisibleModalBuyToken}
-        property={property as DataProperty}
+        propertyId={chosenPropertyId ?? 0}
         setDataBuyToken={setDataBuyToken}
+        onPropertyLoaded={setProperty}
         setVisibleModalProceedPayment={setVisibleModalProceedPayment}
         isInvestor={true}
       />
@@ -458,6 +421,7 @@ export default function HomePage() {
       <KYCDialog
         isOpen={visibleKYCDialog}
         onClose={() => setVisibleKYCDialog(false)}
+        onSuccessVerification={handleSuccessVerification}
       />
     </div>
   );

@@ -833,7 +833,8 @@ const PropertyPage = () => {
       <ModalBuyToken
         visible={visibleModalBuyToken}
         setVisible={setVisibleModalBuyToken}
-        property={property as DataProperty}
+        propertyId={id as string}
+        property={property}
         setDataBuyToken={setDataBuyToken}
         setVisibleModalProceedPayment={setVisibleModalProceedPayment}
       />

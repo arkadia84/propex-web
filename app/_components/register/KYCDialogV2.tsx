@@ -9,15 +9,16 @@ import { toast } from "react-hot-toast";
 interface KYCDialogV2Props {
   isOpen: boolean;
   onClose: () => void;
+  onSuccessVerification: () => void;
   formData?: {
     isVerified: boolean;
   };
-  updateFormData?: (data: Partial<{ isVerified: boolean }>) => void;
 }
 
 export const KYCDialogV2: React.FC<KYCDialogV2Props> = ({
   isOpen,
   onClose,
+  onSuccessVerification,
 }) => {
   const { user } = useUser();
   const [verificationUrl, setVerificationUrl] = useState<string | null>(null);
@@ -67,6 +68,19 @@ export const KYCDialogV2: React.FC<KYCDialogV2Props> = ({
     }
   }, [isOpen, user]);
 
+  useEffect(() => {
+    const handleMessage = (event: MessageEvent) => {
+      if (event.origin !== 'https://verify.didit.me') return;
+      
+      if (event.data?.type === 'verification_complete') {
+        onSuccessVerification();
+      }
+    };
+
+    window.addEventListener('message', handleMessage);
+    return () => window.removeEventListener('message', handleMessage);
+  }, [onClose]);
+
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="KYC Verification">
       <div className="px-6 py-4">
@@ -95,7 +109,7 @@ export const KYCDialogV2: React.FC<KYCDialogV2Props> = ({
               src={verificationUrl}
               className="h-[600px] w-full rounded-lg border border-border"
               title="KYC Verification"
-              allow="camera; microphone"
+              allow="camera; microphone; fullscreen; autoplay; encrypted-media"
             />
           </div>
         )}
