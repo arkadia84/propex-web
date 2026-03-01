@@ -1388,7 +1388,7 @@ export function CheckIcon(props: React.SVGProps<SVGSVGElement>) {
     >
       <path
         d="M16.6634 5L7.49675 14.1667L3.33008 10"
-        stroke="white"
+        stroke="currentColor"
         strokeWidth="1.66667"
         strokeLinecap="round"
         strokeLinejoin="round"

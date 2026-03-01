@@ -86,7 +86,6 @@ const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "628810379586
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://dev.propex.app";
 
 const PropertyPage = () => {
-  const router = useRouter();
   const { id } = useParams();
   const { user, setTmpPath } = useUser();
   const { state: globalState } = useGlobalContext();
