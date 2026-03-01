@@ -203,7 +203,10 @@ const PropertyPage = () => {
   };
 
   const handleSuccessVerification = () => {
-    setVisibleKYCDialog(false);
+    setTimeout(() => {
+      setVisibleKYCDialog(false);
+      setVisibleModalBuyToken(true);
+    }, 2500);
   };
 
   // Update active tab on scroll

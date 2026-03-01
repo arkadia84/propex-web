@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Modal from "@/app/_components/ui/Modal";
 import { requestVerification } from "@/app/_services/verification";
 import { useUser } from "@/app/_providers/UserProvider";
@@ -15,43 +15,63 @@ interface KYCDialogV2Props {
   };
 }
 
+const DIDIT_WS_BASE = "wss://verification.didit.me/ws/session_status/";
+const DIDIT_ORIGIN = "https://verify.didit.me";
+
 export const KYCDialogV2: React.FC<KYCDialogV2Props> = ({
   isOpen,
   onClose,
   onSuccessVerification,
 }) => {
-  const { user } = useUser();
+  const { user, refetchUser } = useUser();
   const [verificationUrl, setVerificationUrl] = useState<string | null>(null);
+  const [sessionToken, setSessionToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const hasHandledRef = useRef(false);
+  const wsRef = useRef<WebSocket | null>(null);
+
+  const handleSuccess = useCallback(() => {
+    if (hasHandledRef.current) return;
+    hasHandledRef.current = true;
+
+    refetchUser();
+    onSuccessVerification();
+  }, [onSuccessVerification, refetchUser]);
+
   useEffect(() => {
     if (isOpen && user) {
+      hasHandledRef.current = false;
+
       const fetchVerificationUrl = async () => {
         setIsLoading(true);
         setError(null);
         setVerificationUrl(null);
+        setSessionToken(null);
 
         try {
           if (!user.email) {
             throw new Error("User email is required for verification");
           }
 
-          // Phone number might not be available in user data, using empty string as fallback
           const response = await requestVerification({
             userId: user.id,
             email: user.email,
-            phoneNumber: "", // API requires this field, but it may not be available in user data
+            phoneNumber: "",
           });
 
           if (response.data) {
             setVerificationUrl(response.data.url);
+            setSessionToken(response.data.tokenId);
           } else {
             throw new Error("No verification URL returned from API");
           }
         } catch (err: any) {
           const errorMessage =
-            err?.response?.data?.message || err?.message || "Failed to load verification session";
+            err?.response?.data?.message ||
+            err?.message ||
+            "Failed to load verification session";
           setError(errorMessage);
           toast.error(errorMessage);
         } finally {
@@ -61,25 +81,79 @@ export const KYCDialogV2: React.FC<KYCDialogV2Props> = ({
 
       fetchVerificationUrl();
     } else if (!isOpen) {
-      // Reset state when modal closes
       setVerificationUrl(null);
+      setSessionToken(null);
       setError(null);
       setIsLoading(false);
+      hasHandledRef.current = false;
+
+      if (wsRef.current) {
+        wsRef.current.close();
+        wsRef.current = null;
+      }
     }
   }, [isOpen, user]);
 
   useEffect(() => {
-    const handleMessage = (event: MessageEvent) => {
-      if (event.origin !== 'https://verify.didit.me') return;
-      
-      if (event.data?.type === 'verification_complete') {
-        onSuccessVerification();
+    if (!isOpen || !sessionToken) return;
+
+    const wsUrl = `${DIDIT_WS_BASE}?session_token=${sessionToken}`;
+    const ws = new WebSocket(wsUrl);
+    wsRef.current = ws;
+
+    ws.onmessage = (event) => {
+      console.log(event);
+      try {
+        const data = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
+        const status = data?.status || data?.session_status;
+
+        if (status === "Approved" || status === "approved") {
+          handleSuccess();
+        }
+      } catch {
+        // ignore non-JSON messages
       }
     };
 
-    window.addEventListener('message', handleMessage);
-    return () => window.removeEventListener('message', handleMessage);
-  }, [onClose]);
+    ws.onerror = () => {
+      // WebSocket failed — postMessage fallback is still active
+    };
+
+    return () => {
+      ws.close();
+      wsRef.current = null;
+    };
+  }, [isOpen, sessionToken, handleSuccess]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleMessage = (event: MessageEvent) => {
+      if (event.origin !== DIDIT_ORIGIN) return;
+
+      let payload: any = event.data;
+      if (typeof payload === "string") {
+        try {
+          payload = JSON.parse(payload);
+        } catch {
+          return;
+        }
+      }
+
+      const type = payload?.type;
+      const status = payload?.status;
+
+      const isCompleteEvent =
+        type === "didit:verification:complete" || type === "verification_complete";
+
+      if (isCompleteEvent && (status === "Approved" || status === "approved" || !status)) {
+        handleSuccess();
+      }
+    };
+
+    window.addEventListener("message", handleMessage);
+    return () => window.removeEventListener("message", handleMessage);
+  }, [isOpen, handleSuccess]);
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="KYC Verification">

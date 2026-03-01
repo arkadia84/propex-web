@@ -179,8 +179,10 @@ export default function HomePage() {
   };
 
   const handleSuccessVerification = () => {
-    setVisibleKYCDialog(false);
-    setVisibleModalBuyToken(true);
+    setTimeout(() => {
+      setVisibleKYCDialog(false);
+      setVisibleModalBuyToken(true);
+    }, 2500);
   };
 
   return (
