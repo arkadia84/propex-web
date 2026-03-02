@@ -167,15 +167,33 @@ export default function ReceiveTokenDialogV2({
                   </div>
 
                   <div className="ml-9 flex flex-col gap-3">
-                    {/* Amount stepper */}
+                    {/* Amount input with stepper buttons */}
                     <div className="border border-border rounded-lg px-3 py-2.5 flex items-center justify-between">
-                      <div className="flex flex-col">
+                      <div className="flex flex-col flex-1 min-w-0">
                         <span className="text-xs text-secondary mb-0.5">Enter Amount</span>
-                        <span className="text-base font-medium text-foreground">{amount} USDC</span>
+                        <div className="flex items-baseline gap-1.5">
+                          <input
+                            type="number"
+                            min={1}
+                            value={amount}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              if (val === "") {
+                                setAmount(1);
+                                return;
+                              }
+                              const num = parseInt(val, 10);
+                              if (!isNaN(num) && num >= 1) setAmount(num);
+                            }}
+                            className="w-full min-w-0 text-base font-medium text-foreground bg-transparent outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                          />
+                          <span className="text-base font-medium text-foreground shrink-0">USDC</span>
+                        </div>
                       </div>
-                      <div className="flex flex-col gap-0.5">
+                      <div className="flex flex-col gap-0.5 ml-2 shrink-0">
                         <button
                           onClick={() => setAmount((a) => a + 1)}
+                          type="button"
                           className="cursor-pointer text-secondary hover:text-foreground transition-colors"
                           aria-label="Increase amount"
                         >
@@ -183,6 +201,7 @@ export default function ReceiveTokenDialogV2({
                         </button>
                         <button
                           onClick={() => setAmount((a) => Math.max(1, a - 1))}
+                          type="button"
                           className="cursor-pointer text-secondary hover:text-foreground transition-colors"
                           aria-label="Decrease amount"
                         >
