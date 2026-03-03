@@ -1,6 +1,6 @@
 "use client";
 
-import { BOOK_DEMO_URL } from "@/app/_config/appConfig";
+import { LINK_BUILD_WITH_PROPEX } from "@/app/_config/appConfig";
 import Image from "next/image";
 import { OutlineButton, SecondaryButton } from "../ui/Button";
 import { LazyMotion, domAnimation, m } from "motion/react";
@@ -48,7 +48,7 @@ export default function FooterCTA() {
 
           <div className="flex items-center justify-center gap-6">
             <SecondaryButton
-              onClick={() => window.open(BOOK_DEMO_URL, "_blank")}
+              onClick={() => window.open(LINK_BUILD_WITH_PROPEX, "_blank")}
             >
               Book Demo
             </SecondaryButton>
