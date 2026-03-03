@@ -103,37 +103,33 @@ export default function SectionDocuments({ documents }: SectionDocumentsProps) {
   return (
     <section>
       <h2 className="mb-4 text-lg font-semibold">Documents</h2>
-      <div className="grid grid-cols-2 gap-4 md:flex md:flex-row md:items-center">
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
         {docInfos.map((doc, i) => (
-          <div key={i} className="w-full">
+          <div key={i}>
             {doc.isValidUrl ? (
               <Link
                 href={doc.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="border-border-200 flex w-full flex-col items-start rounded-xl border bg-white px-3 py-3 shadow-sm transition-shadow hover:shadow-md md:max-w-[144px] md:min-w-[132px]"
+                className="border-border-200 flex w-full flex-col items-start rounded-xl border bg-white px-3 py-3 shadow-sm transition-shadow hover:shadow-md"
               >
                 <div className="bg-primary mb-4 rounded-lg p-2">
                   <DocumentOutlineIcon className="size-6 text-white" />
                 </div>
-                <div className="text-foreground mb-1 w-full truncate text-sm font-semibold md:max-w-[120px]">
+                <div className="text-foreground mb-1 w-full truncate text-sm font-semibold">
                   {doc.title}
                 </div>
-                <div className="w-full">
-                  <div className="text-secondary line-clamp-1 text-xs">{doc.type}</div>
-                </div>
+                <div className="text-secondary text-xs">{doc.type}</div>
               </Link>
             ) : (
-              <div className="border-border-200 flex w-full flex-col items-start rounded-xl border bg-gray-50 px-3 py-3 opacity-50 md:max-w-[144px] md:min-w-[132px]">
+              <div className="border-border-200 flex w-full flex-col items-start rounded-xl border bg-gray-50 px-3 py-3 opacity-50">
                 <div className="mb-4 rounded-lg bg-gray-400 p-2">
                   <DocumentOutlineIcon className="size-6 text-white" />
                 </div>
-                <div className="text-foreground mb-1 w-full truncate text-sm font-semibold md:max-w-[120px]">
+                <div className="text-foreground mb-1 w-full truncate text-sm font-semibold">
                   {doc.title}
                 </div>
-                <div className="w-full">
-                  <div className="text-secondary line-clamp-1 text-xs">{doc.type}</div>
-                </div>
+                <div className="text-secondary text-xs">{doc.type}</div>
               </div>
             )}
           </div>
