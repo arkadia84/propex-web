@@ -5,6 +5,9 @@ import Modal from "@/app/_components/ui/Modal";
 import { requestVerification } from "@/app/_services/verification";
 import { useUser } from "@/app/_providers/UserProvider";
 import { toast } from "react-hot-toast";
+import { getSession } from "next-auth/react";
+import { SOCKET_BASE_URL } from "@/app/_config/appConfig";
+import { io, Socket } from "socket.io-client";
 
 interface KYCDialogV2Props {
   isOpen: boolean;
@@ -31,6 +34,7 @@ export const KYCDialogV2: React.FC<KYCDialogV2Props> = ({
 
   const hasHandledRef = useRef(false);
   const wsRef = useRef<WebSocket | null>(null);
+  const verificationSocketRef = useRef<Socket | null>(null);
 
   const handleSuccess = useCallback(() => {
     if (hasHandledRef.current) return;
@@ -91,6 +95,11 @@ export const KYCDialogV2: React.FC<KYCDialogV2Props> = ({
         wsRef.current.close();
         wsRef.current = null;
       }
+      if (verificationSocketRef.current) {
+        verificationSocketRef.current.disconnect();
+        verificationSocketRef.current.removeAllListeners();
+        verificationSocketRef.current = null;
+      }
     }
   }, [isOpen, user]);
 
@@ -122,6 +131,54 @@ export const KYCDialogV2: React.FC<KYCDialogV2Props> = ({
     return () => {
       ws.close();
       wsRef.current = null;
+    };
+  }, [isOpen, sessionToken, handleSuccess]);
+
+  // Backend verification socket: when Didit webhook fires, BE sends verification:success
+  useEffect(() => {
+    if (!isOpen || !sessionToken || !SOCKET_BASE_URL) return;
+
+    let mounted = true;
+
+    (async () => {
+      const session = await getSession();
+      const token = session?.accessToken;
+      if (!token || !mounted) return;
+
+      const socket = io(`${SOCKET_BASE_URL}/verification`, {
+        query: { tokenId: sessionToken },
+        auth: { token },
+      });
+
+      if (!mounted) {
+        socket.disconnect();
+        return;
+      }
+
+      verificationSocketRef.current = socket;
+
+      socket.on("verification:ready", () => {
+        // Connected and bound to this user's verification
+      });
+
+      socket.on("verification:success", (data: { status?: string }) => {
+        if (data?.status === "approved") {
+          handleSuccess();
+        }
+      });
+
+      socket.on("verification:error", (data: { message?: string }) => {
+        toast.error(data?.message ?? "Verification error");
+      });
+    })();
+
+    return () => {
+      mounted = false;
+      if (verificationSocketRef.current) {
+        verificationSocketRef.current.disconnect();
+        verificationSocketRef.current.removeAllListeners();
+        verificationSocketRef.current = null;
+      }
     };
   }, [isOpen, sessionToken, handleSuccess]);
 
