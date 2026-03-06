@@ -8,4 +8,4 @@ export interface VerificationSession {
 }
 
 export const requestVerification = async (data: { userId: number, email: string, phoneNumber: string }): Promise<IResponseData<VerificationSession>> =>
-  await propexAPI.post<IResponseData<VerificationSession>>("/user/verification/session", data).then((res) => res.data);
+  await propexAPI.post<IResponseData<VerificationSession>>("/user/verification/session/request", data).then((res) => res.data);
