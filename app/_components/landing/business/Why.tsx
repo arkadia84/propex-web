@@ -90,7 +90,7 @@ function DeveloperCard() {
       icon: <RocketIcon />,
     },
     {
-      title: "1% fees vs. 5-10% brokers",
+      title: "2.5% fees vs. 5-10% brokers",
       description: "Significantly lower costs than traditional real estate",
       icon: <PercentageIcon />,
     },
