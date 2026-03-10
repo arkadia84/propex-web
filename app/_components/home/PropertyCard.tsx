@@ -2,7 +2,7 @@ import { formatNumber, toTitleCaseLocation } from "@/app/_helpers";
 import { useMediaQuery } from "@/app/_hooks/useMediaQuery";
 import { usePropertyWaitlist } from "@/app/_hooks/usePropertyWaitlist";
 import { calculateFinancingDuration, cn, getInitials } from "@/app/_libs/utils";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import React, { useRef, useState } from "react";

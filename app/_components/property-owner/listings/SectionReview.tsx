@@ -11,7 +11,7 @@ import { useClickOutside } from "@/app/_hooks/useClickOutside";
 import { PropertyStatus } from "@/app/_types/property";
 import { PropertyOwnerListingForm } from "@/app/_types/property-owner-listing";
 import { quillContentToText } from "@/app/_utils/quillDeltaParser";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion } from "motion/react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import React, { useEffect, useMemo, useRef, useState } from "react";

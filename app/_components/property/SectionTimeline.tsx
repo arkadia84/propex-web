@@ -2,7 +2,7 @@ import { BoughtIcon, ClockIcon, ExternalLinkIcon, MintIcon, SaleIcon, SoldIcon }
 import { formatNumber, parseFormattedNumber } from "@/app/_helpers";
 import { cn, getUrlExplorer, shortenAddress } from "@/app/_libs/utils";
 import { PropertyTimeline, TimelineStatus } from "@/app/_types/property";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion } from "motion/react";
 import React, { useMemo, useState } from "react";
 
 // Conditional Mapping

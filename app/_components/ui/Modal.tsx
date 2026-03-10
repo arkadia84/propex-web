@@ -1,5 +1,5 @@
 "use client";
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'motion/react';
 import React, { FC, useEffect, useRef } from 'react';
 import { CloseIcon } from '../Icons';
 

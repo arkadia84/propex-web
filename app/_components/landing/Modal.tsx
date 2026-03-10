@@ -1,6 +1,6 @@
 "use client";
 import React, { useEffect, useRef, FC } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "motion/react";
 import { CloseIcon } from "../Icons";
 
 interface IModalProps {

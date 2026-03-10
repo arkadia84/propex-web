@@ -9,7 +9,7 @@ import { getListProposal } from "@/app/_services/proposal";
 import { PortfolioItem } from "@/app/_types/portfolio";
 import { DataProperty } from "@/app/_types/property";
 import { IProposal } from "@/app/_types/proposal";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";

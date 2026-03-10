@@ -4,7 +4,7 @@ import { formatNumber, toTitleCaseLocation } from "@/app/_helpers";
 import { usePortfolio } from "@/app/_providers/PortfolioProvider";
 import { useUser } from "@/app/_providers/UserProvider";
 import { PortfolioProperty } from "@/app/_types/portfolio";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
