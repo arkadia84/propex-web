@@ -1,6 +1,6 @@
 "use client";
 import { cn } from "@/app/_libs/utils";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
 import React, { useEffect, useRef, useState } from "react";
 import { ChevronDownIcon, CloseIcon, SquaresIcon } from "../Icons";

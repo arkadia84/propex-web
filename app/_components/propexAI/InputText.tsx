@@ -3,7 +3,7 @@
 
 import { useChat } from "@/app/_hooks/useChat";
 import { cn } from "@/app/_libs/utils";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { SendIcon } from "../Icons";
 

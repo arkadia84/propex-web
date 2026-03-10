@@ -14,7 +14,7 @@ import { PortfolioItem } from "@/app/_types/portfolio";
 import { DataProperty } from "@/app/_types/property";
 import { IRequestProposal } from "@/app/_types/proposal";
 import { hasQuillContent } from "@/app/_utils/quillUtils";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
 import React, { useCallback, useEffect, useState } from "react";

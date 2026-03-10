@@ -2,7 +2,7 @@
 import { formatNumber, safePercent } from "@/app/_helpers";
 import { useUser } from "@/app/_providers/UserProvider";
 import { DataProperty, IDataBuyToken, LeaseType } from "@/app/_types/property";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import Image from "next/image";
 import { FC, useEffect, useState } from "react";
 import { CheckIcon, MinusIcon, PlusIcon } from "../Icons";

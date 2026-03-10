@@ -2,7 +2,7 @@ import { InfoIcon } from "@/app/_components/Icons";
 import { formatNumber, parseFormattedNumber } from "@/app/_helpers";
 import { ImperativeRef, PropertyOwnerListingForm } from "@/app/_types/property-owner-listing";
 import { validateListingInfo } from "@/app/_utils/validation";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion } from "motion/react";
 import React, { useImperativeHandle, useState } from "react";
 import { InputNumber } from "../../ui/InputNumber";
 import { Label } from "../../ui/Label";

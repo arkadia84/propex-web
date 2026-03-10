@@ -3,7 +3,7 @@
 import { formatNumber } from "@/app/_helpers";
 import { shortenAddress } from "@/app/_libs/utils";
 import { DataUserInfo } from "@/app/_types/auth";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import Image from "next/image";
 import React, { useEffect, useRef, useState } from "react";
 import { ArrowLeftIcon, CheckIcon, CopyIcon } from "../Icons";

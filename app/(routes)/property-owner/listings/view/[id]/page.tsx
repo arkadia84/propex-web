@@ -37,7 +37,7 @@ import {
   PropertyStatus,
 } from "@/app/_types/property";
 import { quillContentToText } from "@/app/_utils/quillDeltaParser";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion } from "motion/react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";

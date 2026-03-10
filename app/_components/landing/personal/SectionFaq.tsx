@@ -1,6 +1,6 @@
 "use client";
 import { LINK_FAQ } from "@/app/_config/appConfig";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import Image from "next/image";
 import { useState } from "react";
 import { ExternalLinkIcon, MinusIcon, PlusIcon } from "../../Icons";

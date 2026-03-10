@@ -1,5 +1,5 @@
 "use client";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useGlobalContext } from "../_providers/GlobalContextProvider";
@@ -181,8 +181,7 @@ const Header = () => {
               className="border-border text-foreground hover:bg-background-200 hidden cursor-pointer items-center gap-2 rounded-lg border bg-white px-2 py-2 text-sm transition sm:flex"
               onClick={handleBrowseAsBuyer}
             >
-
-              <span className="text-sm">{isSellerPage ? "Browse as Buyer" : "Back to Seller Mode"}</span>
+              <span className="text-sm">{isSellerPage ? "Buyer View" : "Back to Seller View"}</span>
             </button>
           )}
 

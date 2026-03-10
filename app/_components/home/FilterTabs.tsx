@@ -2,8 +2,8 @@
 import { FC, useEffect, useState } from "react";
 import { FiltersIcon } from "../../_components/Icons";
 import { PropertyParams } from "../../_types/property";
-import { motion, AnimatePresence } from "framer-motion";
-import { INDONESIA_CITIES_MAP } from "../../_constants/countries";
+import { motion, AnimatePresence } from "motion/react";
+import { INDONESIA_CITIES_MAP, THAILAND_CITIES_MAP } from "../../_constants/countries";
 
 interface IFilterTabsProps {
   isMinimized: boolean;
