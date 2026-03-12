@@ -11,4 +11,4 @@ export const getNotificationSocket = (): Socket | null => {
     autoConnect: true,
   });
   return socket;
-}; 
+};

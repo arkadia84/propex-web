@@ -415,9 +415,10 @@ export default function SendTokenDialog({
             <div className="flex justify-end border-t border-t-border-100 p-5">
               <Button
                 onClick={handleSend}
-                className="cursor-pointer rounded-xl bg-primary text-white hover:bg-emerald-700"
+                disabled={loading}
+                className="cursor-pointer rounded-xl bg-primary text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-70"
               >
-                Withdraw
+                {loading ? "Sending..." : "Withdraw"}
               </Button>
             </div>
           </>
@@ -562,7 +563,7 @@ export default function SendTokenDialog({
       case "success":
         return (
           <>
-            <div className="flex flex-col items-center px-5 pt-6 max-md:px-0">
+            <div className="flex flex-col items-center pt-4 max-md:px-0">
               <div className="mb-4 flex w-full items-center justify-center">
                 <Image
                   src={SuccessModal}
@@ -614,7 +615,7 @@ export default function SendTokenDialog({
                 </div>
               </div>
             </div>
-            <div className="flex justify-end border-t border-t-border-100 px-5 py-4">
+            <div className="flex justify-end border-t border-t-border-100 py-4">
               <Button
                 onClick={handleClose}
                 className="cursor-pointer rounded-xl bg-primary px-4 py-[9.5px] text-sm text-white hover:bg-emerald-700"

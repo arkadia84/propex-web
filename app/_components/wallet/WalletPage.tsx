@@ -10,8 +10,12 @@ import { RegularTransactionCard } from "@/app/_components/wallet/TransactionCard
 import { getPropertyType, toTitleCaseLocation } from "@/app/_helpers";
 import { getTransaction, getWallet, getListNFT, getWalletRefresh } from "@/app/_services/wallet";
 import { ITransaction, IWallet, IResponseGetListNFT } from "@/app/_types/wallet";
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useRef, useState, useMemo } from "react";
 import { useUser } from "@/app/_providers/UserProvider";
+import type { Socket } from "socket.io-client";
+import { getSession } from "next-auth/react";
+import { appConfig } from "@/app/_libs/config";
+import { io } from "socket.io-client";
 
 export default function WalletPage() {
   const [activeTab, setActiveTab] = useState<"token" | "nft" | "transactions">("token");
@@ -30,6 +34,8 @@ export default function WalletPage() {
 
   const [showSendDialog, setShowSendDialog] = useState(false);
   const [showReceiveDialog, setShowReceiveDialog] = useState(false);
+
+  const walletSocketRef = useRef<Socket | null>(null);
 
   // Memoize balance calculation to avoid re-computing
   const balance = useMemo(() => {
@@ -89,6 +95,66 @@ export default function WalletPage() {
       fetchAllData();
     }
   }, [userInfo?.id]); // Only re-fetch if user changes
+
+  // Socket: listen for balance updates so the UI updates instantly
+  useEffect(() => {
+    if (!userInfo?.id) return;
+
+    let mounted = true;
+    const userId = userInfo.id;
+
+    const refetchWallets = () => {
+      setIsWalletLoading(true);
+      Promise.all([
+        getWallet().then((res) => res?.data),
+        new Promise<void>((r) => setTimeout(r, 1000)),
+      ]).then(([data]) => {
+        if (data) setWallets(data);
+        setIsWalletLoading(false);
+      });
+    };
+
+    const handleConnect = () => {
+      if (!mounted || !walletSocketRef.current) return;
+      walletSocketRef.current.emit("join", `user:${userId}`);
+    };
+
+    (async () => {
+      const session = await getSession();
+      const token = session?.accessToken || "";
+      if (!token || !mounted) return;
+
+      const socket = io(`${appConfig.socketUrl}wallet`, {
+        auth: { token },
+      });
+      if (!socket || !mounted) return;
+
+      walletSocketRef.current = socket;
+
+      socket.emit("join", `user:${userId}`);
+
+      socket.on("connect", handleConnect);
+      socket.on("balance:updated", refetchWallets);
+      socket.on("wallet:update", refetchWallets);
+
+      if (socket.connected) {
+        handleConnect();
+      } else {
+        socket.connect();
+      }
+    })();
+
+    return () => {
+      mounted = false;
+      const socket = walletSocketRef.current;
+      if (socket) {
+        socket.off("connect", handleConnect);
+        socket.off("balance:updated", refetchWallets);
+        socket.off("wallet:update", refetchWallets);
+        walletSocketRef.current = null;
+      }
+    };
+  }, [userInfo?.id]);
 
   return (
     <div className="min-h-screen bg-border-300">
