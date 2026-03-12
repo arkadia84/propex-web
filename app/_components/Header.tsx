@@ -229,6 +229,12 @@ const Header = () => {
                     className="animate-fadeIn border-border-200 absolute right-0 z-50 mt-2 w-48 rounded-xl border bg-white p-1 shadow-lg"
                     tabIndex={-1}
                   >
+                    <div className="border-b border-border-200 md:hidden">
+                      <button className="flex items-center gap-2 hover:bg-background-200 w-full cursor-pointer rounded-xl px-4 py-2 text-left transition" onClick={() => router.push("/wallet")}>
+                        <Wallet2Icon className="text-primary size-4.5" />
+                        <span className="text-secondary">{shortenAddress(userInfo?.baseAddress || "")}</span>
+                      </button>
+                    </div>
                     {userInfo?.role === 1 && (
                       <button
                         className="hover:bg-background-200 w-full cursor-pointer rounded-xl px-4 py-2 text-left transition"
