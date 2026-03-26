@@ -54,7 +54,7 @@ export default function MoonPayDialog({
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="bg-white w-full max-w-[540px] p-0 overflow-hidden">
+        <DialogContent className="bg-white w-full max-w-[360px] lg:max-w-[540px] p-0 overflow-hidden flex flex-col h-[90vh] lg:h-auto">
           <div className="relative flex w-full items-center justify-center border-b border-b-border py-4">
             <button
               onClick={() => onOpenChange(false)}
@@ -68,7 +68,7 @@ export default function MoonPayDialog({
             </DialogHeader>
           </div>
 
-          <div className="min-h-[500px] w-full flex items-center justify-center">
+          <div className="flex-1 min-h-0 w-full flex items-center justify-center lg:min-h-[500px]">
             <MoonPayBuyWidget
               variant="embedded"
               baseCurrencyCode="usd"
