@@ -6,6 +6,7 @@ interface ModalConfirmationProps {
   onConfirm: () => void;
   title: string;
   description: string;
+  isLoading?: boolean;
 }
 
 export default function ModalConfirmation({
@@ -14,6 +15,7 @@ export default function ModalConfirmation({
   onConfirm,
   title,
   description,
+  isLoading = false,
 }: ModalConfirmationProps) {
   const [isVisible, setIsVisible] = useState(false);
 
@@ -53,15 +55,20 @@ export default function ModalConfirmation({
         <div className="flex justify-end gap-3">
           <button
             onClick={onClose}
-            className="text-sm font-semibold px-4 py-[9.5px] text-gray-600 hover:text-gray-800 cursor-pointer transition-colors duration-200"
+            disabled={isLoading}
+            className="text-sm font-semibold px-4 py-[9.5px] text-gray-600 hover:text-gray-800 cursor-pointer transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-50"
           >
             Cancel
           </button>
           <button
             onClick={onConfirm}
-            className="text-sm font-semibold px-4 py-[9.5px] bg-primary text-white rounded-xl hover:bg-[#001A1D] cursor-pointer transition-colors duration-200"
+            disabled={isLoading}
+            className="text-sm font-semibold px-4 py-[9.5px] bg-primary text-white rounded-xl hover:bg-[#001A1D] cursor-pointer transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-70 inline-flex items-center gap-2"
           >
-            Confirm
+            {isLoading && (
+              <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+            )}
+            {isLoading ? "Processing..." : "Confirm"}
           </button>
         </div>
       </div>
