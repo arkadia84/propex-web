@@ -1,5 +1,5 @@
 "use client";
-import { ArrowLeftIcon, BathIcon, BedIcon, ChevronDownIcon, ExternalLinkIcon, GlobeIcon, InfoIcon, PenIcon, PieChartIcon, SizeIcon, Wallet2Icon, WalletIcon, ClockIcon, WaitlistIcon, ComingSoonIcon } from "@/app/_components/Icons";
+import { ArrowLeftIcon, BathIcon, BedIcon, ChevronDownIcon, CopyIcon, ExternalLinkIcon, GlobeIcon, InfoIcon, PenIcon, PieChartIcon, SizeIcon, Wallet2Icon, WalletIcon, ClockIcon, WaitlistIcon, ComingSoonIcon } from "@/app/_components/Icons";
 import ModalOwnershipModel from "@/app/_components/property-owner/payment/ModalOwnershipModel";
 import ModalNotifFractionalize from "@/app/_components/property-owner/payment/ModalNotif";
 import ImageGallery from "@/app/_components/property/ImageGallery";
@@ -24,6 +24,7 @@ import { useUser } from "@/app/_providers/UserProvider";
 import {
   createFractionalizeExecuteV2 as createFractionalizeExecute,
   createFractionalizeInquiry,
+  duplicatePropertyOwnerListing,
   getPropertyOwnerById,
   upadePropertyStatus,
 } from "@/app/_services/property";
@@ -44,6 +45,8 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import React, { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
+import { useMutation } from "@tanstack/react-query";
+import ModalConfirmation from "@/app/_components/property-owner/listings/ModalConfirmation";
 
 const MapBoxLocation = dynamic(() => import("@/app/_components/property/MapboxLocation"), {
   ssr: false,
@@ -258,6 +261,24 @@ const PropertyPage = () => {
     description: "You have successfully bought the token",
   });
   const [isModalNotifOpen, setIsModalNotifOpen] = useState(false);
+  const [isDuplicateConfirmOpen, setIsDuplicateConfirmOpen] = useState(false);
+
+  const { mutate: duplicateProperty, isPending: isDuplicatingProperty } = useMutation({
+    mutationFn: (propertyId: string) => duplicatePropertyOwnerListing(propertyId),
+    onSuccess: (res) => {
+      const duplicatedId = res?.data?.id;
+      if (!duplicatedId) {
+        toast.error("Duplicate succeeded but property ID was not returned");
+        return;
+      }
+      setIsDuplicateConfirmOpen(false);
+      toast.success("Property duplicated successfully");
+      router.push(`/property-owner/listings/edit/${duplicatedId}`);
+    },
+    onError: (error: any) => {
+      toast.error(error?.response?.data?.message || "Failed to duplicate property");
+    },
+  });
 
   const handleOpenFractionalize = async () => {
     setIsModalFractionalizeOpen(true);
@@ -728,6 +749,17 @@ const PropertyPage = () => {
           </div>
 
           <div className="max-md:mt-2 flex items-center gap-2">
+            <button
+              className="border-primary flex cursor-pointer items-center gap-2 rounded-[10px] border px-4 py-[9.5px] text-sm font-semibold text-black transition-all duration-300 hover:bg-gray-200/80 disabled:cursor-not-allowed disabled:opacity-50"
+              disabled={isDuplicatingProperty || !property?.id}
+              onClick={(e) => {
+                e.stopPropagation();
+                setIsDuplicateConfirmOpen(true);
+              }}
+            >
+              <CopyIcon className="h-4 w-4" />
+              {isDuplicatingProperty ? "Duplicating..." : "Duplicate Property"}
+            </button>
             {property?.isComingSoon && (
               <button
                 className="border-primary flex cursor-pointer items-center gap-2 rounded-[10px] border px-4 py-[9.5px] text-sm font-semibold text-black transition-all duration-300 hover:bg-gray-200/80"
@@ -864,6 +896,16 @@ const PropertyPage = () => {
         data={modalNotifData}
         onFractionalize={() => setIsModalNotifOpen(false)}
         isFractionalize={true}
+      />
+      <ModalConfirmation
+        isOpen={isDuplicateConfirmOpen}
+        onClose={() => setIsDuplicateConfirmOpen(false)}
+        onConfirm={() => {
+          if (!property?.id) return;
+          duplicateProperty(String(property.id));
+        }}
+        title="Are you sure you want to duplicate this property?"
+        description="This operation will make a copy of this property and needed to be reviewed by the operational team"
       />
     </div>
   );
