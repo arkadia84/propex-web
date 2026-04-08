@@ -906,6 +906,7 @@ const PropertyPage = () => {
         }}
         title="Are you sure you want to duplicate this property?"
         description="This operation will make a copy of this property and needed to be reviewed by the operational team"
+        isLoading={isDuplicatingProperty}
       />
     </div>
   );
