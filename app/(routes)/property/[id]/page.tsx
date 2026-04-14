@@ -38,7 +38,6 @@ import {
 } from "@/app/_helpers";
 import { useClickOutside } from "@/app/_hooks/useClickOutside";
 import { calculateFinancingDuration, getInitials } from "@/app/_libs/utils";
-import { useAuthDialog } from "@/app/_providers/AuthDialogProvider";
 import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
 import { useUser } from "@/app/_providers/UserProvider";
 import {
@@ -91,7 +90,6 @@ const PropertyPage = () => {
   const router = useRouter();
   const { id } = useParams();
   const { user, setTmpPath } = useUser();
-  const { openAuthDialog } = useAuthDialog();
   const { state: globalState } = useGlobalContext();
   const [visibleModalBuyToken, setVisibleModalBuyToken] = useState(false);
   const [visibleModalProceedPayment, setVisibleModalProceedPayment] = useState(false);
@@ -163,12 +161,6 @@ const PropertyPage = () => {
 
   // Handle Join Waitlist
   const handleWaitlist = () => {
-    if (!user) {
-      setTmpPath(`/property/${id}`);
-      openAuthDialog();
-      return;
-    }
-
     if (!property?.isComingSoon) {
       return;
     }
@@ -283,6 +275,12 @@ const PropertyPage = () => {
       setWaitinglistStatus();
     }
   }, [property?.id, property?.isComingSoon, user]);
+
+  useEffect(() => {
+    setTmpPath(`/property/${id}`);
+  }, [id]);
+
+  if (!user) return null;
 
   if (!isMounted) return null;
 
@@ -596,12 +594,10 @@ const PropertyPage = () => {
                   </div>
                   <motion.button
                     onClick={() => {
-                      if (!user) {
-                        setTmpPath(`/property/${id}`);
-                        openAuthDialog();
-                      } else if (property?.isComingSoon && !isInWaitingList) {
+                      if (property?.isComingSoon && !isInWaitingList) {
                         handleWaitlist();
-                      } else if (!user.verified) {
+                      } else if (!user?.verified) {
+                        // Show KYC dialog to force verification
                         setVisibleKYCDialog(true);
                       } else {
                         setVisibleModalBuyToken(true);
@@ -633,9 +629,7 @@ const PropertyPage = () => {
                       </span>
                     ) : property?.isSoldOut ? (
                       "Sold Out"
-                    ) : !user ? (
-                      "Login to Purchase"
-                    ) : !user.verified ? (
+                    ) : !user?.verified ? (
                       "Verify your account"
                     ) : (
                       "Purchase"
@@ -837,12 +831,10 @@ const PropertyPage = () => {
                   <>
                     <motion.button
                       onClick={() => {
-                        if (!user) {
-                          setTmpPath(`/property/${id}`);
-                          openAuthDialog();
-                        } else if (property?.isComingSoon && !isInWaitingList) {
+                        if (property?.isComingSoon && !isInWaitingList) {
                           handleWaitlist();
-                        } else if (!user.verified) {
+                        } else if (!user?.verified) {
+                          // Show KYC dialog to force verification
                           setVisibleKYCDialog(true);
                         } else {
                           setVisibleModalBuyToken(true);
@@ -873,9 +865,7 @@ const PropertyPage = () => {
                         </span>
                       ) : property?.isSoldOut ? (
                         "Sold Out"
-                      ) : !user ? (
-                        "Login to Purchase"
-                      ) : !user.verified ? (
+                      ) : !user?.verified ? (
                         "Verify your account"
                       ) : (
                         "Purchase"
@@ -883,19 +873,12 @@ const PropertyPage = () => {
                     </motion.button>
                     {!property?.isComingSoon && !property?.isSoldOut && (
                       <motion.button
-                        onClick={() => {
-                          if (!user) {
-                            setTmpPath(`/property/${id}`);
-                            openAuthDialog();
-                          } else {
-                            setVisibleRentDialog(true);
-                          }
-                        }}
+                        onClick={() => setVisibleRentDialog(true)}
                         whileHover={{ scale: 1.05 }}
                         whileTap={{ scale: 0.95 }}
                         className="bg-secondary mb-4 w-full cursor-pointer rounded-lg px-5 py-3 text-sm font-semibold text-white hover:bg-secondary/90"
                       >
-                        {!user ? "Login to Rent" : "Rent Now"}
+                        Rent Now
                       </motion.button>
                     )}
                     <p className="mb-4 text-center text-xs">

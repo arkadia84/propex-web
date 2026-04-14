@@ -54,6 +54,9 @@ interface Property {
   customUrl?: string;
   pastAPY?: number;
   publishedAt?: string | null;
+  address?: string;
+  bedroomCount?: number;
+  bathroomCount?: number;
   totalInvestors: number;
   owner: {
     id: number;
@@ -154,6 +157,9 @@ export default function HomePage() {
         customUrl: property.customUrl,
         publishedAt: property.publishedAt,
         pastAPY: property.pastAPY,
+        address: property.address,
+        bedroomCount: property.bedroomCount,
+        bathroomCount: property.bathroomCount,
         totalInvestors: property.totalInvestors,
         owner: property.owner,
       })) as Property[];
