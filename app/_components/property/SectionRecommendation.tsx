@@ -6,6 +6,8 @@ import { DataProperty, IDataBuyToken } from "@/app/_types/property";
 import { SellingFastIcon } from "@/app/_components/Icons";
 import { getPropertyType } from "@/app/_helpers";
 import ModalBuyToken from "@/app/_components/property/ModalBuyToken";
+import { useAuthDialog } from "@/app/_providers/AuthDialogProvider";
+import { useUser } from "@/app/_providers/UserProvider";
 
 interface PropertyStatus {
   title: string;
@@ -46,6 +48,8 @@ interface SectionRecommendationProps {
 }
 
 export default function SectionRecommendation({ propertyId }: SectionRecommendationProps) {
+  const { user, setTmpPath } = useUser();
+  const { openAuthDialog } = useAuthDialog();
   const [recommendations, setRecommendations] = useState<Property[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -129,6 +133,11 @@ export default function SectionRecommendation({ propertyId }: SectionRecommendat
     <PropertyCard
       property={item}
       onShowBuy={() => {
+        if (!user) {
+          setTmpPath(`/property/${propertyId}`);
+          openAuthDialog();
+          return;
+        }
         setActivePropertyId(item.id);
         setVisibleModalBuyToken(true);
       }}
