@@ -127,13 +127,8 @@ const PropertyCard = ({
   };
 
   const handleNavigate = () => {
-    if (property.customUrl) {
-      router.push("/property/" + property.customUrl);
-      return;
-    } else {
-      router.push("/property/" + property.id);
-      return;
-    }
+    router.push("/property/" + property.id);
+    return;
   };
 
   const buyButton = () => {
@@ -478,8 +473,8 @@ const PropertyCard = ({
           bathroomCount: property.bathroomCount,
           url:
             typeof window !== "undefined"
-              ? `${window.location.origin}/property/${property.customUrl || property.id}`
-              : `/property/${property.customUrl || property.id}`,
+              ? `${window.location.origin}/property/${property.id}`
+              : `/property/${property.id}`,
         }}
       />
     </div>
