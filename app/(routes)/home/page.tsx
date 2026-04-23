@@ -18,6 +18,7 @@ import ModalBuyToken from "@/app/_components/property/ModalBuyToken";
 import ModalProceedPayment from "@/app/_components/property/ModalProceedPayment";
 import KYCDialog from "@/app/_components/register/KYCDialogV2";
 import { IModalNotif } from "@/app/_types/modalNotif";
+import { useAuthDialog } from "@/app/_providers/AuthDialogProvider";
 import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
 import ModalNotif from "@/app/_components/property/ModalNotif";
 import { useUser } from "@/app/_providers/UserProvider";
@@ -53,6 +54,9 @@ interface Property {
   customUrl?: string;
   pastAPY?: number;
   publishedAt?: string | null;
+  address?: string;
+  bedroomCount?: number;
+  bathroomCount?: number;
   totalInvestors: number;
   owner: {
     id: number;
@@ -96,6 +100,7 @@ export default function HomePage() {
   const { state, dispatch } = useGlobalContext();
   const [showWaitlistAnimation, setShowWaitlistAnimation] = useState(false);
   const { user: userInfo } = useUser();
+  const { openAuthDialog } = useAuthDialog();
   const [params, setParams] = useState<PropertyParams>({
     filterKeys: "",
     filterOperators: "",
@@ -152,6 +157,9 @@ export default function HomePage() {
         customUrl: property.customUrl,
         publishedAt: property.publishedAt,
         pastAPY: property.pastAPY,
+        address: property.address,
+        bedroomCount: property.bedroomCount,
+        bathroomCount: property.bathroomCount,
         totalInvestors: property.totalInvestors,
         owner: property.owner,
       })) as Property[];
@@ -244,7 +252,7 @@ export default function HomePage() {
                       onShowKYC={() => setVisibleKYCDialog(true)}
                       onShowBuy={() => {
                         if (!userInfo) {
-                          window.location.href = "/login";
+                          openAuthDialog();
                         } else if (!userInfo.verified) {
                           setChosenPropertyId(property.id);
                           setVisibleKYCDialog(true);
@@ -308,7 +316,7 @@ export default function HomePage() {
                   onShowKYC={() => setVisibleKYCDialog(true)}
                   onShowBuy={() => {
                     if (!userInfo) {
-                      window.location.href = "/login";
+                      openAuthDialog();
                     } else if (!userInfo.verified) {
                       setChosenPropertyId(property.id);
                       setVisibleKYCDialog(true);

@@ -9,6 +9,7 @@ import { UnifiedAuthProvider } from "./_providers/UnifiedAuthProvider";
 import { ChatProvider } from "./_providers/ChatProvider";
 import { SessionContextProvider } from "./_providers/SessionContext";
 import { UserProvider } from "./_providers/UserProvider";
+import { AuthDialogProvider } from "./_providers/AuthDialogProvider";
 import AuthGuard from "./_providers/AuthGuard";
 import { Suspense } from "react";
 import { LoadingState } from "./_components/ui/LoadingState";
@@ -30,7 +31,9 @@ export const Providers = ({ children }: { children: React.ReactNode }) => {
                   <Suspense fallback={<LoadingState isLoading={true} message="Loading..." />}>
                     <UnifiedAuthProvider>
                       <ChatProvider>
-                        <AuthGuard>{children}</AuthGuard>
+                        <AuthDialogProvider>
+                          <AuthGuard>{children}</AuthGuard>
+                        </AuthDialogProvider>
                       </ChatProvider>
                     </UnifiedAuthProvider>
                   </Suspense>

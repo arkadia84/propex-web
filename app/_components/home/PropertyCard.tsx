@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import React, { useRef, useState } from "react";
+import RentPropertyDialog from "./RentPropertyDialog";
 import { ChevronDownIcon, TagIcon, UsersIcon } from "../Icons";
 import { Button } from "../ui/NewButton";
 import { Pil } from "../ui/Pil";
@@ -34,6 +35,9 @@ interface Property {
   pastAPY?: number;
   customUrl?: string;
   isComingSoon?: boolean;
+  address?: string;
+  bedroomCount?: number;
+  bathroomCount?: number;
   totalInvestors: number;
   owner: {
     id: number;
@@ -62,6 +66,7 @@ const PropertyCard = ({
     property?.image?.[0] || "/images/no-image.png"
   );
   const [hovered, setHovered] = useState(false);
+  const [isRentDialogOpen, setIsRentDialogOpen] = useState(false);
 
   // Swipe functionality
   const [touchStart, setTouchStart] = useState<number | null>(null);
@@ -173,6 +178,23 @@ const PropertyCard = ({
         Buy Now
       </Button>
     );
+  };
+
+  const rentButton = () => {
+    if (!property.isComingSoon && !property.isSoldOut) {
+      return (
+        <Button
+          type="button"
+          className="bg-secondary relative z-40 w-full cursor-pointer rounded-lg text-white hover:bg-secondary/90"
+          onClick={(e) => {
+            e.stopPropagation();
+            setIsRentDialogOpen(true);
+          }}
+        >
+          Rent Now
+        </Button>
+      );
+    }
   };
 
   return (
@@ -437,10 +459,29 @@ const PropertyCard = ({
             <div className="pointer-events-none absolute right-0 bottom-[46px] left-0 h-[36px] bg-gradient-to-b from-white/0 to-white" />
 
             {/* Button */}
-            {buyButton()}
+            <div className="flex items-center gap-2">
+              {buyButton()}
+              {rentButton()}
+            </div>
+            
           </motion.div>
         )
       }
+      <RentPropertyDialog
+        open={isRentDialogOpen}
+        onOpenChange={setIsRentDialogOpen}
+        property={{
+          image: property.image?.[0],
+          name: property.title || "Property Name",
+          address: property.address || toTitleCaseLocation(property.location) || "Property Address",
+          bedroomCount: property.bedroomCount,
+          bathroomCount: property.bathroomCount,
+          url:
+            typeof window !== "undefined"
+              ? `${window.location.origin}/property/${property.customUrl || property.id}`
+              : `/property/${property.customUrl || property.id}`,
+        }}
+      />
     </div>
   );
 };
