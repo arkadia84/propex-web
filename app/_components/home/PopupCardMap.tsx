@@ -157,7 +157,7 @@ const PopupCardMap = ({ property, onClose }: { property: Property; onClose?: () 
               disabled={property.soldAmount === property.totalTokens}
               onClick={() => {
                 if (property.soldAmount !== property.totalTokens) {
-                  router.push(`/property/${property.customUrl || property.id}`);
+                  router.push(`/property/${property.id}`);
                 }
               }}
             >

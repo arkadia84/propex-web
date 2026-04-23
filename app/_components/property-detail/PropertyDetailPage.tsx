@@ -991,8 +991,8 @@ const PropertyDetailPage = ({ property, propertyId }: PropertyDetailPageProps) =
             bathroomCount: property?.bathroomCount,
             url:
               typeof window !== "undefined"
-                ? `${window.location.origin}/property/${property?.customUrl || id}`
-                : `${APP_URL}/property/${property?.customUrl || id}`,
+                ? `${window.location.origin}/property/${id}`
+                : `${APP_URL}/property/${id}`,
           }}
         />
       </div>
