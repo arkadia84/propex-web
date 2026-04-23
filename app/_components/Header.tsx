@@ -14,6 +14,7 @@ import {
   Wallet2Icon,
 } from "../_components/Icons";
 import { shortenAddress } from "../_libs/utils";
+import { useAuthDialog } from "../_providers/AuthDialogProvider";
 import { useAppSession } from "../_providers/SessionContext";
 import { useUnifiedAuth } from "../_providers/UnifiedAuthProvider";
 import { useUser } from "../_providers/UserProvider";
@@ -59,6 +60,7 @@ const Header = () => {
   const { logout } = useUnifiedAuth();
   const { status } = useAppSession();
   const { user, removeTmpPath } = useUser();
+  const { openAuthDialog } = useAuthDialog();
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -264,9 +266,7 @@ const Header = () => {
           ) : (
             <button
               className="border-border text-foreground hover:bg-background-200 flex cursor-pointer items-center gap-2 rounded-xl border bg-white px-2 py-2 text-sm font-medium transition"
-              onClick={() => {
-                router.push("/login");
-              }}
+              onClick={openAuthDialog}
             >
               <span className="text-sm font-semibold">Login</span>
             </button>

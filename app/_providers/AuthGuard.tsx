@@ -21,6 +21,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
 
   const isAuthenticated = status === "authenticated";
   const isBasePath = pathname === "/";
+  const isPublicPropertyDetail = pathname.startsWith("/property/");
   // Also wait if authenticated but user data hasn't loaded yet
   const isLoading = status === "loading" || isUserLoading || (isAuthenticated && !user);
 
@@ -48,7 +49,9 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
 
     // If user is not logged in
     if (!isAuthenticated) {
-      if (pathname !== "/home" && pathname !== "/login") {
+      const isAllowedGuestRoute =
+        pathname === "/home" || pathname === "/login" || isPublicPropertyDetail;
+      if (!isAllowedGuestRoute) {
         hasRedirected.current = true;
         window.location.href = "/login";
       }

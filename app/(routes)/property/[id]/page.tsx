@@ -16,6 +16,7 @@ import ModalAddFunds from "@/app/_components/property/ModalAddFunds";
 import ModalBuyToken from "@/app/_components/property/ModalBuyToken";
 import ModalNotif from "@/app/_components/property/ModalNotif";
 import ModalProceedPayment from "@/app/_components/property/ModalProceedPayment";
+import RentPropertyDialog from "@/app/_components/home/RentPropertyDialog";
 import SectionContacts from "@/app/_components/property/SectionContacts";
 import SectionDocuments from "@/app/_components/property/SectionDocuments";
 // import SectionFaq from "@/app/_components/property/SectionFaq";
@@ -37,6 +38,7 @@ import {
 } from "@/app/_helpers";
 import { useClickOutside } from "@/app/_hooks/useClickOutside";
 import { calculateFinancingDuration, getInitials } from "@/app/_libs/utils";
+import { useAuthDialog } from "@/app/_providers/AuthDialogProvider";
 import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
 import { useUser } from "@/app/_providers/UserProvider";
 import {
@@ -86,8 +88,10 @@ const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "628810379586
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://dev.propex.app";
 
 const PropertyPage = () => {
+  const router = useRouter();
   const { id } = useParams();
   const { user, setTmpPath } = useUser();
+  const { openAuthDialog } = useAuthDialog();
   const { state: globalState } = useGlobalContext();
   const [visibleModalBuyToken, setVisibleModalBuyToken] = useState(false);
   const [visibleModalProceedPayment, setVisibleModalProceedPayment] = useState(false);
@@ -109,6 +113,7 @@ const PropertyPage = () => {
   const [activeTab, setActiveTab] = useState("about");
   const [showFullDescription, setShowFullDescription] = useState(false);
   const [visibleModalWaitlistSuccess, setVisibleModalWaitlistSuccess] = useState(false);
+  const [visibleRentDialog, setVisibleRentDialog] = useState(false);
   const [showWaitlistAnimation, setShowWaitlistAnimation] = useState(false);
   const [waitlistAnimationKey, setWaitlistAnimationKey] = useState(0);
   const [visibleKYCDialog, setVisibleKYCDialog] = useState(false);
@@ -158,6 +163,12 @@ const PropertyPage = () => {
 
   // Handle Join Waitlist
   const handleWaitlist = () => {
+    if (!user) {
+      setTmpPath(`/property/${id}`);
+      openAuthDialog();
+      return;
+    }
+
     if (!property?.isComingSoon) {
       return;
     }
@@ -272,12 +283,6 @@ const PropertyPage = () => {
       setWaitinglistStatus();
     }
   }, [property?.id, property?.isComingSoon, user]);
-
-  useEffect(() => {
-    setTmpPath(`/property/${id}`);
-  }, [id]);
-
-  if (!user) return null;
 
   if (!isMounted) return null;
 
@@ -591,10 +596,12 @@ const PropertyPage = () => {
                   </div>
                   <motion.button
                     onClick={() => {
-                      if (property?.isComingSoon && !isInWaitingList) {
+                      if (!user) {
+                        setTmpPath(`/property/${id}`);
+                        openAuthDialog();
+                      } else if (property?.isComingSoon && !isInWaitingList) {
                         handleWaitlist();
-                      } else if (!user?.verified) {
-                        // Show KYC dialog to force verification
+                      } else if (!user.verified) {
                         setVisibleKYCDialog(true);
                       } else {
                         setVisibleModalBuyToken(true);
@@ -626,7 +633,9 @@ const PropertyPage = () => {
                       </span>
                     ) : property?.isSoldOut ? (
                       "Sold Out"
-                    ) : !user?.verified ? (
+                    ) : !user ? (
+                      "Login to Purchase"
+                    ) : !user.verified ? (
                       "Verify your account"
                     ) : (
                       "Purchase"
@@ -828,10 +837,12 @@ const PropertyPage = () => {
                   <>
                     <motion.button
                       onClick={() => {
-                        if (property?.isComingSoon && !isInWaitingList) {
+                        if (!user) {
+                          setTmpPath(`/property/${id}`);
+                          openAuthDialog();
+                        } else if (property?.isComingSoon && !isInWaitingList) {
                           handleWaitlist();
-                        } else if (!user?.verified) {
-                          // Show KYC dialog to force verification
+                        } else if (!user.verified) {
                           setVisibleKYCDialog(true);
                         } else {
                           setVisibleModalBuyToken(true);
@@ -862,12 +873,31 @@ const PropertyPage = () => {
                         </span>
                       ) : property?.isSoldOut ? (
                         "Sold Out"
-                      ) : !user?.verified ? (
+                      ) : !user ? (
+                        "Login to Purchase"
+                      ) : !user.verified ? (
                         "Verify your account"
                       ) : (
                         "Purchase"
                       )}
                     </motion.button>
+                    {!property?.isComingSoon && !property?.isSoldOut && (
+                      <motion.button
+                        onClick={() => {
+                          if (!user) {
+                            setTmpPath(`/property/${id}`);
+                            openAuthDialog();
+                          } else {
+                            setVisibleRentDialog(true);
+                          }
+                        }}
+                        whileHover={{ scale: 1.05 }}
+                        whileTap={{ scale: 0.95 }}
+                        className="bg-secondary mb-4 w-full cursor-pointer rounded-lg px-5 py-3 text-sm font-semibold text-white hover:bg-secondary/90"
+                      >
+                        {!user ? "Login to Rent" : "Rent Now"}
+                      </motion.button>
+                    )}
                     <p className="mb-4 text-center text-xs">
                       Need help buying without crypto? Contact us.
                     </p>
@@ -953,6 +983,21 @@ const PropertyPage = () => {
           isOpen={visibleKYCDialog}
           onClose={() => setVisibleKYCDialog(false)}
           onSuccessVerification={handleSuccessVerification}
+        />
+        <RentPropertyDialog
+          open={visibleRentDialog}
+          onOpenChange={setVisibleRentDialog}
+          property={{
+            image: property?.medias?.[0]?.url,
+            name: property?.name || "Property Name",
+            address: property?.address || "Property Address",
+            bedroomCount: property?.bedroomCount,
+            bathroomCount: property?.bathroomCount,
+            url:
+              typeof window !== "undefined"
+                ? `${window.location.origin}/property/${property?.customUrl || id}`
+                : `${APP_URL}/property/${property?.customUrl || id}`,
+          }}
         />
       </div>
     </>
