@@ -30,7 +30,7 @@ export default function GoogleOneTap() {
   const { status } = useAppSession();
 
   const handleCredentialResponse = async (response: any) => {
-    await loginGoogle({ credential: response.credential });
+    await loginGoogle(response.credential);
   };
 
   const initializeGoogle = () => {
