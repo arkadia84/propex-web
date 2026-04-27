@@ -109,7 +109,6 @@ const Header = () => {
 
   if (!isMounted) return <></>;
 
-
   const handleBrowseAsBuyer = () => {
     const newValue = !globalState.isSellerAccessingBuyerPages;
     dispatchGlobalState({
@@ -132,14 +131,8 @@ const Header = () => {
           onClick={() => {
             if (userInfo?.role === 2) {
               router.push("/property-owner/listings");
-            } else if (userInfo?.role === 1) {
-              router.push("/home");
             } else {
-              if (referralCode) {
-                router.push(`/register/profile?ref=${referralCode}`);
-              } else {
-                router.push("/register/profile");
-              }
+              router.push("/home");
             }
           }}
         >

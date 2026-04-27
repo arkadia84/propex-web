@@ -50,7 +50,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
     // If user is not logged in
     if (!isAuthenticated) {
       const isAllowedGuestRoute =
-        pathname === "/home" || pathname === "/login" || isPublicPropertyDetail;
+        pathname === "/home" || isPublicPropertyDetail;
       if (!isAllowedGuestRoute) {
         hasRedirected.current = true;
         window.location.href = "/login";
