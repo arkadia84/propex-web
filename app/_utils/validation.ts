@@ -1,8 +1,10 @@
 import { z } from "zod";
 import { isValidWebsiteLink } from "../_helpers";
+import { OfferType } from "../_types/property";
 
 export const aboutPropertySchema = z.object({
   propertyType: z.number().optional(),
+  offerType: z.nativeEnum(OfferType).optional(),
   leaseType: z.string().optional(),
   countryId: z.union([
     z.number().min(1, "Country is required"),
@@ -172,6 +174,7 @@ export const validatePerks = (form: any) => {
 
 export const propertyListingSchema = z.object({
   propertyType: z.number().optional(),
+  offerType: z.nativeEnum(OfferType).optional(),
   leaseType: z.string().optional(),
   propertyName: z.string().min(1, "Property Name is required"),
   countryId: z.union([

@@ -22,6 +22,7 @@ import { Label } from "@/app/_components/ui/Label";
 import { THAILAND_CITIES_MAP, INDONESIA_CITIES_MAP } from "@/app/_constants/countries";
 import { formatNumber, parseFormattedNumber } from "@/app/_helpers";
 import { SectionAboutPropertyProps } from "@/app/_types/property-owner-listing";
+import { OfferType } from "@/app/_types/property";
 import { photoStorage } from "@/app/_utils/photoStorage";
 import { hasQuillContent } from "@/app/_utils/quillUtils";
 import { validateAboutProperty } from "@/app/_utils/validation";
@@ -303,6 +304,17 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
     loadPhotosFromStorage();
   }, []);
 
+  useEffect(() => {
+    if (form.offerType !== OfferType.RENT) return;
+    if (form.leaseType === "yearly_rent") return;
+    setForm((prev) =>
+      prev.offerType === OfferType.RENT && prev.leaseType !== "yearly_rent"
+        ? { ...prev, leaseType: "yearly_rent" }
+        : prev
+    );
+    setErrorLeaseDuration("");
+  }, [form.offerType, form.leaseType]);
+
   useImperativeHandle(ref, () => {
     return {
       validateForm: validateForm,
@@ -311,49 +323,102 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
 
   if (!ismounted) return <>Loading...</>;
 
+  const isRentOffer = form.offerType === OfferType.RENT;
+  const leaseTypeSelectOptions = isRentOffer
+    ? [{ value: "yearly_rent", label: "Yearly rent" }]
+    : [
+        { value: "freehold", label: "Freehold" },
+        { value: "leasehold", label: "Leasehold" },
+      ];
+
   return (
     <form className="space-y-6">
       <h2 className="mb-4 text-xl font-semibold">About the property</h2>
-      <div>
-        <div
-          className={`rounded-lg border px-4 py-2 ${errors.propertyType ? "border-red-500" : "border-border"} relative flex w-full items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
-        >
-          <div className="h-5 w-5">
-            <HouseIcon color="#6D6D6D" />
+      <div className="grid grid-cols-2 gap-4">
+        <div>
+          <div
+            className={`rounded-lg border px-4 py-2 ${errors.propertyType ? "border-red-500" : "border-border"} relative flex w-full items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
+          >
+            <div className="h-5 w-5">
+              <HouseIcon color="#6D6D6D" />
+            </div>
+            <div className="w-full flex-1">
+              <Label className="text-secondary text-xs" htmlFor="propertyType">
+                Property Type <span className="text-red-500">*</span>
+              </Label>
+              <Select
+                value={
+                  form.propertyType !== undefined && form.propertyType !== null
+                    ? String(form.propertyType)
+                    : undefined
+                }
+                onChange={
+                  disabledProps
+                    ? () => { }
+                    : (value: string | number) => {
+                        setForm({ ...form, propertyType: Number(value) });
+                        setErrors((prev) => ({ ...prev, propertyType: "" }));
+                      }
+                }
+                options={[
+                  { value: "1", label: "Villa" },
+                  { value: "2", label: "Apartment" },
+                  { value: "3", label: "Hotel" },
+                  { value: "5", label: "Land" },
+                  { value: "4", label: "Yacht (Coming soon)", disabled: true },
+                ]}
+                placeholder="Select Property Type"
+                classNameSelect="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-tertiary h-auto bg-transparent text-base"
+                className="w-full"
+                disabled={disabledProps}
+              />
+            </div>
           </div>
-          <div className="w-full flex-1">
-            <Label className="text-secondary text-xs" htmlFor="propertyType">
-              Property Type <span className="text-red-500">*</span>
-            </Label>
-            <Select
-              value={
-                form.propertyType !== undefined && form.propertyType !== null
-                  ? String(form.propertyType)
-                  : undefined
-              }
-              onChange={
-                disabledProps
-                  ? () => { }
-                  : (value: string | number) => {
-                    setForm({ ...form, propertyType: Number(value) });
-                    setErrors((prev) => ({ ...prev, propertyType: "" }));
-                  }
-              }
-              options={[
-                { value: "1", label: "Villa" },
-                { value: "2", label: "Apartment" },
-                { value: "3", label: "Hotel" },
-                { value: "5", label: "Land" },
-                { value: "4", label: "Yacht (Coming soon)", disabled: true },
-              ]}
-              placeholder="Select Property Type"
-              classNameSelect="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-tertiary h-auto bg-transparent text-base"
-              className="w-full"
-              disabled={disabledProps}
-            />
+          {errors.propertyType && <p className="mt-1 text-sm text-red-500">{errors.propertyType}</p>}
+        </div>
+        <div>
+          <div
+            className={`rounded-lg border px-4 py-2 border-border relative flex w-full items-center gap-4 bg-white ${disabledProps ? "opacity-60" : ""}`}
+          >
+            <div className="w-full flex-1">
+              <Label className="text-secondary text-xs" htmlFor="offerType">
+                Sale Type
+              </Label>
+              <Select
+                value={
+                  form.offerType !== undefined && form.offerType !== null
+                    ? String(form.offerType)
+                    : String(OfferType.SALE)
+                }
+                onChange={
+                  disabledProps
+                    ? () => { }
+                    : (value: string | number) => {
+                        const nextOffer = Number(value) as OfferType;
+                        setForm((prev) => {
+                          let lease = prev.leaseType;
+                          if (nextOffer === OfferType.RENT) {
+                            lease = "yearly_rent";
+                          } else if (lease === "yearly_rent") {
+                            lease = "freehold";
+                          }
+                          return { ...prev, offerType: nextOffer, leaseType: lease };
+                        });
+                      }
+                }
+                options={[
+                  { value: String(OfferType.SALE), label: "Sale" },
+                  { value: String(OfferType.RENT), label: "Rent" },
+                  { value: String(OfferType.SALE_AND_RENT), label: "Sale and Rent" },
+                ]}
+                placeholder="Select sale type"
+                classNameSelect="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-tertiary h-auto bg-transparent text-base"
+                className="w-full"
+                disabled={disabledProps}
+              />
+            </div>
           </div>
         </div>
-        {errors.propertyType && <p className="mt-1 text-sm text-red-500">{errors.propertyType}</p>}
       </div>
 
       <div className="grid grid-cols-2 gap-4">
@@ -466,17 +531,14 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
                   disabledProps
                     ? () => { }
                     : (value: string | number) => {
-                      setForm({ ...form, leaseType: value as string });
-                      setErrors((prev) => ({ ...prev, leaseType: "" }));
-                      if (value === "freehold") {
-                        setErrorLeaseDuration("");
+                        setForm({ ...form, leaseType: value as string });
+                        setErrors((prev) => ({ ...prev, leaseType: "" }));
+                        if (value === "freehold") {
+                          setErrorLeaseDuration("");
+                        }
                       }
-                    }
                 }
-                options={[
-                  { value: "freehold", label: "Freehold" },
-                  { value: "leasehold", label: "Leasehold" },
-                ]}
+                options={leaseTypeSelectOptions}
                 placeholder="Select Lease Type"
                 classNameSelect="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-tertiary h-auto bg-transparent text-base"
                 className="w-full"
@@ -502,7 +564,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
                 onChange={handleInputChange}
                 min={0}
                 className="placeholder:text-tertiary h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none"
-                disabled={disabledProps}
+                disabled={disabledProps || isRentOffer}
               />
             </div>
           </div>

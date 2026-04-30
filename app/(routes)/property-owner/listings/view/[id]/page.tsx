@@ -8,7 +8,7 @@ import ModalNotif from "@/app/_components/property/ModalNotif";
 import ModalProceedPayment from "@/app/_components/property/ModalProceedPayment";
 import SectionContacts from "@/app/_components/property/SectionContacts";
 import SectionDocuments from "@/app/_components/property/SectionDocuments";
-import SectionFaq from "@/app/_components/property/SectionFaq";
+// import SectionFaq from "@/app/_components/property/SectionFaq";
 import PropertyExtraContent from "@/app/_components/property/SectionLinks";
 import SectionPerks from "@/app/_components/property/SectionPerks";
 import SectionPropertyPerformance from "@/app/_components/property/SectionPropertyPerformance";
@@ -35,6 +35,7 @@ import {
   IDataBuyToken,
   IRequestCreateFractionalizeInquiry,
   LeaseType,
+  OfferType,
   PropertyStatus,
 } from "@/app/_types/property";
 import { quillContentToText } from "@/app/_utils/quillDeltaParser";
@@ -60,6 +61,13 @@ const TAB_LIST = [
   { key: "links", label: "Links" },
   { key: "perks", label: "Perks" },
   { key: "performance", label: "Performance" },
+];
+
+const RENT_ONLY_TAB_LIST = [
+  { key: "about", label: "About" },
+  { key: "location", label: "Location" },
+  { key: "contacts", label: "Contacts" },
+  { key: "documents", label: "Documents" },
 ];
 
 const getStatusBadge = (status: number) => {
@@ -217,7 +225,8 @@ const PropertyPage = () => {
   // Update active tab on scroll
   useEffect(() => {
     const handleScroll = () => {
-      const offsets = TAB_LIST.map(({ key }) => {
+      const tabs = property?.offerType === OfferType.RENT ? RENT_ONLY_TAB_LIST : TAB_LIST;
+      const offsets = tabs.map(({ key }) => {
         const ref = sectionRefs[key];
         if (ref && ref.current) {
           const rect = ref.current.getBoundingClientRect();
@@ -230,7 +239,7 @@ const PropertyPage = () => {
       if (visible.length > 0) {
         setActiveTab(visible[visible.length - 1].key);
       } else {
-        setActiveTab(TAB_LIST[0].key);
+        setActiveTab(tabs[0].key);
       }
     };
     window.addEventListener("scroll", handleScroll, { passive: true });
@@ -501,7 +510,19 @@ const PropertyPage = () => {
             </div>
             {/* Tabs */}
             <div className="border-border-200 mb-6 flex w-full max-w-full gap-6 overflow-x-auto border-b text-sm font-semibold">
-              {TAB_LIST.map((tab) => (
+              {property?.offerType === OfferType.RENT ? RENT_ONLY_TAB_LIST.map((tab) => (
+                <button
+                  key={tab.key}
+                  className={
+                    activeTab === tab.key
+                      ? "border-foreground text-foreground cursor-pointer border-b-2 pb-2"
+                      : "text-secondary cursor-pointer pb-2"
+                  }
+                  onClick={() => handleTabClick(tab.key)}
+                >
+                  {tab.label}
+                </button>
+              )) : TAB_LIST.map((tab) => (
                 <button
                   key={tab.key}
                   className={
@@ -626,26 +647,30 @@ const PropertyPage = () => {
               </>
             )}
 
-            <hr className="border-border-200 my-6" />
+            {property?.offerType !== OfferType.RENT && (
+              <>
+                <hr className="border-border-200 my-6" />
 
-            <div ref={perksRef} className="scroll-mt-32">
-              <SectionPerks perks={property?.perks || []} />
-            </div>
+                <div ref={perksRef} className="scroll-mt-32">
+                  <SectionPerks perks={property?.perks || []} />
+                </div>
 
-            <hr className="border-border-200 my-6" />
+                <hr className="border-border-200 my-6" />
 
-            <div ref={performanceRef} className="scroll-mt-32">
-              <SectionPropertyPerformance
-                propertyPerformance={{
-                  averageDailyRate: property?.averageDailyRate || 0,
-                  occupanceRate: property?.occupanceRate || 0,
-                  pastAPY: property?.pastAPY || 0,
-                  grossRentalIncome: property?.grossRentalIncome || 0,
-                  netOperatingIncome: property?.netOperatingIncome || 0,
-                  expensesAnnual: property?.expensesAnnual || 0,
-                }}
-              />
-            </div>
+                <div ref={performanceRef} className="scroll-mt-32">
+                  <SectionPropertyPerformance
+                    propertyPerformance={{
+                      averageDailyRate: property?.averageDailyRate || 0,
+                      occupanceRate: property?.occupanceRate || 0,
+                      pastAPY: property?.pastAPY || 0,
+                      grossRentalIncome: property?.grossRentalIncome || 0,
+                      netOperatingIncome: property?.netOperatingIncome || 0,
+                      expensesAnnual: property?.expensesAnnual || 0,
+                    }}
+                  />
+                </div>
+              </>
+            )}
 
             <hr className="border-border-200 my-6" />
 
@@ -663,22 +688,22 @@ const PropertyPage = () => {
               <SectionDocuments documents={property?.documents || []} />
             </div>
 
-            <hr className="border-border-200 my-6" />
+            {property?.offerType !== OfferType.RENT && (
+              <>
+                <hr className="border-border-200 my-6" />
 
-            <div ref={linksRef} className="scroll-mt-32">
-              <PropertyExtraContent
-                links={property?.links?.filter((link) => link.url) || []}
-                marketDatas={property?.marketDatas || []}
-              />
-            </div>
-
-            <hr className="border-border-200 my-6" />
-
-            <SectionFaq />
+                <div ref={linksRef} className="scroll-mt-32">
+                  <PropertyExtraContent
+                    links={property?.links?.filter((link) => link.url) || []}
+                    marketDatas={property?.marketDatas || []}
+                  />
+                </div>
+              </>
+            )}
           </div>
           {/* Right/Sidebar */}
           <div className="w-full max-lg:hidden">
-            {property?.status === PropertyStatus.PUBLISHED && (
+            {property?.status === PropertyStatus.PUBLISHED && property?.offerType !== OfferType.RENT && (
               <div className="sticky top-8 z-10 rounded-xl border border-[#F2F2F280] bg-white p-6 shadow-md">
                 <div className="text-secondary mb-2 flex items-center justify-between text-sm">
                   <span>Ownership Token Price</span>
@@ -896,6 +921,7 @@ const PropertyPage = () => {
         data={modalNotifData}
         onFractionalize={() => setIsModalNotifOpen(false)}
         isFractionalize={true}
+        offerType={property?.offerType || OfferType.SALE}
       />
       <ModalConfirmation
         isOpen={isDuplicateConfirmOpen}

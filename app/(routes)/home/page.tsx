@@ -9,9 +9,9 @@ import FilterTabs from "../../_components/home/FilterTabs";
 import { SellingFastIcon } from "@/app/_components/Icons";
 import FilterModal from "@/app/_components/home/FilterModal";
 import { getProperty } from "../../_services/property";
-import { DataProperty, IDataBuyToken, PropertyParams } from "../../_types/property";
+import { DataProperty, IDataBuyToken, OfferType, PropertyParams } from "../../_types/property";
 import PropertyCardSkeleton from "../../_components/home/PropertyCardSkeleton";
-import { formatNumber, getPropertyType } from "@/app/_helpers";
+import { formatNumber, getPropertyType, getPropertyCardOwnershipLabel } from "@/app/_helpers";
 import { PropertyStatus as PropertyStatusType } from "@/app/_types/property";
 import Modal from "@/app/_components/ui/Modal";
 import ModalBuyToken from "@/app/_components/property/ModalBuyToken";
@@ -58,6 +58,7 @@ interface Property {
   bedroomCount?: number;
   bathroomCount?: number;
   totalInvestors: number;
+  offerType: OfferType;
   owner: {
     id: number;
     name: string;
@@ -119,9 +120,10 @@ export default function HomePage() {
         id: property.id,
         title: property.name,
         location: `${property.city?.name || ""}`,
-        ownership: property.leaseDuration
-          ? `Leasehold (${property.leaseDuration} Years)`
-          : "Freehold",
+        ownership: getPropertyCardOwnershipLabel(
+          property.leaseType,
+          property.leaseDuration
+        ),
         pricePerToken: property.tokenPrice,
         value: property.value,
         soldPercentage: Math.round((property.tokenPurchased / property.tokenTotal) * 100),
@@ -162,6 +164,7 @@ export default function HomePage() {
         bathroomCount: property.bathroomCount,
         totalInvestors: property.totalInvestors,
         owner: property.owner,
+        offerType: property.offerType,
       })) as Property[];
       setProperties(mappedProperties);
     } catch (error) {

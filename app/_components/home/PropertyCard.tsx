@@ -7,9 +7,10 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import React, { useRef, useState } from "react";
 import RentPropertyDialog from "./RentPropertyDialog";
-import { ChevronDownIcon, TagIcon, UsersIcon } from "../Icons";
+import { BathIcon, BedIcon, ChevronDownIcon, TagIcon, UsersIcon } from "../Icons";
 import { Button } from "../ui/NewButton";
 import { Pil } from "../ui/Pil";
+import { OfferType } from "@/app/_types/property";
 interface PropertyStatus {
   title: string;
   icon?: React.ReactNode;
@@ -39,6 +40,7 @@ interface Property {
   bedroomCount?: number;
   bathroomCount?: number;
   totalInvestors: number;
+  offerType: OfferType;
   owner: {
     id: number;
     name: string;
@@ -311,11 +313,8 @@ const PropertyCard = ({
               />
             ))}
           </div>
-        </div>
-
-        <div className="relative mt-4 px-1">
-          {/* Avatars Pembeli - Moved outside image container */}
-          <div className="absolute -top-[55%] left-2 z-20 flex -translate-y-[55%] items-center -space-x-[10px]">
+          {/* Co-investor avatars — pinned to image bottom so sale vs rent layouts don’t shift it */}
+          <div className="absolute bottom-2 left-2 z-20 flex items-center -space-x-[10px]">
             {property.avatars.slice(0, 3).map((avatar: string, index: number) => (
               <Image
                 key={index}
@@ -331,6 +330,9 @@ const PropertyCard = ({
               {property.avatars.length}
             </div>
           </div>
+        </div>
+
+        <div className="relative mt-4 px-1">
           {/* Financing Duration */}
           <div className="mb-1 flex items-center justify-between gap-1 whitespace-nowrap">
             <Pil
@@ -380,63 +382,83 @@ const PropertyCard = ({
               {toTitleCaseLocation(property.location) || "Location"} |{" "}
               {property.ownership || "Ownership Type"}
             </p>
-          </div>
-        </div>
-
-        <div className="group relative mt-3 overflow-hidden px-1">
-          <div className="flex items-center justify-between gap-2">
-            <div
-              className={`flex ${property.value > 0 ? "flex-col" : "justify-between !py-[13px]"} bg-background-200 w-full gap-1 rounded-lg px-2 py-1`}
-            >
-              <div className="flex items-center gap-1">
-                <Image
-                  src="https://assets.coingecko.com/coins/images/6319/standard/usdc.png?1696506694"
-                  alt="USD Coin"
-                  width={12}
-                  height={12}
-                  className="h-3 w-3"
-                />
-                <p className="text-foreground text-xs">
-                  <span className="font-openSans font-semibold">
-                    {property.status.title === "TBD"
-                      ? "TBD"
-                      : property.pricePerToken
-                        ? formatNumber(property.pricePerToken)
-                        : "0"}
+            {property.offerType === OfferType.RENT && (
+              <div className="mt-1.5 grid grid-cols-2 gap-1.5">
+                <div className="border-border bg-background-200 text-[#4D6D6D] flex w-full flex-col items-center justify-center gap-1 rounded-lg border px-1 py-1 text-[10px]">
+                  <BedIcon className="h-4 w-4 shrink-0 opacity-90" aria-hidden />
+                  <span className="tabular-nums font-medium">
+                    {formatNumber(property.bedroomCount ?? 0)} bedroom(s)
                   </span>
-                </p>
-              </div>
-              {/* <p className="text-[10px] text-secondary">Min. {property.minToken || 3} Token</p> */}
-              <p className="text-secondary text-[10px]">Per Token</p>
-            </div>
-            {property?.value > 0 && (
-              <div className="border-border flex w-full items-center gap-2 rounded-lg border px-[6px] py-[5px] pr-4">
-                <div className="flex flex-col">
-                  <div className="flex items-center gap-1">
-                    <TagIcon className="text-secondary size-2.5" />
-                    <span className="text-secondary text-[10px]">Value</span>
-                  </div>
-                  <span className="font-openSans text-xs font-semibold">
-                    ${property.value.toLocaleString() || "0.00"}
+                </div>
+                <div className="border-border bg-background-200 text-[#4D6D6D] flex w-full flex-col items-center justify-center gap-1 rounded-lg border px-1 py-1 text-[10px]">
+                  <BathIcon className="h-4 w-4 shrink-0 opacity-90" aria-hidden />
+                  <span className="tabular-nums font-medium">
+                    {formatNumber(property.bathroomCount ?? 0)} bathroom(s)
                   </span>
                 </div>
               </div>
             )}
           </div>
         </div>
+
+        <div className="group relative mt-3 overflow-hidden px-1">
+          {property.offerType !== OfferType.RENT && (
+            <div className="flex items-center justify-between gap-2">
+              <div
+                className={`flex ${property.value > 0 ? "flex-col" : "justify-between !py-[13px]"} bg-background-200 w-full gap-1 rounded-lg px-2 py-1`}
+              >
+                <div className="flex items-center gap-1">
+                  <Image
+                    src="https://assets.coingecko.com/coins/images/6319/standard/usdc.png?1696506694"
+                    alt="USD Coin"
+                    width={12}
+                    height={12}
+                    className="h-3 w-3"
+                  />
+                  <p className="text-foreground text-xs">
+                    <span className="font-openSans font-semibold">
+                      {property.status.title === "TBD"
+                        ? "TBD"
+                        : property.pricePerToken
+                          ? formatNumber(property.pricePerToken)
+                          : "0"}
+                    </span>
+                  </p>
+                </div>
+                {/* <p className="text-[10px] text-secondary">Min. {property.minToken || 3} Token</p> */}
+                <p className="text-secondary text-[10px]">Per Token</p>
+              </div>
+              {property?.value > 0 && (
+                <div className="border-border flex w-full items-center gap-2 rounded-lg border px-[6px] py-[5px] pr-4">
+                  <div className="flex flex-col">
+                    <div className="flex items-center gap-1">
+                      <TagIcon className="text-secondary size-2.5" />
+                      <span className="text-secondary text-[10px]">Value</span>
+                    </div>
+                    <span className="font-openSans text-xs font-semibold">
+                      ${property.value.toLocaleString() || "0.00"}
+                    </span>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
       </div>
       {/* Progress Bar always at the bottom */}
-      <div className="mt-3 flex items-center gap-2 px-1">
-        <div className="h-[6px] w-full rounded-full bg-gray-200">
-          <div
-            className="bg-primary h-[6px] rounded-full"
-            style={{ width: `${property.soldPercentage || 0}%` }}
-          ></div>
+      {property.offerType !== OfferType.RENT && (
+        <div className="mt-3 flex items-center gap-2 px-1">
+          <div className="h-[6px] w-full rounded-full bg-gray-200">
+            <div
+              className="bg-primary h-[6px] rounded-full"
+              style={{ width: `${property.soldPercentage || 0}%` }}
+            ></div>
+          </div>
+          <p className="text-secondary text-xs">
+            {property.soldPercentage ? `${property.soldPercentage}%` : "0%"}
+          </p>
         </div>
-        <p className="text-secondary text-xs">
-          {property.soldPercentage ? `${property.soldPercentage}%` : "0%"}
-        </p>
-      </div>
+      )}
       {/* BUY NOW BUTTON */}
       {isSellerAccessingBuyerPages ? (<></>) :
         isMobile ? (
@@ -455,8 +477,8 @@ const PropertyCard = ({
 
             {/* Button */}
             <div className="flex items-center gap-2">
-              {buyButton()}
-              {rentButton()}
+              {property.offerType === OfferType.SALE || property.offerType === OfferType.SALE_AND_RENT ? buyButton() : (<></>)}
+              {property.offerType === OfferType.RENT || property.offerType === OfferType.SALE_AND_RENT ? rentButton() : (<></>)}
             </div>
             
           </motion.div>

@@ -37,9 +37,10 @@ import ModalConfirmation from "@/app/_components/property-owner/listings/ModalCo
 import { DocumentType } from "@/app/_types/property-owner-listing";
 import { photoStorage } from "@/app/_utils/photoStorage";
 import SectionPerformance from "@/app/_components/property-owner/listings/SectionPerformance";
-import { PropertyStatus } from "@/app/_types/property";
+import { OfferType, LeaseType, PropertyStatus } from "@/app/_types/property";
 import { documentStorage } from "@/app/_utils/documentStorage";
 import { ArrowLeftIcon } from "@/app/_components/Icons";
+import { leaseTypeFormValueToApi } from "@/app/_helpers";
 
 // Helper to get comma-separated IDs
 const getCommaSeparatedIds = (arr: (number | string)[]) => arr.filter(Boolean).join(",");
@@ -136,6 +137,7 @@ export default function EditListingPage() {
   const imperativeListingInfo = useRef<ImperativeRef>(null);
   const [form, setForm] = useState<EditPropertyOwnerListingForm>({
     ...state.listingForm,
+    offerType: state.listingForm?.offerType ?? OfferType.SALE,
     photos: state.listingForm?.photos ?? Array(7).fill(null),
     countryId: state.listingForm?.countryId ?? 0,
     provinceId: state.listingForm?.provinceId ?? Object.values(THAILAND_CITIES_MAP).find((c) => c.cityId === state.listingForm?.cityId)?.provinceId,
@@ -191,7 +193,13 @@ export default function EditListingPage() {
             propertyName: d.name,
             description: d.description,
             propertyType: d.type,
-            leaseType: d.leaseType === 2 ? "leasehold" : "freehold",
+            offerType: d.offerType ?? OfferType.SALE,
+            leaseType:
+              d.leaseType === LeaseType.LEASEHOLD
+                ? "leasehold"
+                : d.leaseType === LeaseType.YEARLY_RENT
+                  ? "yearly_rent"
+                  : "freehold",
             leaseDuration: String(d.leaseDuration ?? ""),
             address: d.address,
             country: d.country?.name ?? "",
@@ -415,7 +423,8 @@ export default function EditListingPage() {
       formData.append("name", updatedForm.propertyName);
       formData.append("description", updatedForm.description);
       formData.append("type", String(updatedForm.propertyType));
-      formData.append("leaseType", updatedForm.leaseType === "leasehold" ? "2" : "1");
+      formData.append("offerType", String(updatedForm.offerType ?? OfferType.SALE));
+      formData.append("leaseType", leaseTypeFormValueToApi(updatedForm.leaseType));
       formData.append(
         "leaseDuration",
         isNaN(Number(updatedForm.leaseDuration)) ? "0" : String(updatedForm.leaseDuration)
@@ -646,7 +655,8 @@ export default function EditListingPage() {
       if (form.cityId) formData.append("cityId", String(form.cityId));
       if (form.description) formData.append("description", form.description);
       if (form.propertyType) formData.append("type", String(form.propertyType));
-      if (form.leaseType) formData.append("leaseType", form.leaseType === "leasehold" ? "2" : "1");
+      formData.append("offerType", String(form.offerType ?? OfferType.SALE));
+      if (form.leaseType) formData.append("leaseType", leaseTypeFormValueToApi(form.leaseType));
       if (form.leaseDuration) {
         formData.append(
           "leaseDuration",

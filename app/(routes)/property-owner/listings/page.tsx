@@ -3,7 +3,7 @@ import { PenIcon, PieChartIcon, Wallet2Icon, WalletIcon } from "@/app/_component
 import ModalOwnershipModel from "@/app/_components/property-owner/payment/ModalOwnershipModel";
 import ModalNotif from "@/app/_components/property-owner/payment/ModalNotif";
 import { LoadingState } from "@/app/_components/ui/LoadingState";
-import { calculateValueSold, calculateValueSoldPercentage, formatNumber } from "@/app/_helpers";
+import { calculateValueSold, calculateValueSoldPercentage, formatNumber, getPropertyCardOwnershipLabel } from "@/app/_helpers";
 import { cn } from "@/app/_libs/utils";
 import {
   createFractionalizeExecuteV2 as createFractionalizeExecute,
@@ -15,6 +15,7 @@ import {
   DataPropertyOwner,
   FractionalizeType,
   IRequestCreateFractionalizeInquiry,
+  OfferType,
   PropertyStatus,
 } from "@/app/_types/property";
 import { photoStorage } from "@/app/_utils/photoStorage";
@@ -36,13 +37,15 @@ const MyListings = () => {
   const [tabCounts, setTabCounts] = useState(tabs);
   const [isModalNotifOpen, setIsModalNotifOpen] = useState(false);
   const [isModalFractionalizeOpen, setIsModalFractionalizeOpen] = useState(false);
+  const [property, setProperty] = useState<DataPropertyOwner>({} as DataPropertyOwner);
   const [modalNotifData, setModalNotifData] = useState<IModalNotif>({
     type: "success",
     title: "Your payment has been received",
-    description:
+    description: property?.offerType === OfferType.RENT ?
+      "Your property has been successfully listed for rent." :
       "An ERC-721 Token of your property has been successfully minted to your wallet. You need to fractionalized the token to ERC-1155 token to start listing your property in Propex.",
   });
-  const [property, setProperty] = useState<DataPropertyOwner>({} as DataPropertyOwner);
+  
   const [failedImages, setFailedImages] = useState<Set<number>>(new Set());
 
   const fetchListings = async () => {
@@ -345,7 +348,7 @@ const MyListings = () => {
                 {/* Property Details */}
                 <div className="flex w-full flex-col">
                   <div className="mb-4">
-                    <div className="mb-3 flex items-center gap-3">
+                    <div className="mb-3 flex items-center gap-3 justify-between">
                       {listing.isComingSoon ? (
                         <div className="inline-block rounded-full bg-[#CCEEFF] px-3 py-1 text-xs font-semibold text-[#004B66]">
                           COMING SOON
@@ -353,101 +356,121 @@ const MyListings = () => {
                       ) : (
                         getStatusBadge(listing.isDraft ? 7 : listing.status)
                       )}
+                      <div className="flex items-center gap-2">
+                        {listing.offerType === OfferType.SALE || listing.offerType === OfferType.SALE_AND_RENT ? (
+                        <div className="inline-block rounded-full bg-[#10B981] px-3 py-1 text-xs font-semibold text-white">
+                          FOR SALE
+                        </div>
+                        ) : (<></>)}
+                        {listing.offerType === OfferType.RENT || listing.offerType === OfferType.SALE_AND_RENT ? (
+                        <div className="inline-block rounded-full bg-[#10B981] px-3 py-1 text-xs font-semibold text-white">
+                          FOR RENT
+                        </div>
+                        ) : (<></>)}
+                      </div>
                     </div>
 
                     <h2 className="mb-1 font-semibold">{listing.name}</h2>
                     {listing.address && (
                       <p className="text-secondary text-xs">
                         {listing.address} |{" "}
-                        {listing.leaseType === 1
-                          ? "Freehold"
-                          : `Leasehold ${listing.leaseDuration ? `(${listing.leaseDuration} Years)` : ""}`}
+                        {getPropertyCardOwnershipLabel(listing.leaseType, listing.leaseDuration)}
                       </p>
                     )}
                   </div>
 
-                  <div className="z-10 flex items-end justify-between max-md:flex-col max-md:items-start">
-                    <div
-                      className={`bg-background-200 flex gap-3 rounded-lg px-3 py-2 max-lg:justify-center`}
-                    >
-                      {/* Value */}
-                      <div className="border-border border-r pr-3">
-                        <p className="text-secondary text-[8px] lg:text-xs">Value</p>
-                        <p className="text-foreground text-xs font-semibold whitespace-nowrap lg:text-sm">
-                          {formatCurrency(listing.value)}
-                        </p>
-                      </div>
-
-                      {/* Tokenization if active */}
-                      {listing.status === PropertyStatus.PUBLISHED && (
+                  <div
+                    className={cn(
+                      "z-10 flex w-full items-end max-md:flex-col",
+                      listing.offerType === OfferType.RENT
+                        ? "justify-end max-md:items-end"
+                        : "justify-between max-md:items-start"
+                    )}
+                  >
+                    {listing.offerType !== OfferType.RENT && (
+                      <div
+                        className={`bg-background-200 flex gap-3 rounded-lg px-3 py-2 max-lg:justify-center`}
+                      >
+                        {/* Value */}
                         <div className="border-border border-r pr-3">
-                          <p className="text-secondary text-[8px] lg:text-xs">Tokenization</p>
+                          <p className="text-secondary text-[8px] lg:text-xs">Value</p>
                           <p className="text-foreground text-xs font-semibold whitespace-nowrap lg:text-sm">
-                            {formatNumber(listing.tokenTotal)} Tokens
+                            {formatCurrency(listing.value)}
                           </p>
                         </div>
-                      )}
 
-                      {listing.status === PropertyStatus.PUBLISHED ? (
-                        <div>
-                          <p className="text-secondary text-[8px] lg:text-xs">End Date</p>
-                          <p className="text-foreground text-xs font-semibold whitespace-nowrap lg:text-sm">
-                            {listing.publishedAt
-                              ? new Date(
-                                  new Date(listing.publishedAt).getTime() +
-                                    listing.financingDuration * 24 * 60 * 60 * 1000
-                                ).toLocaleDateString("en-GB", {
-                                  month: "long",
-                                  day: "numeric",
-                                  year: "numeric",
-                                })
-                              : "N/A"}
-                          </p>
-                        </div>
-                      ) : (
-                        <div>
-                          <p className="text-secondary text-[8px] lg:text-xs">
-                            Fundraising Duration
-                          </p>
-                          <p className="text-foreground text-xs font-semibold whitespace-nowrap lg:text-sm">
-                            {formatNumber(listing.financingDuration)} Days
-                          </p>
-                        </div>
-                      )}
+                        {/* Tokenization if active */}
+                        {listing.status === PropertyStatus.PUBLISHED && (
+                          <div className="border-border border-r pr-3">
+                            <p className="text-secondary text-[8px] lg:text-xs">Tokenization</p>
+                            <p className="text-foreground text-xs font-semibold whitespace-nowrap lg:text-sm">
+                              {formatNumber(listing.tokenTotal)} Tokens
+                            </p>
+                          </div>
+                        )}
 
-                      {/* Value sold */}
-                      {listing.status === PropertyStatus.PUBLISHED && (
-                        <div className="border-border border-x px-3">
-                          <p className="text-secondary text-[8px] lg:text-xs">Value Sold</p>
-                          <p className="text-foreground text-xs font-semibold whitespace-nowrap lg:text-sm">
-                            $
-                            {calculateValueSold(
-                              listing.value,
-                              listing.tokenTotal,
-                              listing.tokenPurchased
-                            )}{" "}
-                            <span className="text-secondary text-xs lg:text-xs">
-                              (
-                              {calculateValueSoldPercentage(
+                        {listing.status === PropertyStatus.PUBLISHED ? (
+                          <div>
+                            <p className="text-secondary text-[8px] lg:text-xs">End Date</p>
+                            <p className="text-foreground text-xs font-semibold whitespace-nowrap lg:text-sm">
+                              {listing.publishedAt
+                                ? new Date(
+                                    new Date(listing.publishedAt).getTime() +
+                                      listing.financingDuration * 24 * 60 * 60 * 1000
+                                  ).toLocaleDateString("en-GB", {
+                                    month: "long",
+                                    day: "numeric",
+                                    year: "numeric",
+                                  })
+                                : "N/A"}
+                            </p>
+                          </div>
+                        ) : (
+                          <div>
+                            <p className="text-secondary text-[8px] lg:text-xs">
+                              Fundraising Duration
+                            </p>
+                            <p className="text-foreground text-xs font-semibold whitespace-nowrap lg:text-sm">
+                              {formatNumber(listing.financingDuration)} Days
+                            </p>
+                          </div>
+                        )}
+
+                        {/* Value sold */}
+                        {listing.status === PropertyStatus.PUBLISHED && (
+                          <div className="border-border border-x px-3">
+                            <p className="text-secondary text-[8px] lg:text-xs">Value Sold</p>
+                            <p className="text-foreground text-xs font-semibold whitespace-nowrap lg:text-sm">
+                              $
+                              {calculateValueSold(
+                                listing.value,
                                 listing.tokenTotal,
                                 listing.tokenPurchased
-                              )}
-                              %)
-                            </span>
-                          </p>
-                        </div>
-                      )}
+                              )}{" "}
+                              <span className="text-secondary text-xs lg:text-xs">
+                                (
+                                {calculateValueSoldPercentage(
+                                  listing.tokenTotal,
+                                  listing.tokenPurchased
+                                )}
+                                %)
+                              </span>
+                            </p>
+                          </div>
+                        )}
 
-                      {/* Earnings */}
-                      {listing.status === PropertyStatus.PUBLISHED && (
-                        <div>
-                          <p className="text-secondary text-[8px] lg:text-xs">Earnings</p>
-                          <p className="text-foreground text-xs font-semibold whitespace-nowrap lg:text-sm">
-                            {formatCurrency(listing?.earnings || 0)}
-                          </p>
-                        </div>
-                      )}
-                    </div>
+                        {/* Earnings */}
+                        {listing.status === PropertyStatus.PUBLISHED && (
+                          <div>
+                            <p className="text-secondary text-[8px] lg:text-xs">Earnings</p>
+                            <p className="text-foreground text-xs font-semibold whitespace-nowrap lg:text-sm">
+                              {formatCurrency(listing?.earnings || 0)}
+                            </p>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                    
                     <div className="z-20 max-md:mt-2">
                       {/* Action Buttons */}
                       {listing.status === PropertyStatus.PENDING && (
@@ -579,6 +602,7 @@ const MyListings = () => {
         data={modalNotifData}
         onFractionalize={() => setIsModalNotifOpen(false)}
         isFractionalize={true}
+        offerType={property?.offerType || OfferType.SALE}
       />
       <ModalOwnershipModel
         isOpen={isModalFractionalizeOpen}

@@ -6,7 +6,7 @@ import SectionContacts from "@/app/_components/property/SectionContacts";
 import SectionDocuments from "@/app/_components/property/SectionDocuments";
 import SectionPerks from "@/app/_components/property/SectionPerks";
 import { QuillReadOnlyRenderer } from "@/app/_components/quill/QuillReadOnlyRenderer";
-import { formatNumber, getPropertyType, updateValuePrice } from "@/app/_helpers";
+import { formatNumber, formatOwnerListingLeaseLabel, getPropertyType, updateValuePrice } from "@/app/_helpers";
 import { useClickOutside } from "@/app/_hooks/useClickOutside";
 import { PropertyStatus } from "@/app/_types/property";
 import { PropertyOwnerListingForm } from "@/app/_types/property-owner-listing";
@@ -135,7 +135,7 @@ const SectionReview = ({
             <div className="mb-3 text-sm text-secondary">
               {/* {form?.propertyType} in {form?.location?.city}, {form?.location?.country} | {form?.leaseType === "freehold" ? "Freehold" : "Leasehold"} */}
               {getPropertyType(form?.propertyType)} in {form?.city}, {form?.country} |{" "}
-              {form?.leaseType === "freehold" ? "Freehold" : "Leasehold"}
+              {formatOwnerListingLeaseLabel(form?.leaseType ?? "", form?.leaseDuration)}
             </div>
             {/* Property Info Badges */}
             <div className="mb-6 flex flex-wrap items-end justify-between gap-2">

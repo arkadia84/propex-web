@@ -4,7 +4,7 @@ import Modal from "../ui/Modal";
 import { DataProperty, LeaseType } from "@/app/_types/property";
 import { IModalNotif } from "@/app/_types/modalNotif";
 import { useRouter } from "next/navigation";
-import { IDataBuyToken } from "@/app/_types/property";
+import { IDataBuyToken, OfferType } from "@/app/_types/property";
 import { formatNumber, updateValuePrice } from "@/app/_helpers";
 import { createInvestorPayment } from "@/app/_services/property";
 import { useHideHeaderModal } from "@/app/_helpers/hooksHideHeader";
@@ -51,6 +51,8 @@ const ModalNotif: React.FC<ModalNotifProps> = ({
           type: "success",
           title: "Token Purchase Success",
           description:
+            property.offerType === OfferType.RENT ?
+            "Your property has been successfully listed for rent." :
             "Your payment has been received. You can view your property in your portfolio page",
         });
       }

@@ -1,4 +1,5 @@
 import React from "react";
+import { OfferType } from "./property";
 
 export type DocumentType = { id?: number | string; file?: File; url?: string; title: string };
 export interface PropertyOwnerListingForm {
@@ -37,6 +38,7 @@ export interface PropertyOwnerListingForm {
   performance: PropertyPerformance;
   publishedAt?: string;
   isDraft?: boolean;
+  offerType: OfferType;
 }
 
 export interface PerkProperty {

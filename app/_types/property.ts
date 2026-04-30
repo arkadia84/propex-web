@@ -1,8 +1,14 @@
 import { PortfolioOwnership } from "./portfolio";
 
+export enum OfferType {
+  SALE = 1,
+  RENT = 2,
+  SALE_AND_RENT = 3,
+}
+
 export interface IRequestCreatePropertyOwnerListing {
   type: number; // 1 = apartment, 2 = land, 3 = house
-  leaseType: number; // 1 = freehold, 2 = leasehold
+  leaseType: number; // 1 = freehold, 2 = leasehold, 3 = yearly rent
   leaseDuration: number; //in years
   name: string; //property name
   description: string; //property description
@@ -24,6 +30,8 @@ export interface IRequestCreatePropertyOwnerListing {
   minPurchase: number; //minimum purchase
   financingDuration: number; //financing duration in years
 
+  offerType: OfferType;
+
   photos: File[]; //photos
   "documents.0": string;
   "documents.1": string;
@@ -38,6 +46,7 @@ export interface IRequestCreatePropertyOwnerListing {
 export enum LeaseType {
   FREEHOLD = 1,
   LEASEHOLD = 2,
+  YEARLY_RENT = 3,
 }
 
 export enum TimelineStatus {
@@ -113,6 +122,7 @@ export interface DataProperty {
   customUrl: string;
   timeline: PropertyTimeline[];
   soldPercentage: number;
+  offerType: OfferType;
   owner: {
     id: number;
     name: string;
@@ -279,6 +289,7 @@ export interface DataPropertyOwner {
   isDraft?: boolean;
   earnings?: number;
   publishedAt?: string;
+  offerType: OfferType;
 }
 export interface Media {
   id: number;
@@ -405,9 +416,9 @@ export interface WaitlistMember {
 }
 
 export interface PropertyWaitlistParams {
-  page?: number; 
-  limit?: number; 
-  sortBy?: string; 
+  page?: number;
+  limit?: number;
+  sortBy?: string;
   sortOrder?: string;
   nameSearch?: string;
   emailSearch?: string;

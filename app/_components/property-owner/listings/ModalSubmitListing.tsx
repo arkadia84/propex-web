@@ -3,7 +3,7 @@ import { FC } from "react";
 import Modal from "@/app/_components/ui/Modal";
 import { IModalNotif } from "@/app/_types/modalNotif";
 import { PropertyOwnerListingForm } from "@/app/_types/property-owner-listing";
-import { formatNumber, getPropertyType, updateValuePrice } from "@/app/_helpers";
+import { formatNumber, formatOwnerListingLeaseLabel, getPropertyType, updateValuePrice } from "@/app/_helpers";
 import { PropertyStatus } from "@/app/_types/property";
 import { CheckIcon } from "../../Icons";
 
@@ -89,9 +89,7 @@ const ModalSubmitListing: FC<IModalSubmitListingProps> = ({
               <h2 className="mb-1 font-semibold">{form.propertyName}</h2>
               <p className="text-xs text-secondary">
                 {getPropertyType(form.propertyType)} in {form.city}, {form.country} |{" "}
-                {form.leaseType === "freehold"
-                  ? "Freehold"
-                  : `Leasehold ${form?.leaseDuration ? `(${form?.leaseDuration} Years)` : ""}`}
+                {formatOwnerListingLeaseLabel(form.leaseType, form.leaseDuration)}
               </p>
             </div>
 
