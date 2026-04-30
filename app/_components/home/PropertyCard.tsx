@@ -313,11 +313,8 @@ const PropertyCard = ({
               />
             ))}
           </div>
-        </div>
-
-        <div className="relative mt-4 px-1">
-          {/* Avatars Pembeli - Moved outside image container */}
-          <div className="absolute -top-[55%] left-2 z-20 flex -translate-y-[55%] items-center -space-x-[10px]">
+          {/* Co-investor avatars — pinned to image bottom so sale vs rent layouts don’t shift it */}
+          <div className="absolute bottom-2 left-2 z-20 flex items-center -space-x-[10px]">
             {property.avatars.slice(0, 3).map((avatar: string, index: number) => (
               <Image
                 key={index}
@@ -333,6 +330,9 @@ const PropertyCard = ({
               {property.avatars.length}
             </div>
           </div>
+        </div>
+
+        <div className="relative mt-4 px-1">
           {/* Financing Duration */}
           <div className="mb-1 flex items-center justify-between gap-1 whitespace-nowrap">
             <Pil
