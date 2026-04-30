@@ -35,6 +35,9 @@ interface Property {
   financingDuration: number;
   totalInvestors: number;
   offerType: OfferType;
+  bedroomCount?: number;
+  bathroomCount?: number;
+  address?: string;
   owner: {
     id: number;
     name: string;
@@ -119,6 +122,9 @@ export default function SectionRecommendation({ propertyId }: SectionRecommendat
           totalInvestors: property.totalInvestors,
           owner: property.owner,
           offerType: property.offerType,
+          bedroomCount: property.bedroomCount,
+          bathroomCount: property.bathroomCount,
+          address: property.address,
         })) as Property[];
         setRecommendations(mappedProperties);
         setError(null);
