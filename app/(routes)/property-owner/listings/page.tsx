@@ -379,88 +379,98 @@ const MyListings = () => {
                     )}
                   </div>
 
-                  <div className="z-10 flex items-end justify-between max-md:flex-col max-md:items-start">
-                    <div
-                      className={`bg-background-200 flex gap-3 rounded-lg px-3 py-2 max-lg:justify-center`}
-                    >
-                      {/* Value */}
-                      <div className="border-border border-r pr-3">
-                        <p className="text-secondary text-[8px] lg:text-xs">Value</p>
-                        <p className="text-foreground text-xs font-semibold whitespace-nowrap lg:text-sm">
-                          {formatCurrency(listing.value)}
-                        </p>
-                      </div>
-
-                      {/* Tokenization if active */}
-                      {listing.status === PropertyStatus.PUBLISHED && (
+                  <div
+                    className={cn(
+                      "z-10 flex w-full items-end max-md:flex-col",
+                      listing.offerType === OfferType.RENT
+                        ? "justify-end max-md:items-end"
+                        : "justify-between max-md:items-start"
+                    )}
+                  >
+                    {listing.offerType !== OfferType.RENT && (
+                      <div
+                        className={`bg-background-200 flex gap-3 rounded-lg px-3 py-2 max-lg:justify-center`}
+                      >
+                        {/* Value */}
                         <div className="border-border border-r pr-3">
-                          <p className="text-secondary text-[8px] lg:text-xs">Tokenization</p>
+                          <p className="text-secondary text-[8px] lg:text-xs">Value</p>
                           <p className="text-foreground text-xs font-semibold whitespace-nowrap lg:text-sm">
-                            {formatNumber(listing.tokenTotal)} Tokens
+                            {formatCurrency(listing.value)}
                           </p>
                         </div>
-                      )}
 
-                      {listing.status === PropertyStatus.PUBLISHED ? (
-                        <div>
-                          <p className="text-secondary text-[8px] lg:text-xs">End Date</p>
-                          <p className="text-foreground text-xs font-semibold whitespace-nowrap lg:text-sm">
-                            {listing.publishedAt
-                              ? new Date(
-                                  new Date(listing.publishedAt).getTime() +
-                                    listing.financingDuration * 24 * 60 * 60 * 1000
-                                ).toLocaleDateString("en-GB", {
-                                  month: "long",
-                                  day: "numeric",
-                                  year: "numeric",
-                                })
-                              : "N/A"}
-                          </p>
-                        </div>
-                      ) : (
-                        <div>
-                          <p className="text-secondary text-[8px] lg:text-xs">
-                            Fundraising Duration
-                          </p>
-                          <p className="text-foreground text-xs font-semibold whitespace-nowrap lg:text-sm">
-                            {formatNumber(listing.financingDuration)} Days
-                          </p>
-                        </div>
-                      )}
+                        {/* Tokenization if active */}
+                        {listing.status === PropertyStatus.PUBLISHED && (
+                          <div className="border-border border-r pr-3">
+                            <p className="text-secondary text-[8px] lg:text-xs">Tokenization</p>
+                            <p className="text-foreground text-xs font-semibold whitespace-nowrap lg:text-sm">
+                              {formatNumber(listing.tokenTotal)} Tokens
+                            </p>
+                          </div>
+                        )}
 
-                      {/* Value sold */}
-                      {listing.status === PropertyStatus.PUBLISHED && (
-                        <div className="border-border border-x px-3">
-                          <p className="text-secondary text-[8px] lg:text-xs">Value Sold</p>
-                          <p className="text-foreground text-xs font-semibold whitespace-nowrap lg:text-sm">
-                            $
-                            {calculateValueSold(
-                              listing.value,
-                              listing.tokenTotal,
-                              listing.tokenPurchased
-                            )}{" "}
-                            <span className="text-secondary text-xs lg:text-xs">
-                              (
-                              {calculateValueSoldPercentage(
+                        {listing.status === PropertyStatus.PUBLISHED ? (
+                          <div>
+                            <p className="text-secondary text-[8px] lg:text-xs">End Date</p>
+                            <p className="text-foreground text-xs font-semibold whitespace-nowrap lg:text-sm">
+                              {listing.publishedAt
+                                ? new Date(
+                                    new Date(listing.publishedAt).getTime() +
+                                      listing.financingDuration * 24 * 60 * 60 * 1000
+                                  ).toLocaleDateString("en-GB", {
+                                    month: "long",
+                                    day: "numeric",
+                                    year: "numeric",
+                                  })
+                                : "N/A"}
+                            </p>
+                          </div>
+                        ) : (
+                          <div>
+                            <p className="text-secondary text-[8px] lg:text-xs">
+                              Fundraising Duration
+                            </p>
+                            <p className="text-foreground text-xs font-semibold whitespace-nowrap lg:text-sm">
+                              {formatNumber(listing.financingDuration)} Days
+                            </p>
+                          </div>
+                        )}
+
+                        {/* Value sold */}
+                        {listing.status === PropertyStatus.PUBLISHED && (
+                          <div className="border-border border-x px-3">
+                            <p className="text-secondary text-[8px] lg:text-xs">Value Sold</p>
+                            <p className="text-foreground text-xs font-semibold whitespace-nowrap lg:text-sm">
+                              $
+                              {calculateValueSold(
+                                listing.value,
                                 listing.tokenTotal,
                                 listing.tokenPurchased
-                              )}
-                              %)
-                            </span>
-                          </p>
-                        </div>
-                      )}
+                              )}{" "}
+                              <span className="text-secondary text-xs lg:text-xs">
+                                (
+                                {calculateValueSoldPercentage(
+                                  listing.tokenTotal,
+                                  listing.tokenPurchased
+                                )}
+                                %)
+                              </span>
+                            </p>
+                          </div>
+                        )}
 
-                      {/* Earnings */}
-                      {listing.status === PropertyStatus.PUBLISHED && (
-                        <div>
-                          <p className="text-secondary text-[8px] lg:text-xs">Earnings</p>
-                          <p className="text-foreground text-xs font-semibold whitespace-nowrap lg:text-sm">
-                            {formatCurrency(listing?.earnings || 0)}
-                          </p>
-                        </div>
-                      )}
-                    </div>
+                        {/* Earnings */}
+                        {listing.status === PropertyStatus.PUBLISHED && (
+                          <div>
+                            <p className="text-secondary text-[8px] lg:text-xs">Earnings</p>
+                            <p className="text-foreground text-xs font-semibold whitespace-nowrap lg:text-sm">
+                              {formatCurrency(listing?.earnings || 0)}
+                            </p>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                    
                     <div className="z-20 max-md:mt-2">
                       {/* Action Buttons */}
                       {listing.status === PropertyStatus.PENDING && (
