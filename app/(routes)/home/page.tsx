@@ -9,7 +9,7 @@ import FilterTabs from "../../_components/home/FilterTabs";
 import { SellingFastIcon } from "@/app/_components/Icons";
 import FilterModal from "@/app/_components/home/FilterModal";
 import { getProperty } from "../../_services/property";
-import { DataProperty, IDataBuyToken, PropertyParams } from "../../_types/property";
+import { DataProperty, IDataBuyToken, OfferType, PropertyParams } from "../../_types/property";
 import PropertyCardSkeleton from "../../_components/home/PropertyCardSkeleton";
 import { formatNumber, getPropertyType } from "@/app/_helpers";
 import { PropertyStatus as PropertyStatusType } from "@/app/_types/property";
@@ -58,6 +58,7 @@ interface Property {
   bedroomCount?: number;
   bathroomCount?: number;
   totalInvestors: number;
+  offerType: OfferType;
   owner: {
     id: number;
     name: string;
@@ -162,6 +163,7 @@ export default function HomePage() {
         bathroomCount: property.bathroomCount,
         totalInvestors: property.totalInvestors,
         owner: property.owner,
+        offerType: property.offerType,
       })) as Property[];
       setProperties(mappedProperties);
     } catch (error) {

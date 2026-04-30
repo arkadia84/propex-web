@@ -10,6 +10,7 @@ import RentPropertyDialog from "./RentPropertyDialog";
 import { ChevronDownIcon, TagIcon, UsersIcon } from "../Icons";
 import { Button } from "../ui/NewButton";
 import { Pil } from "../ui/Pil";
+import { OfferType } from "@/app/_types/property";
 interface PropertyStatus {
   title: string;
   icon?: React.ReactNode;
@@ -39,6 +40,7 @@ interface Property {
   bedroomCount?: number;
   bathroomCount?: number;
   totalInvestors: number;
+  offerType: OfferType;
   owner: {
     id: number;
     name: string;
@@ -455,8 +457,8 @@ const PropertyCard = ({
 
             {/* Button */}
             <div className="flex items-center gap-2">
-              {buyButton()}
-              {rentButton()}
+              {property.offerType === OfferType.SALE || property.offerType === OfferType.SALE_AND_RENT ? buyButton() : (<></>)}
+              {property.offerType === OfferType.RENT || property.offerType === OfferType.SALE_AND_RENT ? rentButton() : (<></>)}
             </div>
             
           </motion.div>

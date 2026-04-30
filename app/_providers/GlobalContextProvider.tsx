@@ -4,6 +4,7 @@ import { JSONSchemaType, Schema } from "ajv";
 import { MinimizedStatePersistentConfig, useMinimizedState } from "../_helpers";
 import { PropertyOwnerListingForm } from "../_types/property-owner-listing";
 import { DataUserInfo } from "../_types/auth";
+import { OfferType } from "../_types/property";
 
 export const persistentStateConfig: MinimizedStatePersistentConfig<GlobalState> = {
   persistentName: "global-state",
@@ -50,6 +51,7 @@ export const initialGlobalState: GlobalState = {
     cityId: 0,
     provinceId: 0,
     propertyType: 0,
+    offerType: OfferType.SALE,
     leaseType: "",
     leaseDuration: "",
     propertyName: "",
@@ -121,6 +123,7 @@ export const initialGlobalState: GlobalState = {
 
 export const initialListingForm: PropertyOwnerListingForm = {
   propertyType: 0,
+  offerType: OfferType.SALE,
   countryId: 0,
   cityId: 0,
   provinceId: 0,

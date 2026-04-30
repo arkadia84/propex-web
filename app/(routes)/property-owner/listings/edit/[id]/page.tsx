@@ -37,7 +37,7 @@ import ModalConfirmation from "@/app/_components/property-owner/listings/ModalCo
 import { DocumentType } from "@/app/_types/property-owner-listing";
 import { photoStorage } from "@/app/_utils/photoStorage";
 import SectionPerformance from "@/app/_components/property-owner/listings/SectionPerformance";
-import { PropertyStatus } from "@/app/_types/property";
+import { OfferType, PropertyStatus } from "@/app/_types/property";
 import { documentStorage } from "@/app/_utils/documentStorage";
 import { ArrowLeftIcon } from "@/app/_components/Icons";
 
@@ -136,6 +136,7 @@ export default function EditListingPage() {
   const imperativeListingInfo = useRef<ImperativeRef>(null);
   const [form, setForm] = useState<EditPropertyOwnerListingForm>({
     ...state.listingForm,
+    offerType: state.listingForm?.offerType ?? OfferType.SALE,
     photos: state.listingForm?.photos ?? Array(7).fill(null),
     countryId: state.listingForm?.countryId ?? 0,
     provinceId: state.listingForm?.provinceId ?? Object.values(THAILAND_CITIES_MAP).find((c) => c.cityId === state.listingForm?.cityId)?.provinceId,
@@ -191,6 +192,7 @@ export default function EditListingPage() {
             propertyName: d.name,
             description: d.description,
             propertyType: d.type,
+            offerType: d.offerType ?? OfferType.SALE,
             leaseType: d.leaseType === 2 ? "leasehold" : "freehold",
             leaseDuration: String(d.leaseDuration ?? ""),
             address: d.address,
@@ -415,6 +417,7 @@ export default function EditListingPage() {
       formData.append("name", updatedForm.propertyName);
       formData.append("description", updatedForm.description);
       formData.append("type", String(updatedForm.propertyType));
+      formData.append("offerType", String(updatedForm.offerType ?? OfferType.SALE));
       formData.append("leaseType", updatedForm.leaseType === "leasehold" ? "2" : "1");
       formData.append(
         "leaseDuration",
@@ -646,6 +649,7 @@ export default function EditListingPage() {
       if (form.cityId) formData.append("cityId", String(form.cityId));
       if (form.description) formData.append("description", form.description);
       if (form.propertyType) formData.append("type", String(form.propertyType));
+      formData.append("offerType", String(form.offerType ?? OfferType.SALE));
       if (form.leaseType) formData.append("leaseType", form.leaseType === "leasehold" ? "2" : "1");
       if (form.leaseDuration) {
         formData.append(

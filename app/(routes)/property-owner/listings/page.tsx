@@ -15,6 +15,7 @@ import {
   DataPropertyOwner,
   FractionalizeType,
   IRequestCreateFractionalizeInquiry,
+  OfferType,
   PropertyStatus,
 } from "@/app/_types/property";
 import { photoStorage } from "@/app/_utils/photoStorage";
@@ -345,7 +346,7 @@ const MyListings = () => {
                 {/* Property Details */}
                 <div className="flex w-full flex-col">
                   <div className="mb-4">
-                    <div className="mb-3 flex items-center gap-3">
+                    <div className="mb-3 flex items-center gap-3 justify-between">
                       {listing.isComingSoon ? (
                         <div className="inline-block rounded-full bg-[#CCEEFF] px-3 py-1 text-xs font-semibold text-[#004B66]">
                           COMING SOON
@@ -353,6 +354,18 @@ const MyListings = () => {
                       ) : (
                         getStatusBadge(listing.isDraft ? 7 : listing.status)
                       )}
+                      <div className="flex items-center gap-2">
+                        {listing.offerType === OfferType.SALE || listing.offerType === OfferType.SALE_AND_RENT ? (
+                        <div className="inline-block rounded-full bg-[#10B981] px-3 py-1 text-xs font-semibold text-white">
+                          FOR SALE
+                        </div>
+                        ) : (<></>)}
+                        {listing.offerType === OfferType.RENT || listing.offerType === OfferType.SALE_AND_RENT ? (
+                        <div className="inline-block rounded-full bg-[#10B981] px-3 py-1 text-xs font-semibold text-white">
+                          FOR RENT
+                        </div>
+                        ) : (<></>)}
+                      </div>
                     </div>
 
                     <h2 className="mb-1 font-semibold">{listing.name}</h2>
