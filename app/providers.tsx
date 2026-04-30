@@ -14,7 +14,6 @@ import AuthGuard from "./_providers/AuthGuard";
 import { Suspense } from "react";
 import { LoadingState } from "./_components/ui/LoadingState";
 import { SessionProvider } from "next-auth/react";
-import GoogleOneTap from "./_components/GoogleOneTap";
 const MoonPayProvider = dynamic(
   () => import("@moonpay/moonpay-react").then((mod) => mod.MoonPayProvider),
   { ssr: false }
@@ -33,7 +32,6 @@ export const Providers = ({ children }: { children: React.ReactNode }) => {
                     <UnifiedAuthProvider>
                       <ChatProvider>
                         <AuthDialogProvider>
-                          <GoogleOneTap />
                           <AuthGuard>{children}</AuthGuard>
                         </AuthDialogProvider>
                       </ChatProvider>
