@@ -24,6 +24,7 @@ import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import { OfferType } from "@/app/_types/property";
 
 function USDCIcon() {
   return (
@@ -212,20 +213,15 @@ export default function PaymentPage() {
         type: "success",
         title: "Your payment has been received",
         description:
+          property.offerType === OfferType.RENT ?
+          "Your property has been successfully listed for rent." :
           "An ERC-721 Token of your property has been successfully minted to your wallet. You need to fractionalized the token to ERC-1155 token to start listing your property in Propex.",
       });
       setIsModalNotifOpen(true);
-    } catch (error: unknown) {
-      setIsModalOpen(false);
+    } catch (error) {
       let message = "Payment failed";
-      if (
-        typeof error === "object" &&
-        error &&
-        "response" in error &&
-        (error as { response?: { data?: { message?: string } } }).response?.data?.message
-      ) {
-        message = (error as { response?: { data?: { message?: string } } }).response?.data
-          ?.message as string;
+      if (typeof error === "object" && error && "response" in error && (error as { response?: { data?: { message?: string } } }).response?.data?.message) {
+        message = (error as { response?: { data?: { message?: string } } }).response?.data?.message as string;
       }
       setModalNotifData({
         type: "error",
@@ -522,6 +518,7 @@ export default function PaymentPage() {
         isFractionalize={isFractionalize}
         onProceed={handleConfirmPayment}
         isLoading={isLoadingPayment}
+        offerType={property?.offerType || OfferType.SALE}
       />
       <ModalOwnershipModel
         isOpen={isModalFractionalizeOpen}

@@ -37,9 +37,10 @@ import ModalConfirmation from "@/app/_components/property-owner/listings/ModalCo
 import { DocumentType } from "@/app/_types/property-owner-listing";
 import { photoStorage } from "@/app/_utils/photoStorage";
 import SectionPerformance from "@/app/_components/property-owner/listings/SectionPerformance";
-import { OfferType, PropertyStatus } from "@/app/_types/property";
+import { OfferType, LeaseType, PropertyStatus } from "@/app/_types/property";
 import { documentStorage } from "@/app/_utils/documentStorage";
 import { ArrowLeftIcon } from "@/app/_components/Icons";
+import { leaseTypeFormValueToApi } from "@/app/_helpers";
 
 // Helper to get comma-separated IDs
 const getCommaSeparatedIds = (arr: (number | string)[]) => arr.filter(Boolean).join(",");
@@ -193,7 +194,12 @@ export default function EditListingPage() {
             description: d.description,
             propertyType: d.type,
             offerType: d.offerType ?? OfferType.SALE,
-            leaseType: d.leaseType === 2 ? "leasehold" : "freehold",
+            leaseType:
+              d.leaseType === LeaseType.LEASEHOLD
+                ? "leasehold"
+                : d.leaseType === LeaseType.YEARLY_RENT
+                  ? "yearly_rent"
+                  : "freehold",
             leaseDuration: String(d.leaseDuration ?? ""),
             address: d.address,
             country: d.country?.name ?? "",
@@ -418,7 +424,7 @@ export default function EditListingPage() {
       formData.append("description", updatedForm.description);
       formData.append("type", String(updatedForm.propertyType));
       formData.append("offerType", String(updatedForm.offerType ?? OfferType.SALE));
-      formData.append("leaseType", updatedForm.leaseType === "leasehold" ? "2" : "1");
+      formData.append("leaseType", leaseTypeFormValueToApi(updatedForm.leaseType));
       formData.append(
         "leaseDuration",
         isNaN(Number(updatedForm.leaseDuration)) ? "0" : String(updatedForm.leaseDuration)
@@ -650,7 +656,7 @@ export default function EditListingPage() {
       if (form.description) formData.append("description", form.description);
       if (form.propertyType) formData.append("type", String(form.propertyType));
       formData.append("offerType", String(form.offerType ?? OfferType.SALE));
-      if (form.leaseType) formData.append("leaseType", form.leaseType === "leasehold" ? "2" : "1");
+      if (form.leaseType) formData.append("leaseType", leaseTypeFormValueToApi(form.leaseType));
       if (form.leaseDuration) {
         formData.append(
           "leaseDuration",

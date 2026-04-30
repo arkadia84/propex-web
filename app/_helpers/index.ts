@@ -2,6 +2,7 @@
 import { Schema, JSONSchemaType } from "ajv";
 import CryptoJsHelper from "./crypto-js-helper";
 import { useEffect, useReducer, useRef } from "react";
+import { LeaseType } from "../_types/property";
 
 const cryptoJsHelper = new CryptoJsHelper();
 
@@ -166,6 +167,37 @@ export const formatDateWithTime = (dateString: string): string => {
   const hourStr = hours.toString().padStart(2, "0");
 
   return `${day} ${month} ${year}, ${hourStr}:${minutes} ${ampm}`;
+};
+
+/** Label for buyer-facing cards (maps API `leaseType` + duration). */
+export const getPropertyCardOwnershipLabel = (
+  leaseType: number | undefined,
+  leaseDuration?: number
+): string => {
+  if (leaseType === LeaseType.YEARLY_RENT) return "Yearly";
+  if (leaseType === LeaseType.FREEHOLD) return "Freehold";
+  if (leaseType === LeaseType.LEASEHOLD) {
+    return leaseDuration ? `Leasehold (${leaseDuration} Years)` : "Leasehold";
+  }
+  if (leaseDuration) return `Leasehold (${leaseDuration} Years)`;
+  return "Freehold";
+};
+
+/** Owner listing form string → API numeric leaseType. */
+export const leaseTypeFormValueToApi = (leaseType: string): string => {
+  if (leaseType === "leasehold") return "2";
+  if (leaseType === "yearly_rent") return "3";
+  return "1";
+};
+
+/** Owner listing form lease fields → display string. */
+export const formatOwnerListingLeaseLabel = (
+  leaseType: string,
+  leaseDuration?: string | number
+): string => {
+  if (leaseType === "yearly_rent") return "Yearly";
+  if (leaseType === "freehold") return "Freehold";
+  return leaseDuration ? `Leasehold (${leaseDuration} Years)` : "Leasehold";
 };
 
 export const getPropertyType = (type: number) => {

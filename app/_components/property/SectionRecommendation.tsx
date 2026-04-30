@@ -2,9 +2,9 @@ import React, { useEffect, useState } from "react";
 import Carousel from "../ui/Carousel";
 import PropertyCard from "../home/PropertyCard";
 import { getRecommendationProperty } from "@/app/_services/property";
-import { DataProperty, IDataBuyToken } from "@/app/_types/property";
+import { DataProperty, IDataBuyToken, OfferType } from "@/app/_types/property";
 import { SellingFastIcon } from "@/app/_components/Icons";
-import { getPropertyType } from "@/app/_helpers";
+import { getPropertyType, getPropertyCardOwnershipLabel } from "@/app/_helpers";
 import ModalBuyToken from "@/app/_components/property/ModalBuyToken";
 import { useAuthDialog } from "@/app/_providers/AuthDialogProvider";
 import { useUser } from "@/app/_providers/UserProvider";
@@ -34,6 +34,7 @@ interface Property {
   type: "Villa" | "Apartment" | "Hotel" | "Yacht" | "Land";
   financingDuration: number;
   totalInvestors: number;
+  offerType: OfferType;
   owner: {
     id: number;
     name: string;
@@ -77,9 +78,10 @@ export default function SectionRecommendation({ propertyId }: SectionRecommendat
           id: property.id,
           title: property.name,
           location: `${property.city?.name || ""}`,
-          ownership: property.leaseDuration
-            ? `Leasehold (${property.leaseDuration} Years)`
-            : "Freehold",
+          ownership: getPropertyCardOwnershipLabel(
+            property.leaseType,
+            property.leaseDuration
+          ),
           pricePerToken: property.tokenPrice,
           value: property.value,
           soldPercentage: Math.round((property.tokenPurchased / property.tokenTotal) * 100),
@@ -116,6 +118,7 @@ export default function SectionRecommendation({ propertyId }: SectionRecommendat
           pastAPY: property.pastAPY,
           totalInvestors: property.totalInvestors,
           owner: property.owner,
+          offerType: property.offerType,
         })) as Property[];
         setRecommendations(mappedProperties);
         setError(null);

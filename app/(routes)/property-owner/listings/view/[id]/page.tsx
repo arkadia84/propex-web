@@ -921,6 +921,7 @@ const PropertyPage = () => {
         data={modalNotifData}
         onFractionalize={() => setIsModalNotifOpen(false)}
         isFractionalize={true}
+        offerType={property?.offerType || OfferType.SALE}
       />
       <ModalConfirmation
         isOpen={isDuplicateConfirmOpen}

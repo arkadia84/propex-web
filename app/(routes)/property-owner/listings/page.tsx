@@ -3,7 +3,7 @@ import { PenIcon, PieChartIcon, Wallet2Icon, WalletIcon } from "@/app/_component
 import ModalOwnershipModel from "@/app/_components/property-owner/payment/ModalOwnershipModel";
 import ModalNotif from "@/app/_components/property-owner/payment/ModalNotif";
 import { LoadingState } from "@/app/_components/ui/LoadingState";
-import { calculateValueSold, calculateValueSoldPercentage, formatNumber } from "@/app/_helpers";
+import { calculateValueSold, calculateValueSoldPercentage, formatNumber, getPropertyCardOwnershipLabel } from "@/app/_helpers";
 import { cn } from "@/app/_libs/utils";
 import {
   createFractionalizeExecuteV2 as createFractionalizeExecute,
@@ -37,13 +37,15 @@ const MyListings = () => {
   const [tabCounts, setTabCounts] = useState(tabs);
   const [isModalNotifOpen, setIsModalNotifOpen] = useState(false);
   const [isModalFractionalizeOpen, setIsModalFractionalizeOpen] = useState(false);
+  const [property, setProperty] = useState<DataPropertyOwner>({} as DataPropertyOwner);
   const [modalNotifData, setModalNotifData] = useState<IModalNotif>({
     type: "success",
     title: "Your payment has been received",
-    description:
+    description: property?.offerType === OfferType.RENT ?
+      "Your property has been successfully listed for rent." :
       "An ERC-721 Token of your property has been successfully minted to your wallet. You need to fractionalized the token to ERC-1155 token to start listing your property in Propex.",
   });
-  const [property, setProperty] = useState<DataPropertyOwner>({} as DataPropertyOwner);
+  
   const [failedImages, setFailedImages] = useState<Set<number>>(new Set());
 
   const fetchListings = async () => {
@@ -372,9 +374,7 @@ const MyListings = () => {
                     {listing.address && (
                       <p className="text-secondary text-xs">
                         {listing.address} |{" "}
-                        {listing.leaseType === 1
-                          ? "Freehold"
-                          : `Leasehold ${listing.leaseDuration ? `(${listing.leaseDuration} Years)` : ""}`}
+                        {getPropertyCardOwnershipLabel(listing.leaseType, listing.leaseDuration)}
                       </p>
                     )}
                   </div>
@@ -592,6 +592,7 @@ const MyListings = () => {
         data={modalNotifData}
         onFractionalize={() => setIsModalNotifOpen(false)}
         isFractionalize={true}
+        offerType={property?.offerType || OfferType.SALE}
       />
       <ModalOwnershipModel
         isOpen={isModalFractionalizeOpen}

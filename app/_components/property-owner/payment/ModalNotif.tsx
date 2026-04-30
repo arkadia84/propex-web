@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import React from "react";
 import { PieChartIcon } from "../../Icons";
 import Modal from "../../ui/Modal";
+import { OfferType } from "@/app/_types/property";
 interface ModalNotifProps {
   isOpen: boolean;
   onClose: (visible: boolean) => void;
@@ -14,9 +15,10 @@ interface ModalNotifProps {
   onProceed?: () => void;
   isLoading?: boolean;
   onOpenAddFunds?: () => void;
+  offerType: OfferType;
 }
 
-const ModalNotif: React.FC<ModalNotifProps> = ({ isOpen, onClose, data, onFractionalize, isFractionalize, onProceed, isLoading }) => {
+const ModalNotif: React.FC<ModalNotifProps> = ({ isOpen, onClose, data, onFractionalize, isFractionalize, onProceed, isLoading, offerType = OfferType.SALE }) => {
   const router = useRouter();
   const hideHeader = useHideHeaderModal();
 
@@ -64,70 +66,85 @@ const ModalNotif: React.FC<ModalNotifProps> = ({ isOpen, onClose, data, onFracti
         <p className="mb-4 text-sm text-[#36485C]">{data.description}</p>
 
         <div className="flex w-full flex-col items-center justify-between border-t border-border p-4 sm:flex-row">
-          <div className="flex w-full justify-end gap-3">
-            {
-              data.type === "success" && !isFractionalize && (
+          {offerType !== OfferType.RENT ? (
+            <div className="flex w-full justify-end gap-3">
+              {
+                data.type === "success" && !isFractionalize && (
+                  <button
+                    onClick={() => {
+                      router.push("/property-owner/listings");
+                    }}
+                    className={`text-sm cursor-pointer rounded-xl bg-white border border-primary px-4 py-[9.5px] font-semibold text-primary flex items-center gap-2`}
+                  >
+                    I&apos;ll do it later
+                  </button>
+                )
+              }
+              {data.type === "success" && isFractionalize && (
+                  <button
+                    onClick={() => {
+                      router.push("/property-owner/listings");
+                      onClose(false);
+                    }}
+                    className={`cursor-pointer rounded-xl bg-primary hover:bg-primary-hover text-white border border-primary px-4 py-2 font-semibold text-primary flex items-center gap-2`}
+                  >
+                    Close
+                  </button>
+                )
+              }
+              {
+                !isFractionalize && (
+                  <button
+                    onClick={() => {
+                      if (data.type === "success") {
+                        onFractionalize()
+                      } else {
+                        window.location.href = "mailto:hello@propex.app";
+                      }
+                    }}
+                    className={`text-sm cursor-pointer rounded-xl ${data.type === "success" ? "bg-primary hover:bg-primary-hover" : "bg-white !text-black border border-primary hover:opacity-50"} px-4 py-[9.5px] font-semibold text-white flex items-center gap-2`}
+                  >
+                    {data.type === "success" ? <PieChartIcon className="size-4" /> : null }
+                    {data.type === "success" ? "Put on sale" : "Contact Us"}
+                  </button>
+                )
+              }
+              {data.type === "error" && !isFractionalize && (
                 <button
-                  onClick={() => {
-                    router.push("/property-owner/listings");
-                  }}
-                  className={`text-sm cursor-pointer rounded-xl bg-white border border-primary px-4 py-[9.5px] font-semibold text-primary flex items-center gap-2`}
+                  onClick={onProceed}
+                  disabled={isLoading}
+                  className={`text-sm cursor-pointer rounded-xl bg-primary hover:bg-primary-hover px-4 py-[9.5px] font-semibold text-white hover:bg-primary-hover flex items-center gap-2 disabled:opacity-50`}
                 >
-                  I&apos;ll do it later
+                  {isLoading ? "Processing your Payment..." : "Retry"}
                 </button>
-              )
-            }
-            {data.type === "success" && isFractionalize && (
+              )}
+            </div>
+          ) : (
+            <div className="flex w-full justify-end gap-3">
+              {
+                data.type === "success" && (
+                  <button
+                    onClick={() => {
+                      router.push("/property-owner/listings");
+                    }}
+                    className={`text-sm cursor-pointer rounded-xl bg-white border border-primary px-4 py-[9.5px] font-semibold text-primary flex items-center gap-2`}
+                  >
+                    Back to Listings
+                  </button>
+                )
+              }
+              {data.type === "error" && (
                 <button
-                  onClick={() => {
-                    router.push("/property-owner/listings");
-                    onClose(false);
-                  }}
-                  className={`cursor-pointer rounded-xl bg-primary hover:bg-primary-hover text-white border border-primary px-4 py-2 font-semibold text-primary flex items-center gap-2`}
+                  onClick={onProceed}
+                  disabled={isLoading}
+                  className={`text-sm cursor-pointer rounded-xl bg-primary hover:bg-primary-hover px-4 py-[9.5px] font-semibold text-white hover:bg-primary-hover flex items-center gap-2 disabled:opacity-50`}
                 >
-                  Close
+                  {isLoading ? "Processing your Payment..." : "Retry"}
                 </button>
-              )
-            }
-            {/* <button
-              onClick={() => {
-                if (data.type === "success" && !isFractionalize) {
-                  router.push("/property-owner/listings");
-                } else {
-                  onClose(false);
-                }
-              }}
-              className={`cursor-pointer rounded-lg bg-white border border-primary px-4 py-2 font-semibold text-primary flex items-center gap-2`}
-            >
-              {data.type === "success" && !isFractionalize ? "I'll do it later" : "Close" }
-            </button> */}
-            {
-              !isFractionalize && (
-                <button
-                  onClick={() => {
-                    if (data.type === "success") {
-                      onFractionalize()
-                    } else {
-                      window.location.href = "mailto:hello@propex.app";
-                    }
-                  }}
-                  className={`text-sm cursor-pointer rounded-xl ${data.type === "success" ? "bg-primary hover:bg-primary-hover" : "bg-white !text-black border border-primary hover:opacity-50"} px-4 py-[9.5px] font-semibold text-white flex items-center gap-2`}
-                >
-                  {data.type === "success" ? <PieChartIcon className="size-4" /> : null }
-                  {data.type === "success" ? "Put on sale" : "Contact Us"}
-                </button>
-              )
-            }
-            {data.type === "error" && !isFractionalize && (
-              <button
-                onClick={onProceed}
-                disabled={isLoading}
-                className={`text-sm cursor-pointer rounded-xl bg-primary hover:bg-primary-hover px-4 py-[9.5px] font-semibold text-white hover:bg-primary-hover flex items-center gap-2 disabled:opacity-50`}
-              >
-                {isLoading ? "Processing your Payment..." : "Retry"}
-              </button>
-            )}
-          </div>
+              )}
+            </div>
+          )}
+          
         </div>
       </div>
     </Modal>

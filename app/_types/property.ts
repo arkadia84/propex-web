@@ -8,7 +8,7 @@ export enum OfferType {
 
 export interface IRequestCreatePropertyOwnerListing {
   type: number; // 1 = apartment, 2 = land, 3 = house
-  leaseType: number; // 1 = freehold, 2 = leasehold
+  leaseType: number; // 1 = freehold, 2 = leasehold, 3 = yearly rent
   leaseDuration: number; //in years
   name: string; //property name
   description: string; //property description
@@ -46,6 +46,7 @@ export interface IRequestCreatePropertyOwnerListing {
 export enum LeaseType {
   FREEHOLD = 1,
   LEASEHOLD = 2,
+  YEARLY_RENT = 3,
 }
 
 export enum TimelineStatus {

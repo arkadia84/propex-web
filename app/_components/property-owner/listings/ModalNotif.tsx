@@ -1,5 +1,5 @@
 import Modal from "@/app/_components/ui/Modal";
-import { formatNumber, getPropertyType, updateValuePrice } from "@/app/_helpers";
+import { formatNumber, formatOwnerListingLeaseLabel, getPropertyType, updateValuePrice } from "@/app/_helpers";
 import { useHideHeaderModal } from "@/app/_helpers/hooksHideHeader";
 import { IModalNotif } from "@/app/_types/modalNotif";
 import { PropertyOwnerListingForm } from "@/app/_types/property-owner-listing";
@@ -147,7 +147,7 @@ const ModalNotif: React.FC<ModalNotifProps> = ({
             <div className='mb-2'>
               <h2 className="font-semibold mb-1">{form.propertyName}</h2>
               <p className="text-xs text-secondary">
-                {getPropertyType(form.propertyType)} in {form.city}, {form.country} | {form.leaseType === "freehold" ? 'Freehold' : `Leasehold ${form?.leaseDuration ? `(${form?.leaseDuration} Years)` : ''}`}
+                {getPropertyType(form.propertyType)} in {form.city}, {form.country} | {formatOwnerListingLeaseLabel(form.leaseType, form.leaseDuration)}
               </p>
             </div>
 

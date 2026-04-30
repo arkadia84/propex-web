@@ -34,6 +34,7 @@ import SectionPerformance from "@/app/_components/property-owner/listings/Sectio
 import { documentStorage } from "@/app/_utils/documentStorage";
 import { ArrowLeftIcon } from "@/app/_components/Icons";
 import { OfferType } from "@/app/_types/property";
+import { leaseTypeFormValueToApi } from "@/app/_helpers";
 
 const STEPS = [
   { id: 1, name: "About Property" },
@@ -233,7 +234,7 @@ export default function CreateListingPage() {
       formData.append("description", form.description || "");
       formData.append("type", String(form.propertyType));
       formData.append("offerType", String(form.offerType ?? OfferType.SALE));
-      formData.append("leaseType", form.leaseType === "leasehold" ? "2" : "1");
+      formData.append("leaseType", leaseTypeFormValueToApi(form.leaseType));
       if (form.leaseDuration) {
         formData.append(
           "leaseDuration",
@@ -474,7 +475,7 @@ export default function CreateListingPage() {
       if (form.description) formData.append("description", form.description);
       if (form.propertyType) formData.append("type", String(form.propertyType));
       formData.append("offerType", String(form.offerType ?? OfferType.SALE));
-      if (form.leaseType) formData.append("leaseType", form.leaseType === "leasehold" ? "2" : "1");
+      if (form.leaseType) formData.append("leaseType", leaseTypeFormValueToApi(form.leaseType));
       if (form.leaseDuration) {
         formData.append(
           "leaseDuration",

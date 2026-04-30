@@ -304,6 +304,17 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
     loadPhotosFromStorage();
   }, []);
 
+  useEffect(() => {
+    if (form.offerType !== OfferType.RENT) return;
+    if (form.leaseType === "yearly_rent") return;
+    setForm((prev) =>
+      prev.offerType === OfferType.RENT && prev.leaseType !== "yearly_rent"
+        ? { ...prev, leaseType: "yearly_rent" }
+        : prev
+    );
+    setErrorLeaseDuration("");
+  }, [form.offerType, form.leaseType]);
+
   useImperativeHandle(ref, () => {
     return {
       validateForm: validateForm,
@@ -311,6 +322,14 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
   });
 
   if (!ismounted) return <>Loading...</>;
+
+  const isRentOffer = form.offerType === OfferType.RENT;
+  const leaseTypeSelectOptions = isRentOffer
+    ? [{ value: "yearly_rent", label: "Yearly rent" }]
+    : [
+        { value: "freehold", label: "Freehold" },
+        { value: "leasehold", label: "Leasehold" },
+      ];
 
   return (
     <form className="space-y-6">
@@ -375,7 +394,16 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
                   disabledProps
                     ? () => { }
                     : (value: string | number) => {
-                        setForm({ ...form, offerType: Number(value) as OfferType });
+                        const nextOffer = Number(value) as OfferType;
+                        setForm((prev) => {
+                          let lease = prev.leaseType;
+                          if (nextOffer === OfferType.RENT) {
+                            lease = "yearly_rent";
+                          } else if (lease === "yearly_rent") {
+                            lease = "freehold";
+                          }
+                          return { ...prev, offerType: nextOffer, leaseType: lease };
+                        });
                       }
                 }
                 options={[
@@ -503,17 +531,14 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
                   disabledProps
                     ? () => { }
                     : (value: string | number) => {
-                      setForm({ ...form, leaseType: value as string });
-                      setErrors((prev) => ({ ...prev, leaseType: "" }));
-                      if (value === "freehold") {
-                        setErrorLeaseDuration("");
+                        setForm({ ...form, leaseType: value as string });
+                        setErrors((prev) => ({ ...prev, leaseType: "" }));
+                        if (value === "freehold") {
+                          setErrorLeaseDuration("");
+                        }
                       }
-                    }
                 }
-                options={[
-                  { value: "freehold", label: "Freehold" },
-                  { value: "leasehold", label: "Leasehold" },
-                ]}
+                options={leaseTypeSelectOptions}
                 placeholder="Select Lease Type"
                 classNameSelect="border-none !ring-0 !ring-offset-0 !outline-none shadow-none !px-0 !py-0 py-1 placeholder:text-tertiary h-auto bg-transparent text-base"
                 className="w-full"
@@ -539,7 +564,7 @@ const SectionAboutProperty: React.FC<SectionAboutPropertyProps> = ({
                 onChange={handleInputChange}
                 min={0}
                 className="placeholder:text-tertiary h-auto border-none bg-transparent !px-0 !py-0 text-base shadow-none !ring-0 !ring-offset-0 !outline-none"
-                disabled={disabledProps}
+                disabled={disabledProps || isRentOffer}
               />
             </div>
           </div>
