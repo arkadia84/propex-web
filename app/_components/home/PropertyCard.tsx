@@ -463,7 +463,9 @@ const PropertyCard = ({
       {isSellerAccessingBuyerPages ? (<></>) :
         isMobile ? (
           /* --- MOBILE VERSION  --- */
-          <div className="mt-4">{buyButton()}</div>
+          <div className="mt-4 gap-2 flex">
+            {property.offerType === OfferType.SALE || property.offerType === OfferType.SALE_AND_RENT ? buyButton() : (<></>)}
+            {property.offerType === OfferType.RENT || property.offerType === OfferType.SALE_AND_RENT ? rentButton() : (<></>)}</div>
         ) : (
           /* --- DESKTOP VERSION --- */
           <motion.div
