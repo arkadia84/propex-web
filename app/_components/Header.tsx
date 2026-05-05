@@ -122,7 +122,7 @@ const Header = () => {
   };
 
   return (
-    <header className="border-border-200 relative z-20 flex max-h-[72px] items-center justify-between border-b bg-white p-4 sm:p-2 md:p-4">
+    <header className="border-border-200 relative z-[60] flex max-h-[72px] items-center justify-between border-b bg-white p-4 sm:p-2 md:p-4">
       {/* Three-column layout for desktop */}
       <div className="flex w-full items-center justify-between">
         {/* Left: Logo */}

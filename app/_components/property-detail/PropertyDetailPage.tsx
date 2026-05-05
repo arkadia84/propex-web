@@ -514,152 +514,175 @@ const PropertyDetailPage = ({ property, propertyId }: PropertyDetailPageProps) =
               {/* Purchase card mobile */}
               <div className="border-border mb-6 w-full flex-shrink-0 border-b pb-6 lg:hidden">
                 <div className="relative rounded-xl border border-[#F2F2F280] bg-white p-6 shadow-md">
-                  <div className="text-secondary mb-2 flex items-center justify-between text-sm">
-                    <span>Ownership Token Price</span>
-                  </div>
-                  <div className="mb-4 flex items-center gap-2">
-                    <Image
-                      src="https://assets.coingecko.com/coins/images/6319/standard/usdc.png?1696506694"
-                      alt="USDC"
-                      width={24}
-                      height={24}
-                      className="object-contain"
-                    />
+                  {property.offerType !== OfferType.RENT && (
+                    <>
+                      <div className="text-secondary mb-2 flex items-center justify-between text-sm">
+                        <span>Ownership Token Price</span>
+                      </div>
+                      <div className="mb-4 flex items-center gap-2">
+                        <Image
+                          src="https://assets.coingecko.com/coins/images/6319/standard/usdc.png?1696506694"
+                          alt="USDC"
+                          width={24}
+                          height={24}
+                          className="object-contain"
+                        />
 
-                    <span className="text-2xl font-bold">
-                      {property?.status === PropertyStatusType.PAID && property?.isComingSoon
-                        ? "TBD"
-                        : property?.tokenPrice
-                          ? formatNumber(property?.tokenPrice)
-                          : "0"}{" "}
-                      USDC
-                    </span>
-                  </div>
-                  <div className="text-secondary mb-4 flex justify-between text-xs">
-                    <div className="flex flex-col gap-1">
-                      <div className="flex items-center gap-1">
-                        <span>Value</span>
+                        <span className="text-2xl font-bold">
+                          {property?.status === PropertyStatusType.PAID && property?.isComingSoon
+                            ? "TBD"
+                            : property?.tokenPrice
+                              ? formatNumber(property?.tokenPrice)
+                              : "0"}{" "}
+                          USDC
+                        </span>
                       </div>
-                      <div className="text-foreground flex items-center gap-1 text-sm font-semibold">
-                        <TagIcon className="size-3.5" />${formatNumber(property?.value || 0)}
+                      <div className="text-secondary mb-4 flex justify-between text-xs">
+                        <div className="flex flex-col gap-1">
+                          <div className="flex items-center gap-1">
+                            <span>Value</span>
+                          </div>
+                          <div className="text-foreground flex items-center gap-1 text-sm font-semibold">
+                            <TagIcon className="size-3.5" />${formatNumber(property?.value || 0)}
+                          </div>
+                        </div>
+                        <div className="flex flex-col gap-1">
+                          <div className="flex items-center gap-1">
+                            <span>Members</span>
+                          </div>
+                          <div className="text-foreground flex items-center gap-1 text-sm font-semibold">
+                            <UsersIcon />
+                            {property?.ownerships.length || 0}
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                    <div className="flex flex-col gap-1">
-                      <div className="flex items-center gap-1">
-                        <span>Members</span>
+                      {/* Progress Bar */}
+                      <div className="mb-4">
+                        <div className="text-secondary mb-2 flex justify-between text-xs">
+                          <span>Total Raised</span>
+                          <span>
+                            {safePercent(property?.tokenPurchased || 0, property?.tokenTotal || 0)}%
+                          </span>
+                        </div>
+                        <div className="bg-border-200 h-2 w-full overflow-hidden rounded-full">
+                          <div
+                            className="bg-primary h-2 rounded-full"
+                            style={{
+                              width: `${safePercent(property?.tokenPurchased || 0, property?.tokenTotal || 0)}%`,
+                            }}
+                          ></div>
+                        </div>
                       </div>
-                      <div className="text-foreground flex items-center gap-1 text-sm font-semibold">
-                        <UsersIcon />
-                        {property?.ownerships.length || 0}
+                      <div className="bg-background-200 mb-4 flex flex-col gap-3 rounded-lg p-3">
+                        <div className="flex justify-between text-xs">
+                          <div className="text-foreground flex items-center gap-2">
+                            Minimum Raised <InfoMinimumRaised />
+                          </div>
+                          <span className="text-foreground font-semibold">
+                            ${formatNumber(parseFormattedNumber(String(property?.minimumRaise || 0)))}
+                          </span>
+                        </div>
+                        <div className="flex justify-between text-xs">
+                          <span className="text-foreground">End Date</span>
+                          <span className="text-foreground font-semibold">
+                            {property?.publishedAt && property?.financingDuration
+                              ? new Date(
+                                new Date(property?.publishedAt).getTime() +
+                                property?.financingDuration * 24 * 60 * 60 * 1000
+                              ).toLocaleDateString("en-GB", {
+                                month: "long",
+                                day: "numeric",
+                                year: "numeric",
+                              })
+                              : "N/A"}
+                          </span>
+                        </div>
+                        <div className="flex justify-between text-xs">
+                          <span className="text-foreground">Remaining</span>
+                          <span className="text-foreground font-semibold">
+                            {property?.tokenPurchased}/{property?.tokenTotal} Token
+                          </span>
+                        </div>
+                        <div className="flex justify-between text-xs">
+                          <span className="text-foreground">Min. Purchase</span>
+                          <span className="text-foreground font-semibold">
+                            {property?.minPurchase} Token
+                          </span>
+                        </div>
                       </div>
-                    </div>
-                  </div>
-                  {/* Progress Bar */}
-                  <div className="mb-4">
-                    <div className="text-secondary mb-2 flex justify-between text-xs">
-                      <span>Total Raised</span>
-                      <span>
-                        {safePercent(property?.tokenPurchased || 0, property?.tokenTotal || 0)}%
-                      </span>
-                    </div>
-                    <div className="bg-border-200 h-2 w-full overflow-hidden rounded-full">
-                      <div
-                        className="bg-primary h-2 rounded-full"
-                        style={{
-                          width: `${safePercent(property?.tokenPurchased || 0, property?.tokenTotal || 0)}%`,
-                        }}
-                      ></div>
-                    </div>
-                  </div>
-                  <div className="bg-background-200 mb-4 flex flex-col gap-3 rounded-lg p-3">
-                    <div className="flex justify-between text-xs">
-                      <div className="text-foreground flex items-center gap-2">
-                        Minimum Raised <InfoMinimumRaised />
+                      <div className="bg-background-200 text-foreground mb-4 rounded-lg p-3 text-center text-xs">
+                        {property?.isComingSoon
+                          ? "Join the waitlist today for early access to property co-ownership."
+                          : "Co-own this property and enjoy access rights like personal stays or voting on usage"}
                       </div>
-                      <span className="text-foreground font-semibold">
-                        ${formatNumber(parseFormattedNumber(String(property?.minimumRaise || 0)))}
-                      </span>
-                    </div>
-                    <div className="flex justify-between text-xs">
-                      <span className="text-foreground">End Date</span>
-                      <span className="text-foreground font-semibold">
-                        {property?.publishedAt && property?.financingDuration
-                          ? new Date(
-                            new Date(property?.publishedAt).getTime() +
-                            property?.financingDuration * 24 * 60 * 60 * 1000
-                          ).toLocaleDateString("en-GB", {
-                            month: "long",
-                            day: "numeric",
-                            year: "numeric",
-                          })
-                          : "N/A"}
-                      </span>
-                    </div>
-                    <div className="flex justify-between text-xs">
-                      <span className="text-foreground">Remaining</span>
-                      <span className="text-foreground font-semibold">
-                        {property?.tokenPurchased}/{property?.tokenTotal} Token
-                      </span>
-                    </div>
-                    <div className="flex justify-between text-xs">
-                      <span className="text-foreground">Min. Purchase</span>
-                      <span className="text-foreground font-semibold">
-                        {property?.minPurchase} Token
-                      </span>
-                    </div>
-                  </div>
-                  <div className="bg-background-200 text-foreground mb-4 rounded-lg p-3 text-center text-xs">
-                    {property?.isComingSoon
-                      ? "Join the waitlist today for early access to property co-ownership."
-                      : "Co-own this property and enjoy access rights like personal stays or voting on usage"}
-                  </div>
-                  <motion.button
-                    onClick={() => {
-                      if (!user) {
-                        setTmpPath(`/property/${id}`);
-                        openAuthDialog();
-                      } else if (property?.isComingSoon && !isInWaitingList) {
-                        handleWaitlist();
-                      } else if (!user.verified) {
-                        setVisibleKYCDialog(true);
-                      } else {
-                        setVisibleModalBuyToken(true);
-                      }
-                    }}
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                    disabled={property?.isSoldOut || (property?.isComingSoon && isInWaitingList)}
-                    className="bg-primary mb-4 w-full cursor-pointer rounded-lg py-3 text-sm font-semibold text-white hover:bg-[#003740] disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    {property?.isComingSoon ? (
-                      <span className="flex items-center justify-center gap-2">
-                        {showWaitlistAnimation ? (
-                          <>
-                            <span className="h-6 w-6">
-                              <Lottie
-                                key={waitlistAnimationKey}
-                                animationData={checkAnimation}
-                                loop={false}
-                              />
-                            </span>
-                            <span>Joined Waitlist</span>
-                          </>
-                        ) : isInWaitingList ? (
-                          "Joined Waitlist"
-                        ) : (
-                          "Join Waitlist"
-                        )}
-                      </span>
-                    ) : property?.isSoldOut ? (
-                      "Sold Out"
-                    ) : !user ? (
-                      "Login to Purchase"
-                    ) : !user.verified ? (
-                      "Verify your account"
-                    ) : (
-                      "Purchase"
-                    )}
-                  </motion.button>
+                    </>
+                  )}
+
+                  {property.offerType === OfferType.SALE || property.offerType === OfferType.SALE_AND_RENT ? (
+                    <motion.button
+                      onClick={() => {
+                        if (!user) {
+                          setTmpPath(`/property/${id}`);
+                          openAuthDialog();
+                        } else if (property?.isComingSoon && !isInWaitingList) {
+                          handleWaitlist();
+                        } else if (!user.verified) {
+                          setVisibleKYCDialog(true);
+                        } else {
+                          setVisibleModalBuyToken(true);
+                        }
+                      }}
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                      disabled={property?.isSoldOut || (property?.isComingSoon && isInWaitingList)}
+                      className="bg-primary mb-4 w-full cursor-pointer rounded-lg px-5 py-3 text-sm font-semibold text-white hover:bg-[#003740] disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {property?.isComingSoon ? (
+                        <span className="flex items-center justify-center gap-2">
+                          {showWaitlistAnimation ? (
+                            <>
+                              <span className="h-6 w-6">
+                                <Lottie
+                                  key={waitlistAnimationKey}
+                                  animationData={checkAnimation}
+                                  loop={false}
+                                />
+                              </span>
+                            </>
+                          ) : isInWaitingList ? (
+                            "Joined Waitlist"
+                          ) : (
+                            "Join Waitlist"
+                          )}
+                        </span>
+                      ) : property?.isSoldOut ? (
+                        "Sold Out"
+                      ) : !user ? (
+                        "Login to Purchase"
+                      ) : !user.verified ? (
+                        "Verify your account"
+                      ) : (
+                        "Purchase"
+                      )}
+                    </motion.button>
+                  ) : (<></>)}
+                  {!property?.isComingSoon && !property?.isSoldOut && (property.offerType === OfferType.RENT || property.offerType === OfferType.SALE_AND_RENT) && (
+                    <motion.button
+                      onClick={() => {
+                        if (!user) {
+                          setTmpPath(`/property/${id}`);
+                          openAuthDialog();
+                        } else {
+                          setVisibleRentDialog(true);
+                        }
+                      }}
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                      className="bg-secondary mb-4 w-full cursor-pointer rounded-lg px-5 py-3 text-sm font-semibold text-white hover:bg-secondary/90"
+                    >
+                      {!user ? "Login to Rent" : "Rent Now"}
+                    </motion.button>
+                  )}
                   <p className="mb-4 text-center text-xs">
                     Need help buying without crypto? Contact us.
                   </p>
@@ -682,7 +705,7 @@ const PropertyDetailPage = ({ property, propertyId }: PropertyDetailPageProps) =
                 <div className="text-secondary text-sm">{property?.address}</div>
               </div>
 
-             
+
 
               {!isForRentOnly && (
                 <>
