@@ -5,6 +5,35 @@ type Props = {
   params: Promise<{ id: string }>;
 };
 
+/**
+ * Extract plain text from a Quill Delta JSON object or string.
+ * Handles: Delta object, JSON string of a Delta, or plain text string.
+ */
+function extractPlainText(description: unknown): string | undefined {
+  if (!description) return undefined;
+
+  try {
+    // If it's already a string, try parsing as JSON first
+    const obj = typeof description === "string" ? JSON.parse(description) : description;
+
+    // Quill Delta format: { ops: [{ insert: "text" }, ...] }
+    if (obj && typeof obj === "object" && Array.isArray(obj.ops)) {
+      return obj.ops
+        .map((op: { insert?: unknown }) =>
+          typeof op.insert === "string" ? op.insert : ""
+        )
+        .join("")
+        .trim();
+    }
+  } catch {
+    // Not JSON — treat as plain text
+  }
+
+  // Fallback: it's already a plain string
+  const str = String(description).trim();
+  return str || undefined;
+}
+
 export async function generateMetadata(
   { params }: Props,
   parent: ResolvingMetadata
@@ -32,13 +61,18 @@ export async function generateMetadata(
     ? new URL(`/property/${id}`, metadataBase).toString()
     : undefined;
 
+  // Extract plain text from Quill Delta or plain string
+  const plainDescription = extractPlainText(data.data.description);
+  const ogDescription = plainDescription
+    ? plainDescription.slice(0, 160)
+    : undefined;
+
   return {
     title: data.data.name,
-    description: data.data.description
-      ? String(data.data.description).slice(0, 160)
-      : undefined,
+    description: ogDescription,
     openGraph: {
       title: data.data.name,
+      ...(ogDescription && { description: ogDescription }),
       ...(canonicalUrl && { url: canonicalUrl }),
       images: [
         {
@@ -52,6 +86,7 @@ export async function generateMetadata(
     twitter: {
       card: "summary_large_image",
       title: data.data.name,
+      ...(ogDescription && { description: ogDescription }),
       images: [
         {
           url: absoluteImageUrl,
