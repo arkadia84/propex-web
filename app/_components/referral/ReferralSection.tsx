@@ -105,7 +105,7 @@ function EmptyState() {
         There are currently no referrer
       </h3>
       <p className="mb-6 text-base text-gray-500">
-        Share your referral link to get more commisions
+        Share your referral link to get more commissions.
       </p>
       <button className="h-[48px] cursor-pointer rounded-xl bg-primary px-6 py-2 font-semibold text-white">
         Share My Referral
