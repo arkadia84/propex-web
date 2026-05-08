@@ -38,8 +38,7 @@ export function ReferralHeader() {
       <div className="space-y-2">
         <h1 className="text-2xl leading-[135%] font-semibold">Referral</h1>
         <p className="text-secondary leading-[135%]">
-          Share your referral link and earn 5% commission from every transaction made by your
-          referrals.
+          Invite friends to invest and earn a commission on every transaction they make.
         </p>
       </div>
 
