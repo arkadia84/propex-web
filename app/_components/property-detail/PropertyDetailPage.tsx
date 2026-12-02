@@ -3,10 +3,12 @@ import {
   ArrowLeftIcon,
   BathIcon,
   BedIcon,
+  CheckIcon,
   ChevronDownIcon,
   ExternalLinkIcon,
   GlobeIcon,
   InfoIcon,
+  Link2Icon,
   SizeIcon,
   TagIcon,
   UsersIcon,
@@ -61,7 +63,7 @@ import { AnimatePresence, motion } from "motion/react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import React, { useEffect, useRef, useState } from "react";
 import { toast } from "react-hot-toast";
 
@@ -102,6 +104,7 @@ const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://dev.propex.app";
 
 const PropertyDetailPage = ({ property, propertyId }: PropertyDetailPageProps) => {
   const id = propertyId;
+  const searchParams = useSearchParams();
   const { user, setTmpPath } = useUser();
   const { openAuthDialog } = useAuthDialog();
   const { state: globalState } = useGlobalContext();
@@ -115,6 +118,7 @@ const PropertyDetailPage = ({ property, propertyId }: PropertyDetailPageProps) =
     shares: 0,
   });
   const [isInWaitingList, setIsInWaitingList] = useState(false);
+  const [isShareCopied, setIsShareCopied] = useState(false);
   const [dataNotif, setDataNotif] = useState<IModalNotif>({
     type: "success",
     title: "Success",
@@ -229,6 +233,34 @@ const PropertyDetailPage = ({ property, propertyId }: PropertyDetailPageProps) =
       setVisibleKYCDialog(false);
       setVisibleModalBuyToken(true);
     }, 2500);
+  };
+
+  // Capture referral code from URL and persist for registration flow
+  useEffect(() => {
+    const refCode = searchParams.get("ref");
+    if (refCode) {
+      localStorage.setItem("referralCode", refCode);
+    }
+  }, [searchParams]);
+
+  // Include the user's referral code in the share link when they are logged in
+  const getShareUrl = () => {
+    const baseUrl = `${APP_URL}/property/${id}`;
+    if (user?.referralCode) {
+      return `${baseUrl}?ref=${user.referralCode}`;
+    }
+    return baseUrl;
+  };
+
+  const handleShareProperty = async () => {
+    try {
+      await navigator.clipboard.writeText(getShareUrl());
+      toast.success("Property link copied to clipboard");
+      setIsShareCopied(true);
+      setTimeout(() => setIsShareCopied(false), 2000);
+    } catch {
+      toast.error("Failed to copy link");
+    }
   };
 
   // Update active tab on scroll
@@ -438,6 +470,21 @@ const PropertyDetailPage = ({ property, propertyId }: PropertyDetailPageProps) =
                       </Link>
                     </>
                   ) : null}
+                  <button
+                    onClick={handleShareProperty}
+                    className="font-openSans border-border flex items-center gap-2 rounded-xl border px-4 py-[9px] text-sm font-semibold transition-colors hover:bg-gray-50"
+                    title="Copy property link with your referral code"
+                  >
+                    {isShareCopied ? (
+                      <>
+                        <CheckIcon className="h-4 w-4 text-green-600" /> Copied!
+                      </>
+                    ) : (
+                      <>
+                        <Link2Icon className="h-4 w-4" /> Share
+                      </>
+                    )}
+                  </button>
                 </div>
               </div>
               {/* Tabs */}
