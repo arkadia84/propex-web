@@ -58,6 +58,12 @@ import {
   PropertyStatus as PropertyStatusType,
 } from "@/app/_types/property";
 import { quillContentToText } from "@/app/_utils/quillDeltaParser";
+import {
+  OCEAN_VIEWS,
+  getOceanViewsSeriesName,
+  isOceanViewsUnit,
+  toLocalDemoPhoto,
+} from "@/app/_data/oceanViews";
 import checkAnimation from "@/public/lottie/check-animation.json";
 import { AnimatePresence, motion } from "motion/react";
 import dynamic from "next/dynamic";
@@ -357,7 +363,7 @@ const PropertyDetailPage = ({ property, propertyId }: PropertyDetailPageProps) =
                 </>
               )}
               <ImageGallery
-                photos={(property?.medias ?? []).map((m) => m.url)}
+                photos={(property?.medias ?? []).map((m) => toLocalDemoPhoto(m.url))}
                 useMobileHero={true}
                 onIndexChange={(i) => setCurrentImage(i + 1)}
                 BackButtonSlot={<BackButton />}
@@ -389,7 +395,7 @@ const PropertyDetailPage = ({ property, propertyId }: PropertyDetailPageProps) =
                 </>
               )}
               <ImageGallery
-                photos={(property?.medias ?? []).map((m) => m.url)}
+                photos={(property?.medias ?? []).map((m) => toLocalDemoPhoto(m.url))}
                 useMobileHero={false}
               />
             </div>
@@ -400,6 +406,14 @@ const PropertyDetailPage = ({ property, propertyId }: PropertyDetailPageProps) =
             {/* Left/Main Content */}
             <div className="w-full lg:col-span-2">
               {/* Title & Info */}
+              {isOceanViewsUnit(property?.customUrl) && (
+                <Link
+                  href={OCEAN_VIEWS.path}
+                  className="text-primary mb-2 inline-flex items-center gap-1 text-sm font-semibold underline-offset-4 hover:underline"
+                >
+                  <span aria-hidden>←</span> Part of {OCEAN_VIEWS.name}
+                </Link>
+              )}
               <h1 className="mb-1 text-2xl font-bold">{property?.name}</h1>
               <div className="text-secondary mb-3 text-sm">
                 {getPropertyType(property?.type || 0)} in{" "}
@@ -407,6 +421,14 @@ const PropertyDetailPage = ({ property, propertyId }: PropertyDetailPageProps) =
                 {toTitleCaseLocation(property?.country?.name || "")} |{" "}
                 {property?.leaseType === LeaseType.FREEHOLD ? "Freehold" : "Leasehold"}
               </div>
+              {isOceanViewsUnit(property?.customUrl) && (
+                <p className="text-secondary -mt-1 mb-3 text-sm">
+                  Held by:{" "}
+                  <span className="text-foreground font-semibold">
+                    {getOceanViewsSeriesName(property?.customUrl)}
+                  </span>
+                </p>
+              )}
               {/* Property Info Badges */}
               <div className="mb-6 flex flex-wrap items-end justify-between gap-2">
                 <div className="flex flex-wrap gap-2">
@@ -420,10 +442,12 @@ const PropertyDetailPage = ({ property, propertyId }: PropertyDetailPageProps) =
                     {formatNumber(parseFormattedNumber(String(property?.bathroomCount || 0)))}{" "}
                     Bathroom
                   </span>
-                  <span className="bg-background-100 flex h-8 items-center gap-2 rounded-lg px-3 py-1 text-xs">
-                    <SizeIcon className="text-primary" />{" "}
-                    {formatNumber(parseFormattedNumber(String(property?.landArea || 0)))} m²
-                  </span>
+                  {!!property?.landArea && (
+                    <span className="bg-background-100 flex h-8 items-center gap-2 rounded-lg px-3 py-1 text-xs">
+                      <SizeIcon className="text-primary" />{" "}
+                      {formatNumber(parseFormattedNumber(String(property?.landArea || 0)))} m²
+                    </span>
+                  )}
 
                   <span className="font-openSans flex items-center justify-center text-xs leading-[135%] font-bold">
                     <Pil
