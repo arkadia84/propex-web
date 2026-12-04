@@ -1,0 +1,46 @@
+// The Ocean Views – Tower 1 demo project (dev.propex.app only).
+// Everything the demo shows about the project lives here, so it is easy to change in one place.
+
+export const OCEAN_VIEWS = {
+  slug: "the-ocean-views",
+  path: "/project/the-ocean-views",
+  name: "The Ocean Views – Tower 1",
+  location: "Pecatu, Uluwatu, Bali",
+  // Apartments of this project are the properties whose customUrl starts with this prefix.
+  customUrlPrefix: "ocean-views-",
+  totalUnits: 33,
+  pricePerUnitUSD: 90000,
+  completion: "Completion targeted Nov 2027",
+  ownership: "Leasehold",
+  disclaimer: "Illustrative preview. Details subject to confirmation. Not an offer to sell.",
+  // Static photos in /public/demo/ocean-views. Swap the files (or these paths) when the real photos arrive.
+  heroImage: "/demo/ocean-views/hero.jpg",
+  gallery: [
+    "/demo/ocean-views/photo-01.jpg",
+    "/demo/ocean-views/photo-02.jpg",
+    "/demo/ocean-views/photo-03.jpg",
+    "/demo/ocean-views/photo-04.jpg",
+  ],
+} as const;
+
+// Seller dashboard only (never on buyer pages): Propex platform fee shown per sale.
+// Display only — it does not change any payment, wallet or smart-contract logic.
+// Set NEXT_PUBLIC_DEMO_SELLER_FEE_PERCENT=0 (or change the default here) to hide the fee breakdown.
+export const DEMO_SELLER_FEE_PERCENT = Number(
+  process.env.NEXT_PUBLIC_DEMO_SELLER_FEE_PERCENT ?? 10
+);
+
+export const isOceanViewsUnit = (customUrl?: string | null) =>
+  !!customUrl && customUrl.startsWith(OCEAN_VIEWS.customUrlPrefix);
+
+/** "ocean-views-t1-01-123" -> "T1-01" */
+export const getOceanViewsUnitCode = (customUrl?: string | null) => {
+  const match = customUrl?.match(/^ocean-views-(t\d+)-(\d+)/i);
+  return match ? `${match[1].toUpperCase()}-${match[2]}` : "";
+};
+
+/** Legal holder of the apartment: one series of the Wyoming series LLC. */
+export const getOceanViewsSeriesName = (customUrl?: string | null) => {
+  const code = getOceanViewsUnitCode(customUrl);
+  return code ? `The Ocean Views Tower 1 LLC – Series ${code}` : "";
+};
