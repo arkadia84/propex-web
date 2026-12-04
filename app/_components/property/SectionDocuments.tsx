@@ -116,7 +116,7 @@ export default function SectionDocuments({ documents }: SectionDocumentsProps) {
                 <div className="bg-primary mb-4 rounded-lg p-2">
                   <DocumentOutlineIcon className="size-6 text-white" />
                 </div>
-                <div className="text-foreground mb-1 w-full truncate text-sm font-semibold">
+                <div className="text-foreground mb-1 line-clamp-2 w-full text-sm font-semibold break-words">
                   {doc.title}
                 </div>
                 <div className="text-secondary text-xs">{doc.type}</div>
@@ -126,7 +126,7 @@ export default function SectionDocuments({ documents }: SectionDocumentsProps) {
                 <div className="mb-4 rounded-lg bg-gray-400 p-2">
                   <DocumentOutlineIcon className="size-6 text-white" />
                 </div>
-                <div className="text-foreground mb-1 w-full truncate text-sm font-semibold">
+                <div className="text-foreground mb-1 line-clamp-2 w-full text-sm font-semibold break-words">
                   {doc.title}
                 </div>
                 <div className="text-secondary text-xs">{doc.type}</div>

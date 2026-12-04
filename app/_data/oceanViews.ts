@@ -57,3 +57,38 @@ export const toLocalDemoPhoto = (url: string) => {
   const base = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "") ?? url.slice(0, index);
   return `${base}${path}`;
 };
+
+/**
+ * Sample legal documents (PDF, watermarked "SAMPLE", placeholders in brackets) in
+ * /public/demo/ocean-views/docs. Five are for the whole project; each apartment also has its own.
+ */
+const DOCS_PATH = "/demo/ocean-views/docs";
+export const OCEAN_VIEWS_PROJECT_DOCUMENTS = [
+  { title: "Land Lease Agreement", file: "01-land-lease-agreement.pdf" },
+  { title: "PT PMA – Tower Ownership", file: "02-pt-pma-tower-ownership.pdf" },
+  { title: "PT PMA Shares – 99.99% / 0.01%", file: "03-pt-pma-shareholding.pdf" },
+  { title: "Revenue Share Agreement", file: "04-revenue-share-agreement.pdf" },
+  { title: "Series LLC – 10% of Master LLC", file: "05-series-llc-master-interest.pdf" },
+] as const;
+
+const siteBase = () =>
+  typeof window !== "undefined"
+    ? window.location.origin
+    : (process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "") ?? "");
+
+/** Documents for the project page, or for one apartment (project documents + its economic rights). */
+export const getOceanViewsDocuments = (customUrl?: string | null) => {
+  const base = siteBase();
+  const docs: { title: string; url: string }[] = OCEAN_VIEWS_PROJECT_DOCUMENTS.map((d) => ({
+    title: d.title,
+    url: `${base}${DOCS_PATH}/${d.file}`,
+  }));
+  const code = getOceanViewsUnitCode(customUrl);
+  if (code) {
+    docs.push({
+      title: `Economic Rights – Apartment ${code}`,
+      url: `${base}${DOCS_PATH}/unit-${code.toLowerCase()}-economic-rights.pdf`,
+    });
+  }
+  return docs;
+};
