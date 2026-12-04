@@ -60,6 +60,7 @@ import {
 import { quillContentToText } from "@/app/_utils/quillDeltaParser";
 import {
   OCEAN_VIEWS,
+  getOceanViewsDocuments,
   getOceanViewsSeriesName,
   isOceanViewsUnit,
   toLocalDemoPhoto,
@@ -819,7 +820,13 @@ const PropertyDetailPage = ({ property, propertyId }: PropertyDetailPageProps) =
               <hr id="documents" className="border-border-200 my-6" />
 
               <div ref={documentsRef} className="scroll-mt-32">
-                <SectionDocuments documents={property?.documents || []} />
+                <SectionDocuments
+                  documents={
+                    isOceanViewsUnit(property?.customUrl)
+                      ? [...(property?.documents || []), ...getOceanViewsDocuments(property?.customUrl)]
+                      : property?.documents || []
+                  }
+                />
               </div>
 
               {!isForRentOnly && (

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 
 import PropertyCard from "@/app/_components/home/PropertyCard";
 import PropertyCardSkeleton from "@/app/_components/home/PropertyCardSkeleton";
+import SectionDocuments from "@/app/_components/property/SectionDocuments";
 import { MapPinIcon } from "@/app/_components/Icons";
 import { getProperty } from "@/app/_services/property";
 import { DataProperty } from "@/app/_types/property";
@@ -13,6 +14,7 @@ import { cn } from "@/app/_libs/utils";
 import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
 import {
   OCEAN_VIEWS,
+  getOceanViewsDocuments,
   getOceanViewsUnitCode,
   isOceanViewsUnit,
   toLocalDemoPhoto,
@@ -68,6 +70,9 @@ export default function OceanViewsProjectPage() {
   const [units, setUnits] = useState<DataProperty[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [showAvailableOnly, setShowAvailableOnly] = useState(false);
+  // Built after mount: document links need the site's own address.
+  const [documents, setDocuments] = useState<{ title: string; url: string }[]>([]);
+  useEffect(() => setDocuments(getOceanViewsDocuments()), []);
 
   useEffect(() => {
     const load = async () => {
@@ -91,11 +96,11 @@ export default function OceanViewsProjectPage() {
     load();
   }, []);
 
-  // Available first, sold last, each in unit order.
+  // Sold first (so visitors see the project is selling), then available, each in unit order.
   const sortedUnits = useMemo(
     () =>
       [...units].sort((a, b) => {
-        if (a.isSoldOut !== b.isSoldOut) return a.isSoldOut ? 1 : -1;
+        if (a.isSoldOut !== b.isSoldOut) return a.isSoldOut ? -1 : 1;
         return getOceanViewsUnitCode(a.customUrl).localeCompare(getOceanViewsUnitCode(b.customUrl));
       }),
     [units]
@@ -239,9 +244,12 @@ export default function OceanViewsProjectPage() {
                 className={cn("relative w-full sm:w-auto", unit.isSoldOut && "opacity-80")}
               >
                 {unit.isSoldOut && (
-                  <span className="bg-primary absolute top-4 right-4 z-30 rounded-full px-3 py-1 text-xs font-semibold tracking-wide text-white uppercase shadow-md">
-                    Sold
-                  </span>
+                  // Always visible (no hover needed): dark veil over the photo with a "Sold" label.
+                  <div className="pointer-events-none absolute inset-x-2 top-2 z-30 flex h-[186px] items-center justify-center rounded-xl bg-[#00161A]/55">
+                    <span className="rounded-full bg-white px-4 py-1.5 text-sm font-bold tracking-widest text-[#00272C] uppercase shadow-md">
+                      Sold
+                    </span>
+                  </div>
                 )}
                 <PropertyCard
                   property={toCardProperty(unit)}
@@ -258,7 +266,15 @@ export default function OceanViewsProjectPage() {
         </div>
       </section>
 
-      {/* Disclaimer */}
+      {/* Documents */}
+      <section className="mx-auto max-w-[1120px] px-5 pb-14 md:px-6">
+        <SectionDocuments documents={documents} />
+        <p className="text-secondary mt-3 text-xs">
+          Sample documents for this preview. Each apartment page also has its own economic rights document.
+        </p>
+      </section>
+
+            {/* Disclaimer */}
       <footer className="border-t border-[#E7ECEC] bg-white">
         <div className="mx-auto max-w-[1120px] px-5 pt-8 pb-28 md:px-6 md:pb-10">
           <p className="text-secondary text-xs leading-relaxed">{OCEAN_VIEWS.disclaimer}</p>
