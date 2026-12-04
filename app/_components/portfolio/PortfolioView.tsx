@@ -7,6 +7,7 @@ import { formatNumber, getPropertyCardOwnershipLabel, toTitleCaseLocation } from
 import { cn } from "@/app/_libs/utils";
 import { PortfolioItem } from "@/app/_types/portfolio";
 import { toLocalDemoPhoto } from "@/app/_data/oceanViews";
+import ResaleActivity from "@/app/_components/resale/ResaleActivity";
 
 // Categorical slots in fixed order (validated palette); positions past the last fold into "Other".
 const SERIES = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17"];
@@ -322,6 +323,8 @@ export default function PortfolioView({ items }: { items: PortfolioItem[] }) {
               </ul>
             </section>
 
+            <ResaleActivity names={Object.fromEntries(holdings.map((h) => [h.propertyId, h.name]))} />
+
             <p className="text-secondary mt-4 text-xs">
               Values use the current token price of each property and are for information only.
             </p>
@@ -358,10 +361,10 @@ function HoldingActions({ h, onOpen, full }: { h: Holding; onOpen: (path: string
       </button>
       <button
         type="button"
-        disabled
-        title="Reselling is coming soon"
+        disabled={h.isArchive}
+        onClick={() => onOpen(`/property/${h.propertyId}#resale`)}
         className={cn(
-          "bg-primary cursor-not-allowed rounded-lg px-2.5 py-1.5 text-xs font-semibold text-white opacity-40",
+          "bg-primary cursor-pointer rounded-lg px-2.5 py-1.5 text-xs font-semibold text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40",
           full && "flex-1"
         )}
       >

@@ -21,6 +21,7 @@ import ModalProceedPayment from "@/app/_components/property/ModalProceedPayment"
 import RentPropertyDialog from "@/app/_components/home/RentPropertyDialog";
 import SectionContacts from "@/app/_components/property/SectionContacts";
 import SectionDocuments from "@/app/_components/property/SectionDocuments";
+import ResaleMarket from "@/app/_components/resale/ResaleMarket";
 // import SectionFaq from "@/app/_components/property/SectionFaq";
 import PropertyExtraContent from "@/app/_components/property/SectionLinks";
 import SectionPerks from "@/app/_components/property/SectionPerks";
@@ -828,6 +829,13 @@ const PropertyDetailPage = ({ property, propertyId }: PropertyDetailPageProps) =
                   }
                 />
               </div>
+
+              {user && !isForRentOnly && property?.id && (
+                <>
+                  <hr className="border-border-200 my-6" />
+                  <ResaleMarket propertyId={Number(property.id)} />
+                </>
+              )}
 
               {!isForRentOnly && (
                 <>

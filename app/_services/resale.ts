@@ -1,0 +1,61 @@
+import { propexAPI } from "../_libs/axios";
+import { IResponseData } from "../_types/global";
+
+export interface ResaleListing {
+  id: number;
+  amount: number;
+  pricePerToken: number;
+  isMine: boolean;
+}
+
+export interface ResaleOffer {
+  id: number;
+  amount: number;
+  pricePerToken: number;
+  expiresAt: string;
+  isMine: boolean;
+}
+
+export interface ResaleProperty {
+  enabled: boolean;
+  propertyId: number;
+  registered?: boolean;
+  fees?: { platformPercent: number; originalOwnerPercent: number; paidBy: "seller" };
+  resaleOpen?: boolean;
+  canSell?: boolean;
+  tokensHeld?: number;
+  isOriginalOwner?: boolean;
+  offerDurationsDays?: number[];
+  listings?: ResaleListing[];
+  offers?: ResaleOffer[];
+}
+
+export interface ResaleMine {
+  listings: { id: number; propertyId: number; amount: number; pricePerToken: number }[];
+  offers: { id: number; propertyId: number; amount: number; pricePerToken: number; expiresAt: string; expired: boolean }[];
+}
+
+type Tx = { transactionHash: string };
+
+export const getResaleProperty = async (propertyId: number | string) =>
+  await propexAPI.get<IResponseData<ResaleProperty>>(`/resale/property/${propertyId}`).then((res) => res.data);
+
+export const getMyResale = async () => await propexAPI.get<IResponseData<ResaleMine>>("/resale/mine").then((res) => res.data);
+
+export const createResaleListing = async (data: { propertyId: number; amount: number; pricePerToken: number }) =>
+  await propexAPI.post<IResponseData<Tx>>("/resale/listings", data).then((res) => res.data);
+
+export const cancelResaleListing = async (id: number) =>
+  await propexAPI.post<IResponseData<Tx>>(`/resale/listings/${id}/cancel`).then((res) => res.data);
+
+export const buyResaleListing = async (id: number, amount: number) =>
+  await propexAPI.post<IResponseData<Tx>>(`/resale/listings/${id}/buy`, { amount }).then((res) => res.data);
+
+export const createResaleOffer = async (data: { propertyId: number; amount: number; pricePerToken: number; durationDays: number }) =>
+  await propexAPI.post<IResponseData<Tx>>("/resale/offers", data).then((res) => res.data);
+
+export const cancelResaleOffer = async (id: number) =>
+  await propexAPI.post<IResponseData<Tx>>(`/resale/offers/${id}/cancel`).then((res) => res.data);
+
+export const acceptResaleOffer = async (id: number, amount: number) =>
+  await propexAPI.post<IResponseData<Tx>>(`/resale/offers/${id}/accept`, { amount }).then((res) => res.data);
