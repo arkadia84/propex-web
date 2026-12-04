@@ -11,7 +11,12 @@ import { DataProperty } from "@/app/_types/property";
 import { formatNumber, getPropertyCardOwnershipLabel } from "@/app/_helpers";
 import { cn } from "@/app/_libs/utils";
 import { useGlobalContext } from "@/app/_providers/GlobalContextProvider";
-import { OCEAN_VIEWS, getOceanViewsUnitCode, isOceanViewsUnit } from "@/app/_data/oceanViews";
+import {
+  OCEAN_VIEWS,
+  getOceanViewsUnitCode,
+  isOceanViewsUnit,
+  toLocalDemoPhoto,
+} from "@/app/_data/oceanViews";
 
 type CardProperty = React.ComponentProps<typeof PropertyCard>["property"];
 
@@ -26,7 +31,8 @@ const toCardProperty = (property: DataProperty): CardProperty => ({
   isSoldOut: property.isSoldOut,
   minToken: property.minPurchase,
   status: { title: "" },
-  image: property.medias?.length ? property.medias.map((m) => m.url) : [...OCEAN_VIEWS.gallery],
+  image: property.medias?.length ? property.medias.map((m) => toLocalDemoPhoto(m.url))
+    : [...OCEAN_VIEWS.gallery],
   avatars: (property.ownerships ?? []).map((o) => o.user.profilePicture || "/images/buyer1.png"),
   extraBuyers: property.totalInvestors,
   financingDuration: property.financingDuration,

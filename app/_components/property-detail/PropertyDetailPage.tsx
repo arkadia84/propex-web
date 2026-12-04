@@ -58,7 +58,12 @@ import {
   PropertyStatus as PropertyStatusType,
 } from "@/app/_types/property";
 import { quillContentToText } from "@/app/_utils/quillDeltaParser";
-import { OCEAN_VIEWS, getOceanViewsSeriesName, isOceanViewsUnit } from "@/app/_data/oceanViews";
+import {
+  OCEAN_VIEWS,
+  getOceanViewsSeriesName,
+  isOceanViewsUnit,
+  toLocalDemoPhoto,
+} from "@/app/_data/oceanViews";
 import checkAnimation from "@/public/lottie/check-animation.json";
 import { AnimatePresence, motion } from "motion/react";
 import dynamic from "next/dynamic";
@@ -358,7 +363,7 @@ const PropertyDetailPage = ({ property, propertyId }: PropertyDetailPageProps) =
                 </>
               )}
               <ImageGallery
-                photos={(property?.medias ?? []).map((m) => m.url)}
+                photos={(property?.medias ?? []).map((m) => toLocalDemoPhoto(m.url))}
                 useMobileHero={true}
                 onIndexChange={(i) => setCurrentImage(i + 1)}
                 BackButtonSlot={<BackButton />}
@@ -390,7 +395,7 @@ const PropertyDetailPage = ({ property, propertyId }: PropertyDetailPageProps) =
                 </>
               )}
               <ImageGallery
-                photos={(property?.medias ?? []).map((m) => m.url)}
+                photos={(property?.medias ?? []).map((m) => toLocalDemoPhoto(m.url))}
                 useMobileHero={false}
               />
             </div>

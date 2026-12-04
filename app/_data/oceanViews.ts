@@ -44,3 +44,10 @@ export const getOceanViewsSeriesName = (customUrl?: string | null) => {
   const code = getOceanViewsUnitCode(customUrl);
   return code ? `The Ocean Views Tower 1 LLC – Series ${code}` : "";
 };
+
+/** Seeded photo URLs point at dev.propex.app; serve them from whichever site is showing the page (full URL, the gallery needs one). */
+export const toLocalDemoPhoto = (url: string) => {
+  const index = url.indexOf("/demo/ocean-views/");
+  if (index <= 0 || !process.env.NEXT_PUBLIC_APP_URL) return url;
+  return `${process.env.NEXT_PUBLIC_APP_URL.replace(/\/$/, "")}${url.slice(index)}`;
+};
