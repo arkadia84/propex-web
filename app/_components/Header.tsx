@@ -5,6 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useGlobalContext } from "../_providers/GlobalContextProvider";
 import { useEffect, useRef, useState } from "react";
 import {
+  ApartmentIcon,
   HomeIcon,
   MarketplaceIcon,
   MenuIcon,
@@ -13,6 +14,7 @@ import {
   PropexAIIcon,
   Wallet2Icon,
 } from "../_components/Icons";
+import { OCEAN_VIEWS } from "../_data/oceanViews";
 import { shortenAddress } from "../_libs/utils";
 import { useAuthDialog } from "../_providers/AuthDialogProvider";
 import { useAppSession } from "../_providers/SessionContext";
@@ -34,6 +36,12 @@ const listMenu = [
     title: "Find Properties",
     href: "/home",
     icon: <HomeIcon />,
+    isDisabled: false,
+  },
+  {
+    title: "The Ocean Views",
+    href: OCEAN_VIEWS.path,
+    icon: <ApartmentIcon color="#00272C" />,
     isDisabled: false,
   },
   {
