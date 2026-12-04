@@ -13,13 +13,14 @@ export const OCEAN_VIEWS = {
   completion: "Completion targeted Nov 2027",
   ownership: "Leasehold",
   disclaimer: "Illustrative preview. Details subject to confirmation. Not an offer to sell.",
-  // Static photos in /public/demo/ocean-views. Swap the files (or these paths) when the real photos arrive.
-  heroImage: "/demo/ocean-views/hero.jpg",
+  // Static photos in /public/demo/ocean-views (the owner's photos, WebP, metadata stripped).
+  heroImage: "/demo/ocean-views/hero.webp",
   gallery: [
-    "/demo/ocean-views/photo-01.jpg",
-    "/demo/ocean-views/photo-02.jpg",
-    "/demo/ocean-views/photo-03.jpg",
-    "/demo/ocean-views/photo-04.jpg",
+    "/demo/ocean-views/photo-01.webp",
+    "/demo/ocean-views/photo-02.webp",
+    "/demo/ocean-views/photo-03.webp",
+    "/demo/ocean-views/photo-04.webp",
+    "/demo/ocean-views/photo-05.webp",
   ],
 } as const;
 
@@ -45,9 +46,14 @@ export const getOceanViewsSeriesName = (customUrl?: string | null) => {
   return code ? `The Ocean Views Tower 1 LLC – Series ${code}` : "";
 };
 
-/** Seeded photo URLs point at dev.propex.app; serve them from whichever site is showing the page (full URL, the gallery needs one). */
+/**
+ * Seeded photo URLs point at dev.propex.app; serve them from whichever site is showing the page
+ * (full URL, the gallery needs one). Rows seeded before the photos became WebP still say .jpg.
+ */
 export const toLocalDemoPhoto = (url: string) => {
   const index = url.indexOf("/demo/ocean-views/");
-  if (index <= 0 || !process.env.NEXT_PUBLIC_APP_URL) return url;
-  return `${process.env.NEXT_PUBLIC_APP_URL.replace(/\/$/, "")}${url.slice(index)}`;
+  if (index < 0) return url;
+  const path = url.slice(index).replace(/\.jpg$/i, ".webp");
+  const base = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "") ?? url.slice(0, index);
+  return `${base}${path}`;
 };

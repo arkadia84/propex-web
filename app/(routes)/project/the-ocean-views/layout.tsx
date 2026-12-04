@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: `${OCEAN_VIEWS.name} | Propex`,
     description,
-    images: [{ url: OCEAN_VIEWS.heroImage, width: 1920, height: 1080 }],
+    images: [{ url: OCEAN_VIEWS.heroImage, width: 1920, height: 1027 }],
   },
 };
 

@@ -127,7 +127,7 @@ export default function OceanViewsProjectPage() {
           fill
           priority
           sizes="100vw"
-          className="object-cover"
+          className="object-cover object-[30%_75%] md:object-center"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#00161A]/90 via-[#00161A]/35 to-[#00161A]/10" />
         <div className="absolute inset-x-0 bottom-0">
