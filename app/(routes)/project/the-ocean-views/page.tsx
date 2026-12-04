@@ -260,7 +260,7 @@ export default function OceanViewsProjectPage() {
 
       {/* Disclaimer */}
       <footer className="border-t border-[#E7ECEC] bg-white">
-        <div className="mx-auto max-w-[1120px] px-5 py-8 md:px-6">
+        <div className="mx-auto max-w-[1120px] px-5 pt-8 pb-28 md:px-6 md:pb-10">
           <p className="text-secondary text-xs leading-relaxed">{OCEAN_VIEWS.disclaimer}</p>
         </div>
       </footer>
