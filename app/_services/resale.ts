@@ -16,11 +16,20 @@ export interface ResaleOffer {
   isMine: boolean;
 }
 
+/** A holder's request to resell before sellout. Unanswered for 48h, it counts as approved. */
+export interface ResaleRequest {
+  status: "pending" | "approved" | "declined";
+  createdAt: string;
+  /** When a pending request counts as approved; null once decided. */
+  autoApproveAt: string | null;
+}
+
 export interface ResaleHolder {
   userId: number;
   name: string;
   tokens: number;
   earlyApproved: boolean;
+  request: ResaleRequest | null;
 }
 
 export interface ResaleProperty {
@@ -32,6 +41,10 @@ export interface ResaleProperty {
   canSell?: boolean;
   tokensHeld?: number;
   isOriginalOwner?: boolean;
+  /** Lowest price per token for listings and offers before sellout; null after. */
+  priceFloor?: number | null;
+  /** This user's request to resell before sellout. */
+  request?: ResaleRequest | null;
   offerDurationsDays?: number[];
   listings?: ResaleListing[];
   offers?: ResaleOffer[];
@@ -96,3 +109,8 @@ export const setResaleEarlyApproval = async (data: {
   approved: boolean;
 }) =>
   await propexAPI.post<IResponseData<Tx>>("/resale/early-approval", data).then((res) => res.data);
+
+export const requestResale = async (propertyId: number) =>
+  await propexAPI
+    .post<IResponseData<{ request: ResaleRequest }>>("/resale/requests", { propertyId })
+    .then((res) => res.data);

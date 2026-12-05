@@ -11,13 +11,22 @@ import {
   createResaleListing,
   createResaleOffer,
   getResaleProperty,
+  ResaleHolder,
   ResaleProperty,
+  requestResale,
   setResaleEarlyApproval,
 } from "@/app/_services/resale";
 
 const usd = (v: number) => `$${v.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
 const date = (v: string) =>
   new Date(v).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+const dateTime = (v: string) =>
+  new Date(v).toLocaleString("en-GB", {
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 const errorText = (e: any) =>
   e?.response?.data?.message || e?.message || "Something went wrong. Nothing was charged.";
 
@@ -29,7 +38,8 @@ type Confirm = {
   run: () => Promise<unknown>;
 };
 
-/** Resale market for one property: open listings and offers, and the holder's sell / accept actions. */
+/** Resale market for one property: pre-owned listings and offers, the holder's sell / accept actions,
+ *  the holder's request to resell before sellout, and the original owner's approvals. */
 export default function ResaleMarket({ propertyId }: { propertyId: number }) {
   const qc = useQueryClient();
   const { data, isLoading } = useQuery({
@@ -91,9 +101,23 @@ export default function ResaleMarket({ propertyId }: { propertyId: number }) {
     ];
   };
 
-  const holders = data.holders ?? [];
+  const holders = [...(data.holders ?? [])].sort(
+    (a, b) => Number(b.request?.status === "pending") - Number(a.request?.status === "pending")
+  );
   const openListings = r.listings.filter((l) => !l.isMine);
   const myListings = r.listings.filter((l) => l.isMine);
+  const isHolder = r.tokensHeld > 0 && !r.isOriginalOwner;
+  const floor = data.priceFloor ?? null;
+  const request = data.request ?? null;
+
+  const holderStatus = () => {
+    if (r.canSell) return "The original owner has approved early resale for you.";
+    if (request?.status === "pending" && request.autoApproveAt)
+      return `Your request to resell is with the original owner. If they don’t answer, it counts as approved on ${dateTime(request.autoApproveAt)}.`;
+    if (request?.status === "declined")
+      return "The original owner declined your request to resell. You can sell once every unit is sold.";
+    return "Before that, you can ask the original owner to let you resell.";
+  };
 
   return (
     <section id="resale" className="scroll-mt-32">
@@ -106,12 +130,34 @@ export default function ResaleMarket({ propertyId }: { propertyId: number }) {
       </div>
 
       {!r.resaleOpen && (
-        <p className="text-secondary mt-2 rounded-lg bg-[#F7F9FB] px-3 py-2 text-sm">
-          Resale opens once every unit of this project is sold
-          {r.canSell
-            ? ". The original owner has approved early resale for you."
-            : ", or earlier with the original owner’s approval."}
-        </p>
+        <div className="text-secondary mt-2 rounded-lg bg-[#F7F9FB] px-3 py-2 text-sm">
+          <p>
+            Resale opens once every unit of this project is sold.{" "}
+            {isHolder ? holderStatus() : "Earlier resale needs the original owner’s approval."}
+          </p>
+          {floor !== null && (
+            <p className="mt-1">
+              Until then, tokens can’t be listed or offered below the original {usd(floor)} per
+              token.
+            </p>
+          )}
+          {isHolder && !r.canSell && !request && (
+            <div className="mt-2">
+              <Action
+                label="Request to resell"
+                onClick={() =>
+                  setConfirm({
+                    title: "Request to resell",
+                    lines: [["Tokens you hold", String(r.tokensHeld)]],
+                    note: "The original owner can approve or decline. If they don’t answer within 48 hours, your request counts as approved.",
+                    success: "Request sent to the original owner.",
+                    run: () => requestResale(propertyId),
+                  })
+                }
+              />
+            </div>
+          )}
+        </div>
       )}
 
       {message && (
@@ -128,14 +174,15 @@ export default function ResaleMarket({ propertyId }: { propertyId: number }) {
       <div className="mt-4 grid gap-4 md:grid-cols-2">
         {/* For sale */}
         <div className="border-border rounded-xl border bg-white p-4">
-          <h3 className="text-foreground text-sm font-semibold">For sale</h3>
+          <h3 className="text-foreground text-sm font-semibold">Pre-owned tokens for sale</h3>
           {openListings.length === 0 && myListings.length === 0 && (
-            <p className="text-secondary mt-2 text-sm">No tokens for sale right now.</p>
+            <p className="text-secondary mt-2 text-sm">No pre-owned tokens for sale right now.</p>
           )}
           <ul className="mt-2 divide-y divide-[#F2F5F5]">
             {[...myListings, ...openListings].map((l) => (
               <li key={l.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
                 <span className="tabular-nums">
+                  <PreOwned />
                   {l.amount} token{l.amount > 1 ? "s" : ""} · {usd(l.pricePerToken)} each
                   {l.isMine && <span className="text-secondary ml-2 text-xs">(yours)</span>}
                 </span>
@@ -161,7 +208,7 @@ export default function ResaleMarket({ propertyId }: { propertyId: number }) {
                           ["Tokens", String(l.amount)],
                           ["You pay", usd(l.amount * l.pricePerToken)],
                         ],
-                        note: "Paid in USDC from your wallet. The seller pays the fees.",
+                        note: "Pre-owned tokens, bought from another holder. Paid in USDC from your wallet. The seller pays the fees.",
                         run: () => buyResaleListing(l.id, l.amount),
                       })
                     }
@@ -227,6 +274,7 @@ export default function ResaleMarket({ propertyId }: { propertyId: number }) {
         {r.tokensHeld > 0 && r.canSell && (
           <SellForm
             max={r.tokensHeld}
+            floor={floor}
             onReview={(amount, price) =>
               setConfirm({
                 title: "List for sale",
@@ -239,9 +287,11 @@ export default function ResaleMarket({ propertyId }: { propertyId: number }) {
         )}
         <OfferForm
           durations={r.offerDurationsDays}
+          floor={floor}
+          buyMore={r.tokensHeld > 0}
           onReview={(amount, price, days) =>
             setConfirm({
-              title: "Make an offer",
+              title: r.tokensHeld > 0 ? "Offer to buy more" : "Make an offer",
               lines: [
                 ["Tokens", String(amount)],
                 ["Price per token", usd(price)],
@@ -260,51 +310,65 @@ export default function ResaleMarket({ propertyId }: { propertyId: number }) {
         <div className="border-border mt-4 rounded-xl border bg-white p-4">
           <h3 className="text-foreground text-sm font-semibold">Early resale approvals</h3>
           <p className="text-secondary text-xs">
-            You are the original owner. Holders can resell before the project sells out only if you
-            approve them.
+            You are the original owner. Holders can resell before the project sells out only with
+            your approval. A request you don’t answer within 48 hours counts as approved.
           </p>
           {holders.length === 0 && (
             <p className="text-secondary mt-2 text-sm">No other holders yet.</p>
           )}
           <ul className="mt-2 divide-y divide-[#F2F5F5]">
-            {holders.map((h) => (
-              <li key={h.userId} className="flex items-center justify-between gap-3 py-2.5 text-sm">
-                <span>
-                  {h.name}
-                  <span className="text-secondary block text-xs tabular-nums">
-                    {h.tokens} token{h.tokens > 1 ? "s" : ""} ·{" "}
-                    {h.earlyApproved ? "Approved for early resale" : "Not approved"}
+            {holders.map((h) => {
+              const approved = h.earlyApproved || h.request?.status === "approved";
+              const pending = !approved && h.request?.status === "pending";
+              const decide = (yes: boolean) =>
+                setConfirm({
+                  title: yes
+                    ? "Approve early resale"
+                    : approved
+                      ? "Withdraw early resale approval"
+                      : "Decline request to resell",
+                  lines: [
+                    ["Holder", h.name],
+                    ["Tokens held", String(h.tokens)],
+                  ],
+                  note: yes
+                    ? "They will be able to list their tokens and accept offers before the project sells out, at or above the original price."
+                    : approved
+                      ? "They will no longer be able to list or accept offers until the project sells out. Their open listings for this property are cancelled and the tokens go back to them."
+                      : "They won’t be able to resell until the project sells out.",
+                  success: yes
+                    ? `${h.name} is approved for early resale.`
+                    : approved
+                      ? `Early resale approval withdrawn for ${h.name}.`
+                      : `Request from ${h.name} declined.`,
+                  run: () =>
+                    setResaleEarlyApproval({ propertyId, holderUserId: h.userId, approved: yes }),
+                });
+              return (
+                <li
+                  key={h.userId}
+                  className="flex items-center justify-between gap-3 py-2.5 text-sm"
+                >
+                  <span>
+                    {h.name}
+                    <span className="text-secondary block text-xs tabular-nums">
+                      {h.tokens} token{h.tokens > 1 ? "s" : ""} · {holderLabel(h, approved)}
+                    </span>
                   </span>
-                </span>
-                <Action
-                  label={h.earlyApproved ? "Withdraw approval" : "Approve early resale"}
-                  secondary={h.earlyApproved}
-                  onClick={() =>
-                    setConfirm({
-                      title: h.earlyApproved
-                        ? "Withdraw early resale approval"
-                        : "Approve early resale",
-                      lines: [
-                        ["Holder", h.name],
-                        ["Tokens held", String(h.tokens)],
-                      ],
-                      note: h.earlyApproved
-                        ? "They will no longer be able to list or accept offers until the project sells out. Listings they already have open can still be bought until they cancel them."
-                        : "They will be able to list their tokens and accept offers before the project sells out.",
-                      success: h.earlyApproved
-                        ? `Early resale approval withdrawn for ${h.name}.`
-                        : `${h.name} is approved for early resale.`,
-                      run: () =>
-                        setResaleEarlyApproval({
-                          propertyId,
-                          holderUserId: h.userId,
-                          approved: !h.earlyApproved,
-                        }),
-                    })
-                  }
-                />
-              </li>
-            ))}
+                  <span className="flex gap-2">
+                    {approved ? (
+                      <Action label="Withdraw approval" secondary onClick={() => decide(false)} />
+                    ) : (
+                      <Action
+                        label={pending ? "Approve" : "Approve early resale"}
+                        onClick={() => decide(true)}
+                      />
+                    )}
+                    {pending && <Action label="Decline" secondary onClick={() => decide(false)} />}
+                  </span>
+                </li>
+              );
+            })}
           </ul>
         </div>
       )}
@@ -328,6 +392,23 @@ export default function ResaleMarket({ propertyId }: { propertyId: number }) {
         </div>
       )}
     </section>
+  );
+}
+
+function holderLabel(h: ResaleHolder, approved: boolean) {
+  if (approved)
+    return h.earlyApproved ? "Approved for early resale" : "Approved (no answer within 48 hours)";
+  if (h.request?.status === "pending" && h.request.autoApproveAt)
+    return `Asked to resell · counts as approved on ${dateTime(h.request.autoApproveAt)}`;
+  if (h.request?.status === "declined") return "Request declined";
+  return "Not approved";
+}
+
+function PreOwned() {
+  return (
+    <span className="text-secondary mr-2 rounded bg-[#EEF2F2] px-1.5 py-0.5 text-[10px] font-semibold tracking-wide uppercase">
+      Pre-owned
+    </span>
   );
 }
 
@@ -385,18 +466,30 @@ function NumberField({
   );
 }
 
+function FloorHint({ floor, price }: { floor: number | null; price: number }) {
+  if (floor === null) return null;
+  const under = price > 0 && price < floor;
+  return (
+    <p className={cn("mt-2 text-xs", under ? "text-[#B42318]" : "text-secondary")}>
+      Minimum {usd(floor)} per token until the project sells out.
+    </p>
+  );
+}
+
 function SellForm({
   max,
+  floor,
   onReview,
 }: {
   max: number;
+  floor: number | null;
   onReview: (amount: number, price: number) => void;
 }) {
   const [amount, setAmount] = useState("1");
   const [price, setPrice] = useState("");
   const a = Math.floor(Number(amount));
   const p = Number(price);
-  const valid = a >= 1 && a <= max && p > 0;
+  const valid = a >= 1 && a <= max && p > 0 && (floor === null || p >= floor);
   return (
     <div className="border-border rounded-xl border bg-white p-4">
       <h3 className="text-foreground text-sm font-semibold">Sell at a fixed price</h3>
@@ -407,6 +500,7 @@ function SellForm({
         <NumberField label="Tokens" value={amount} onChange={setAmount} step="1" />
         <NumberField label="Price per token (USDC)" value={price} onChange={setPrice} step="0.01" />
       </div>
+      <FloorHint floor={floor} price={p} />
       <div className="mt-3">
         <Action label="Review" onClick={() => onReview(a, p)} disabled={!valid} />
       </div>
@@ -416,9 +510,13 @@ function SellForm({
 
 function OfferForm({
   durations,
+  floor,
+  buyMore,
   onReview,
 }: {
   durations: number[];
+  floor: number | null;
+  buyMore: boolean;
   onReview: (amount: number, price: number, days: number) => void;
 }) {
   const [amount, setAmount] = useState("1");
@@ -426,11 +524,17 @@ function OfferForm({
   const [days, setDays] = useState(durations.includes(7) ? 7 : durations[0]);
   const a = Math.floor(Number(amount));
   const p = Number(price);
-  const valid = a >= 1 && p > 0;
+  const valid = a >= 1 && p > 0 && (floor === null || p >= floor);
   return (
     <div className="border-border rounded-xl border bg-white p-4">
-      <h3 className="text-foreground text-sm font-semibold">Make an offer</h3>
-      <p className="text-secondary text-xs">Holders can accept until it expires.</p>
+      <h3 className="text-foreground text-sm font-semibold">
+        {buyMore ? "Buy more" : "Make an offer"}
+      </h3>
+      <p className="text-secondary text-xs">
+        {buyMore
+          ? "Offer to buy more tokens from other holders. They can accept until it expires."
+          : "Holders can accept until it expires."}
+      </p>
       <div className="mt-3 grid grid-cols-2 gap-2">
         <NumberField label="Tokens" value={amount} onChange={setAmount} step="1" />
         <NumberField label="Price per token (USDC)" value={price} onChange={setPrice} step="0.01" />
@@ -449,6 +553,7 @@ function OfferForm({
           ))}
         </select>
       </label>
+      <FloorHint floor={floor} price={p} />
       <div className="mt-3">
         <Action label="Review" onClick={() => onReview(a, p, days)} disabled={!valid} />
       </div>
