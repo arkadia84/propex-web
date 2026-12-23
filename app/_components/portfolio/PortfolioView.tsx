@@ -6,7 +6,7 @@ import { useMemo, useState } from "react";
 import { formatNumber, getPropertyCardOwnershipLabel, toTitleCaseLocation } from "@/app/_helpers";
 import { cn } from "@/app/_libs/utils";
 import { PortfolioItem } from "@/app/_types/portfolio";
-import { toLocalDemoPhoto } from "@/app/_data/oceanViews";
+import { toLocalDemoPhoto } from "@/app/_data/exampleProject";
 import ResaleActivity from "@/app/_components/resale/ResaleActivity";
 
 // Categorical slots in fixed order (validated palette); positions past the last fold into "Other".
