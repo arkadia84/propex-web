@@ -19,7 +19,7 @@ import {
   PropertyStatus,
 } from "@/app/_types/property";
 import { photoStorage } from "@/app/_utils/photoStorage";
-import { DEMO_SELLER_FEE_PERCENT, isOceanViewsUnit } from "@/app/_data/oceanViews";
+import { DEMO_SELLER_FEE_PERCENT, isExampleUnit } from "@/app/_data/exampleProject";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -379,7 +379,7 @@ const MyListings = () => {
                       </p>
                     )}
                     {/* Demo only: seller fee breakdown per sale (display only, driven by one config value) */}
-                    {isOceanViewsUnit(listing.customUrl) &&
+                    {isExampleUnit(listing.customUrl) &&
                       DEMO_SELLER_FEE_PERCENT > 0 &&
                       listing.tokenPurchased > 0 && (
                         <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 rounded-lg border border-[#E7ECEC] bg-[#F7F9FB] px-3 py-2 text-xs">

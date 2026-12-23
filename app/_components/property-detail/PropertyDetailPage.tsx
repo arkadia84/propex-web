@@ -60,12 +60,12 @@ import {
 } from "@/app/_types/property";
 import { quillContentToText } from "@/app/_utils/quillDeltaParser";
 import {
-  OCEAN_VIEWS,
-  getOceanViewsDocuments,
-  getOceanViewsSeriesName,
-  isOceanViewsUnit,
+  EXAMPLE_PROJECT,
+  getExampleDocuments,
+  getExampleSeriesName,
+  isExampleUnit,
   toLocalDemoPhoto,
-} from "@/app/_data/oceanViews";
+} from "@/app/_data/exampleProject";
 import checkAnimation from "@/public/lottie/check-animation.json";
 import { AnimatePresence, motion } from "motion/react";
 import dynamic from "next/dynamic";
@@ -408,12 +408,12 @@ const PropertyDetailPage = ({ property, propertyId }: PropertyDetailPageProps) =
             {/* Left/Main Content */}
             <div className="w-full lg:col-span-2">
               {/* Title & Info */}
-              {isOceanViewsUnit(property?.customUrl) && (
+              {isExampleUnit(property?.customUrl) && (
                 <Link
-                  href={OCEAN_VIEWS.path}
+                  href={EXAMPLE_PROJECT.path}
                   className="text-primary mb-2 inline-flex items-center gap-1 text-sm font-semibold underline-offset-4 hover:underline"
                 >
-                  <span aria-hidden>←</span> Part of {OCEAN_VIEWS.name}
+                  <span aria-hidden>←</span> Part of {EXAMPLE_PROJECT.name} ({EXAMPLE_PROJECT.tag.toLowerCase()})
                 </Link>
               )}
               <h1 className="mb-1 text-2xl font-bold">{property?.name}</h1>
@@ -423,11 +423,11 @@ const PropertyDetailPage = ({ property, propertyId }: PropertyDetailPageProps) =
                 {toTitleCaseLocation(property?.country?.name || "")} |{" "}
                 {property?.leaseType === LeaseType.FREEHOLD ? "Freehold" : "Leasehold"}
               </div>
-              {isOceanViewsUnit(property?.customUrl) && (
+              {isExampleUnit(property?.customUrl) && (
                 <p className="text-secondary -mt-1 mb-3 text-sm">
                   Held by:{" "}
                   <span className="text-foreground font-semibold">
-                    {getOceanViewsSeriesName(property?.customUrl)}
+                    {getExampleSeriesName(property?.customUrl)}
                   </span>
                 </p>
               )}
@@ -823,8 +823,8 @@ const PropertyDetailPage = ({ property, propertyId }: PropertyDetailPageProps) =
               <div ref={documentsRef} className="scroll-mt-32">
                 <SectionDocuments
                   documents={
-                    isOceanViewsUnit(property?.customUrl)
-                      ? [...(property?.documents || []), ...getOceanViewsDocuments(property?.customUrl)]
+                    isExampleUnit(property?.customUrl)
+                      ? [...(property?.documents || []), ...getExampleDocuments(property?.customUrl)]
                       : property?.documents || []
                   }
                 />
